@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>7장 미니 게임 실습 — 플레이어·몬스터·전사를 단계별로 만들며 클래스·self·상속 익히기 - Tigermorning</title>
-  <meta name="description" content="작은 게임을 5단계로 키우며 클래스와 인스턴스, self, 상속, super(), 메서드 덮어쓰기를 한 프로그램 안에서 직접 써 보는 실습입니다. 단계마다 기대 출력과 정답 코드가 있어요.">
+  <title>7장 미니 게임 실습 — 플레이어·몬스터·전사·파티를 단계별로 만들며 7장 전체 묶기 - Tigermorning</title>
+  <meta name="description" content="작은 게임을 6단계로 키우며 클래스와 인스턴스, self, 상속, super(), 메서드 덮어쓰기, 합성, __repr__·__lt__를 한 프로그램 안에서 직접 써 보는 실습입니다. 단계마다 기대 출력과 정답 코드가 있어요.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="7장 미니 게임 실습 — 플레이어·몬스터·전사를 단계별로 만들며 클래스·self·상속 익히기">
-  <meta property="og:description" content="플레이어에서 시작해 몬스터, 전사, 전투까지 한 게임을 단계별로 키우는 객체지향 실습입니다.">
+  <meta property="og:title" content="7장 미니 게임 실습 — 플레이어·몬스터·전사·파티를 단계별로 만들며 7장 전체 묶기">
+  <meta property="og:description" content="플레이어에서 시작해 몬스터, 전사, 전투, 파티까지 한 게임을 단계별로 키우는 객체지향 실습입니다.">
   <meta property="og:url" content="https://tigermorning.github.io/blog/ko/beginner-python-ch07-minigame.html">
   <meta property="og:locale" content="ko_KR">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,14 +28,14 @@
       <span class="post-nav-title">7장 객체지향 실습 문제 12개 — 개념 가르기에서 은행·도서관·성적표·카페 주문 짜기까지</span>
     </a>
 
-    <h1><span class="hl">7장 미니 게임 실습</span> — 플레이어·몬스터·전사를 단계별로 만들기 (5)</h1>
-    <p class="post-date">2026. 11. 19.</p>
-    <p class="post-date">※ 이 글은 위키독스 <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">『왕초보를 위한 Python』</a> 7.1~7.3절의 내용을 한 프로그램 안에서 이어서 써 보도록 만든 실습입니다. 게임 플레이어를 예로 드는 방식은 <a href="https://www.youtube.com/watch?v=cg1xvFy1JQQ" target="_blank" rel="noopener">노마드 코더의 「객체지향 프로그래밍? 문과도 이해쌉가능. 10분컷.」</a>(영어 자동 자막 전체를 읽음, 화면은 보지 못함)을 참고했어요. 코드 실행 결과는 파이썬으로 실제로 돌려서 넣었어요.</p>
+    <h1><span class="hl">7장 미니 게임 실습</span> — 플레이어·몬스터·전사·파티를 단계별로 만들기 (5)</h1>
+    <p class="post-date">2026. 11. 19. 처음 씀 · 2026. 12. 3. 파티 단계를 더해 7.4·7.5까지 넓힘</p>
+    <p class="post-date">※ 이 글은 위키독스 <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">『왕초보를 위한 Python』</a> 7.1~7.5절의 내용을 한 프로그램 안에서 이어서 써 보도록 만든 실습입니다. 게임 플레이어를 예로 드는 방식은 <a href="https://www.youtube.com/watch?v=cg1xvFy1JQQ" target="_blank" rel="noopener">노마드 코더의 「객체지향 프로그래밍? 문과도 이해쌉가능. 10분컷.」</a>(영어 자동 자막 전체를 읽음, 화면은 보지 못함)을 참고했어요. 코드 실행 결과는 파이썬으로 실제로 돌려서 넣었어요.</p>
 
-    <p class="one-liner">작은 게임 하나를 5단계로 키우면서, 클래스와 인스턴스, self, 상속, super()를 한 프로그램 안에서 이어서 써 봐요.</p>
+    <p class="one-liner">작은 게임 하나를 6단계로 키우면서, 클래스와 인스턴스, self, 상속, super(), 합성, 특별한 메서드를 한 프로그램 안에서 이어서 써 봐요.</p>
 
     <h2><span class="hl">시작하기 전에</span></h2>
-    <p>앞 글의 문제는 코드 조각 하나씩 읽고 푸는 방식이었어요. 이 글은 <b>같은 프로그램에 단계마다 코드를 더해 가는</b> 방식이에요. 실제 프로그램도 이렇게 자라요. 문법은 <a href="beginner-python-ch07-notes.html">7장 객체지향 정리(7.1~7.5)</a>의 7.1~7.3절에 있어요. 그림으로 먼저 보고 싶다면 <a href="beginner-python-ch07-eli5.html">그림책 입문 글</a>의 1~6단계를 보세요.</p>
+    <p>앞 글의 문제는 코드 조각 하나씩 읽고 푸는 방식이었어요. 이 글은 <b>같은 프로그램에 단계마다 코드를 더해 가는</b> 방식이에요. 실제 프로그램도 이렇게 자라요. 문법은 <a href="beginner-python-ch07-part1-notes.html">7장 전반부 정리(7.1~7.3)</a>와 <a href="beginner-python-ch07-part2-notes.html">후반부 정리(7.4~7.6)</a>에 공식 표와 그림으로 있어요.</p>
     <ul>
       <li><b>준비:</b> 파이썬 파일 하나(예: <code>game.py</code>)를 만들어 두고, 단계마다 코드를 더한 뒤 실행해서 <b>기대 출력</b>과 비교해요.</li>
       <li><b>정답 코드는 그 단계까지의 전체 코드</b>예요. 앞 단계를 풀지 못했어도 이어서 할 수 있어요.</li>
@@ -44,8 +44,8 @@
 <div class="table-scroll fill"><table><thead><tr><th>부분</th><th>어디에 있나</th><th>이렇게 써요</th></tr></thead><tbody><tr><td>문제 — 코드 쓰기</td><td>“해야 할 일” 목록과 확인용 실행 줄, 기대 출력</td><td>직접 코드를 써서 기대 출력과 비교해요</td></tr><tr><td>정답</td><td>“힌트 보기”, “정답 코드 보기”</td><td>막히면 힌트부터, 다 쓴 뒤에 정답과 비교해요</td></tr><tr><td>개념 질문 — 코드 없이 답하기</td><td>단계마다 1~2개, 질문 아래 “답 보기”</td><td>방금 쓴 코드가 왜 그렇게 동작하는지 말로 설명해 봐요</td></tr></tbody></table></div>
 
 
-    <h2><span class="hl">한눈에 보기</span> — 다섯 단계와 도전</h2>
-<div class="table-scroll fill"><table><thead><tr><th>단계</th><th>만드는 것</th><th>쓰는 개념</th></tr></thead><tbody><tr><td>1</td><td><code>Player</code> 만들기</td><td>클래스, 인스턴스, <code>__init__</code>, 메서드</td></tr><tr><td>2</td><td>피해 받기</td><td><code>self</code>로 속성 바꾸기, 값을 돌려주는 메서드</td></tr><tr><td>3</td><td>몬스터 만들기</td><td>부모 클래스로 공통 부분 옮기기, 상속, <code>super().__init__</code></td></tr><tr><td>4</td><td>피해를 절반만 받는 전사</td><td>메서드 덮어쓰기, <code>super().메서드()</code></td></tr><tr><td>5</td><td>파티와 몬스터의 전투</td><td>종류를 따지지 않고 같은 메서드를 부르는 반복문</td></tr><tr><td>도전</td><td>두 번 때리는 보스</td><td>다른 코드를 고치지 않고 새 종류 더하기</td></tr></tbody></table></div>
+    <h2><span class="hl">한눈에 보기</span> — 여섯 단계</h2>
+<div class="table-scroll fill"><table><thead><tr><th>단계</th><th>만드는 것</th><th>쓰는 개념</th></tr></thead><tbody><tr><td>1</td><td><code>Player</code> 만들기</td><td>클래스, 인스턴스, <code>__init__</code>, 메서드</td></tr><tr><td>2</td><td>피해 받기</td><td><code>self</code>로 속성 바꾸기, 값을 돌려주는 메서드</td></tr><tr><td>3</td><td>몬스터 만들기</td><td>부모 클래스로 공통 부분 옮기기, 상속, <code>super().__init__</code></td></tr><tr><td>4</td><td>피해를 절반만 받는 전사</td><td>메서드 덮어쓰기, <code>super().메서드()</code></td></tr><tr><td>5</td><td>파티와 몬스터의 전투</td><td>종류를 따지지 않고 같은 메서드를 부르는 반복문</td></tr><tr><td>6</td><td>파티 만들기</td><td>합성(객체 속의 객체), <code>__repr__</code>, <code>__lt__</code></td></tr></tbody></table></div>
 
     <p>※ 단계 순서는 앞 단계의 결과가 다음 단계의 재료가 되는 순서예요.</p>
 
@@ -58,11 +58,11 @@
     pass
 
 
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
+hero = Player("민지", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
 print(hero.say_hello())                       # hero 의 인사말을 화면에 보여 주세요
 print(hero.health, hero.xp)                   # hero 의 health 와 xp 를 화면에 보여 주세요</code></pre>
 <p>기대 출력:</p>
-<pre class="out"><code class="nohighlight">안녕, 나는 elon
+<pre class="out"><code class="nohighlight">안녕, 나는 민지
 100 0</code></pre>
 <details class="side-note">
 <summary>힌트 보기</summary>
@@ -77,10 +77,10 @@ print(hero.health, hero.xp)                   # hero 의 health 와 xp 를 화�
         self.xp = 0                           # 이 플레이어의 xp 에 0 을 담아 주세요
     def say_hello(self):                      # say_hello 메서드를 정의해 주세요
         return "안녕, 나는 " + self.name      # 인사말을 만들어 돌려주세요
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
+hero = Player("민지", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
 print(hero.say_hello())                       # hero 의 인사말을 화면에 보여 주세요
 print(hero.health, hero.xp)                   # hero 의 health 와 xp 를 화면에 보여 주세요</code></pre>
-<pre class="out"><code class="nohighlight">안녕, 나는 elon
+<pre class="out"><code class="nohighlight">안녕, 나는 민지
 100 0</code></pre>
 <p>속성은 <code>__init__</code>에서 만들고, 메서드는 <code>self</code>로 그 값을 읽어요. 이 단계에서 쓴 것은 7.1과 7.2의 기본이에요.</p>
 </details>
@@ -91,10 +91,10 @@ print(hero.health, hero.xp)                   # hero 의 health 와 xp 를 화�
 <summary>답 보기</summary>
 <p>오른쪽 <code>health</code>는 <code>__init__</code>이 매개변수로 받은 값이고, 왼쪽 <code>self.health</code>는 그 값을 이 인스턴스에 저장해 두는 속성이에요. 속성으로 저장해 두어야 <code>say_hello</code> 같은 다른 메서드가 나중에 읽을 수 있어요.</p>
 </details>
-<p><b>질문 1-2.</b> <code>elon</code>과 <code>mark</code>를 만들고 <code>elon.xp = 50</code>으로 바꾸면 <code>mark.xp</code>는 어떻게 될까요? 이유도 말해 보세요.</p>
+<p><b>질문 1-2.</b> <code>minji = Player("민지", 100)</code>와 <code>junho = Player("준호", 100)</code>를 만들고 <code>minji.xp = 50</code>으로 바꾸면 <code>junho.xp</code>는 어떻게 될까요? 이유도 말해 보세요.</p>
 <details class="side-note">
 <summary>답 보기</summary>
-<p>실행하면 <code>50 0</code>이 나와요(<code>elon.xp</code>, <code>mark.xp</code> 순서). <code>self.xp</code>는 인스턴스마다 따로 저장돼서 <code>mark.xp</code>는 0 그대로예요.</p>
+<p>실행하면 <code>50 0</code>이 나와요(<code>minji.xp</code>, <code>junho.xp</code> 순서). <code>self.xp</code>는 인스턴스마다 따로 저장돼서 <code>junho.xp</code>는 0 그대로예요.</p>
 </details>
 
 <h2 id="step2"><span class="hl">단계 2</span> — 피해 받기</h2>
@@ -104,7 +104,7 @@ print(hero.health, hero.xp)                   # hero 의 health 와 xp 를 화�
 <p>코드를 다 쓴 뒤 <b>확인용 실행 줄</b>을 클래스 정의 아래에 붙여 실행해요. 아래 <b>기대 출력</b>과 같게 나오면 성공이에요.</p>
 <pre><code># 앞 단계의 Player 클래스에 메서드 두 개를 더하세요.
 
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
+hero = Player("민지", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
 print(hero.take_hit(30))                      # hero 가 30 의 피해를 입은 뒤 체력을 화면에 보여 주세요
 print(hero.is_alive())                        # hero 는 살아 있나요?
 print(hero.take_hit(90))                      # hero 가 90 의 피해를 입은 뒤 체력을 화면에 보여 주세요
@@ -132,7 +132,7 @@ False</code></pre>
         return self.health                    # 줄어든 health 를 돌려주세요
     def is_alive(self):                       # is_alive 메서드를 정의해 주세요
         return self.health &gt; 0                # health 가 0 보다 크면 True 를 돌려주세요
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
+hero = Player("민지", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
 print(hero.take_hit(30))                      # hero 가 30 의 피해를 입은 뒤 체력을 화면에 보여 주세요
 print(hero.is_alive())                        # hero 는 살아 있나요?
 print(hero.take_hit(90))                      # hero 가 90 의 피해를 입은 뒤 체력을 화면에 보여 주세요
@@ -163,14 +163,14 @@ False</code></pre>
 <p>코드를 다 쓴 뒤 <b>확인용 실행 줄</b>을 클래스 정의 아래에 붙여 실행해요. 아래 <b>기대 출력</b>과 같게 나오면 성공이에요.</p>
 <pre><code># Character, Player, Monster 세 클래스를 만드세요.
 
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
+hero = Player("민지", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
 slime = Monster("슬라임", 30, 12)             # slime 에 체력 30, 힘 12 인 Monster 를 만들어 담아 주세요
 print(hero.say_hello())                       # hero 의 인사말을 화면에 보여 주세요
 print(slime.attack(hero))                     # slime 이 hero 를 공격한 뒤 hero 의 체력을 화면에 보여 주세요
 print(slime.attack(hero))                     # slime 이 hero 를 한 번 더 공격한 뒤 hero 의 체력을 화면에 보여 주세요
 print(slime.is_alive(), hero.is_alive())      # slime 과 hero 는 각각 살아 있나요?</code></pre>
 <p>기대 출력:</p>
-<pre class="out"><code class="nohighlight">안녕, 나는 elon
+<pre class="out"><code class="nohighlight">안녕, 나는 민지
 88
 76
 True True</code></pre>
@@ -201,13 +201,13 @@ class Monster(Character):                     # Character 를 상속받는 Monst
         self.power = power                    # 이 몬스터의 power 에 power 를 담아 주세요
     def attack(self, target):                 # attack 메서드를 정의해 주세요
         return target.take_hit(self.power)    # 상대에게 power 만큼 피해를 주고 상대의 남은 체력을 돌려주세요
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
+hero = Player("민지", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
 slime = Monster("슬라임", 30, 12)             # slime 에 체력 30, 힘 12 인 Monster 를 만들어 담아 주세요
 print(hero.say_hello())                       # hero 의 인사말을 화면에 보여 주세요
 print(slime.attack(hero))                     # slime 이 hero 를 공격한 뒤 hero 의 체력을 화면에 보여 주세요
 print(slime.attack(hero))                     # slime 이 hero 를 한 번 더 공격한 뒤 hero 의 체력을 화면에 보여 주세요
 print(slime.is_alive(), hero.is_alive())      # slime 과 hero 는 각각 살아 있나요?</code></pre>
-<pre class="out"><code class="nohighlight">안녕, 나는 elon
+<pre class="out"><code class="nohighlight">안녕, 나는 민지
 88
 76
 True True</code></pre>
@@ -233,8 +233,8 @@ True True</code></pre>
 <p>코드를 다 쓴 뒤 <b>확인용 실행 줄</b>을 클래스 정의 아래에 붙여 실행해요. 아래 <b>기대 출력</b>과 같게 나오면 성공이에요.</p>
 <pre><code># 앞 단계의 코드 뒤에 Warrior 클래스를 더하세요.
 
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
-tank = Warrior("mark", 100)                   # tank 에 체력 100 인 Warrior 를 만들어 담아 주세요
+hero = Player("민지", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
+tank = Warrior("준호", 100)                   # tank 에 체력 100 인 Warrior 를 만들어 담아 주세요
 slime = Monster("슬라임", 30, 12)             # slime 에 체력 30, 힘 12 인 Monster 를 만들어 담아 주세요
 print(slime.attack(hero))                     # slime 이 hero 를 공격한 뒤 hero 의 체력을 화면에 보여 주세요
 print(slime.attack(tank))                     # slime 이 tank 를 공격한 뒤 tank 의 체력을 화면에 보여 주세요
@@ -243,7 +243,7 @@ print(isinstance(tank, Player), isinstance(tank, Character))  # tank 는 Player,
 <p>기대 출력:</p>
 <pre class="out"><code class="nohighlight">88
 94
-안녕, 나는 mark
+안녕, 나는 준호
 True True</code></pre>
 <details class="side-note">
 <summary>힌트 보기</summary>
@@ -275,8 +275,8 @@ class Monster(Character):                     # Character 를 상속받는 Monst
 class Warrior(Player):                        # Player 를 상속받는 Warrior 클래스를 정의해 주세요
     def take_hit(self, damage):               # take_hit 메서드를 다시 정의해 주세요
         return super().take_hit(damage // 2)  # 받은 피해의 절반만 부모의 take_hit 에 넘겨 결과를 돌려주세요
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
-tank = Warrior("mark", 100)                   # tank 에 체력 100 인 Warrior 를 만들어 담아 주세요
+hero = Player("민지", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
+tank = Warrior("준호", 100)                   # tank 에 체력 100 인 Warrior 를 만들어 담아 주세요
 slime = Monster("슬라임", 30, 12)             # slime 에 체력 30, 힘 12 인 Monster 를 만들어 담아 주세요
 print(slime.attack(hero))                     # slime 이 hero 를 공격한 뒤 hero 의 체력을 화면에 보여 주세요
 print(slime.attack(tank))                     # slime 이 tank 를 공격한 뒤 tank 의 체력을 화면에 보여 주세요
@@ -284,7 +284,7 @@ print(tank.say_hello())                       # tank 의 인사말을 화면에 
 print(isinstance(tank, Player), isinstance(tank, Character))  # tank 는 Player, Character 인스턴스이기도 한가요?</code></pre>
 <pre class="out"><code class="nohighlight">88
 94
-안녕, 나는 mark
+안녕, 나는 준호
 True True</code></pre>
 <p>몬스터의 <code>attack</code> 코드는 한 글자도 바꾸지 않았는데 <code>Warrior</code>가 맞으면 피해가 절반이에요. <code>attack</code>은 상대의 <code>take_hit</code>를 부를 뿐이고, 어느 <code>take_hit</code>가 실행되는지는 상대가 어떤 클래스인지에 따라 정해져요.</p>
 </details>
@@ -304,16 +304,16 @@ True True</code></pre>
 <h2 id="step5"><span class="hl">단계 5</span> — 파티와 몬스터의 전투</h2>
 <h3>문제 — 코드 쓰기</h3>
 <p>아래 조건에 맞게 코드를 직접 써 보세요.</p>
-<ul><li>파티 <code>[Player("elon", 100), Warrior("mark", 100)]</code>와 몬스터 <code>[Monster("슬라임", 30, 12), Monster("고블린", 40, 25)]</code>를 리스트로 만들어요.</li><li>각 몬스터가 파티의 모든 멤버를 한 번씩 공격하게 반복문을 써요. 멤버가 <code>Player</code>인지 <code>Warrior</code>인지 따지는 <code>if</code>는 쓰지 않아요.</li><li>마지막에 멤버마다 이름, 체력, 생존 여부를 출력해요.</li></ul>
+<ul><li>파티 <code>[Player("민지", 100), Warrior("준호", 100)]</code>와 몬스터 <code>[Monster("슬라임", 30, 12), Monster("고블린", 40, 25)]</code>를 리스트로 만들어요.</li><li>각 몬스터가 파티의 모든 멤버를 한 번씩 공격하게 반복문을 써요. 멤버가 <code>Player</code>인지 <code>Warrior</code>인지 따지는 <code>if</code>는 쓰지 않아요.</li><li>마지막에 멤버마다 이름, 체력, 생존 여부를 출력해요.</li></ul>
 <p>코드를 다 쓴 뒤 <b>확인용 실행 줄</b>을 클래스 정의 아래에 붙여 실행해요. 아래 <b>기대 출력</b>과 같게 나오면 성공이에요.</p>
 <pre><code># 앞 단계의 클래스들은 그대로 두고, ... 자리를 채우세요.
-party = [Player("elon", 100), Warrior("mark", 100)]  # party 에 Player 와 Warrior 를 담아 주세요
+party = [Player("민지", 100), Warrior("준호", 100)]  # party 에 Player 와 Warrior 를 담아 주세요
 monsters = [Monster("슬라임", 30, 12), Monster("고블린", 40, 25)]  # monsters 에 몬스터 두 마리를 담아 주세요
 ...                                           # ① 몬스터마다 파티의 모든 멤버를 한 번씩 공격하게 해 주세요 (반복문 두 겹)
 ...                                           # ② 멤버마다 이름, 체력, 생존 여부를 화면에 보여 주세요</code></pre>
 <p>기대 출력:</p>
-<pre class="out"><code class="nohighlight">elon 63 True
-mark 82 True</code></pre>
+<pre class="out"><code class="nohighlight">민지 63 True
+준호 82 True</code></pre>
 <details class="side-note">
 <summary>힌트 보기</summary>
 <p>반복문 두 겹이면 돼요. 바깥은 몬스터, 안쪽은 파티 멤버예요. 안에서 <code>m.attack(p)</code>만 부르면, 멤버의 종류에 맞는 <code>take_hit</code>가 알아서 실행돼요.</p>
@@ -344,15 +344,15 @@ class Monster(Character):                     # Character 를 상속받는 Monst
 class Warrior(Player):                        # Player 를 상속받는 Warrior 클래스를 정의해 주세요
     def take_hit(self, damage):               # take_hit 메서드를 다시 정의해 주세요
         return super().take_hit(damage // 2)  # 받은 피해의 절반만 부모의 take_hit 에 넘겨 결과를 돌려주세요
-party = [Player("elon", 100), Warrior("mark", 100)]  # party 에 Player 와 Warrior 를 담아 주세요
+party = [Player("민지", 100), Warrior("준호", 100)]  # party 에 Player 와 Warrior 를 담아 주세요
 monsters = [Monster("슬라임", 30, 12), Monster("고블린", 40, 25)]  # monsters 에 몬스터 두 마리를 담아 주세요
 for m in monsters:                            # monsters 의 몬스터를 하나씩 m 으로 꺼내 주세요
     for p in party:                           # party 의 멤버를 하나씩 p 로 꺼내 주세요
         m.attack(p)                           # m 이 p 를 공격하게 해 주세요
 for p in party:                               # party 의 멤버를 하나씩 p 로 꺼내 주세요
     print(p.name, p.health, p.is_alive())     # p 의 이름, 체력, 생존 여부를 화면에 보여 주세요</code></pre>
-<pre class="out"><code class="nohighlight">elon 63 True
-mark 82 True</code></pre>
+<pre class="out"><code class="nohighlight">민지 63 True
+준호 82 True</code></pre>
 <p>고블린의 힘 25는 일반 플레이어에게 그대로(100 → 63), 전사에게는 절반인 12(100 → 82)로 들어가요. 반복문은 종류를 몰라도 되고, 새 종류의 멤버나 몬스터를 더해도 이 반복문은 고칠 필요가 없어요.</p>
 </details>
 <h3>개념 질문 — 코드 없이 답해 보기</h3>
@@ -368,24 +368,30 @@ mark 82 True</code></pre>
 <p>고치지 않아도 돼요. 반복문이 쓰는 것은 <code>take_hit</code>와 <code>is_alive</code>, <code>name</code>, <code>health</code>뿐이라서, 같은 이름의 메서드와 속성을 가진 클래스(예: <code>Character</code>를 물려받은 새 클래스)라면 그대로 동작해요.</p>
 </details>
 
-<h2 id="step6"><span class="hl">도전</span> — 한 번에 두 번 때리는 보스</h2>
+<h2 id="step6"><span class="hl">단계 6</span> — 파티 만들기 — 객체 속의 객체와 특별한 메서드</h2>
 <h3>문제 — 코드 쓰기</h3>
-<p>아래 조건에 맞게 코드를 직접 써 보세요.</p>
-<ul><li><code>Monster</code>를 물려받는 <code>Boss</code>를 만들어요. <code>attack(target)</code>을 다시 적어서 같은 힘으로 <b>두 번</b> 공격하고, 마지막 공격 뒤 상대의 남은 체력을 돌려줘요.</li><li><code>Boss("드래곤", 200, 20)</code>이 일반 플레이어와 전사를 한 번씩 공격하는 코드를 써서 결과를 확인해요.</li></ul>
+<p>단계 5에서는 파티가 그냥 리스트였어요. 이번에는 파티를 클래스로 만들어, 파티가 캐릭터 객체들을 <b>갖게</b> 해요(7.4 합성). 그리고 <code>print</code>와 <code>&lt;</code>가 캐릭터·파티에도 통하게 특별한 메서드를 더해요(7.5).</p>
+<ul><li><code>Character</code>에 <code>__repr__</code>을 더해 <code>이름 체력</code>으로 보이게 하고, <code>__lt__</code>를 더해 체력으로 비교되게 해요. 부모에 한 번만 적으면 <code>Player</code>·<code>Warrior</code>·<code>Monster</code>가 모두 써요.</li><li><code>Party(name)</code> 클래스를 만들어요. 빈 멤버 목록 <code>members</code>, 멤버를 넣는 <code>join(member)</code>, 살아 있는 멤버 수를 돌려주는 <code>alive_count()</code>, 그리고 <code>이름 [멤버들] 생존 n명</code>으로 보이게 하는 <code>__repr__</code>을 가져요.</li></ul>
 <p>코드를 다 쓴 뒤 <b>확인용 실행 줄</b>을 클래스 정의 아래에 붙여 실행해요. 아래 <b>기대 출력</b>과 같게 나오면 성공이에요.</p>
-<pre><code># 앞 단계의 코드 뒤에 Boss 클래스를 더하세요.
+<pre><code># 앞 단계의 Character 에 메서드 두 개를 더하고, Party 클래스를 새로 만드세요.
 
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
-tank = Warrior("mark", 100)                   # tank 에 체력 100 인 Warrior 를 만들어 담아 주세요
-dragon = Boss("드래곤", 200, 20)              # dragon 에 체력 200, 힘 20 인 Boss 를 만들어 담아 주세요
-for target in [hero, tank]:                   # hero 와 tank 를 하나씩 target 으로 꺼내 주세요
-    print(target.name, dragon.attack(target)) # dragon 이 target 을 공격한 뒤 이름과 남은 체력을 화면에 보여 주세요</code></pre>
+team = Party("용사단")                         # 용사단 파티를 만들어 team 에 담아 주세요
+team.join(Player("민지", 100))                # 체력 100 인 민지를 파티에 들여 주세요
+team.join(Warrior("준호", 100))               # 체력 100 인 전사 준호를 파티에 들여 주세요
+team.join(Player("서연", 30))                 # 체력 30 인 서연을 파티에 들여 주세요
+for m in [Monster("슬라임", 30, 12), Monster("고블린", 40, 25)]:  # 몬스터 두 마리를 하나씩 m 으로 꺼내 주세요
+    for p in team.members:                    # 파티 멤버를 하나씩 p 로 꺼내 주세요
+        m.attack(p)                           # m 이 p 를 공격하게 해 주세요
+print(team)                                   # 파티를 화면에 보여 주세요
+print(min(team.members))                      # 체력이 가장 낮은 멤버를 화면에 보여 주세요
+print(sorted(team.members))                   # 체력이 낮은 멤버부터 늘어놓아 화면에 보여 주세요</code></pre>
 <p>기대 출력:</p>
-<pre class="out"><code class="nohighlight">elon 60
-mark 80</code></pre>
+<pre class="out"><code class="nohighlight">용사단 [민지 63, 준호 82, 서연 0] 생존 2명
+서연 0
+[서연 0, 민지 63, 준호 82]</code></pre>
 <details class="side-note">
 <summary>힌트 보기</summary>
-<p>같은 이름의 <code>attack</code>을 자식에서 다시 적고, 안에서 <code>target.take_hit(self.power)</code>를 두 번 불러요. <code>super().attack(target)</code>을 한 번 부르고 한 번 더 공격하는 방법도 있어요.</p>
+<p><code>__repr__</code>은 글자를 <code>return</code>해요(<code>print</code>가 아니에요). 숫자 체력은 <code>str()</code>로 글자로 바꿔 붙여요. <code>min</code>·<code>sorted</code>는 내부에서 <code>&lt;</code>로 두 멤버씩 비교하니 <code>__lt__</code> 하나면 돼요. 파티의 <code>__repr__</code>에서 <code>str(self.members)</code>를 쓰면 리스트 안의 멤버마다 <code>__repr__</code>이 불려요. <code>members</code> 리스트는 <code>__init__</code>에서 만들어요.</p>
 </details>
 <details class="side-note">
 <summary>정답 코드 보기 (이 단계까지의 전체 코드)</summary>
@@ -398,6 +404,10 @@ mark 80</code></pre>
         return self.health                    # 줄어든 health 를 돌려주세요
     def is_alive(self):                       # is_alive 메서드를 정의해 주세요
         return self.health &gt; 0                # health 가 0 보다 크면 True 를 돌려주세요
+    def __repr__(self):                       # 캐릭터를 글자로 보여 줄 때 쓰는 __repr__ 을 정의해 주세요
+        return self.name + " " + str(self.health)  # «이름 체력» 글자를 돌려주세요
+    def __lt__(self, other):                  # &lt; 를 쓸 때 불리는 __lt__ 를 정의해 주세요
+        return self.health &lt; other.health     # 내 체력이 더 낮은지를 돌려주세요
 class Player(Character):                      # Character 를 상속받는 Player 클래스를 정의해 주세요
     def __init__(self, name, health):         # Player 의 __init__ 을 정의해 주세요
         super().__init__(name, health)        # 부모의 __init__ 을 name, health 로 불러 주세요
@@ -413,58 +423,74 @@ class Monster(Character):                     # Character 를 상속받는 Monst
 class Warrior(Player):                        # Player 를 상속받는 Warrior 클래스를 정의해 주세요
     def take_hit(self, damage):               # take_hit 메서드를 다시 정의해 주세요
         return super().take_hit(damage // 2)  # 받은 피해의 절반만 부모의 take_hit 에 넘겨 결과를 돌려주세요
-class Boss(Monster):                          # Monster 를 상속받는 Boss 클래스를 정의해 주세요
-    def attack(self, target):                 # attack 메서드를 다시 정의해 주세요
-        target.take_hit(self.power)           # 상대에게 power 만큼 피해를 한 번 주세요
-        return target.take_hit(self.power)    # 한 번 더 주고 상대의 남은 체력을 돌려주세요
-hero = Player("elon", 100)                    # hero 에 체력 100 인 Player 를 만들어 담아 주세요
-tank = Warrior("mark", 100)                   # tank 에 체력 100 인 Warrior 를 만들어 담아 주세요
-dragon = Boss("드래곤", 200, 20)              # dragon 에 체력 200, 힘 20 인 Boss 를 만들어 담아 주세요
-for target in [hero, tank]:                   # hero 와 tank 를 하나씩 target 으로 꺼내 주세요
-    print(target.name, dragon.attack(target)) # dragon 이 target 을 공격한 뒤 이름과 남은 체력을 화면에 보여 주세요</code></pre>
-<pre class="out"><code class="nohighlight">elon 60
-mark 80</code></pre>
-<p>일반 플레이어는 20을 두 번 맞아 60, 전사는 10을 두 번 맞아 80이에요. <code>Boss</code>를 더하려고 <code>Monster</code>나 <code>Player</code> 코드는 하나도 고치지 않았어요.</p>
+class Party:                                  # 파티 클래스 Party 를 정의해 주세요 (Character 를 물려받지 않아요)
+    def __init__(self, name):                 # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.name = name                      # 이 파티의 name 에 name 을 담아 주세요
+        self.members = []                     # 이 파티에만 쓰는 빈 멤버 목록을 붙여 주세요
+    def join(self, member):                   # 멤버를 들이는 join 메서드를 정의해 주세요
+        self.members.append(member)           # 캐릭터 객체를 members 끝에 넣어 주세요
+    def alive_count(self):                    # 살아 있는 멤버 수를 세는 alive_count 메서드를 정의해 주세요
+        count = 0                             # count 를 0 에서 시작해 주세요
+        for m in self.members:                # 멤버를 하나씩 m 으로 꺼내 주세요
+            if m.is_alive():                  # 만약 m 이 살아 있으면
+                count += 1                    # count 에 1 을 더해 주세요
+        return count                          # 센 count 를 돌려주세요
+    def __repr__(self):                       # 파티를 글자로 보여 줄 때 쓰는 __repr__ 을 정의해 주세요
+        return self.name + " " + str(self.members) + " 생존 " + str(self.alive_count()) + "명"  # «이름 [멤버들] 생존 n명» 글자를 돌려주세요
+team = Party("용사단")                         # 용사단 파티를 만들어 team 에 담아 주세요
+team.join(Player("민지", 100))                # 체력 100 인 민지를 파티에 들여 주세요
+team.join(Warrior("준호", 100))               # 체력 100 인 전사 준호를 파티에 들여 주세요
+team.join(Player("서연", 30))                 # 체력 30 인 서연을 파티에 들여 주세요
+for m in [Monster("슬라임", 30, 12), Monster("고블린", 40, 25)]:  # 몬스터 두 마리를 하나씩 m 으로 꺼내 주세요
+    for p in team.members:                    # 파티 멤버를 하나씩 p 로 꺼내 주세요
+        m.attack(p)                           # m 이 p 를 공격하게 해 주세요
+print(team)                                   # 파티를 화면에 보여 주세요
+print(min(team.members))                      # 체력이 가장 낮은 멤버를 화면에 보여 주세요
+print(sorted(team.members))                   # 체력이 낮은 멤버부터 늘어놓아 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">용사단 [민지 63, 준호 82, 서연 0] 생존 2명
+서연 0
+[서연 0, 민지 63, 준호 82]</code></pre>
+<p>서연은 슬라임에게 12, 고블린에게 25를 맞아 30 → 0이 됐어요(<code>max(0, …)</code> 덕분에 음수가 되지 않아요). 그래서 생존 2명이에요. <code>min(team.members)</code>는 <code>__lt__</code>로 체력을 견줘 가장 낮은 서연을 골랐고, 리스트를 보여 줄 때마다 멤버의 <code>__repr__</code>이 불려 «이름 체력»으로 찍혔어요.</p>
 </details>
 <h3>개념 질문 — 코드 없이 답해 보기</h3>
 <p>방금 쓴 코드를 떠올리며 먼저 머릿속으로(또는 종이에) 답해 보고, 각 질문 아래 “답 보기”를 열어 비교해요.</p>
-<p><b>질문 6-1.</b> <code>Boss</code>를 더하려고 고친 기존 코드가 있나요? 있다면 어디인가요?</p>
+<p><b>질문 6-1.</b> <code>__repr__</code>과 <code>__lt__</code>를 <code>Character</code>에만 적었는데 전사 준호도 «준호 82»로 보이고 비교되는 이유는 무엇인가요?</p>
 <details class="side-note">
 <summary>답 보기</summary>
-<p>없어요. <code>Monster</code>를 물려받은 새 클래스를 더했을 뿐이고, <code>Player</code>·<code>Warrior</code>·<code>Monster</code>·<code>Character</code>는 그대로예요. <code>Boss</code>가 다시 적은 것은 <code>attack</code> 하나뿐이에요.</p>
+<p>준호는 <code>Warrior</code> → <code>Player</code> → <code>Character</code> 순서로 이름을 찾아요. <code>Warrior</code>와 <code>Player</code>에는 <code>__repr__</code>·<code>__lt__</code>가 없으니 <code>Character</code>의 것을 써요. 특별한 메서드도 보통 메서드처럼 물려받아요.</p>
+</details>
+<p><b>질문 6-2.</b> <code>Party</code>를 <code>class Party(Character):</code>처럼 <code>Character</code>의 자식으로 만들면 어떤 점이 이상해지나요?</p>
+<details class="side-note">
+<summary>답 보기</summary>
+<p>«파티는 캐릭터이다»가 되어, 파티에 체력·<code>take_hit</code>·<code>is_alive</code>가 생겨요. 몬스터가 파티 자체를 때릴 수 있게 되는 식으로 말이 안 돼요. 파티는 캐릭터들을 <b>갖는</b> 것이므로(has-a) <code>self.members</code>에 객체를 담는 합성이 맞아요.</p>
 </details>
 
     <h2><span class="hl">마무리</span> — 무엇이 어디에서 쓰였나</h2>
-<div class="table-scroll fill"><table><thead><tr><th>개념</th><th>코드</th><th>단계</th></tr></thead><tbody><tr><td>인스턴스마다 따로 가지는 값</td><td><code>self.health</code>, <code>self.xp</code></td><td>1~2</td></tr><tr><td>메서드가 <code>self</code>로 값 바꾸기</td><td><code>take_hit</code></td><td>2</td></tr><tr><td>공통 부분을 부모에 한 번만</td><td><code>Character</code></td><td>3</td></tr><tr><td>부모 <code>__init__</code> 부르기</td><td><code>super().__init__(name, health)</code></td><td>3</td></tr><tr><td>자식이 메서드를 다시 적기</td><td><code>Warrior.take_hit</code>, <code>Boss.attack</code></td><td>4, 도전</td></tr><tr><td>종류를 몰라도 같은 이름으로 부르기</td><td><code>m.attack(p)</code></td><td>5</td></tr></tbody></table></div>
+<div class="table-scroll fill"><table><thead><tr><th>개념</th><th>코드</th><th>단계</th></tr></thead><tbody><tr><td>인스턴스마다 따로 가지는 값</td><td><code>self.health</code>, <code>self.xp</code></td><td>1~2</td></tr><tr><td>메서드가 <code>self</code>로 값 바꾸기</td><td><code>take_hit</code></td><td>2</td></tr><tr><td>공통 부분을 부모에 한 번만</td><td><code>Character</code></td><td>3</td></tr><tr><td>부모 <code>__init__</code> 부르기</td><td><code>super().__init__(name, health)</code></td><td>3</td></tr><tr><td>자식이 메서드를 다시 적기</td><td><code>Warrior.take_hit</code></td><td>4</td></tr><tr><td>종류를 몰라도 같은 이름으로 부르기</td><td><code>m.attack(p)</code></td><td>5, 6</td></tr><tr><td>객체가 다른 객체들을 갖기(합성)</td><td><code>Party.members</code></td><td>6</td></tr><tr><td>파이썬 문법에 메서드 붙이기</td><td><code>__repr__</code>(print), <code>__lt__</code>(min·sorted)</td><td>6</td></tr></tbody></table></div>
 
-    <p>단계 5에서 반복문은 <code>Player</code>인지 <code>Warrior</code>인지 한 번도 묻지 않았어요. 클래스를 나눠 두면 새 종류를 더할 때 기존 코드를 고치지 않는다는 점이 이 실습에서 가장 크게 확인할 것이에요.</p>
+    <p>단계 5에서 반복문은 <code>Player</code>인지 <code>Warrior</code>인지 한 번도 묻지 않았어요. 클래스를 나눠 두면 새 종류를 더할 때 기존 코드를 고치지 않는다는 점이 이 실습에서 가장 크게 확인할 것이에요. 단계 6에서는 «~이다»는 상속(<code>Warrior(Player)</code>), «~를 갖는다»는 합성(<code>Party.members</code>)으로 나눠 7장 전체를 한 프로그램에 모았어요.</p>
 
     <h2><span class="hl">함께 보기</span></h2>
     <ul>
-      <li><a href="beginner-python-ch07-notes.html">7장 객체지향 정리(7.1~7.5) — 클래스, self, 상속, 객체 속의 객체, 특별한 메서드</a> — 이 실습에서 쓴 문법을 정리했어요.</li>
-      <li><a href="beginner-python-ch07-answers.html">7장 예제 해설 — Singer·아마존·학생·냉장고·책·도형 예제와 7.6 퀴즈</a> — 교재 예제를 한 줄씩 풀었어요.</li>
+      <li><a href="beginner-python-ch07-part1-notes.html">7장 전반부 정리(7.1~7.3) — 클래스와 인스턴스, 변수와 메서드·self, 상속</a> · <a href="beginner-python-ch07-part2-notes.html">7장 후반부 정리(7.4~7.6) — 객체 속의 객체(합성), 특별한 메서드, 퀴즈</a> — 이 실습에서 쓴 문법을 정리했어요.</li>
       <li><a href="beginner-python-ch07-practice.html">7장 객체지향 실습 문제 12개</a> — 초급·중급·고급 문제예요.</li>
-      <li><a href="https://wikidocs.net/85" target="_blank" rel="noopener">7.1</a> · <a href="https://wikidocs.net/86" target="_blank" rel="noopener">7.2</a> · <a href="https://wikidocs.net/87" target="_blank" rel="noopener">7.3 (위키독스)</a> — 원래 교재예요.</li>
+      <li><a href="https://wikidocs.net/85" target="_blank" rel="noopener">7.1</a> · <a href="https://wikidocs.net/86" target="_blank" rel="noopener">7.2</a> · <a href="https://wikidocs.net/87" target="_blank" rel="noopener">7.3</a> · <a href="https://wikidocs.net/88" target="_blank" rel="noopener">7.4</a> · <a href="https://wikidocs.net/89" target="_blank" rel="noopener">7.5 (위키독스)</a> — 원래 교재예요.</li>
     </ul>
 
     <h3 id="series-list">"왕초보 Python 7장 객체지향 (7.1~7.6)" 시리즈</h3>
-    <a class="post-nav" href="beginner-python-ch07-eli5.html">
+    <a class="post-nav" href="beginner-python-ch07-part1-notes.html">
       <span class="post-nav-label">(1)</span>
-      <span class="post-nav-title">7장 객체지향 그림책 입문 — 클래스·인스턴스·self·상속·특별한 메서드를 8단계로</span>
+      <span class="post-nav-title">7장 전반부 정리(7.1~7.3) — 클래스와 인스턴스, 변수와 메서드·self, 상속</span>
     </a>
-    <a class="post-nav" href="beginner-python-ch07-notes.html">
+    <a class="post-nav" href="beginner-python-ch07-part2-notes.html">
       <span class="post-nav-label">(2)</span>
-      <span class="post-nav-title">7장 객체지향 정리(7.1~7.5) — 클래스, self, 상속, 객체 속의 객체, 특별한 메서드</span>
-    </a>
-    <a class="post-nav" href="beginner-python-ch07-answers.html">
-      <span class="post-nav-label">(3)</span>
-      <span class="post-nav-title">7장 예제 해설 — Singer·아마존·학생·냉장고·책·도형 예제와 7.6 퀴즈</span>
+      <span class="post-nav-title">7장 후반부 정리(7.4~7.6) — 객체 속의 객체(합성), 특별한 메서드, 퀴즈</span>
     </a>
     <a class="post-nav" href="beginner-python-ch07-practice.html">
-      <span class="post-nav-label">(4)</span>
+      <span class="post-nav-label">(3)</span>
       <span class="post-nav-title">7장 객체지향 실습 문제 12개 — 개념 가르기에서 은행·도서관·성적표·카페 주문 짜기까지</span>
     </a>
-    <p class="post-date">(5) 7장 미니 게임 실습 — 플레이어·몬스터·전사를 단계별로 만들며 클래스·self·상속 익히기 (이 글)</p>
+    <p class="post-date">(4) 7장 미니 게임 실습 — 플레이어·몬스터·전사·파티를 단계별로 만들며 7장 전체 묶기 (이 글)</p>
 
   </main>
   </div>

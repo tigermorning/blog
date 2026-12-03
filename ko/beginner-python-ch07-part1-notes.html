@@ -2,12 +2,12 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>7장 객체지향 그림책 입문 — 클래스·인스턴스·self·상속·특별한 메서드를 8단계로 - Tigermorning</title>
-  <meta name="description" content="위키독스 『왕초보를 위한 Python』 7장 객체지향을 처음 배우는 사람을 위한 입문 글입니다. 클래스, 인스턴스, 인스턴스 변수, __init__, self, 클래스 변수, 상속, 합성, 특별한 메서드를 8단계로 나눠 그림과 실제 실행 결과로 보여 줍니다.">
+  <title>7장 전반부 정리(7.1~7.3) — 클래스와 인스턴스, 변수와 메서드·self, 상속 - Tigermorning</title>
+  <meta name="description" content="위키독스 『왕초보를 위한 Python』 7.1~7.3을 공식 표와 그림으로 정리했습니다. class와 인스턴스, 인스턴스 변수와 클래스 변수, self, __init__, 상속과 super(), 메서드 오버라이딩, 추가 학습 프롬프트 2개의 답.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="7장 객체지향 그림책 입문 — 클래스·인스턴스·self·상속·특별한 메서드를 8단계로">
-  <meta property="og:description" content="클래스·인스턴스·self·클래스 변수·상속·합성·특별한 메서드를 8단계로 나눠 그림과 실행 결과로 보여 주는 입문 글입니다.">
-  <meta property="og:url" content="https://tigermorning.github.io/blog/ko/beginner-python-ch07-eli5.html">
+  <meta property="og:title" content="7장 전반부 정리(7.1~7.3) — 클래스와 인스턴스, 변수와 메서드·self, 상속">
+  <meta property="og:description" content="클래스와 인스턴스, 변수와 메서드·self, 상속을 공식 표와 그림으로 정리한 글입니다.">
+  <meta property="og:url" content="https://tigermorning.github.io/blog/ko/beginner-python-ch07-part1-notes.html">
   <meta property="og:locale" content="ko_KR">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="../style.css">
@@ -29,18 +29,18 @@
   <div id="sidebar-mount"></div>
 
   <main>
-    <h1><span class="hl">7장 객체지향 그림책 입문</span> — 클래스·인스턴스·self·상속·특별한 메서드를 8단계로 (1)</h1>
-    <p class="post-date">2026. 12. 3.</p>
-    <p class="post-date">※ 위키독스 <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">『왕초보를 위한 Python』</a> 7장 객체지향을 처음 읽는 사람을 위해, 정리 글 앞에 두는 입문 글이에요. 코드 실행 결과는 파이썬 3.12.10(윈도우)로 실제로 돌려서 넣었어요.</p>
+    <h1><span class="hl">7장 전반부 정리(7.1~7.3)</span> — 왕초보 Python 7장 객체지향 (1)</h1>
+    <p class="post-date">2026. 11. 19. 처음 씀 · 2026. 12. 3. 전반부·후반부로 나누고 그림을 더해 다시 씀</p>
+    <p class="post-date">※ 이 글은 위키독스 <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">『왕초보를 위한 Python』</a> 7.1~7.3절을 제 나름의 언어로 정리한 것입니다. 절마다 <b>공식 표</b>를 먼저 두고, 바로 아래에 <b>붕어빵 가게 그림과 설명</b>을 붙였어요. 교재 각 절 끝의 «추가 학습을 위한 프롬프트» 답과 교재 코드 풀이는 접어 두었어요. 코드 실행 결과는 파이썬 3.12.10(윈도우)로 실제로 돌려서 넣었어요.</p>
 
-    <p class="one-liner">클래스는 객체를 만드는 설계이고, 인스턴스는 그 설계로 만든 객체 하나예요. 이 글은 이 한 문장을 8단계로 나눠, 단계마다 그림 한 장과 실제 코드로 보여 줘요.</p>
+    <p class="one-liner">클래스는 객체의 설계이고, 인스턴스는 그 설계로 만든 객체 하나예요. 인스턴스는 자기 변수와 클래스의 메서드를 <code>self</code>로 쓰고, 자식 클래스는 부모 클래스의 변수와 메서드를 물려받아요.</p>
 
-<h2><span class="hl">이 글을 읽기 전에</span></h2>
-<ul>
-<li>앞 장에서 배운 함수(<code>def</code>, <code>return</code>, 매개변수), 리스트(<code>append</code>, <code>len</code>), 딕셔너리를 써요. 처음이라면 <a href="beginner-python-ch01-qna.html">1장 Q&amp;A</a>와 앞 장 정리 글을 먼저 보세요.</li>
-<li>객체(object)는 값과, 그 값에게 시킬 수 있는 동작을 한 덩어리로 가진 것이에요. 리스트 <code>[1, 2]</code>도 객체라서 <code>.append(3)</code>을 시킬 수 있어요.</li>
-<li>단계마다 순서가 같아요: <b>다섯 살도 아는 한 문장</b> → <b>그림</b> → <b>자세한 설명</b> → <b>실제 코드와 실행 결과</b> → <b>다음 단계로 넘어가는 질문</b>. 접힌 «더 알아보기»는 처음 읽을 때 건너뛰어도 돼요.</li>
-</ul>
+<h2><span class="hl">먼저 알아 둘 말</span></h2>
+<div class="table-scroll fill"><table><thead><tr><th>공식</th><th>코드 예</th></tr></thead><tbody>
+<tr><td>객체 = 값 + 그 값에게 시킬 수 있는 동작 (<a href="beginner-python-ch01-qna.html#q17">1장 Q&amp;A</a>)</td><td><code>[1, 2]</code> 와 <code>.append(3)</code></td></tr>
+<tr><td>속성 = 객체가 가진 값 = <code>객체.이름</code></td><td><code>p.name</code></td></tr>
+<tr><td>메서드 = 클래스 안에 적은 함수 = <code>객체.이름()</code></td><td><code>p.hello()</code></td></tr>
+</tbody></table></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <defs>
@@ -93,21 +93,7 @@
 </defs>
 </svg>
 
-<h2><span class="hl">이 글은 붕어빵 가게 하나로 빗대요</span></h2>
-<p>붕어빵 가게에 쇠로 된 붕어빵 틀이 하나 있어요. 점원은 손님의 주문서를 보고 그 틀로 붕어빵을 구워, 속재료 스티커를 붙여 건네요. 가게 벽 칠판에는 오늘 기본 가격이 적혀 있어요. 치즈붕어빵 틀은 기본 틀과 모양이 같고 치즈만 더 넣어요. 여러 마리를 사면 포장 상자에 담고, 상자에는 이름표를 붙여요.</p>
-<div class="table-scroll fill"><table><thead><tr><th>단계</th><th>붕어빵 가게</th><th>파이썬</th><th>코드 모양</th></tr></thead><tbody>
-<tr><td>1</td><td>틀 하나, 구운 붕어빵 여러 마리</td><td>클래스, 인스턴스</td><td><code>class Bungeoppang:</code> / <code>a = Bungeoppang()</code></td></tr>
-<tr><td>2</td><td>붕어빵 한 마리에 붙인 스티커</td><td>인스턴스 변수</td><td><code>a.filling = "팥"</code></td></tr>
-<tr><td>3</td><td>주문서대로 굽고 스티커까지 붙이기</td><td><code>__init__</code></td><td><code>def __init__(self, filling):</code></td></tr>
-<tr><td>4</td><td>손가락으로 가리킨 «이 붕어빵»</td><td><code>self</code>, 메서드</td><td><code>a.eat()</code> = <code>Bungeoppang.eat(a)</code></td></tr>
-<tr><td>5</td><td>가게 벽 칠판의 기본 가격</td><td>클래스 변수</td><td>클래스 안 <code>price = 1000</code></td></tr>
-<tr><td>6</td><td>기본 틀을 물려받은 치즈붕어빵 틀</td><td>상속</td><td><code>class CheeseBungeoppang(Bungeoppang):</code></td></tr>
-<tr><td>7</td><td>붕어빵을 담은 포장 상자</td><td>객체 속의 객체(합성)</td><td><code>self.items.append(bread)</code></td></tr>
-<tr><td>8</td><td>상자 이름표, 두 상자 합치기</td><td>특별한 메서드</td><td><code>__repr__</code>, <code>__add__</code>, <code>__lt__</code></td></tr>
-</tbody></table></div>
-<p><b>핵심 한 줄:</b> 틀 하나로 붕어빵을 여러 마리 굽고, 붕어빵마다 스티커를 붙이고, 칠판은 다 같이 보고, 틀은 물려주고, 붕어빵은 상자에 담아요.</p>
-
-<h2><span class="hl">한눈에 보기</span> — 가게를 한 바퀴 돌며 8단계</h2>
+<h2><span class="hl">한눈에 보기</span> — 붕어빵 가게 한 바퀴</h2>
 <figure>
 <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-ov-t">
 <title id="pb-ov-t">붕어빵 가게 그림. 윗줄 왼쪽부터 1 붕어빵 틀, 2 스티커 붙은 붕어빵, 3 주문서, 4 붕어빵을 가리키는 손. 아랫줄 왼쪽부터 5 벽 칠판, 6 치즈를 올린 틀, 7 붕어빵이 든 상자, 8 이름표를 단 상자 두 개.</title>
@@ -148,14 +134,20 @@
 <circle cx="112" cy="190" r="9" fill="#b7472a"/><text x="112" y="194" text-anchor="middle" class="pb-n">6</text>
 <circle cx="220" cy="198" r="9" fill="#b7472a"/><text x="220" y="202" text-anchor="middle" class="pb-n">7</text>
 <circle cx="300" cy="204" r="9" fill="#b7472a"/><text x="300" y="208" text-anchor="middle" class="pb-n">8</text></g>
-<text x="180" y="290" text-anchor="middle" class="pb-c">1 → 8 순서로 읽어요. 앞 단계 위에 다음 단계가 쌓여요.</text>
+<text x="180" y="290" text-anchor="middle" class="pb-c">1~6은 전반부 정리(7.1~7.3), 7~8은 후반부 정리(7.4~7.6)</text>
 </svg>
-<figcaption>윗줄(1~4단계)은 <b>붕어빵 한 마리</b>를 만들고 일을 시키는 이야기, 아랫줄(5~8단계)은 <b>여러 붕어빵과 여러 틀</b>이 서로 이어지는 이야기예요. 1 틀 → 2 스티커 → 3 주문서 → 4 가리키는 손 → 5 칠판 → 6 치즈 틀 → 7 상자 → 8 이름표 순서예요.</figcaption>
+<figcaption>번호는 아래 «붕어빵으로 보기» ①~⑧과 같아요. 이 글은 ①~⑥(7.1~7.3), <a href="beginner-python-ch07-part2-notes.html">후반부 정리</a>는 ⑦~⑧(7.4~7.5)과 7.6 퀴즈를 다뤄요.</figcaption>
 </figure>
+<p><b>핵심 한 줄:</b> 틀 하나로 붕어빵을 여러 마리 굽고(클래스 → 인스턴스), 붕어빵마다 스티커를 붙이고(인스턴스 변수), 칠판은 다 같이 보고(클래스 변수), 틀은 물려줘요(상속).</p>
 
-<!-- ===================== 1단계 ===================== -->
-<section class="pb-stage">
-<h2 id="st1"><span class="hl">1단계 · 틀 하나로 붕어빵을 여러 마리 구워요</span> — 클래스와 인스턴스</h2>
+<h2 id="s71"><span class="hl">7.1 클래스와 인스턴스</span></h2>
+<div class="table-scroll fill"><table><thead><tr><th>공식</th><th>코드 예</th></tr></thead><tbody>
+<tr><td>클래스 = 객체의 설계 = <code>class 이름:</code></td><td><code>class Singer:</code></td></tr>
+<tr><td>인스턴스 = <code>클래스()</code> = 설계로 만든 객체 하나</td><td><code>taeji = Singer()</code></td></tr>
+<tr><td>동작 시키기 = <code>인스턴스.메서드()</code></td><td><code>taeji.sing()</code></td></tr>
+<tr><td>클래스 1개 → 인스턴스 n개, 인스턴스끼리는 서로 다른 객체</td><td><code>taeji is ricky</code> → <code>False</code></td></tr>
+</tbody></table></div>
+<h3 id="st1">붕어빵으로 보기 ① — 틀 하나로 붕어빵을 여러 마리 구워요</h3>
 <p class="pb-kid">«붕어빵 틀은 하나인데, 그 틀로 붕어빵은 몇 마리든 구울 수 있어요.»</p>
 <figure>
 <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-1-t">
@@ -198,11 +190,99 @@ print(type(a))          # a 는 어느 틀에서 나왔나요?</code></pre>
 <tr><td><code>&lt;class '__main__.Bungeoppang'&gt;</code></td><td>«지금 실행한 파일(<code>__main__</code>)에 있는 <code>Bungeoppang</code> 틀에서 나왔어요»</td></tr>
 </tbody></table></div>
 <p class="pb-next"><b>다음 질문:</b> 붕어빵마다 속이 달라요. 팥인지 슈크림인지는 어디에 적어 두죠?</p>
-</section>
 
-<!-- ===================== 2단계 ===================== -->
-<section class="pb-stage">
-<h2 id="st2"><span class="hl">2단계 · 붕어빵마다 스티커를 붙여요</span> — 인스턴스 변수</h2>
+<p>교재는 <code>&gt;&gt;&gt;</code> 대화형 셸에서 한 줄씩 입력해요. 아래 교재 코드는 <code>.py</code> 파일 하나로 실행할 수 있게 모으고, 값만 입력해 보던 줄은 <code>print()</code>로 감쌌어요.</p>
+<h3 id="e1">교재 코드 — 7.1 Singer — 가수를 만들어 노래시키기</h3>
+<p><strong>예제:</strong> 가수(<code>Singer</code>) 클래스를 만들고, 가수 태지와 리키 마틴을 인스턴스로 만들어 노래를 시켜요. <a href="https://wikidocs.net/85" target="_blank" rel="noopener">원문 보기</a></p>
+<details class="side-note">
+<summary>코드 · 실행 결과 · 한 줄씩 설명 보기</summary>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Singer:            # Singer 라는 클래스를 정의해 주세요
+    def sing(self):      # sing 메서드를 정의해 주세요
+        return "Lalala~" # "Lalala~" 를 돌려주세요
+taeji = Singer()         # taeji 에 Singer 인스턴스를 만들어 담아 주세요
+print(taeji.sing())      # taeji 에게 노래를 시킨 결과를 화면에 보여 주세요
+ricky = Singer()         # ricky 에 Singer 인스턴스를 만들어 담아 주세요
+print(ricky.sing())      # ricky 에게 노래를 시킨 결과를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">Lalala~
+Lalala~</code></pre>
+<div class="table-scroll fill"><table><thead><tr><th>줄</th><th>일어나는 일</th></tr></thead><tbody>
+<tr><td><code>class Singer:</code></td><td>«가수»라는 설계를 만들어요. 아직 가수는 한 명도 없어요. 교재의 비유로는 «스케이터»처럼 부류를 가리키는 말이에요</td></tr>
+<tr><td><code>def sing(self):</code></td><td>클래스 안에 적은 함수라서 메서드예요. 가수라면 누구나 할 수 있는 동작이에요</td></tr>
+<tr><td><code>taeji = Singer()</code></td><td>클래스 이름 뒤에 <code>()</code>를 붙여 부르면 인스턴스가 하나 만들어져요. «김연아»처럼 콕 집어 말할 수 있는 한 명이에요</td></tr>
+<tr><td><code>taeji.sing()</code></td><td><code>객체.메서드()</code> 모양으로 동작을 시켜요. 태지가 <code>Singer</code>로 만들어졌으니 <code>Singer</code>에 적힌 <code>sing</code>을 쓸 수 있어요</td></tr>
+<tr><td><code>ricky = Singer()</code></td><td>같은 설계로 두 번째 인스턴스를 만들어요. 태지와는 다른 객체지만 메서드는 같아서 같은 노래가 나와요</td></tr>
+</tbody></table></div>
+<p><b>헷갈리기 쉬운 곳:</b> 정의할 때는 <code>sing(self)</code>로 매개변수가 하나인데, 부를 때는 <code>sing()</code>으로 아무것도 넣지 않아요. 부를 때 파이썬이 <code>taeji</code>를 <code>self</code> 자리에 넣어 주기 때문이에요. 다음 예제에서 자세히 봐요.</p>
+<p><b>직접 해 보기(교재):</b> «다른 클래스들도 만들어 보세요.» 예를 들어 <code>class Dancer:</code>에 <code>def dance(self): return "Shake~"</code>를 적고 인스턴스를 두 개 만들어 시켜 보면, 구조가 Singer와 똑같다는 것을 확인할 수 있어요.</p>
+</details>
+<details class="side-note">
+<summary>추가 학습 프롬프트 ① — 클래스와 인스턴스의 차이, 함수만 쓸 때보다 클래스가 편한 점 3가지</summary>
+<p class="run-tag">실행: AI 챗봇 대화창에 붙여넣기</p>
+<pre><code class="nohighlight">파이썬 클래스를 '붕어빵 틀'이나 '자동차 설계도'에 비유해서, 클래스(Class)와 인스턴스(Instance)의 차이점을 초보자가 이해하기 쉽게 설명해줘. 함수만 사용했을 때보다 클래스를 사용해서 코드를 짰을 때 어떤 점이 더 관리하기 편해지는지 구체적인 장점 3가지를 예시와 함께 알려줘.</code></pre>
+<p>※ 이 답의 코드는 뒤에서 배우는 <code>__init__</code>·<code>__str__</code>(<a href="#s75">7.5</a>)과 상속·<code>super()</code>(<a href="#s73">7.3</a>)를 미리 써요. 처음이면 그 절을 읽은 뒤 돌아와도 돼요.</p>
+<h4>클래스와 인스턴스</h4>
+<div class="table-scroll fill"><table><thead><tr><th>붕어빵 가게</th><th>파이썬</th><th>하는 일</th></tr></thead><tbody>
+<tr><td>붕어빵 틀</td><td>클래스</td><td>모양과 만드는 방법을 정해 둔 것. 틀은 먹을 수 없어요</td></tr>
+<tr><td>구워 낸 붕어빵 한 마리</td><td>인스턴스</td><td>틀로 찍어 낸 실제 객체. 하나하나 따로 있어요</td></tr>
+<tr><td>속재료(팥, 슈크림)</td><td>속성</td><td>붕어빵마다 다를 수 있는 값</td></tr>
+<tr><td>굽기</td><td>메서드</td><td>붕어빵에게 시키는 동작</td></tr>
+</tbody></table></div>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Bungeoppang:                 # Bungeoppang 클래스를 정의해 주세요
+    def __init__(self, filling):   # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.filling = filling     # 이 붕어빵의 filling 에 filling 을 담아 주세요
+        self.baked = False         # 이 붕어빵의 baked 에 False 를 담아 주세요
+    def bake(self):                # bake 메서드를 정의해 주세요
+        self.baked = True          # 이 붕어빵의 baked 에 True 를 담아 주세요
+        return f"{self.filling} 붕어빵 완성!"  # 완성 글자를 만들어 돌려주세요
+a = Bungeoppang("팥")              # a 에 팥 붕어빵을 만들어 담아 주세요
+b = Bungeoppang("슈크림")          # b 에 슈크림 붕어빵을 만들어 담아 주세요
+print(a.bake())                    # a 를 구운 결과를 화면에 보여 주세요
+print(a.baked, b.baked)            # a 와 b 의 baked 를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">팥 붕어빵 완성!
+True False</code></pre>
+<p><code>a</code>만 구웠으니 <code>b</code>는 그대로예요. 인스턴스끼리는 값을 따로 가져요.</p>
+<h4>함수만 쓸 때보다 편해지는 점 3가지</h4>
+<p><b>① 데이터와 동작이 한 묶음이 된다.</b> 함수만 쓰면 차 이름·속도 변수가 차마다 흩어지고, <code>accelerate(car1_speed, 30)</code>에 실수로 <code>car2_speed</code>를 넣어도 막을 수 없어요. 클래스로 묶으면 <code>car1.accelerate(30)</code>처럼 누구의 값을 바꾸는지 코드에 드러나요.</p>
+<p><b>② 규칙을 한 곳에서 지킨다.</b> «속도는 200을 넘지 않는다»가 생기면, 함수만 쓴 코드는 속도를 바꾸는 곳을 모두 찾아 고쳐야 해요. 클래스는 메서드 한 곳만 고치면 모든 차에 적용돼요.</p>
+<p><b>③ 상속으로 비슷한 설계를 쉽게 늘린다.</b> 전기차는 자동차를 물려받고 배터리만 더하면 돼요. 부모를 고치면 자식에도 반영돼요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Car:                                      # Car 클래스를 정의해 주세요
+    def __init__(self, name):                   # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.name = name                        # 이 차의 name 에 name 을 담아 주세요
+        self.speed = 0                          # 이 차의 speed 에 0 을 담아 주세요
+    def accelerate(self, amount):               # accelerate 메서드를 정의해 주세요
+        self.speed = min(self.speed + amount, 200)  # 속도에 amount 를 더하되 200 을 넘지 않게 담아 주세요
+    def __str__(self):                          # print 할 때 쓸 글자를 정하는 __str__ 을 정의해 주세요
+        return f"{self.name}: {self.speed}km/h" # 이름과 속도 글자를 돌려주세요
+class ElectricCar(Car):                         # Car 를 상속받는 ElectricCar 클래스를 정의해 주세요
+    def __init__(self, name):                   # ElectricCar 의 __init__ 을 정의해 주세요
+        super().__init__(name)                  # 부모 Car 의 __init__ 을 name 으로 불러 주세요
+        self.battery = 100                      # 이 차의 battery 에 100 을 담아 주세요
+    def accelerate(self, amount):               # accelerate 메서드를 다시 정의해 주세요
+        super().accelerate(amount)              # 부모의 accelerate 를 amount 로 불러 주세요
+        self.battery -= 1                       # 이 차의 battery 에서 1 을 빼 주세요
+my = Car("내 차")                               # my 에 "내 차" 를 만들어 담아 주세요
+my.accelerate(250)                              # my 의 속도를 250 올려 주세요
+print(my)                                       # my 를 화면에 보여 주세요
+ev = ElectricCar("전기차")                      # ev 에 "전기차" 를 만들어 담아 주세요
+ev.accelerate(50)                               # ev 의 속도를 50 올려 주세요
+print(ev, ev.battery)                           # ev 와 ev 의 battery 를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">내 차: 200km/h
+전기차: 50km/h 99</code></pre>
+<p>※ 작은 계산 하나라면 함수로 충분해요. 같은 종류의 물건이 여러 개이고 각자 값을 가질 때 클래스가 편해져요.</p>
+</details>
+
+<h2 id="s72"><span class="hl">7.2 변수와 메서드</span></h2>
+<div class="table-scroll fill"><table><thead><tr><th>공식</th><th>코드 예</th></tr></thead><tbody>
+<tr><td>클래스 변수 = 클래스 안·메서드 밖의 <code>이름 = 값</code> = 모든 인스턴스가 함께 읽는 값</td><td><code>strength = 20</code></td></tr>
+<tr><td>인스턴스 변수 = 메서드 안의 <code>self.이름 = 값</code> = 그 인스턴스만의 값</td><td><code>self.strength += 2</code></td></tr>
+<tr><td><code>x.이름</code> 읽기 = x 의 인스턴스 변수 → 없으면 클래스 변수</td><td><code>mary.strength</code> → 20</td></tr>
+<tr><td><code>self</code> = 메서드를 부른 인스턴스 = 메서드의 첫 매개변수</td><td><code>def exercise(self):</code></td></tr>
+<tr><td><code>x.메서드(값)</code> = <code>클래스.메서드(x, 값)</code></td><td><code>eve.exercise()</code> = <code>Amazon.exercise(eve)</code></td></tr>
+</tbody></table></div>
+<h3 id="st2">붕어빵으로 보기 ② — 붕어빵마다 스티커를 붙여요</h3>
 <p class="pb-kid">«팥 붕어빵에는 "팥" 스티커, 슈크림 붕어빵에는 "슈크림" 스티커를 붙여서 구별해요.»</p>
 <figure>
 <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-2-t">
@@ -229,11 +309,15 @@ print(type(a))          # a 는 어느 틀에서 나왔나요?</code></pre>
 </svg>
 <figcaption>a와 b에는 스티커를 붙였고, c에는 깜빡했어요. c에게 «너 무슨 맛이야?»라고 물으면 대답할 수 없어요.</figcaption>
 </figure>
-<p>1단계의 붕어빵은 모두 똑같이 생겨서 어느 게 팥인지 알 수 없어요. 그래서 <b>붕어빵 한 마리 한 마리에 스티커</b>를 붙여요. 스티커는 붙인 그 붕어빵에만 있어요. <code>a</code>에 붙인 «팥» 스티커가 <code>b</code>에 저절로 생기지 않아요.</p>
+<p>①의 붕어빵은 모두 똑같이 생겨서 어느 게 팥인지 알 수 없어요. 그래서 <b>붕어빵 한 마리 한 마리에 스티커</b>를 붙여요. 스티커는 붙인 그 붕어빵에만 있어요. <code>a</code>에 붙인 «팥» 스티커가 <code>b</code>에 저절로 생기지 않아요.</p>
 <p>파이썬에서 스티커 붙이기는 <code>객체.이름 = 값</code>이에요. 가운데 점(<code>.</code>)은 «~의»라고 읽으면 돼요. <code>a.filling = "팥"</code>은 «a의 filling은 "팥"»이에요. 이렇게 <b>인스턴스 하나에 달린 변수</b>를 <b>인스턴스 변수</b>라고 하고, 객체가 가진 값이라는 뜻으로 <b>속성(attribute)</b>이라고도 불러요. 읽을 때도 똑같이 <code>a.filling</code>이라고 써요.</p>
 <p>스티커를 안 붙인 <code>c</code>에게 <code>c.filling</code>을 물으면 파이썬은 «그런 속성이 없어요»라는 뜻의 <code>AttributeError</code>를 내요.</p>
-<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK (1단계 코드에 이어서)</p>
-<pre><code>a.filling = "팥"             # a 에 «팥» 스티커를 붙여 주세요
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Bungeoppang:           # ① 의 빈 붕어빵 틀을 다시 만들어 주세요
+    pass                     # 아직 틀 안에 아무 내용도 넣지 않아요
+a = Bungeoppang()            # 붕어빵 a 를 구워 주세요
+b = Bungeoppang()            # 붕어빵 b 를 구워 주세요
+a.filling = "팥"             # a 에 «팥» 스티커를 붙여 주세요
 b.filling = "슈크림"         # b 에 «슈크림» 스티커를 붙여 주세요
 print(a.filling, b.filling)  # a 의 스티커와 b 의 스티커를 화면에 보여 주세요
 c = Bungeoppang()            # 붕어빵 c 를 새로 구워 주세요 (스티커는 깜빡했어요)
@@ -242,11 +326,8 @@ print(c.filling)             # c 의 스티커를 화면에 보여 주세요</co
 AttributeError: 'Bungeoppang' object has no attribute 'filling'</code></pre>
 <p>※ 오류가 나면 파이썬은 여러 줄을 보여 주는데, 여기에는 원인이 적힌 마지막 줄만 옮겼어요. 이 글의 다른 오류도 같아요.</p>
 <p class="pb-next"><b>다음 질문:</b> 구울 때마다 스티커를 따로 붙이면 깜빡하기 쉬워요. 구우면서 스티커까지 저절로 붙일 수는 없을까요?</p>
-</section>
 
-<!-- ===================== 3단계 ===================== -->
-<section class="pb-stage">
-<h2 id="st3"><span class="hl">3단계 · 주문서대로 구우면 스티커가 저절로 붙어요</span> — <code>__init__</code></h2>
+<h3 id="st3">붕어빵으로 보기 ③ — 주문서대로 구우면 스티커가 저절로 붙어요</h3>
 <p class="pb-kid">«점원에게 "슈크림 하나요!" 주문서를 주면, 점원이 굽자마자 "슈크림" 스티커까지 붙여서 건네줘요.»</p>
 <figure>
 <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-3-t">
@@ -278,7 +359,7 @@ AttributeError: 'Bungeoppang' object has no attribute 'filling'</code></pre>
 <li>방금 구운 그 붕어빵을 <code>self</code> 자리에, 괄호 안의 <code>"슈크림"</code>을 <code>filling</code> 자리에 넣어 <code>__init__</code>을 불러요.</li>
 <li><code>__init__</code>이 끝나면 스티커가 붙은 붕어빵을 돌려줘요. 그 붕어빵이 <code>b</code>에 담겨요.</li>
 </ol>
-<p><code>__init__</code> 안의 <code>self.filling = filling</code>에서 왼쪽 <code>self.filling</code>은 «방금 구운 이 붕어빵의 스티커 칸», 오른쪽 <code>filling</code>은 «주문서에 적혀 온 글자»예요. 이름이 같아서 헷갈리지만 왼쪽은 붕어빵에 붙어 남고, 오른쪽은 <code>__init__</code>이 끝나면 사라지는 매개변수예요. <code>self</code>가 정확히 무엇인지는 4단계에서 자세히 봐요.</p>
+<p><code>__init__</code> 안의 <code>self.filling = filling</code>에서 왼쪽 <code>self.filling</code>은 «방금 구운 이 붕어빵의 스티커 칸», 오른쪽 <code>filling</code>은 «주문서에 적혀 온 글자»예요. 이름이 같아서 헷갈리지만 왼쪽은 붕어빵에 붙어 남고, 오른쪽은 <code>__init__</code>이 끝나면 사라지는 매개변수예요. <code>self</code>가 정확히 무엇인지는 ④에서 자세히 봐요. 교재는 <code>__init__</code>을 7.5에서 다루는데, 스티커를 붙이는 가장 흔한 방법이라 여기서 먼저 봐요(규칙은 <a href="beginner-python-ch07-part2-notes.html#s75">후반부 정리 7.5</a>).</p>
 <p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
 <pre><code>class Bungeoppang:                       # 붕어빵 틀을 다시 만들어 주세요
     def __init__(self, filling):         # 구울 때 파이썬이 저절로 부르는 __init__ 을 정의해 주세요
@@ -301,11 +382,8 @@ print(a.filling, b.filling)              # a 와 b 의 스티커를 화면에 �
 <p><code>__init__</code>은 <b>이미 구워진 붕어빵에 스티커를 붙이는 단계</b>라서, 붕어빵을 새로 만들어 돌려주지 않아요. 굽기(1)와 돌려주기(3)는 파이썬이 하고, <code>__init__</code>은 가운데(2)만 맡아요. 그래서 우리는 <code>Bungeoppang("팥")</code>처럼 클래스를 부르기만 하면 돼요.</p>
 </details>
 <p class="pb-next"><b>다음 질문:</b> <code>__init__</code>의 첫 자리 <code>self</code>는 누구일까요? 다른 메서드에도 왜 붙을까요?</p>
-</section>
 
-<!-- ===================== 4단계 ===================== -->
-<section class="pb-stage">
-<h2 id="st4"><span class="hl">4단계 · 메서드는 «이 붕어빵»을 손가락으로 가리켜요</span> — <code>self</code>와 메서드</h2>
+<h3 id="st4">붕어빵으로 보기 ④ — 메서드는 «이 붕어빵»을 손가락으로 가리켜요</h3>
 <p class="pb-kid">«"이거 한 입 먹을래!" 하고 손가락으로 붕어빵 하나를 가리키면, 딱 그 붕어빵만 한 입 줄어요.»</p>
 <figure>
 <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-4-t">
@@ -376,11 +454,8 @@ print(x.eat())                           # x 에게 먹기를 시킨 결과를 �
 <p>메서드 안에서 <code>self.</code>를 빼고 <code>bites += 1</code>이라고 쓰면, 붕어빵의 칸이 아닌 «그 메서드 안에서만 잠깐 쓰는 변수»(지역 변수)를 찾다가 오류가 나요. 붕어빵에 남길 값은 언제나 <code>self.이름</code>으로 읽고 써요.</p>
 </details>
 <p class="pb-next"><b>다음 질문:</b> 스티커는 한 마리에만 붙어요. 그럼 «오늘 가격 1000원»처럼 모든 붕어빵이 함께 보는 값은 어디에 둘까요?</p>
-</section>
 
-<!-- ===================== 5단계 ===================== -->
-<section class="pb-stage">
-<h2 id="st5"><span class="hl">5단계 · 가게 벽 칠판은 모든 붕어빵이 함께 봐요</span> — 클래스 변수</h2>
+<h3 id="st5">붕어빵으로 보기 ⑤ — 가게 벽 칠판은 모든 붕어빵이 함께 봐요</h3>
 <p class="pb-kid">«벽 칠판에 "오늘 1000원"이라고 적으면, 가격 스티커가 없는 붕어빵은 모두 칠판 가격을 따라요.»</p>
 <figure>
 <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-5-t">
@@ -406,7 +481,7 @@ print(x.eat())                           # x 에게 먹기를 시킨 결과를 �
 </svg>
 <figcaption>a는 자기 가격 스티커가 없어서 칠판을 올려다봐요. b는 자기 몸에 가격 스티커가 있어서 그것을 먼저 읽어요.</figcaption>
 </figure>
-<p>클래스 안, 메서드 <b>바깥</b>에 <code>price = 1000</code>처럼 적은 변수를 <b>클래스 변수</b>라고 해요. 가게 벽 칠판처럼 <b>클래스에 하나만 있고, 모든 인스턴스가 함께 읽어요</b>. 2단계의 스티커(인스턴스 변수)는 붕어빵마다 따로였죠. 둘의 차이가 이 단계의 전부예요.</p>
+<p>클래스 안, 메서드 <b>바깥</b>에 <code>price = 1000</code>처럼 적은 변수를 <b>클래스 변수</b>라고 해요. 가게 벽 칠판처럼 <b>클래스에 하나만 있고, 모든 인스턴스가 함께 읽어요</b>. ②의 스티커(인스턴스 변수)는 붕어빵마다 따로였죠. 둘의 차이가 7.2의 핵심이에요.</p>
 <p>파이썬이 <code>a.price</code>를 읽는 순서는 이래요.</p>
 <ol>
 <li>a 몸에 <code>price</code> 스티커가 붙어 있나? 있으면 그 값을 써요.</li>
@@ -458,11 +533,59 @@ print(t1.breads, t2.breads)              # t1 과 t2 의 breads 를 화면에 �
 <p><b>정리:</b> 숫자·글자처럼 «모두가 같이 보는 기본값»은 칠판(클래스 변수)에, 리스트처럼 «하나하나 따로 채워 갈 것»은 <code>__init__</code>에서 <code>self.이름</code>으로 붙여요.</p>
 </details>
 <p class="pb-next"><b>다음 질문:</b> 치즈붕어빵을 팔고 싶어요. 모양은 똑같고 치즈만 다른데, 틀을 처음부터 새로 만들어야 할까요?</p>
-</section>
 
-<!-- ===================== 6단계 ===================== -->
-<section class="pb-stage">
-<h2 id="st6"><span class="hl">6단계 · 치즈붕어빵 틀은 기본 틀을 물려받아요</span> — 상속</h2>
+<h3 id="e2">교재 코드 — 7.2 Amazon — 변수와 메서드, 그리고 self</h3>
+<p><strong>예제:</strong> 게임 캐릭터 아마존을 클래스로 만들어요. 힘·기술·체력·에너지는 변수, 공격은 메서드예요. 나중에 훈련(<code>exercise</code>) 메서드를 더해 힘이 오르는지 봐요. <a href="https://wikidocs.net/86" target="_blank" rel="noopener">원문 보기</a></p>
+<details class="side-note">
+<summary>코드 · 실행 결과 · 한 줄씩 설명 보기</summary>
+<p>교재는 이 코드를 <code>diablo2.py</code> 파일로 저장한 뒤, 셸에서 <code>import diablo2</code>로 가져와 <code>diablo2.Amazon()</code>으로 인스턴스를 만들어요(가져오기는 <a href="beginner-python-ch05-part1-notes.html">5장 모듈 정리</a>). 아래는 한 파일 안에서 바로 쓰도록 모은 모양이라 <code>diablo2.</code>가 빠져 있어요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Amazon:                  # Amazon 클래스를 정의해 주세요
+    strength = 20              # 클래스 변수 strength 에 20 을 담아 주세요
+    dexterity = 25             # 클래스 변수 dexterity 에 25 를 담아 주세요
+    vitality = 20              # 클래스 변수 vitality 에 20 을 담아 주세요
+    energy = 15                # 클래스 변수 energy 에 15 를 담아 주세요
+    def attack(self):          # attack 메서드를 정의해 주세요
+        return 'Jab!!!'        # 'Jab!!!' 를 돌려주세요
+    def exercise(self):        # exercise 메서드를 정의해 주세요
+        self.strength += 2     # 이 인스턴스의 strength 에 2 를 더해 주세요
+        self.dexterity += 3    # 이 인스턴스의 dexterity 에 3 을 더해 주세요
+        self.vitality += 1     # 이 인스턴스의 vitality 에 1 을 더해 주세요
+jane = Amazon()                # jane 에 Amazon 인스턴스를 만들어 담아 주세요
+mary = Amazon()                # mary 에 Amazon 인스턴스를 만들어 담아 주세요
+print(jane.strength)           # jane 의 strength 를 화면에 보여 주세요
+print(jane.attack())           # jane 의 공격 결과를 화면에 보여 주세요
+eve = Amazon()                 # eve 에 Amazon 인스턴스를 만들어 담아 주세요
+eve.exercise()                 # eve 에게 훈련을 시켜 주세요
+print(eve.strength)            # eve 의 strength 를 화면에 보여 주세요
+print(mary.strength, Amazon.strength)  # mary 와 Amazon 클래스의 strength 를 화면에 보여 주세요
+print(eve.__dict__, mary.__dict__)     # eve 와 mary 가 따로 가진 변수들을 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">20
+Jab!!!
+22
+20 20
+{'strength': 22, 'dexterity': 28, 'vitality': 21} {}</code></pre>
+<div class="table-scroll fill"><table><thead><tr><th>줄</th><th>일어나는 일</th></tr></thead><tbody>
+<tr><td><code>strength = 20</code> 등 네 줄</td><td>클래스 안, 메서드 밖에 적은 변수라서 클래스 변수예요. 모든 아마존이 처음에 읽는 기본값이에요</td></tr>
+<tr><td><code>jane.strength</code></td><td><code>jane</code> 자신에게는 <code>strength</code>가 없어서 클래스의 20을 읽어요</td></tr>
+<tr><td><code>jane.attack()</code></td><td>파이썬이 <code>Amazon.attack(jane)</code>으로 바꿔 불러요. <code>self</code>에 <code>jane</code>이 들어가고 <code>'Jab!!!'</code>이 돌아와요</td></tr>
+<tr><td><code>eve.exercise()</code></td><td><code>self</code>가 <code>eve</code>가 돼요. <code>self.strength += 2</code>는 <code>self.strength = self.strength + 2</code>의 줄임이라, 오른쪽에서 클래스의 20을 읽고 22를 만든 뒤 왼쪽 <b>eve 자신의 칸</b>에 저장해요</td></tr>
+<tr><td><code>print(mary.strength, Amazon.strength)</code></td><td>mary는 훈련하지 않았고 클래스 변수도 그대로라 둘 다 20이에요</td></tr>
+<tr><td><code>eve.__dict__</code></td><td>인스턴스가 따로 가진 변수를 보여 줘요. eve에는 훈련으로 생긴 세 칸이 있고 mary는 비어 있어요</td></tr>
+</tbody></table></div>
+<p><b>self 를 왜 쓰나:</b> jane·mary·eve가 같은 <code>exercise</code> 메서드 한 벌을 같이 써요. 메서드는 «지금 누구를 훈련시키는지»를 알아야 하니, 부른 인스턴스를 <code>self</code>로 받아요. 정의할 때는 항상 첫 자리에 <code>self</code>를 적고, 부를 때는 적지 않아요.</p>
+<p><b>헷갈리기 쉬운 곳:</b> 교재는 메서드를 추가한 뒤 «F5로 다시 실행하고, 임포트하고, <b>새 객체를 만들어</b>» 훈련시키라고 해요. 파일을 고쳐도 이미 만들어 둔 객체나 이미 가져온 모듈은 저절로 바뀌지 않기 때문이에요.</p>
+</details>
+
+<h2 id="s73"><span class="hl">7.3 상속</span></h2>
+<div class="table-scroll fill"><table><thead><tr><th>공식</th><th>코드 예</th></tr></thead><tbody>
+<tr><td><code>class 자식(부모):</code> = 부모의 변수·메서드 + 자식의 것</td><td><code>class Student(Person):</code></td></tr>
+<tr><td>상속 조건 = «자식 is a 부모»가 말이 됨</td><td>학생은 사람이다</td></tr>
+<tr><td>이름 찾는 순서 = 인스턴스 → 자식 클래스 → 부모 클래스</td><td><code>kim.talk</code> → <code>Person.talk</code></td></tr>
+<tr><td>메서드 오버라이딩<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup> = 자식이 같은 이름을 다시 정의 → 자식 것이 먼저</td><td><code>Warrior.attack</code></td></tr>
+<tr><td><code>super().메서드()</code> = 자식 안에서 부모의 메서드 부르기</td><td><code>super().__init__(name)</code></td></tr>
+</tbody></table></div>
+<h3 id="st6">붕어빵으로 보기 ⑥ — 치즈붕어빵 틀은 기본 틀을 물려받아요</h3>
 <p class="pb-kid">«치즈붕어빵 틀은 기본 틀과 모양이 똑같아요. 치즈를 넣는 것만 달라요.»</p>
 <figure>
 <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-6-t">
@@ -488,7 +611,7 @@ print(t1.breads, t2.breads)              # t1 과 t2 의 breads 를 화면에 �
 </figure>
 <p>치즈붕어빵 틀을 처음부터 새로 만들면, 굽기·스티커 붙이기 같은 같은 내용을 두 번 적어야 해요. 대신 <b>기본 틀을 물려받고 다른 점만 적을 수 있어요</b>. 이것을 <b>상속(inheritance)</b>이라고 해요.</p>
 <p><code>class CheeseBungeoppang(Bungeoppang):</code>처럼 괄호 안에 물려줄 클래스를 적어요. 괄호 안이 <b>부모 클래스</b>, 새로 만든 쪽이 <b>자식 클래스</b>예요. 자식은 부모의 클래스 변수와 메서드를 <b>다시 적지 않아도</b> 모두 써요. 아래 코드에서 자식은 <code>__init__</code>을 적지 않았지만 <code>CheeseBungeoppang("슈크림")</code>이 돌아가요. 부모의 <code>__init__</code>을 물려받았기 때문이에요.</p>
-<p>자식이 부모와 <b>같은 이름</b>을 다시 적으면 자식 것이 먼저 쓰여요. 이것을 <b>메서드 오버라이딩</b><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>이라고 해요. 파이썬은 이름을 «붕어빵 몸 → 자식 틀 → 부모 틀» 순서로 찾고, 먼저 찾은 것을 써요. 아래에서 치즈 틀은 칠판 가격 <code>price</code>와 <code>describe</code>를 다시 적었어요. 다시 적은 <code>describe</code> 안의 <code>super().describe()</code>는 «부모 틀의 describe를 불러 줘»라는 뜻이에요. 부모가 만든 글자 뒤에 «(치즈 듬뿍)»만 덧붙여요.</p>
+<p>자식이 부모와 <b>같은 이름</b>을 다시 적으면 자식 것이 먼저 쓰여요. 이것을 <b>메서드 오버라이딩</b>이라고 해요. 파이썬은 이름을 «붕어빵 몸 → 자식 틀 → 부모 틀» 순서로 찾고, 먼저 찾은 것을 써요. 아래에서 치즈 틀은 칠판 가격 <code>price</code>와 <code>describe</code>를 다시 적었어요. 다시 적은 <code>describe</code> 안의 <code>super().describe()</code>는 «부모 틀의 describe를 불러 줘»라는 뜻이에요. 부모가 만든 글자 뒤에 «(치즈 듬뿍)»만 덧붙여요.</p>
 <p>상속을 쓸지는 «치즈붕어빵<b>은</b> 붕어빵<b>이다</b>»가 말이 되는지로 정해요(is-a 관계). <code>isinstance(c, Bungeoppang)</code>은 «c는 Bungeoppang 틀이나 그 자식 틀에서 나왔나요?»를 물어요.</p>
 <p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
 <pre><code>class Bungeoppang:                       # 부모 틀 Bungeoppang 을 만들어 주세요
@@ -526,230 +649,150 @@ True False</code></pre>
 m = MiniBungeoppang("팥", "한입 크기")   # 미니 팥 붕어빵을 구워 m 에 담아 주세요
 print(m.describe(), m.size)              # m 의 소개와 크기를 화면에 보여 주세요</code></pre>
 <pre class="out"><code class="nohighlight">팥 붕어빵 1000원 한입 크기</code></pre>
-<p><code>super().__init__(filling)</code> 줄을 지우면 <code>filling</code> 스티커가 붙지 않아서, <code>m.describe()</code>에서 2단계와 같은 <code>AttributeError</code>가 나요.</p>
+<p><code>super().__init__(filling)</code> 줄을 지우면 <code>filling</code> 스티커가 붙지 않아서, <code>m.describe()</code>에서 ②와 같은 <code>AttributeError</code>가 나요.</p>
 </details>
-<p class="pb-next"><b>다음 질문:</b> 붕어빵 여러 마리를 한꺼번에 들고 가려면 어떻게 할까요? 상자는 붕어빵을 물려받아야 할까요?</p>
-</section>
+<p class="pb-next"><b>다음 질문:</b> 붕어빵 여러 마리를 한꺼번에 들고 가려면 어떻게 할까요? 상자는 붕어빵을 물려받아야 할까요? → <a href="beginner-python-ch07-part2-notes.html#s74">후반부 정리 7.4</a>에서 이어져요.</p>
 
-<!-- ===================== 7단계 ===================== -->
-<section class="pb-stage">
-<h2 id="st7"><span class="hl">7단계 · 포장 상자에 붕어빵을 담아요</span> — 객체 속의 객체(합성)</h2>
-<p class="pb-kid">«상자 안에 붕어빵이 들어 있어요. 상자는 붕어빵을 "갖고" 있어요.»</p>
-<figure>
-<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-7-t">
-<title id="pb-7-t">종이 포장 상자 안에 붕어빵 두 마리가 머리를 내밀고 있고, 상자 옆에 "민지"라고 적힌 이름표가 끈에 매달려 있어요. 왼쪽 계산대 위에 상자에 넣을 붕어빵 한 마리가 더 기다려요.</title>
-<rect width="360" height="200" rx="12" fill="#f5f3ed"/>
-<rect width="360" height="200" rx="12" filter="url(#pb-paper)" opacity=".22" style="mix-blend-mode:multiply"/>
-<g filter="url(#pb-wob)">
-<rect x="0" y="160" width="360" height="12" fill="#c98b4f"/>
-<rect x="0" y="172" width="360" height="28" fill="#a8703a"/>
-<use href="#pb-fish" x="10" y="112" width="86" height="48"/>
-<g transform="translate(168,108) rotate(-74)"><use href="#pb-fish" width="96" height="54"/></g>
-<g transform="translate(206,120) rotate(-88)"><use href="#pb-fish" width="96" height="54"/></g>
-<path d="M240,118 q4,-9 8,0" fill="#ffd23f" stroke="#c99a00" stroke-width="1.4"/>
-<use href="#pb-box" x="134" y="58" width="124" height="108"/>
-<path d="M266,110 C282,112 290,118 294,126" stroke="#8b5a2b" stroke-width="1.6" fill="none"/>
-<rect x="280" y="124" width="54" height="28" rx="4" fill="#fffdf6" stroke="#8b5a2b" stroke-width="1.6" transform="rotate(6 307 138)"/>
-</g>
-<text x="307" y="143" text-anchor="middle" class="pb-t" transform="rotate(6 307 138)">민지</text>
-<text x="53" y="190" text-anchor="middle" class="pb-c">box.put(…)</text>
-<text x="198" y="196" text-anchor="middle" class="pb-c">box.items = [붕어빵, 치즈붕어빵]</text>
-</svg>
-<figcaption>상자 안에는 붕어빵 <b>그 자체</b>가 들어 있어요. 그래서 상자는 안에 든 붕어빵에게 «너 얼마야?»라고 물어볼 수 있어요.</figcaption>
-</figure>
-<p>«상자는 붕어빵이다»는 말이 안 되죠. 상자는 붕어빵을 <b>갖고</b> 있어요. 이럴 때는 상속 대신, 상자 클래스가 붕어빵 객체들을 <b>속성으로 담아 두게</b> 해요. 이것을 <b>합성(composition)</b><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>, 또는 «객체 속의 객체»라고 해요. 판단 기준은 «A는 B를 갖는다»가 말이 되는지예요(has-a 관계).</p>
-<p>아래 <code>Box</code>는 <code>__init__</code>에서 상자마다 빈 리스트 <code>self.items</code>를 붙여요(5단계 «더 알아보기»에서 본 그 방법이에요). <code>put</code>은 붕어빵 <b>객체</b>를 리스트에 넣어요. 이름 글자 «팥» 대신 붕어빵 자체를 넣었기 때문에, <code>total</code>에서 하나씩 꺼내 <code>bread.price</code>로 가격을 물어볼 수 있어요. 치즈붕어빵은 자기 틀 칠판의 1500을, 기본 붕어빵은 1000을 대답해요.</p>
-<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK (6단계 코드에 이어서)</p>
-<pre><code>class Box:                               # 포장 상자 틀 Box 를 만들어 주세요
-    def __init__(self, owner):           # 만들 때 불리는 __init__ 을 정의해 주세요
-        self.owner = owner               # 이 상자에 주인 이름표를 붙여 주세요
-        self.items = []                  # 이 상자에만 쓰는 빈 리스트를 붙여 주세요
-    def put(self, bread):                # 붕어빵을 담는 put 메서드를 정의해 주세요
-        self.items.append(bread)         # 붕어빵 객체를 items 끝에 넣어 주세요
-    def total(self):                     # 합계를 내는 total 메서드를 정의해 주세요
-        money = 0                        # money 를 0 에서 시작해 주세요
-        for bread in self.items:         # 상자 속 붕어빵을 하나씩 bread 로 꺼내 주세요
-            money += bread.price         # 그 붕어빵의 가격을 money 에 더해 주세요
-        return money                     # 다 더한 money 를 돌려주세요
-box = Box("민지")                        # 민지의 상자를 만들어 box 에 담아 주세요
-box.put(Bungeoppang("팥"))               # 팥 붕어빵을 구워 상자에 넣어 주세요
-box.put(CheeseBungeoppang("슈크림"))     # 치즈 슈크림 붕어빵을 구워 상자에 넣어 주세요
-print(len(box.items), box.total())       # 상자 속 붕어빵 수와 합계를 화면에 보여 주세요
-print(box.items[1].describe())           # 상자 속 두 번째 붕어빵의 소개를 화면에 보여 주세요
-print(box)                               # 상자를 그대로 화면에 보여 주세요</code></pre>
-<pre class="out"><code class="nohighlight">2 2500
-슈크림 붕어빵 1500원 (치즈 듬뿍)
-&lt;__main__.Box object at 0x000001F2A3B4C5D0&gt;</code></pre>
-<p><code>box.items[1].describe()</code>는 점을 따라 왼쪽부터 읽어요: «box의 items의 1번 칸(두 번째 붕어빵)의 describe». 상자 안 붕어빵에게도 메서드를 그대로 시킬 수 있어요.</p>
-<p>마지막 줄은 이상한 글자가 나왔어요. 파이썬이 상자를 글자로 바꾸는 방법을 몰라서 «지금 실행한 파일의 Box 객체, 컴퓨터 기억 장치의 0x… 자리에 있음»이라고만 알려 준 거예요. 0x 뒤의 숫자는 실행할 때마다 달라요.</p>
-<p class="pb-next"><b>다음 질문:</b> <code>print(box)</code>를 하면 «민지의 상자(2마리, 2500원)»처럼 보이게 할 수는 없을까요? 두 상자를 <code>+</code>로 합칠 수는 없을까요?</p>
-</section>
-
-<!-- ===================== 8단계 ===================== -->
-<section class="pb-stage">
-<h2 id="st8"><span class="hl">8단계 · 이름표와 합치기는 파이썬이 대신 불러요</span> — 특별한 메서드</h2>
-<p class="pb-kid">«상자에 "민지의 상자, 2마리" 이름표를 붙여 두면, 누가 물어볼 때마다 이름표를 보여 줘요. 두 상자를 합치면 큰 상자 하나가 돼요.»</p>
-<figure>
-<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pb-8-t">
-<title id="pb-8-t">이름표를 단 작은 상자 두 개가 더하기 기호로 이어지고, 등호 뒤에 붕어빵 세 마리가 든 큰 상자가 있어요. 이름표에는 "민지 2마리", "준호 1마리", "민지+준호 3마리"라고 적혀 있어요.</title>
-<rect width="360" height="200" rx="12" fill="#f5f3ed"/>
-<rect width="360" height="200" rx="12" filter="url(#pb-paper)" opacity=".22" style="mix-blend-mode:multiply"/>
-<g filter="url(#pb-wob)">
-<rect x="0" y="152" width="360" height="12" fill="#c98b4f"/>
-<rect x="0" y="164" width="360" height="36" fill="#a8703a"/>
-<g transform="translate(26,96) rotate(-80)"><use href="#pb-fish" width="56" height="32"/></g>
-<g transform="translate(48,100) rotate(-88)"><use href="#pb-fish" width="56" height="32"/></g>
-<use href="#pb-box" x="10" y="80" width="80" height="70"/>
-<g transform="translate(134,102) rotate(-84)"><use href="#pb-fish" width="56" height="32"/></g>
-<use href="#pb-box" x="118" y="86" width="66" height="64"/>
-<g transform="translate(232,92) rotate(-76)"><use href="#pb-fish" width="62" height="35"/></g>
-<g transform="translate(262,96) rotate(-86)"><use href="#pb-fish" width="62" height="35"/></g>
-<g transform="translate(292,94) rotate(-96)"><use href="#pb-fish" width="62" height="35"/></g>
-<use href="#pb-box" x="218" y="66" width="134" height="86"/>
-<rect x="18" y="118" width="64" height="22" rx="4" fill="#fffdf6" stroke="#8b5a2b" stroke-width="1.4"/>
-<rect x="124" y="120" width="54" height="22" rx="4" fill="#fffdf6" stroke="#8b5a2b" stroke-width="1.4"/>
-<rect x="236" y="112" width="98" height="24" rx="4" fill="#fffdf6" stroke="#b7472a" stroke-width="2"/>
-</g>
-<text x="50" y="133" text-anchor="middle" class="pb-s">민지 · 2마리</text>
-<text x="151" y="135" text-anchor="middle" class="pb-s">준호 · 1마리</text>
-<text x="285" y="128" text-anchor="middle" class="pb-red" style="font-size:11px">민지+준호 · 3마리</text>
-<text x="103" y="124" text-anchor="middle" class="pb-red" style="font-size:24px">+</text>
-<text x="202" y="124" text-anchor="middle" class="pb-red" style="font-size:24px">=</text>
-<text x="50" y="186" text-anchor="middle" class="pb-c">m</text>
-<text x="151" y="186" text-anchor="middle" class="pb-c">j</text>
-<text x="285" y="186" text-anchor="middle" class="pb-c">m + j → m.__add__(j)</text>
-</svg>
-<figcaption>이름표는 <code>__repr__</code>, 두 상자 합치기는 <code>__add__</code>가 맡아요. 우리는 <code>print(m)</code>, <code>m + j</code>라고 쓰기만 하고, 메서드는 파이썬이 찾아서 불러요.</figcaption>
-</figure>
-<p>3단계의 <code>__init__</code>처럼 <b>이름 앞뒤에 밑줄이 두 개 붙은 메서드</b>는 우리가 직접 부르지 않아요. 우리가 <code>print</code>, <code>+</code>, <code>&lt;</code> 같은 문법을 쓰면, 파이썬이 정해진 이름의 메서드를 찾아 <b>대신 불러요</b>. 이런 메서드를 <b>특별한 메서드</b><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>라고 해요. 상자에 이 메서드들을 적어 두면, 상자도 숫자나 글자처럼 <code>print</code>로 보고 <code>+</code>로 합치고 <code>&lt;</code>로 비교할 수 있어요.</p>
-<div class="table-scroll fill"><table><thead><tr><th>우리가 쓰는 것</th><th>파이썬이 대신 부르는 것</th><th>메서드가 돌려줘야 하는 것</th></tr></thead><tbody>
-<tr><td><code>Box("민지")</code></td><td><code>__init__(self, owner)</code></td><td>없음 (self에 스티커만 붙여요)</td></tr>
-<tr><td><code>print(m)</code></td><td><code>__str__</code>이 있으면 <code>__str__</code>, 없으면 <code>__repr__</code></td><td>글자(문자열)</td></tr>
-<tr><td>리스트 안의 상자를 보여 줄 때 <code>print([m, j])</code></td><td>항목마다 <code>__repr__</code></td><td>글자(문자열)</td></tr>
-<tr><td><code>m + j</code></td><td><code>m.__add__(j)</code> — 왼쪽이 <code>self</code>, 오른쪽이 <code>other</code></td><td>더한 결과 (여기서는 새 상자)</td></tr>
-<tr><td><code>j &lt; m</code>, <code>sorted([m, j])</code></td><td><code>j.__lt__(m)</code> (lt = less than, «~보다 작다»)</td><td><code>True</code> 또는 <code>False</code></td></tr>
-</tbody></table></div>
-<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK (6단계 코드에 이어서)</p>
-<pre><code>class Box:                               # 포장 상자 틀 Box 를 다시 만들어 주세요
-    def __init__(self, owner):           # 만들 때 불리는 __init__ 을 정의해 주세요
-        self.owner = owner               # 이 상자에 주인 이름표를 붙여 주세요
-        self.items = []                  # 이 상자에만 쓰는 빈 리스트를 붙여 주세요
-    def put(self, bread):                # 붕어빵을 담는 put 메서드를 정의해 주세요
-        self.items.append(bread)         # 붕어빵 객체를 items 끝에 넣어 주세요
-    def total(self):                     # 합계를 내는 total 메서드를 정의해 주세요
-        money = 0                        # money 를 0 에서 시작해 주세요
-        for bread in self.items:         # 상자 속 붕어빵을 하나씩 bread 로 꺼내 주세요
-            money += bread.price         # 그 붕어빵의 가격을 money 에 더해 주세요
-        return money                     # 다 더한 money 를 돌려주세요
-    def __repr__(self):                  # 상자를 글자로 보여 줄 때 쓰는 __repr__ 을 정의해 주세요
-        return self.owner + "의 상자(" + str(len(self.items)) + "마리, " + str(self.total()) + "원)"  # 이름표 글자를 돌려주세요
-    def __add__(self, other):            # + 를 쓸 때 불리는 __add__ 를 정의해 주세요
-        merged = Box(self.owner + "+" + other.owner)  # 두 주인 이름을 이은 새 상자를 만들어 주세요
-        for bread in self.items + other.items:        # 두 상자의 붕어빵을 하나씩 bread 로 꺼내 주세요
-            merged.put(bread)            # 꺼낸 붕어빵을 새 상자에 넣어 주세요
-        return merged                    # 새 상자를 돌려주세요
-    def __lt__(self, other):             # &lt; 를 쓸 때 불리는 __lt__ 를 정의해 주세요
-        return self.total() &lt; other.total()  # 내 합계가 상대 합계보다 작은지를 돌려주세요
-m = Box("민지")                          # 민지의 상자를 만들어 m 에 담아 주세요
-m.put(Bungeoppang("팥"))                 # 팥 붕어빵을 m 에 넣어 주세요
-m.put(CheeseBungeoppang("슈크림"))       # 치즈 슈크림 붕어빵을 m 에 넣어 주세요
-j = Box("준호")                          # 준호의 상자를 만들어 j 에 담아 주세요
-j.put(Bungeoppang("고구마"))             # 고구마 붕어빵을 j 에 넣어 주세요
-print(m)                                 # m 을 화면에 보여 주세요
-print(m + j)                             # m 과 j 를 합친 상자를 화면에 보여 주세요
-print(j &lt; m)                             # j 의 합계가 m 보다 작은지를 화면에 보여 주세요
-print(sorted([m, j]))                    # 합계가 작은 상자부터 늘어놓아 화면에 보여 주세요</code></pre>
-<pre class="out"><code class="nohighlight">민지의 상자(2마리, 2500원)
-민지+준호의 상자(3마리, 3500원)
-True
-[준호의 상자(1마리, 1000원), 민지의 상자(2마리, 2500원)]</code></pre>
-<div class="table-scroll fill"><table><thead><tr><th>결과</th><th>파이썬이 한 일</th></tr></thead><tbody>
-<tr><td>민지의 상자(2마리, 2500원)</td><td><code>print(m)</code> → <code>__str__</code>이 없으니 <code>m.__repr__()</code>를 불러 그 글자를 찍었어요</td></tr>
-<tr><td>민지+준호의 상자(3마리, 3500원)</td><td><code>m + j</code> → <code>m.__add__(j)</code>가 새 상자를 만들어 돌려줬고, <code>print</code>가 그 상자의 <code>__repr__</code>을 불렀어요</td></tr>
-<tr><td>True</td><td><code>j &lt; m</code> → <code>j.__lt__(m)</code> → 1000 &lt; 2500</td></tr>
-<tr><td>[준호의 상자…, 민지의 상자…]</td><td><code>sorted</code>는 <code>&lt;</code>로 비교하며 작은 것부터 늘어놓아요. 리스트를 보여 줄 때 항목마다 <code>__repr__</code>을 불러요</td></tr>
-</tbody></table></div>
+<h3 id="e3">교재 코드 — 7.3 Person · Student — 상속</h3>
+<p><strong>예제:</strong> 사람(<code>Person</code>) 클래스에 눈·코·입과 먹기·자기·말하기를 적고, 학생(<code>Student</code>)은 사람을 물려받아 공부하기만 더해요. <a href="https://wikidocs.net/87" target="_blank" rel="noopener">원문 보기</a></p>
 <details class="side-note">
-<summary>더 알아보기 — <code>__str__</code>과 <code>__repr__</code>, 그리고 <code>__del__</code></summary>
-<p><code>__str__</code>은 «사람에게 보여 줄 글자», <code>__repr__</code>은 «개발자가 확인할 글자»예요. <code>print</code>는 <code>__str__</code>을 먼저 찾고, 없을 때 <code>__repr__</code>을 써요. 리스트 안에 든 객체는 언제나 <code>__repr__</code>로 보여 줘요. 둘 중 하나만 만든다면 양쪽에 다 쓰이는 <code>__repr__</code>을 만들어요.</p>
-<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK (위 코드에 이어서)</p>
-<pre><code>class GiftBox(Box):                      # Box 를 물려받은 선물 상자 틀을 만들어 주세요
-    def __str__(self):                   # print 할 때 먼저 쓰는 __str__ 을 정의해 주세요
-        return "선물 상자 (" + self.owner + "에게)"  # 선물 상자 글자를 돌려주세요
-g = GiftBox("엄마")                      # 엄마에게 줄 선물 상자를 만들어 g 에 담아 주세요
-g.put(Bungeoppang("팥"))                 # 팥 붕어빵을 g 에 넣어 주세요
-print(g)                                 # g 를 화면에 보여 주세요
-print([g])                               # g 하나가 든 리스트를 화면에 보여 주세요</code></pre>
-<pre class="out"><code class="nohighlight">선물 상자 (엄마에게)
-[엄마의 상자(1마리, 1000원)]</code></pre>
-<p><code>__del__</code>은 객체가 사라질 때 파이썬이 부르는 메서드예요. 객체를 가리키는 이름이 <b>하나도 남지 않을 때</b> 불려요. 이름이 둘이면 하나를 지워도 아직 불리지 않아요.</p>
+<summary>코드 · 실행 결과 · 한 줄씩 설명 보기</summary>
 <p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
-<pre><code>class Receipt:                           # 영수증 틀 Receipt 를 만들어 주세요
-    def __del__(self):                   # 사라질 때 불리는 __del__ 을 정의해 주세요
-        print("영수증을 버렸어요")       # 버렸다고 화면에 보여 주세요
-r = Receipt()                            # 영수증을 만들어 r 에 담아 주세요
-r2 = r                                   # 같은 영수증을 r2 라는 이름으로도 가리켜 주세요
-del r                                    # r 이라는 이름을 지워 주세요
-print("아직 r2 가 들고 있어요")          # 아직 남아 있다고 화면에 보여 주세요
-del r2                                   # r2 라는 이름도 지워 주세요</code></pre>
-<pre class="out"><code class="nohighlight">아직 r2 가 들고 있어요
-영수증을 버렸어요</code></pre>
+<pre><code>class Person:                 # Person 클래스를 정의해 주세요
+    eyes = 2                  # 클래스 변수 eyes 에 2 를 담아 주세요
+    nose = 1                  # 클래스 변수 nose 에 1 을 담아 주세요
+    mouth = 1                 # 클래스 변수 mouth 에 1 을 담아 주세요
+    ears = 2                  # 클래스 변수 ears 에 2 를 담아 주세요
+    arms = 2                  # 클래스 변수 arms 에 2 를 담아 주세요
+    legs = 2                  # 클래스 변수 legs 에 2 를 담아 주세요
+    def eat(self):            # eat 메서드를 정의해 주세요
+        print('얌냠...')      # '얌냠...' 을 화면에 보여 주세요
+    def sleep(self):          # sleep 메서드를 정의해 주세요
+        print('쿨쿨...')      # '쿨쿨...' 을 화면에 보여 주세요
+    def talk(self):           # talk 메서드를 정의해 주세요
+        print('주절주절...')  # '주절주절...' 을 화면에 보여 주세요
+class Student(Person):        # Person 을 상속받는 Student 클래스를 정의해 주세요
+    def study(self):          # study 메서드를 정의해 주세요
+        print('열공열공...')  # '열공열공...' 을 화면에 보여 주세요
+lee = Person()                # lee 에 Person 인스턴스를 만들어 담아 주세요
+print(lee.mouth)              # lee 의 mouth 를 화면에 보여 주세요
+lee.talk()                    # lee 에게 말을 시켜 주세요
+kim = Student()               # kim 에 Student 인스턴스를 만들어 담아 주세요
+print(kim.mouth)              # kim 의 mouth 를 화면에 보여 주세요
+kim.talk()                    # kim 에게 말을 시켜 주세요
+kim.study()                   # kim 에게 공부를 시켜 주세요
+print(hasattr(lee, 'study'))  # lee 에게 study 가 있나요?</code></pre>
+<pre class="out"><code class="nohighlight">1
+주절주절...
+1
+주절주절...
+열공열공...
+False</code></pre>
+<div class="table-scroll fill"><table><thead><tr><th>부른 것</th><th>파이썬이 찾는 순서</th></tr></thead><tbody>
+<tr><td><code>kim.mouth</code></td><td>kim 자신 → <code>Student</code> → <code>Person</code>에서 찾음 → 1</td></tr>
+<tr><td><code>kim.talk()</code></td><td>kim 자신 → <code>Student</code>에 없음 → <code>Person.talk</code> 실행</td></tr>
+<tr><td><code>kim.study()</code></td><td>kim 자신 → <code>Student.study</code>에서 바로 찾음</td></tr>
+<tr><td><code>lee.study</code></td><td>lee 자신 → <code>Person</code>에도 없음 → 없음(<code>False</code>). 부모는 자식 것을 받지 않아요</td></tr>
+</tbody></table></div>
+<p><b>왜 복사하지 않고 상속하나:</b> 교재의 설명대로, 사람과 학생 모두에 «옷 색깔»이나 «싸우다»를 더하고 싶어지면 복사한 코드는 두 곳을 고쳐야 해요. 상속하면 <code>Person</code> 한 곳만 고치면 돼요.</p>
+<p><b>관계 읽는 법:</b> 교재 그림은 화살표를 자식(Student)에서 부모(Person)로 그리고, 화살표를 따라 «A Student <b>is a</b> Person(학생은 사람이다)»으로 읽어요. 이 문장이 말이 되면 상속이 맞는 관계예요.</p>
 </details>
-</section>
+<details class="side-note">
+<summary>추가 학습 프롬프트 ② — 부모와 자식, 기본 캐릭터와 전직 캐릭터로 본 상속과 메서드 오버라이딩</summary>
+<p class="run-tag">실행: AI 챗봇 대화창에 붙여넣기</p>
+<pre><code class="nohighlight">파이썬 클래스의 상속 개념을 '부모와 자식' 또는 '기본 캐릭터와 전직 캐릭터' 관계로 설명해줘. 부모 클래스의 기능을 자식 클래스가 물려받으면서도, 자신만의 기능을 추가하거나 수정(Method Overriding)하는 과정을 간단한 코드로 작성해줘.</code></pre>
+<p>게임에서 모든 캐릭터는 «초보자»로 시작해요. 초보자는 이름·체력·기본 공격을 가져요. 전사로 전직하면 이름·체력은 그대로 쓰고, 공격을 «검 베기»로 바꾸고 «방패 들기»를 새로 배워요. 마법사는 기본 공격을 그대로 하되 불꽃 피해를 덧붙여요.</p>
+<div class="table-scroll fill"><table><thead><tr><th>게임 캐릭터</th><th>파이썬</th></tr></thead><tbody>
+<tr><td>초보자 (기본 캐릭터)</td><td>부모 클래스 <code>Character</code></td></tr>
+<tr><td>전직한 전사·마법사</td><td>자식 클래스 <code>Warrior(Character)</code>, <code>Mage(Character)</code></td></tr>
+<tr><td>이름·체력·상태 보기를 그대로 씀</td><td>물려받기 — 다시 적지 않아도 써져요</td></tr>
+<tr><td>전사만 배우는 방패 들기</td><td>추가 — 자식에만 있는 메서드 <code>shield()</code></td></tr>
+<tr><td>공격을 검 베기로 바꿈</td><td>수정(오버라이딩) — 같은 이름 <code>attack()</code>을 다시 정의</td></tr>
+<tr><td>기본 공격에 불꽃 피해를 덧붙임</td><td>수정 + 부모 호출 — <code>super().attack()</code></td></tr>
+</tbody></table></div>
+<p><b>핵심 한 줄:</b> 자식은 부모 것을 그대로 쓰고, 필요한 것만 더하거나 같은 이름으로 다시 적어 바꿔요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Character:                              # Character 클래스를 정의해 주세요
+    def __init__(self, name):                 # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.name = name                      # 이 캐릭터의 name 에 name 을 담아 주세요
+        self.hp = 100                         # 이 캐릭터의 hp 에 100 을 담아 주세요
+    def attack(self):                         # attack 메서드를 정의해 주세요
+        return self.name + "의 기본 공격! 피해 10"  # 기본 공격 글자를 돌려주세요
+    def status(self):                         # status 메서드를 정의해 주세요
+        return self.name + " HP " + str(self.hp)    # 이름과 체력 글자를 돌려주세요
+class Warrior(Character):                     # Character 를 상속받는 Warrior 클래스를 정의해 주세요
+    def attack(self):                         # attack 메서드를 다시 정의해 주세요
+        return self.name + "의 검 베기! 피해 25"    # 검 베기 글자를 돌려주세요
+    def shield(self):                         # shield 메서드를 정의해 주세요
+        return self.name + "이(가) 방패를 들었다"   # 방패 글자를 돌려주세요
+class Mage(Character):                        # Character 를 상속받는 Mage 클래스를 정의해 주세요
+    def __init__(self, name):                 # Mage 의 __init__ 을 정의해 주세요
+        super().__init__(name)                # 부모의 __init__ 을 name 으로 불러 주세요
+        self.mp = 50                          # 이 캐릭터의 mp 에 50 을 담아 주세요
+    def attack(self):                         # attack 메서드를 다시 정의해 주세요
+        base = super().attack()               # base 에 부모의 공격 글자를 담아 주세요
+        return base + " + 불꽃 추가 피해 15"  # base 뒤에 불꽃 피해를 붙여 돌려주세요
+for c in [Character("초보자"), Warrior("철수"), Mage("영희")]:  # 세 캐릭터를 하나씩 c 로 꺼내 주세요
+    print(c.attack())                         # c 의 공격 결과를 화면에 보여 주세요
+w = Warrior("철수")                           # w 에 전사 철수를 만들어 담아 주세요
+print(w.status())                             # w 의 상태를 화면에 보여 주세요
+print(w.shield())                             # w 의 방패 들기 결과를 화면에 보여 주세요
+m = Mage("영희")                              # m 에 마법사 영희를 만들어 담아 주세요
+print(m.status(), m.mp)                       # m 의 상태와 mp 를 화면에 보여 주세요
+print(hasattr(Character("초보자"), "shield")) # 초보자에게도 shield 가 있나요?</code></pre>
+<pre class="out"><code class="nohighlight">초보자의 기본 공격! 피해 10
+철수의 검 베기! 피해 25
+영희의 기본 공격! 피해 10 + 불꽃 추가 피해 15
+철수 HP 100
+철수이(가) 방패를 들었다
+영희 HP 100 50
+False</code></pre>
+<div class="table-scroll fill"><table><thead><tr><th>결과 줄</th><th>왜 이렇게 나오나</th></tr></thead><tbody>
+<tr><td>초보자의 기본 공격</td><td>부모 자신의 <code>attack</code></td></tr>
+<tr><td>철수의 검 베기</td><td><code>Warrior</code>가 <code>attack</code>을 다시 정의해서 부모 것 대신 자식 것이 쓰여요(오버라이딩)</td></tr>
+<tr><td>영희의 기본 공격 + 불꽃</td><td><code>Mage.attack</code> 안에서 <code>super().attack()</code>으로 부모 결과를 받아 덧붙였어요</td></tr>
+<tr><td>철수 HP 100</td><td><code>Warrior</code>에는 <code>__init__</code>·<code>status</code>가 없어서 부모 것을 그대로 썼어요</td></tr>
+<tr><td>False</td><td><code>hasattr(객체, "이름")</code>은 «그 객체가 그 이름의 속성이나 메서드를 갖고 있나요?»를 물어요. 추가한 <code>shield</code>는 자식에만 있어요. 물려주는 방향은 부모 → 자식 한 방향이에요</td></tr>
+</tbody></table></div>
+<p>※ <code>Mage</code>처럼 자식이 <code>__init__</code>을 다시 적으면 부모의 <code>__init__</code>은 저절로 불리지 않아요. <code>super().__init__(name)</code>을 빼면 <code>name</code>·<code>hp</code> 칸이 만들어지지 않아요.</p>
+</details>
 
 <h2><span class="hl">같은 일을, 두 가지 방법으로</span></h2>
 <table class="choice-table"><thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead><tbody>
-<tr><td class="choice-bad">상자마다 붕어빵 목록을 가지려고 클래스 안에 <code>items = []</code>를 적는다 → 리스트가 칠판에 하나만 걸려서, 한 상자에 넣은 붕어빵이 모든 상자에 보여요(5단계).</td><td class="choice-good"><code>__init__</code> 안에 <code>self.items = []</code>를 적는다 → 상자마다 새 리스트가 붙어서 따로 채워져요.</td></tr>
-<tr><td class="choice-bad">상자에 이름 글자만 담는다(<code>self.items.append("팥")</code>) → 글자에는 가격이 없어서 합계를 내려면 가격표를 따로 만들어야 해요.</td><td class="choice-good">붕어빵 객체를 담는다(<code>self.items.append(Bungeoppang("팥"))</code>) → 꺼낸 붕어빵에게 <code>bread.price</code>, <code>bread.describe()</code>를 바로 물어볼 수 있어요(7단계).</td></tr>
-<tr><td class="choice-bad">«상자는 붕어빵을 갖는다»인데 <code>class Box(Bungeoppang):</code>처럼 상속한다 → 상자에 붕어빵의 <code>filling</code>·<code>describe</code>가 섞이고, 여러 마리를 담을 자리는 없어요.</td><td class="choice-good">«~이다»면 상속(6단계), «~를 갖는다»면 합성(7단계)으로 고른다.</td></tr>
+<tr><td class="choice-bad"><code>def eat():</code>처럼 <code>self</code>를 빠뜨린다 → <code>a.eat()</code>을 부르면 파이썬이 <code>a</code>를 넘기는데 받을 자리가 없어 <code>TypeError</code>가 나요(④).</td><td class="choice-good"><code>def eat(self):</code>처럼 첫 자리에 <code>self</code>를 적는다 → 부른 인스턴스가 <code>self</code>로 들어와요.</td></tr>
+<tr><td class="choice-bad">객체마다 따로 채울 리스트를 클래스 안에 <code>items = []</code>로 적는다 → 리스트가 칠판에 하나만 걸려서, 한 객체에 넣은 것이 모든 객체에 보여요(⑤).</td><td class="choice-good"><code>__init__</code> 안에 <code>self.items = []</code>를 적는다 → 객체마다 새 리스트가 붙어요.</td></tr>
 </tbody></table>
-
-<h2><span class="hl">한눈에 정리</span></h2>
-<div class="table-scroll fill"><table><thead><tr><th>헷갈리는 것</th><th>한 줄 답</th><th>단계</th></tr></thead><tbody>
-<tr><td>클래스 vs 인스턴스</td><td>설계 하나, 그 설계로 만든 객체 여러 개</td><td><a href="#st1">1</a></td></tr>
-<tr><td>인스턴스 변수 vs 클래스 변수</td><td><code>self.이름</code>은 한 객체만의 값, 클래스 안 <code>이름 = 값</code>은 모두가 함께 읽는 값. 읽을 때는 객체 → 클래스 순서</td><td><a href="#st2">2</a>, <a href="#st5">5</a></td></tr>
-<tr><td><code>__init__</code>을 직접 부르지 않는 이유</td><td><code>클래스(값)</code>을 쓰면 파이썬이 만들기 → <code>__init__</code> → 돌려주기를 다 해 줘요</td><td><a href="#st3">3</a></td></tr>
-<tr><td><code>self</code></td><td>메서드를 부른 그 객체. <code>a.eat()</code> = <code>클래스.eat(a)</code></td><td><a href="#st4">4</a></td></tr>
-<tr><td>상속 vs 합성</td><td>«~이다»면 <code>class 자식(부모):</code>, «~를 갖는다»면 <code>self.속성 = 객체</code></td><td><a href="#st6">6</a>, <a href="#st7">7</a></td></tr>
-<tr><td>밑줄 두 개 메서드</td><td><code>print</code>·<code>+</code>·<code>&lt;</code>를 쓰면 파이썬이 대신 불러요</td><td><a href="#st8">8</a></td></tr>
-</tbody></table></div>
-<p>이제 <a href="beginner-python-ch07-notes.html">7장 정리 글</a>에서 같은 내용을 공식처럼 짧게 다시 보고, <a href="beginner-python-ch07-answers.html">예제 해설</a>로 교재 코드를 따라간 뒤, <a href="beginner-python-ch07-practice.html">실습 문제</a>를 풀어 보세요.</p>
 
     <h2><span class="hl">함께 보기</span></h2>
     <ul>
-      <li><a href="beginner-python-ch07-notes.html">7장 객체지향 정리(7.1~7.5)</a> — 이 글의 8단계를 교재 절 순서대로 짧게 묶었어요.</li>
+      <li><a href="beginner-python-ch07-part2-notes.html">7장 후반부 정리(7.4~7.6) — 객체 속의 객체(합성), 특별한 메서드, 퀴즈</a> — 이어지는 글이에요.</li>
       <li><a href="beginner-python-ch01-qna.html#q-class">1장 Q&amp;A — 클래스와 인스턴스는 무엇이고, 왜 쓰나요?</a> · <a href="reading-python-code-basics.html#class-instance">파이썬 코드 눈으로 읽기 — 클래스와 인스턴스</a> — 같은 붕어빵 비유를 앞선 글에도 실었어요.</li>
+      <li><a href="beginner-python-ch06-notes.html">6장 파일 정리(6.1~6.3)</a> — 앞 장이에요.</li>
       <li><a href="https://wikidocs.net/84" target="_blank" rel="noopener">07. 객체지향 (위키독스)</a> — 7.1~7.6 원래 교재예요.</li>
     </ul>
 
     <section class="footnotes"><ol>
       <li id="fn1">메서드 오버라이딩(method overriding) — 자식 클래스가 부모에게 있는 메서드와 같은 이름의 메서드를 다시 정의해 자기 동작으로 바꾸는 것이에요. <a href="#fnref1">↩</a></li>
-      <li id="fn2">합성(composition) — 한 객체가 다른 객체를 속성으로 가져서 함께 쓰는 관계로, has-a 관계라고도 해요. <a href="#fnref2">↩</a></li>
-      <li id="fn3">특별한 메서드 — <code>__init__</code>처럼 이름 앞뒤에 밑줄 두 개가 붙어, 정해진 문법을 쓸 때 파이썬이 자동으로 부르는 메서드예요. 밑줄 두 개(double underscore)를 줄여 «던더(dunder) 메서드»라고도 불러요. <a href="#fnref3">↩</a></li>
     </ol></section>
 
-    <a class="post-nav" href="beginner-python-ch07-notes.html">
+    <a class="post-nav" href="beginner-python-ch07-part2-notes.html">
       <span class="post-nav-label">다음 편 →</span>
-      <span class="post-nav-title">7장 객체지향 정리(7.1~7.5) — 클래스, self, 상속, 객체 속의 객체, 특별한 메서드</span>
+      <span class="post-nav-title">7장 후반부 정리(7.4~7.6) — 객체 속의 객체(합성), 특별한 메서드, 퀴즈</span>
     </a>
 
     <h3 id="series-list">"왕초보 Python 7장 객체지향 (7.1~7.6)" 시리즈</h3>
-    <p class="post-date">(1) 7장 객체지향 그림책 입문 — 클래스·인스턴스·self·상속·특별한 메서드를 8단계로 (이 글)</p>
-    <a class="post-nav" href="beginner-python-ch07-notes.html">
+    <p class="post-date">(1) 7장 전반부 정리(7.1~7.3) — 클래스와 인스턴스, 변수와 메서드·self, 상속 (이 글)</p>
+    <a class="post-nav" href="beginner-python-ch07-part2-notes.html">
       <span class="post-nav-label">(2)</span>
-      <span class="post-nav-title">7장 객체지향 정리(7.1~7.5) — 클래스, self, 상속, 객체 속의 객체, 특별한 메서드</span>
-    </a>
-    <a class="post-nav" href="beginner-python-ch07-answers.html">
-      <span class="post-nav-label">(3)</span>
-      <span class="post-nav-title">7장 예제 해설 — Singer·아마존·학생·냉장고·책·도형 예제와 7.6 퀴즈</span>
+      <span class="post-nav-title">7장 후반부 정리(7.4~7.6) — 객체 속의 객체(합성), 특별한 메서드, 퀴즈</span>
     </a>
     <a class="post-nav" href="beginner-python-ch07-practice.html">
-      <span class="post-nav-label">(4)</span>
+      <span class="post-nav-label">(3)</span>
       <span class="post-nav-title">7장 객체지향 실습 문제 12개 — 개념 가르기에서 은행·도서관·성적표·카페 주문 짜기까지</span>
     </a>
     <a class="post-nav" href="beginner-python-ch07-minigame.html">
-      <span class="post-nav-label">(5)</span>
-      <span class="post-nav-title">7장 미니 게임 실습 — 플레이어·몬스터·전사를 단계별로 만들며 클래스·self·상속 익히기</span>
+      <span class="post-nav-label">(4)</span>
+      <span class="post-nav-title">7장 미니 게임 실습 — 플레이어·몬스터·전사·파티를 단계별로 만들며 7장 전체 묶기</span>
     </a>
 
   </main>
