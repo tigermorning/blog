@@ -25,17 +25,17 @@
   <main>
     <a class="post-nav" href="beginner-python-ch07-practice.html">
       <span class="post-nav-label">← 이전 편</span>
-      <span class="post-nav-title">7장 객체지향 실습 문제 12개 — 개념 확인부터 실제 상황 적용까지, 클래스·self·상속 코드 읽고 고치고 짜 보기</span>
+      <span class="post-nav-title">7장 객체지향 실습 문제 12개 — 개념 가르기에서 은행·도서관·성적표·카페 주문 짜기까지</span>
     </a>
 
-    <h1><span class="hl">7장 미니 게임 실습</span> — 플레이어·몬스터·전사를 단계별로 만들기 (3)</h1>
+    <h1><span class="hl">7장 미니 게임 실습</span> — 플레이어·몬스터·전사를 단계별로 만들기 (5)</h1>
     <p class="post-date">2026. 11. 19.</p>
     <p class="post-date">※ 이 글은 위키독스 <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">『왕초보를 위한 Python』</a> 7.1~7.3절의 내용을 한 프로그램 안에서 이어서 써 보도록 만든 실습입니다. 게임 플레이어를 예로 드는 방식은 <a href="https://www.youtube.com/watch?v=cg1xvFy1JQQ" target="_blank" rel="noopener">노마드 코더의 「객체지향 프로그래밍? 문과도 이해쌉가능. 10분컷.」</a>(영어 자동 자막 전체를 읽음, 화면은 보지 못함)을 참고했어요. 코드 실행 결과는 파이썬으로 실제로 돌려서 넣었어요.</p>
 
     <p class="one-liner">작은 게임 하나를 5단계로 키우면서, 클래스와 인스턴스, self, 상속, super()를 한 프로그램 안에서 이어서 써 봐요.</p>
 
     <h2><span class="hl">시작하기 전에</span></h2>
-    <p>앞 글의 문제는 코드 조각 하나씩 읽고 푸는 방식이었어요. 이 글은 <b>같은 프로그램에 단계마다 코드를 더해 가는</b> 방식이에요. 실제 프로그램도 이렇게 자라요. 문법은 <a href="beginner-python-ch07-notes.html">7장 객체지향 정리(7.1~7.3)</a>에 있어요.</p>
+    <p>앞 글의 문제는 코드 조각 하나씩 읽고 푸는 방식이었어요. 이 글은 <b>같은 프로그램에 단계마다 코드를 더해 가는</b> 방식이에요. 실제 프로그램도 이렇게 자라요. 문법은 <a href="beginner-python-ch07-notes.html">7장 객체지향 정리(7.1~7.5)</a>의 7.1~7.3절에 있어요. 그림으로 먼저 보고 싶다면 <a href="beginner-python-ch07-eli5.html">그림책 입문 글</a>의 1~6단계를 보세요.</p>
     <ul>
       <li><b>준비:</b> 파이썬 파일 하나(예: <code>game.py</code>)를 만들어 두고, 단계마다 코드를 더한 뒤 실행해서 <b>기대 출력</b>과 비교해요.</li>
       <li><b>정답 코드는 그 단계까지의 전체 코드</b>예요. 앞 단계를 풀지 못했어도 이어서 할 수 있어요.</li>
@@ -306,17 +306,11 @@ True True</code></pre>
 <p>아래 조건에 맞게 코드를 직접 써 보세요.</p>
 <ul><li>파티 <code>[Player("elon", 100), Warrior("mark", 100)]</code>와 몬스터 <code>[Monster("슬라임", 30, 12), Monster("고블린", 40, 25)]</code>를 리스트로 만들어요.</li><li>각 몬스터가 파티의 모든 멤버를 한 번씩 공격하게 반복문을 써요. 멤버가 <code>Player</code>인지 <code>Warrior</code>인지 따지는 <code>if</code>는 쓰지 않아요.</li><li>마지막에 멤버마다 이름, 체력, 생존 여부를 출력해요.</li></ul>
 <p>코드를 다 쓴 뒤 <b>확인용 실행 줄</b>을 클래스 정의 아래에 붙여 실행해요. 아래 <b>기대 출력</b>과 같게 나오면 성공이에요.</p>
-<pre><code># 앞 단계의 클래스들은 그대로 두고, 아래를 채우세요.
-party = []
-monsters = []
-
+<pre><code># 앞 단계의 클래스들은 그대로 두고, ... 자리를 채우세요.
 party = [Player("elon", 100), Warrior("mark", 100)]  # party 에 Player 와 Warrior 를 담아 주세요
 monsters = [Monster("슬라임", 30, 12), Monster("고블린", 40, 25)]  # monsters 에 몬스터 두 마리를 담아 주세요
-for m in monsters:                            # monsters 의 몬스터를 하나씩 m 으로 꺼내 주세요
-    for p in party:                           # party 의 멤버를 하나씩 p 로 꺼내 주세요
-        m.attack(p)                           # m 이 p 를 공격하게 해 주세요
-for p in party:                               # party 의 멤버를 하나씩 p 로 꺼내 주세요
-    print(p.name, p.health, p.is_alive())     # p 의 이름, 체력, 생존 여부를 화면에 보여 주세요</code></pre>
+...                                           # ① 몬스터마다 파티의 모든 멤버를 한 번씩 공격하게 해 주세요 (반복문 두 겹)
+...                                           # ② 멤버마다 이름, 체력, 생존 여부를 화면에 보여 주세요</code></pre>
 <p>기대 출력:</p>
 <pre class="out"><code class="nohighlight">elon 63 True
 mark 82 True</code></pre>
@@ -447,21 +441,30 @@ mark 80</code></pre>
 
     <h2><span class="hl">함께 보기</span></h2>
     <ul>
-      <li><a href="beginner-python-ch07-notes.html">7장 객체지향 정리(7.1~7.3) — 클래스, self, 상속</a> — 이 실습에서 쓴 문법을 정리했어요.</li>
-      <li><a href="beginner-python-ch07-practice.html">7장 객체지향 실습 문제 12개</a> — 개념 확인과 실제 상황 적용 문제예요.</li>
+      <li><a href="beginner-python-ch07-notes.html">7장 객체지향 정리(7.1~7.5) — 클래스, self, 상속, 객체 속의 객체, 특별한 메서드</a> — 이 실습에서 쓴 문법을 정리했어요.</li>
+      <li><a href="beginner-python-ch07-answers.html">7장 예제 해설 — Singer·아마존·학생·냉장고·책·도형 예제와 7.6 퀴즈</a> — 교재 예제를 한 줄씩 풀었어요.</li>
+      <li><a href="beginner-python-ch07-practice.html">7장 객체지향 실습 문제 12개</a> — 초급·중급·고급 문제예요.</li>
       <li><a href="https://wikidocs.net/85" target="_blank" rel="noopener">7.1</a> · <a href="https://wikidocs.net/86" target="_blank" rel="noopener">7.2</a> · <a href="https://wikidocs.net/87" target="_blank" rel="noopener">7.3 (위키독스)</a> — 원래 교재예요.</li>
     </ul>
 
-    <h3 id="series-list">"왕초보 Python 7장 객체지향 (7.1~7.3)" 시리즈</h3>
-    <a class="post-nav" href="beginner-python-ch07-notes.html">
+    <h3 id="series-list">"왕초보 Python 7장 객체지향 (7.1~7.6)" 시리즈</h3>
+    <a class="post-nav" href="beginner-python-ch07-eli5.html">
       <span class="post-nav-label">(1)</span>
-      <span class="post-nav-title">7장 객체지향 정리(7.1~7.3) — 클래스, self, 상속</span>
+      <span class="post-nav-title">7장 객체지향 그림책 입문 — 클래스·인스턴스·self·상속·특별한 메서드를 8단계로</span>
+    </a>
+    <a class="post-nav" href="beginner-python-ch07-notes.html">
+      <span class="post-nav-label">(2)</span>
+      <span class="post-nav-title">7장 객체지향 정리(7.1~7.5) — 클래스, self, 상속, 객체 속의 객체, 특별한 메서드</span>
+    </a>
+    <a class="post-nav" href="beginner-python-ch07-answers.html">
+      <span class="post-nav-label">(3)</span>
+      <span class="post-nav-title">7장 예제 해설 — Singer·아마존·학생·냉장고·책·도형 예제와 7.6 퀴즈</span>
     </a>
     <a class="post-nav" href="beginner-python-ch07-practice.html">
-      <span class="post-nav-label">(2)</span>
-      <span class="post-nav-title">7장 객체지향 실습 문제 12개 — 개념 확인부터 실제 상황 적용까지, 클래스·self·상속 코드 읽고 고치고 짜 보기</span>
+      <span class="post-nav-label">(4)</span>
+      <span class="post-nav-title">7장 객체지향 실습 문제 12개 — 개념 가르기에서 은행·도서관·성적표·카페 주문 짜기까지</span>
     </a>
-    <p class="post-date">(3) 7장 미니 게임 실습 — 플레이어·몬스터·전사를 단계별로 만들며 클래스·self·상속 익히기 (이 글)</p>
+    <p class="post-date">(5) 7장 미니 게임 실습 — 플레이어·몬스터·전사를 단계별로 만들며 클래스·self·상속 익히기 (이 글)</p>
 
   </main>
   </div>
