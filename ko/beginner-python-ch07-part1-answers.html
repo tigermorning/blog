@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>7장 전반부 퀴즈 해설 — Car·Dog·Phone 문제를 앞 장 개념까지 다시 짚으며 - Tigermorning</title>
+  <meta name="description" content="위키독스 『왕초보를 위한 Python』 7.6 퀴즈 가운데 7.1~7.3 범위의 Q1(Car), Q2(Dog), Q4(Phone)를 실행 순서대로 따라가고, 보기 네 개가 각각 맞거나 틀린 이유와 판단에 쓰이는 앞 장 개념(+=, def와 return, 매개변수)까지 다시 설명했습니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="7장 전반부 퀴즈 해설 — Car·Dog·Phone 문제를 앞 장 개념까지 다시 짚으며">
+  <meta property="og:description" content="클래스·self·상속 퀴즈 세 문제의 답과 보기마다의 이유를 앞 장 개념과 함께 설명한 글입니다.">
+  <meta property="og:url" content="https://tigermorning.github.io/blog/ko/beginner-python-ch07-part1-answers.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="/blog/">Tigermorning</a>
+    </div>
+  </header>
+
+  <div class="page-layout">
+  <div id="sidebar-mount"></div>
+
+  <main>
+    <a class="post-nav" href="beginner-python-ch07-part1-notes.html">
+      <span class="post-nav-label">← 이전 편</span>
+      <span class="post-nav-title">7장 전반부 정리(7.1~7.3) — 클래스와 인스턴스, 변수와 메서드·self, 상속</span>
+    </a>
+
+    <h1><span class="hl">7장 전반부 퀴즈 해설</span> — Car·Dog·Phone 문제를 앞 장 개념까지 다시 짚으며 (2)</h1>
+    <p class="post-date">2026. 12. 3.</p>
+    <p class="post-date">※ 이 글은 위키독스 <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">『왕초보를 위한 Python』</a> <a href="https://wikidocs.net/292550" target="_blank" rel="noopener">7.6 퀴즈</a> 가운데 전반부(7.1~7.3) 범위의 Q1·Q2·Q4 문제를 제 나름의 언어로 풀어 설명한 것입니다. 문제는 원문에서 먼저 풀어 보세요. 확인용 코드는 이 글에서 새로 덧붙인 것이고, 실행 결과는 파이썬 3.12.10(윈도우)로 실제로 돌려서 넣었어요.</p>
+
+    <p class="one-liner">7.6 퀴즈 가운데 클래스·<code>self</code>·상속을 묻는 세 문제를 코드가 실행되는 순서대로 따라가고, 보기 네 개가 각각 왜 맞거나 틀린지와 그 판단에 쓰이는 앞 장 개념을 함께 설명해요.</p>
+
+<h2><span class="hl">한눈에 정리</span></h2>
+<div class="table-scroll fill"><table><thead><tr><th>문제</th><th>답</th><th>판단에 쓰는 7장 개념</th><th>다시 짚는 앞 장 개념</th></tr></thead><tbody>
+<tr><td><a href="#q1">Q1. Car 의 속도</a></td><td><code>10</code></td><td><code>__init__</code>이 처음 값을 채움, 메서드가 <code>self.speed</code>를 바꿈</td><td><code>+=</code>, <code>def</code>는 정의만 하고 실행하지 않음</td></tr>
+<tr><td><a href="#q2">Q2. Dog 의 메서드</a></td><td>셋 모두 가능</td><td>상속, 이름 찾는 순서(자식 → 부모)</td><td><code>return</code>과 <code>print</code>의 차이, 괄호를 붙여야 불림</td></tr>
+<tr><td><a href="#q4">Q4. use_phone 의 self</a></td><td>메서드를 호출한 객체</td><td><code>iphone.use_phone()</code> = <code>Phone.use_phone(iphone)</code></td><td>매개변수는 넘긴 값을 순서대로 받음</td></tr>
+</tbody></table></div>
+
+<h2><span class="hl">문제를 푸는 순서</span> — 세 문제 모두 같아요</h2>
+<p>퀴즈 코드는 모두 «클래스 정의 → 인스턴스 만들기 → 메서드 부르기 → 출력» 순서예요. 머릿속으로 실행할 때 이 세 가지를 지키면 대부분 풀려요.</p>
+<ol>
+<li><b><code>class</code>와 <code>def</code> 줄은 설계만 적어요.</b> 이 줄을 지날 때는 아무것도 실행되지 않고, 메서드 안의 코드는 그 메서드를 부를 때 실행돼요.</li>
+<li><b><code>클래스이름(값)</code>을 만나면 <code>__init__</code>이 바로 실행돼요.</b> 이때 <code>self</code>는 방금 만든 객체이고, <code>self.이름 = 값</code>이 그 객체의 칸을 채워요.</li>
+<li><b><code>객체.메서드()</code>를 만나면 그 메서드 안으로 들어가요.</b> <code>self</code>에는 점 앞의 객체가 들어가요. 메서드가 끝나면 부른 줄로 돌아와요.</li>
+</ol>
+<p>칸마다 지금 값이 얼마인지 종이에 적어 가며 따라가면 실수가 줄어요. 아래 해설의 «한 줄씩 실행 순서» 표가 그 종이예요.</p>
+
+<!-- ========== Q1 ========== -->
+<h2 id="q1"><span class="hl">Q1. Car 의 속도</span></h2>
+<p><b>문제:</b> <code>Car("현대")</code>로 차를 만들고 <code>accelerate()</code>를 한 번 부른 뒤 <code>my_car.speed</code>를 출력하면? 보기는 ① <code>0</code> ② <code>10</code> ③ <code>현대</code> ④ 오류 발생이에요.</p>
+<details class="side-note">
+<summary>답 · 한 줄씩 실행 순서 · 보기마다의 이유 보기</summary>
+<p><b>답: ② <code>10</code></b></p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Car:                          # Car 클래스를 정의해 주세요
+    def __init__(self, brand):      # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.brand = brand          # 이 차의 brand 에 brand 를 담아 주세요
+        self.speed = 0              # 이 차의 speed 에 0 을 담아 주세요
+    def accelerate(self):           # accelerate 메서드를 정의해 주세요
+        self.speed += 10            # 이 차의 speed 에 10 을 더해 주세요
+my_car = Car("현대")                # my_car 에 "현대" 차를 만들어 담아 주세요
+my_car.accelerate()                 # my_car 의 속도를 올려 주세요
+print(my_car.speed)                 # my_car 의 speed 를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">10</code></pre>
+
+<h4>한 줄씩 실행 순서</h4>
+<div class="table-scroll fill"><table><thead><tr><th>순서</th><th>실행되는 줄</th><th>일어나는 일</th><th>그 뒤 <code>my_car</code>의 칸</th></tr></thead><tbody>
+<tr><td>1</td><td><code>class Car:</code> ~ <code>self.speed += 10</code></td><td>설계도만 등록해요. <code>__init__</code>과 <code>accelerate</code> 안의 줄은 아직 실행되지 않아요</td><td>(아직 차 없음)</td></tr>
+<tr><td>2</td><td><code>Car("현대")</code></td><td>빈 차 객체를 만들고 <code>__init__(그 차, "현대")</code>를 불러요. <code>self</code> = 새 차, <code>brand</code> = <code>"현대"</code></td><td>—</td></tr>
+<tr><td>3</td><td><code>self.brand = brand</code></td><td>새 차의 <code>brand</code> 칸에 <code>"현대"</code>를 넣어요</td><td>brand = "현대"</td></tr>
+<tr><td>4</td><td><code>self.speed = 0</code></td><td>새 차의 <code>speed</code> 칸에 0을 넣어요</td><td>brand = "현대", speed = 0</td></tr>
+<tr><td>5</td><td><code>my_car = …</code></td><td>다 채운 차에 <code>my_car</code>라는 이름을 붙여요</td><td>brand = "현대", speed = 0</td></tr>
+<tr><td>6</td><td><code>my_car.accelerate()</code></td><td><code>Car.accelerate(my_car)</code>로 불려 <code>self</code> = <code>my_car</code>. <code>self.speed += 10</code>이 0을 10으로 바꿔요</td><td>brand = "현대", speed = 10</td></tr>
+<tr><td>7</td><td><code>print(my_car.speed)</code></td><td><code>speed</code> 칸의 값 10을 화면에 보여요</td><td>(그대로)</td></tr>
+</tbody></table></div>
+
+<h4>보기마다의 이유</h4>
+<div class="table-scroll fill"><table><thead><tr><th>보기</th><th>판정</th><th>이유 — 이 보기가 답이 되려면</th></tr></thead><tbody>
+<tr><td>① <code>0</code></td><td>틀림</td><td>0은 <code>__init__</code>이 넣은 처음 값이에요. <code>accelerate()</code>를 부르지 않았다면 0이 나와요</td></tr>
+<tr><td>② <code>10</code></td><td>정답</td><td>처음 값 0에 <code>accelerate()</code>가 한 번 10을 더했어요</td></tr>
+<tr><td>③ <code>현대</code></td><td>틀림</td><td><code>"현대"</code>는 <code>brand</code> 칸에 들어갔어요. <code>print(my_car.brand)</code>였다면 <code>현대</code>가 나와요</td></tr>
+<tr><td>④ 오류 발생</td><td>틀림</td><td><code>Car("현대")</code>는 <code>__init__</code>이 요구한 값 하나(<code>brand</code>)를 정확히 넘겼어요. <code>Car()</code>처럼 값을 빼면 오류가 나요</td></tr>
+</tbody></table></div>
+<p>틀린 보기가 언제 답이 되는지 직접 확인해 봐요. 위 코드에 이어서 실행해요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 위 코드에 이어서</p>
+<pre><code>other = Car("기아")                 # other 에 "기아" 차를 만들어 담아 주세요
+print(other.speed)                  # 속도를 한 번도 올리지 않은 other 의 speed 를 화면에 보여 주세요
+print(my_car.brand)                 # my_car 의 brand 를 화면에 보여 주세요
+my_car.accelerate                   # 괄호 없이 메서드 이름만 적어 보세요
+print(my_car.speed)                 # my_car 의 speed 를 다시 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">0
+현대
+10</code></pre>
+<p>셋째 줄 <code>my_car.accelerate</code>는 괄호가 없어서 메서드를 <b>가리키기만</b> 하고 부르지는 않았어요. 그래서 속도는 10 그대로예요. 메서드를 실행하려면 언제나 <code>()</code>를 붙여요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 위 코드에 이어서</p>
+<pre><code>broken = Car()                      # brand 없이 Car 를 만들어 보세요</code></pre>
+<pre class="out"><code class="nohighlight">TypeError: Car.__init__() missing 1 required positional argument: 'brand'</code></pre>
+<p>오류 문장은 «<code>Car.__init__()</code>에 꼭 필요한 위치 인자 하나, <code>brand</code>가 빠졌다»는 뜻이에요. <code>self</code>는 파이썬이 채워 주니, 우리가 넘길 값은 <code>brand</code> 하나예요.</p>
+
+<h4>앞에서 배운 것 다시 보기 ① — <code>+=</code>는 «더해서 다시 담기»</h4>
+<p><code>self.speed += 10</code>은 <code>self.speed = self.speed + 10</code>을 줄여 쓴 거예요. 등호 오른쪽을 먼저 계산하고(지금 값 + 10), 그 결과를 왼쪽 이름에 다시 담아요. 2장의 <code>while</code> 반복문에서 <code>i = i + 1</code>로 횟수를 세던 것과 같은 모양이에요(<a href="beginner-python-ch02-part1-notes.html">2장 전반부 정리</a>).</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>speed = 0                           # speed 에 0 을 담아 주세요
+speed += 10                         # speed 에 10 을 더해 다시 담아 주세요
+speed = speed + 10                  # speed 에 10 을 더한 값을 speed 에 담아 주세요
+print(speed)                        # speed 를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">20</code></pre>
+<div class="table-scroll fill"><table><thead><tr><th>줄여 쓴 모양</th><th>풀어 쓴 모양</th><th>Q1 에서</th></tr></thead><tbody>
+<tr><td><code>a += 10</code></td><td><code>a = a + 10</code></td><td><code>self.speed += 10</code></td></tr>
+<tr><td><code>a -= 10</code></td><td><code>a = a - 10</code></td><td>(<a href="#q4">Q4</a>의 <code>self.battery -= 10</code>)</td></tr>
+</tbody></table></div>
+
+<h4>앞에서 배운 것 다시 보기 ② — <code>def</code>는 정의만 하고 실행하지 않아요</h4>
+<p>3장에서 함수를 만들 때 <code>def</code> 줄을 지나도 함수 안의 코드는 실행되지 않았어요. 이름을 불러야(<code>hello()</code>) 실행돼요(<a href="beginner-python-ch03-part1-notes.html">3장 전반부 정리</a>). 메서드도 클래스 안에 적은 함수라서 똑같아요. Q1 에서 <code>self.speed += 10</code>은 <code>accelerate()</code>를 부른 순간 한 번만 실행됐어요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>def hello():                        # hello 함수를 정의해 주세요
+    print("안녕")                   # "안녕" 을 화면에 보여 주세요
+print("정의만 했어요")              # "정의만 했어요" 를 화면에 보여 주세요
+hello()                             # hello 를 불러 주세요</code></pre>
+<pre class="out"><code class="nohighlight">정의만 했어요
+안녕</code></pre>
+<p>코드에서 <code>hello</code> 정의가 위에 있어도, 먼저 찍힌 것은 «정의만 했어요»예요. 정의한 순서와 실행되는 순서는 달라요.</p>
+</details>
+
+<!-- ========== Q2 ========== -->
+<h2 id="q2"><span class="hl">Q2. Dog 가 쓸 수 있는 메서드</span></h2>
+<p><b>문제:</b> <code>Animal</code>에는 <code>breathe</code>·<code>move</code>가, <code>Animal</code>을 상속한 <code>Dog</code>에는 <code>bark</code>가 있어요. <code>puppy = Dog()</code>가 쓸 수 있는 메서드는? 보기는 ① <code>bark()</code>만 가능 ② <code>breathe()</code>, <code>move()</code>만 가능 ③ <code>breathe()</code>, <code>move()</code>, <code>bark()</code> 모두 가능 ④ 사용할 수 있는 메서드가 없음이에요.</p>
+<details class="side-note">
+<summary>답 · 이름 찾는 순서 · 보기마다의 이유 보기</summary>
+<p><b>답: ③ 모두 가능</b></p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Animal:                       # Animal 클래스를 정의해 주세요
+    def breathe(self):              # breathe 메서드를 정의해 주세요
+        return "숨쉬기"             # "숨쉬기" 를 돌려주세요
+    def move(self):                 # move 메서드를 정의해 주세요
+        return "움직이기"           # "움직이기" 를 돌려주세요
+class Dog(Animal):                  # Animal 을 상속받는 Dog 클래스를 정의해 주세요
+    def bark(self):                 # bark 메서드를 정의해 주세요
+        return "멍멍"               # "멍멍" 을 돌려주세요
+puppy = Dog()                       # puppy 에 Dog 인스턴스를 만들어 담아 주세요
+print(puppy.breathe(), puppy.move(), puppy.bark())  # puppy 의 세 메서드 결과를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">숨쉬기 움직이기 멍멍</code></pre>
+
+<h4>이름 찾는 순서</h4>
+<p><code>puppy.breathe()</code>를 만나면 파이썬은 <code>breathe</code>라는 이름을 다음 순서로 찾고, 처음 찾은 곳의 것을 써요.</p>
+<div class="table-scroll fill"><table><thead><tr><th>찾는 곳</th><th><code>breathe</code></th><th><code>move</code></th><th><code>bark</code></th></tr></thead><tbody>
+<tr><td>1. <code>puppy</code> 자신의 칸</td><td>없음</td><td>없음</td><td>없음</td></tr>
+<tr><td>2. <code>Dog</code> 클래스</td><td>없음</td><td>없음</td><td><b>여기서 찾음</b></td></tr>
+<tr><td>3. 부모 <code>Animal</code> 클래스</td><td><b>여기서 찾음</b></td><td><b>여기서 찾음</b></td><td>—</td></tr>
+</tbody></table></div>
+<p>이 순서는 파이썬이 클래스마다 적어 두고 있어요. <code>__mro__</code>는 «메서드를 찾는 순서»를 담은 특별한 이름이에요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 위 코드에 이어서</p>
+<pre><code>print(Dog.__mro__)                  # Dog 의 이름 찾는 순서를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">(&lt;class '__main__.Dog'&gt;, &lt;class '__main__.Animal'&gt;, &lt;class 'object'&gt;)</code></pre>
+<p>마지막의 <code>object</code>는 파이썬의 모든 클래스가 맨 끝에 물려받는 기본 클래스예요. <code>Dog</code> → <code>Animal</code> → <code>object</code> 순서로 찾아요.</p>
+
+<h4>보기마다의 이유</h4>
+<div class="table-scroll fill"><table><thead><tr><th>보기</th><th>판정</th><th>이유 — 이 보기가 답이 되려면</th></tr></thead><tbody>
+<tr><td>① <code>bark()</code>만</td><td>틀림</td><td>자식은 부모의 메서드를 물려받아요. <code>class Dog:</code>처럼 괄호 안에 부모를 적지 않았다면 <code>bark</code>만 있어요</td></tr>
+<tr><td>② <code>breathe()</code>, <code>move()</code>만</td><td>틀림</td><td>이건 <code>Animal()</code>로 만든 객체가 쓸 수 있는 목록이에요. 상속은 부모 → 자식 방향으로만 물려줘서, 부모는 자식의 <code>bark</code>를 못 써요</td></tr>
+<tr><td>③ 모두 가능</td><td>정답</td><td>자기 클래스의 <code>bark</code> + 부모에게 물려받은 <code>breathe</code>·<code>move</code></td></tr>
+<tr><td>④ 없음</td><td>틀림</td><td>메서드가 하나라도 적힌 클래스의 인스턴스는 그 메서드를 쓸 수 있어요</td></tr>
+</tbody></table></div>
+<p class="run-tag">실행: 로컬 파이썬 — 위 코드에 이어서</p>
+<pre><code>animal = Animal()                   # animal 에 Animal 인스턴스를 만들어 담아 주세요
+print(animal.breathe(), animal.move())  # animal 의 두 메서드 결과를 화면에 보여 주세요
+animal.bark()                       # animal 에게 bark 를 시켜 보세요</code></pre>
+<pre class="out"><code class="nohighlight">숨쉬기 움직이기
+AttributeError: 'Animal' object has no attribute 'bark'</code></pre>
+<p>부모 <code>Animal</code>로 만든 객체는 <code>bark</code>를 못 찾아서 <code>AttributeError</code>(속성이나 메서드를 못 찾았다는 오류)가 나요. 보기 ②가 설명하는 것은 이 <code>animal</code>이에요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Cat:                          # 부모 없이 Cat 클래스를 정의해 주세요
+    def meow(self):                 # meow 메서드를 정의해 주세요
+        return "야옹"               # "야옹" 을 돌려주세요
+kitty = Cat()                       # kitty 에 Cat 인스턴스를 만들어 담아 주세요
+print(kitty.meow())                 # kitty 의 meow 결과를 화면에 보여 주세요
+kitty.breathe()                     # kitty 에게 breathe 를 시켜 보세요</code></pre>
+<pre class="out"><code class="nohighlight">야옹
+AttributeError: 'Cat' object has no attribute 'breathe'</code></pre>
+<p>괄호 안에 부모를 적지 않은 <code>Cat</code>은 자기 메서드만 가져요. 보기 ①이 설명하는 모양이에요.</p>
+
+<h4>앞에서 배운 것 다시 보기 ③ — <code>return</code>은 돌려주기, <code>print</code>는 화면에 보여 주기</h4>
+<p>Q2의 메서드들은 <code>print</code>가 아니라 <code>return</code>으로 글자를 돌려줘요. 3장에서 배웠듯이 <code>return</code>은 값을 부른 곳으로 돌려줄 뿐 화면에 찍지 않아요(<a href="beginner-python-ch03-part1-notes.html">3장 전반부 정리</a>). 그래서 퀴즈에서도 <code>print(puppy.bark())</code>처럼 <code>print</code>로 감싸야 글자가 보여요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 위 코드에 이어서</p>
+<pre><code>def greet():                        # greet 함수를 정의해 주세요
+    return "안녕"                   # "안녕" 을 돌려주세요
+greet()                             # greet 를 불러만 보세요
+print(greet())                      # greet 가 돌려준 값을 화면에 보여 주세요
+print(puppy.bark)                   # 괄호 없이 puppy 의 bark 를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">안녕
+&lt;bound method Dog.bark of &lt;__main__.Dog object at 0x0000024F1B2C3D40&gt;&gt;</code></pre>
+<ul>
+<li><code>greet()</code>만 적은 줄은 «안녕»을 돌려받았지만 아무 데도 쓰지 않아서 화면에 아무것도 없어요. 대화형 셸(<code>&gt;&gt;&gt;</code>)에서는 돌려받은 값을 자동으로 보여 줘서 <code>'안녕'</code>이 찍히는데, <code>.py</code> 파일로 실행하면 찍히지 않아요.</li>
+<li><code>puppy.bark</code>처럼 괄호를 빼면 메서드가 실행되지 않고 «<code>puppy</code>에 묶인 <code>Dog.bark</code> 메서드»라는 물건 자체가 보여요. 메서드를 쓰려면 <code>()</code>를 붙여요.</li>
+</ul>
+</details>
+
+<!-- ========== Q4 ========== -->
+<h2 id="q4"><span class="hl">Q4. use_phone() 의 self</span></h2>
+<p><b>문제:</b> <code>iphone = Phone("아이폰")</code>을 만들고 <code>iphone.use_phone()</code>을 불렀을 때, <code>use_phone()</code> 안의 <code>self</code>는 무엇을 가리키나? 보기는 ① <code>Phone</code> 클래스 ② 메서드를 호출한 객체 ③ 모든 <code>Phone</code> 객체 ④ <code>model</code> 변수예요.</p>
+<details class="side-note">
+<summary>답 · self 에 들어가는 것 · 보기마다의 이유 보기</summary>
+<p><b>답: ② 메서드를 호출한 객체</b> (이 코드에서는 <code>iphone</code>)</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Phone:                          # Phone 클래스를 정의해 주세요
+    def __init__(self, model):        # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.model = model            # 이 폰의 model 에 model 을 담아 주세요
+        self.battery = 100            # 이 폰의 battery 에 100 을 담아 주세요
+    def use_phone(self):              # use_phone 메서드를 정의해 주세요
+        self.battery -= 10            # 이 폰의 battery 에서 10 을 빼 주세요
+iphone = Phone("아이폰")              # iphone 에 "아이폰" 을 만들어 담아 주세요
+iphone.use_phone()                    # iphone 을 사용해 주세요
+print(iphone.battery)                 # iphone 의 battery 를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">90</code></pre>
+
+<h4><code>self</code>에 들어가는 것</h4>
+<p>메서드는 클래스에 한 벌만 적혀 있고 모든 폰이 같이 써요. 그래서 메서드 안의 코드는 «지금 누구의 배터리를 줄이는지»를 따로 받아야 해요. 그 자리가 첫 매개변수 <code>self</code>예요.</p>
+<div class="table-scroll fill"><table><thead><tr><th>우리가 쓴 줄</th><th>파이썬이 바꿔 부르는 모양</th><th><code>self</code></th></tr></thead><tbody>
+<tr><td><code>iphone.use_phone()</code></td><td><code>Phone.use_phone(iphone)</code></td><td><code>iphone</code></td></tr>
+<tr><td><code>galaxy.use_phone()</code></td><td><code>Phone.use_phone(galaxy)</code></td><td><code>galaxy</code></td></tr>
+</tbody></table></div>
+
+<h4>보기마다의 이유</h4>
+<div class="table-scroll fill"><table><thead><tr><th>보기</th><th>판정</th><th>이유</th></tr></thead><tbody>
+<tr><td>① <code>Phone</code> 클래스</td><td>틀림</td><td>클래스는 설계도예요. <code>self</code>가 클래스라면 <code>self.battery -= 10</code>이 설계도의 값을 바꿔서 모든 폰이 함께 줄어들 텐데, 아래 확인처럼 다른 폰은 그대로예요</td></tr>
+<tr><td>② 메서드를 호출한 객체</td><td>정답</td><td>점 앞에 적은 <code>iphone</code>이 <code>self</code> 자리에 들어가요</td></tr>
+<tr><td>③ 모든 <code>Phone</code> 객체</td><td>틀림</td><td>한 번 부를 때 <code>self</code>에는 객체 하나만 들어가요. 여러 폰을 바꾸려면 폰마다 따로 불러야 해요</td></tr>
+<tr><td>④ <code>model</code> 변수</td><td>틀림</td><td><code>model</code>은 객체가 가진 칸 하나예요. <code>self.model</code>처럼 <code>self</code>(객체)를 거쳐서 닿는 값이지 <code>self</code> 자체가 아니에요</td></tr>
+</tbody></table></div>
+<p class="run-tag">실행: 로컬 파이썬 — 위 코드에 이어서</p>
+<pre><code>galaxy = Phone("갤럭시")              # galaxy 에 "갤럭시" 를 만들어 담아 주세요
+iphone.use_phone()                    # iphone 을 한 번 더 사용해 주세요
+print(iphone.battery, galaxy.battery) # 두 폰의 battery 를 화면에 보여 주세요
+Phone.use_phone(galaxy)               # self 자리에 galaxy 를 직접 넣어 use_phone 을 불러 주세요
+print(iphone.battery, galaxy.battery) # 두 폰의 battery 를 다시 화면에 보여 주세요
+print(iphone.model, galaxy.model)     # 두 폰의 model 을 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">80 100
+80 90
+아이폰 갤럭시</code></pre>
+<ul>
+<li><code>iphone.use_phone()</code>을 불러도 <code>galaxy</code>는 100 그대로예요. 보기 ①·③이 틀린 증거예요.</li>
+<li><code>Phone.use_phone(galaxy)</code>처럼 클래스에서 부르고 <code>self</code> 자리에 직접 객체를 넣어도 같은 일이 일어나요. <code>객체.메서드()</code>는 이 모양을 줄여 쓴 거예요.</li>
+<li><code>model</code>은 폰마다 따로 있는 칸이에요(보기 ④).</li>
+</ul>
+<p>«<code>self</code>가 정말 그 객체인가»는 <code>is</code>로 직접 물어볼 수도 있어요. <code>a is b</code>는 두 이름이 같은 객체 하나를 가리키면 <code>True</code>예요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>class Probe:                          # Probe 클래스를 정의해 주세요
+    def who(self):                    # who 메서드를 정의해 주세요
+        return self                   # self 를 그대로 돌려주세요
+p = Probe()                           # p 에 Probe 인스턴스를 만들어 담아 주세요
+q = Probe()                           # q 에 Probe 인스턴스를 하나 더 만들어 담아 주세요
+print(p.who() is p)                   # p.who() 의 self 가 p 인지 화면에 보여 주세요
+print(p.who() is q)                   # p.who() 의 self 가 q 인지 화면에 보여 주세요
+print(p.who() is Probe)               # p.who() 의 self 가 Probe 클래스인지 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">True
+False
+False</code></pre>
+
+<h4>앞에서 배운 것 다시 보기 ⑤ — 매개변수는 넘긴 값을 순서대로 받아요</h4>
+<p>3장에서 함수를 부를 때 넘긴 값은 괄호 안 순서대로 매개변수에 들어갔어요(<a href="beginner-python-ch03-part1-notes.html">3장 전반부 정리</a>). 클래스를 배우기 전이라면 «누구의 배터리인지»를 함수에 매번 직접 넘겨야 했어요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
+<pre><code>def use(battery, amount):             # use 함수를 정의해 주세요
+    return battery - amount           # battery 에서 amount 를 뺀 값을 돌려주세요
+iphone_battery = 100                  # iphone_battery 에 100 을 담아 주세요
+iphone_battery = use(iphone_battery, 10)  # iphone_battery 를 10 줄인 값을 다시 담아 주세요
+print(iphone_battery)                 # iphone_battery 를 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">90</code></pre>
+<div class="table-scroll fill"><table><thead><tr><th></th><th>함수만 쓸 때(3장)</th><th>메서드(7장)</th></tr></thead><tbody>
+<tr><td>부르는 모양</td><td><code>use(iphone_battery, 10)</code></td><td><code>iphone.use_phone()</code></td></tr>
+<tr><td>첫 번째 자리에 들어가는 것</td><td>우리가 직접 넘긴 <code>iphone_battery</code></td><td>파이썬이 넣어 주는 <code>iphone</code> (<code>self</code>)</td></tr>
+<tr><td>바뀐 값을 저장하는 곳</td><td>돌려받아 이름에 다시 담아야 해요</td><td><code>self.battery</code>에 바로 저장돼요</td></tr>
+</tbody></table></div>
+<p><code>self</code>는 새로운 마법이 아니라, 3장의 «첫 번째 매개변수»를 파이썬이 점 앞의 객체로 채워 주는 것이에요.</p>
+</details>
+
+<h2><span class="hl">퀴즈에서 자주 하는 착각</span></h2>
+<table class="choice-table"><thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead><tbody>
+<tr><td class="choice-bad"><code>class</code>·<code>def</code> 줄을 위에서부터 읽으며 그 안의 코드도 바로 실행된다고 본다 → Q1에서 속도가 이미 10이라고 착각해요.</td><td class="choice-good">메서드 안의 코드는 그 메서드를 부른 줄에서 실행된다고 보고, 부른 줄마다 값을 적어 가며 따라간다.</td></tr>
+<tr><td class="choice-bad">«상속하면 부모와 자식이 메서드를 서로 나눠 쓴다»고 본다 → Q2에서 <code>Animal</code>도 <code>bark</code>를 쓸 수 있다고 착각해요.</td><td class="choice-good">물려주기는 부모 → 자식 한 방향이고, 이름은 자식 → 부모 순서로 찾는다고 본다.</td></tr>
+<tr><td class="choice-bad"><code>self</code>를 «클래스 자신»으로 읽는다 → Q4에서 보기 ①을 골라요.</td><td class="choice-good"><code>self</code> 자리에 점 앞의 객체를 넣어 <code>Phone.use_phone(iphone)</code>으로 바꿔 읽는다.</td></tr>
+</tbody></table>
+
+    <h2><span class="hl">함께 보기</span></h2>
+    <ul>
+      <li><a href="beginner-python-ch07-part1-notes.html">7장 전반부 정리(7.1~7.3) — 클래스와 인스턴스, 변수와 메서드·self, 상속</a> — 퀴즈에 나온 클래스·<code>self</code>·상속을 공식 표와 그림으로 정리했어요.</li>
+      <li><a href="beginner-python-ch07-part2-answers.html">7장 후반부 퀴즈 해설 — Rectangle·Calculator 문제를 앞 장 개념까지 다시 짚으며</a> — 나머지 두 문제(Q3·Q5)예요.</li>
+      <li><a href="beginner-python-ch07-part1-practice.html">7장 전반부 실습 문제 7개 — 용어 가르기에서 은행 계좌 짜기까지</a> — 퀴즈 다음에 직접 짜 보는 문제예요.</li>
+      <li><a href="beginner-python-ch02-part1-notes.html">2장 전반부 정리</a> · <a href="beginner-python-ch03-part1-notes.html">3장 전반부 정리 — 함수·매개변수·return</a> — 이 글에서 다시 짚은 앞 장 개념이에요.</li>
+      <li><a href="https://wikidocs.net/292550" target="_blank" rel="noopener">7.6 퀴즈 (위키독스)</a> — 원래 문제예요.</li>
+    </ul>
+
+    <a class="post-nav" href="beginner-python-ch07-part1-practice.html">
+      <span class="post-nav-label">다음 편 →</span>
+      <span class="post-nav-title">7장 전반부 실습 문제 7개 — 용어 가르기에서 은행 계좌 짜기까지</span>
+    </a>
+
+    <h3 id="series-list">"왕초보 Python 7장 객체지향 (7.1~7.6)" 시리즈</h3>
+    <a class="post-nav" href="beginner-python-ch07-part1-notes.html">
+      <span class="post-nav-label">(1)</span>
+      <span class="post-nav-title">7장 전반부 정리(7.1~7.3) — 클래스와 인스턴스, 변수와 메서드·self, 상속</span>
+    </a>
+    <p class="post-date">(2) 7장 전반부 퀴즈 해설 — Car·Dog·Phone 문제를 앞 장 개념까지 다시 짚으며 (이 글)</p>
+    <a class="post-nav" href="beginner-python-ch07-part1-practice.html">
+      <span class="post-nav-label">(3)</span>
+      <span class="post-nav-title">7장 전반부 실습 문제 7개 — 용어 가르기에서 은행 계좌 짜기까지</span>
+    </a>
+    <a class="post-nav" href="beginner-python-ch07-part2-notes.html">
+      <span class="post-nav-label">(4)</span>
+      <span class="post-nav-title">7장 후반부 정리(7.4~7.5) — 객체 속의 객체(합성), 특별한 메서드</span>
+    </a>
+    <a class="post-nav" href="beginner-python-ch07-part2-answers.html">
+      <span class="post-nav-label">(5)</span>
+      <span class="post-nav-title">7장 후반부 퀴즈 해설 — Rectangle·Calculator 문제를 앞 장 개념까지 다시 짚으며</span>
+    </a>
+    <a class="post-nav" href="beginner-python-ch07-part2-practice.html">
+      <span class="post-nav-label">(6)</span>
+      <span class="post-nav-title">7장 후반부 실습 문제 5개 — 상속과 합성 가르기에서 도서관·성적표·카페 주문 짜기까지</span>
+    </a>
+    <a class="post-nav" href="beginner-python-ch07-minigame.html">
+      <span class="post-nav-label">(7)</span>
+      <span class="post-nav-title">7장 미니 게임 실습 — 플레이어·몬스터·전사·파티를 단계별로 만들며 7장 전체 묶기</span>
+    </a>
+
+  </main>
+  </div>
+
+  <footer class="site-footer">
+    &copy; 2026 Tigermorning
+  </footer>
+  <script src="fit-title.js"></script>
+  <script src="sidebar-loader.js"></script>
+</body>
+</html>

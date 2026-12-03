@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7장 후반부 실습 문제 5개 — 상속과 합성 가르기에서 도서관·성적표·카페 주문 짜기까지 - Tigermorning</title>
+<meta name="description" content="왕초보를 위한 Python 7장 객체지향 후반부(7.4~7.5) 범위로 만든 실습 5문제. 초급 1개(is-a와 has-a 가르기), 중급 1개(합성 결과 예측), 고급 3개(도서관 대출·학생 성적표·카페 단체 주문 짜기)와 정답·해설.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root {
+  --ground: #F3F6F5;
+  --surface: #FFFFFF;
+  --sunken: #E8EEEC;
+  --ink: #18221F;
+  --ink-soft: #4B5A56;
+  --ink-faint: #7C8A86;
+  --line: #D3DCD9;
+  --accent: #2B5B84;
+  --accent-ink: #FFFFFF;
+  --memo: #FFF6D1;
+  --memo-line: #E3C75A;
+  --lv-basic: #2A7563;
+  --lv-basic-bg: #DDEFE9;
+  --lv-mid: #2B5B84;
+  --lv-mid-bg: #DCE8F3;
+  --lv-adv: #7A3E6E;
+  --lv-adv-bg: #F0E0EC;
+  --code-bg: #1C2724;
+  --code-ink: #DCE5E1;
+  --c-kw: #F2C94C;
+  --c-str: #9FD8A8;
+  --c-num: #F4A37A;
+  --c-com: #7F938D;
+  --c-fn: #8CC4F2;
+  --c-meta: #6F827C;
+  --font-display: "Hahmlet", "Noto Serif KR", "Batang", serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Nanum Gothic Coding", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #111816;
+    --surface: #18211F;
+    --sunken: #1F2A27;
+    --ink: #E2EAE7;
+    --ink-soft: #A7B5B0;
+    --ink-faint: #74847F;
+    --line: #2C3935;
+    --accent: #7FB2E0;
+    --accent-ink: #0E1A24;
+    --memo: #2A2717;
+    --memo-line: #8C7A33;
+    --lv-basic: #7ACCB5;
+    --lv-basic-bg: #1B322B;
+    --lv-mid: #8DBBE6;
+    --lv-mid-bg: #1C2B38;
+    --lv-adv: #D9A3CC;
+    --lv-adv-bg: #33222F;
+    --code-bg: #0B110F;
+    --code-ink: #D6E0DC;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #111816;
+  --surface: #18211F;
+  --sunken: #1F2A27;
+  --ink: #E2EAE7;
+  --ink-soft: #A7B5B0;
+  --ink-faint: #74847F;
+  --line: #2C3935;
+  --accent: #7FB2E0;
+  --accent-ink: #0E1A24;
+  --memo: #2A2717;
+  --memo-line: #8C7A33;
+  --lv-basic: #7ACCB5;
+  --lv-basic-bg: #1B322B;
+  --lv-mid: #8DBBE6;
+  --lv-mid-bg: #1C2B38;
+  --lv-adv: #D9A3CC;
+  --lv-adv-bg: #33222F;
+  --code-bg: #0B110F;
+  --code-ink: #D6E0DC;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.7;
+  padding-inline: 20px;
+  padding-block: 0 80px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.wrap {
+  max-width: 1100px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 48px;
+}
+
+/* ---------- header ---------- */
+.masthead {
+  grid-column: 1 / -1;
+  padding-block: 48px 8px;
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+.eyebrow b { color: var(--ink-soft); font-weight: 600; }
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 .prompt { font-family: var(--font-mono); color: var(--accent); font-weight: 600; font-size: 0.7em; vertical-align: 0.12em; margin-right: 0.3em; }
+.lead { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+.counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.count {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.count.basic { background: var(--lv-basic-bg); color: var(--lv-basic); }
+.count.mid { background: var(--lv-mid-bg); color: var(--lv-mid); }
+.count.adv { background: var(--lv-adv-bg); color: var(--lv-adv); }
+.count.all { background: var(--sunken); color: var(--ink-soft); }
+
+/* ---------- sidebar ---------- */
+.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding-block: 8px;
+  font-size: 13.5px;
+}
+.toc h2 {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.toc h2:first-child { margin-top: 0; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.toc a {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 6px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  line-height: 1.45;
+}
+.toc a:hover { background: var(--sunken); color: var(--ink); }
+.toc a .n { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.toc .grp-basic h2 { color: var(--lv-basic); }
+.toc .grp-mid h2 { color: var(--lv-mid); }
+.toc .grp-adv h2 { color: var(--lv-adv); }
+
+main { min-width: 0; display: grid; gap: 56px; }
+
+/* ---------- toolbar ---------- */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--ground);
+  padding-block: 12px;
+  margin-block: -12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .ghost {
+  font: 500 13.5px/1 var(--font-body);
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.seg button:hover, .ghost:hover { color: var(--ink); border-color: var(--ink-faint); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+
+/* ---------- intro blocks ---------- */
+.intro { display: grid; gap: 28px; }
+h2.sec {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+.howto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.howto div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.howto .k { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.howto ul, .p-body ul, .sol ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; }
+.howto li { font-size: 14px; color: var(--ink-soft); }
+.note { font-size: 14px; color: var(--ink-soft); margin: 12px 0 0; }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; letter-spacing: 0.05em; color: var(--ink-faint); font-weight: 600; background: var(--sunken); }
+td.src { color: var(--ink-faint); font-size: 13px; white-space: nowrap; }
+.table-scroll.fill td, .table-scroll.fill th { text-align: center; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13px; }
+.table-scroll.fill td:first-child, .table-scroll.fill th:first-child { text-align: left; }
+
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--sunken); padding: 1px 5px; border-radius: 4px; }
+pre { margin: 0; }
+pre code {
+  display: block;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+  tab-size: 4;
+}
+pre.out code { background: var(--sunken); color: var(--ink); border: 1px dashed var(--line); }
+pre.out { position: relative; }
+pre.out::before {
+  content: "출력";
+  position: absolute; top: 6px; right: 10px;
+  font: 600 10.5px/1 var(--font-body); letter-spacing: 0.08em; color: var(--ink-faint);
+}
+.hljs-keyword, .hljs-literal { color: var(--c-kw); }
+.hljs-string { color: var(--c-str); }
+.hljs-number { color: var(--c-num); }
+.hljs-comment { color: var(--c-com); font-style: italic; }
+.hljs-built_in, .hljs-title { color: var(--c-fn); }
+.hljs-meta { color: var(--c-meta); }
+
+/* ---------- level sections ---------- */
+.level { display: grid; gap: 18px; }
+/* display:grid가 hidden 속성을 덮어쓰지 않게 — 난이도 필터가 이 속성으로 숨긴다 */
+[data-level][hidden] { display: none; }
+.level-head { display: grid; gap: 4px; padding-bottom: 4px; }
+.level-head .tag {
+  justify-self: start;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  padding: 2px 10px; border-radius: 999px;
+}
+.level-head h2 { font-family: var(--font-display); font-weight: 700; font-size: 28px; margin: 0; text-wrap: balance; }
+.level-head p { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+.level.basic { --lv: var(--lv-basic); --lv-bg: var(--lv-basic-bg); }
+.level.mid { --lv: var(--lv-mid); --lv-bg: var(--lv-mid-bg); }
+.level.adv { --lv: var(--lv-adv); --lv-bg: var(--lv-adv-bg); }
+.level-head .tag { background: var(--lv-bg); color: var(--lv); }
+
+/* ---------- problem ---------- */
+.problem {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  display: grid;
+  gap: 14px;
+}
+.p-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.p-id { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--lv); font-variant-numeric: tabular-nums; }
+.p-type {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--ink-soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 7px;
+}
+.problem h3 { font-family: var(--font-display); font-weight: 500; font-size: 19px; margin: 0; flex-basis: 100%; line-height: 1.4; text-wrap: balance; }
+.p-body { display: grid; gap: 12px; max-width: 70ch; }
+.p-body p { margin: 0; }
+.p-body li, .sol li { padding-left: 2px; }
+.spec { font-size: 14px; color: var(--ink-soft); }
+
+.memo { display: grid; gap: 6px; }
+.memo label { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.memo label span { font-weight: 400; color: var(--ink-faint); }
+.memo textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  font: 13.5px/1.6 var(--font-mono);
+  color: var(--ink);
+  background: var(--memo);
+  border: 1px dashed var(--memo-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+details.sol { border-top: 1px solid var(--line); padding-top: 12px; }
+details.sol summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 14px; color: var(--lv);
+  padding: 4px 0;
+}
+details.sol summary::-webkit-details-marker { display: none; }
+details.sol summary::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+details.sol[open] summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { details.sol summary::before { transition: none; } }
+.sol-body { display: grid; gap: 12px; padding-top: 10px; max-width: 70ch; }
+.sol-body p { margin: 0; }
+.sol-body h4 { margin: 4px 0 0; font-size: 13px; letter-spacing: 0.04em; color: var(--ink-faint); font-weight: 600; }
+.sol-body .real { background: var(--lv-bg); border-radius: 8px; padding: 10px 14px; font-size: 14.5px; }
+.sol-body .real b { color: var(--lv); }
+
+footer { grid-column: 1 / -1; color: var(--ink-faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; }
+
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .toc { display: none; }
+  .masthead { padding-top: 32px; }
+  .problem { padding: 18px 16px; }
+  pre code { font-size: 13px; padding: 12px 14px; }
+}
+body { margin: 0; }
+.backlink { font-family: var(--font-body); font-size: 13px; text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
+
+details.hint { border-top: 1px solid var(--line); padding-top: 12px; }
+details.hint summary {
+  cursor: pointer; list-style: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 14px; color: var(--ink-soft);
+  padding: 4px 0;
+}
+details.hint summary::-webkit-details-marker { display: none; }
+details.hint summary::before {
+  content: ""; width: 7px; height: 7px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform .15s;
+}
+details.hint[open] summary::before { transform: rotate(45deg); }
+main, .problem, .p-body, .sol-body, .level { min-width: 0; }
+.p-body pre, .sol-body pre { max-width: 100%; overflow-x: auto; }
+.p-body p { margin: 0; }
+.p-body .table-scroll, .sol-body .table-scroll { overflow-x: auto; }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="backlink" href="posts.html#python-basics-books">← Tigermorning 블로그 · 파이썬 스터디 › 왕초보를 위한 Python</a>
+    <a class="backlink" href="beginner-python-ch07-part2-answers.html">← 이전 편: 7장 후반부 퀴즈 해설 — Rectangle·Calculator 문제를 앞 장 개념까지 다시 짚으며</a>
+    <div class="eyebrow"><b>왕초보를 위한 Python</b> · 7장 객체지향 · 7.3 – 7.5</div>
+    <h1><span class="prompt">&gt;&gt;&gt;</span>7장 후반부 실습 문제</h1>
+    <p class="lead">상속과 합성을 가르고, 객체 속 객체와 특별한 메서드를 써서 <b>초급 → 중급 → 고급</b> 순서로 풀어요. 고급은 도서관·성적표·카페 같은 <b>실생활 사례를 직접 짜기</b>예요. 문법과 교재 코드 풀이는 <a href="beginner-python-ch07-part2-notes.html">7장 후반부 정리</a>에, 퀴즈 풀이는 <a href="beginner-python-ch07-part2-answers.html">후반부 퀴즈 해설</a>에 있어요. 클래스·<code>self</code>·상속만 쓰는 문제는 <a href="beginner-python-ch07-part1-practice.html">전반부 실습</a>에 있어요.</p>
+    <div class="counts">
+      <span class="count all">5문제</span>
+      <span class="count basic">초급 1</span><span class="count mid">중급 1</span><span class="count adv">고급 3</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="문제 목록">
+<div class="grp-basic"><h2>초급</h2><ol><li><a href="#b4"><span class="n">1</span>상속일까, 합성일까</a></li></ol></div>
+<div class="grp-mid"><h2>중급</h2><ol><li><a href="#m3"><span class="n">2</span>가방 속의 물건 객체</a></li></ol></div>
+<div class="grp-adv"><h2>고급</h2><ol><li><a href="#a2"><span class="n">3</span>도서관 대출</a></li><li><a href="#a3"><span class="n">4</span>학생 성적표</a></li><li><a href="#a4"><span class="n">5</span>카페 단체 주문</a></li></ol></div>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="난이도 필터">
+        <button type="button" id="f-all" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" id="f-basic" data-filter="basic" aria-pressed="false">초급</button><button type="button" id="f-mid" data-filter="mid" aria-pressed="false">중급</button><button type="button" id="f-adv" data-filter="adv" aria-pressed="false">고급</button>
+      </div>
+      <button type="button" class="ghost" id="toggle-sol">정답·해설 모두 펼치기</button>
+    </div>
+
+    <section class="level basic" data-level="basic">
+      <div class="level-head">
+        <span class="tag">초급</span>
+        <h2>초급 — 개념 가르기</h2>
+        <p>«~이다»와 «~를 갖는다»로 상속과 합성을 가려요. 범위: 7.3~7.4 (<a href="beginner-python-ch07-part2-notes.html">후반부 정리</a> ⑦).</p>
+      </div>
+
+      <article class="problem" id="b4">
+        <div class="p-head"><span class="p-id">문제 1</span><span class="p-type">분류</span><h3>상속일까, 합성일까</h3></div>
+        <div class="p-body">
+<p>두 클래스의 관계를 보고 <b>상속</b>(<code>class A(B):</code>)으로 만들지, <b>합성</b>(<code>self.속성 = B 객체</code>)으로 만들지 고르세요.</p>
+<div class="table-scroll"><table><thead><tr><th></th><th>A</th><th>B</th><th>내 답</th></tr></thead><tbody>
+<tr><td>①</td><td>Student(학생)</td><td>Person(사람)</td><td>?</td></tr>
+<tr><td>②</td><td>Car(자동차)</td><td>Engine(엔진)</td><td>?</td></tr>
+<tr><td>③</td><td>Cat(고양이)</td><td>Animal(동물)</td><td>?</td></tr>
+<tr><td>④</td><td>Classroom(반)</td><td>Student(학생)</td><td>?</td></tr>
+<tr><td>⑤</td><td>Fridge(냉장고)</td><td>Food(음식)</td><td>?</td></tr>
+</tbody></table></div>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>«A는 B이다(A is a B)»가 말이 되면 상속, «A는 B를 갖는다(A has a B)»가 말이 되면 합성이에요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b4">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b4"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<div class="table-scroll"><table><thead><tr><th></th><th>답</th><th>읽어 본 문장</th></tr></thead><tbody>
+<tr><td>①</td><td>상속</td><td>학생은 사람이다 (교재 7.3)</td></tr>
+<tr><td>②</td><td>합성</td><td>자동차는 엔진을 갖는다 — «자동차는 엔진이다»는 말이 안 돼요</td></tr>
+<tr><td>③</td><td>상속</td><td>고양이는 동물이다</td></tr>
+<tr><td>④</td><td>합성</td><td>반은 학생들을 갖는다 — <code>self.students = []</code></td></tr>
+<tr><td>⑤</td><td>합성</td><td>냉장고는 음식을 갖는다 (교재 7.4)</td></tr>
+</tbody></table></div>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li>«여러 개»를 가지는 관계는 거의 언제나 합성이에요. 상속은 «한 종류가 다른 종류의 한 갈래»일 때만 써요.</li></ul>
+    <p><b>핵심 한 줄:</b> is-a 는 상속, has-a 는 합성이에요.</p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <section class="level mid" data-level="mid">
+      <div class="level-head">
+        <span class="tag">중급</span>
+        <h2>중급 — 코드를 읽고 결과 예측하기</h2>
+        <p>객체 속 객체가 어떻게 쌓이는지 따라가요. 범위: 7.4~7.5.</p>
+      </div>
+
+      <article class="problem" id="m3">
+        <div class="p-head"><span class="p-id">문제 2</span><span class="p-type">결과 예측</span><h3>가방 속의 물건 객체</h3></div>
+        <div class="p-body">
+<p>교재의 냉장고처럼, 가방은 열려 있을 때만 물건을 넣어요. 가방에는 이름 글자 대신 <b>물건 객체</b>를 통째로 담아요. 네 줄의 출력을 예측하세요. 셋째 줄에 따옴표가 붙는지도 생각해 보세요.</p>
+<pre><code class="language-python">class Item:                                   # 물건 틀 Item 을 만들어 주세요
+    def __init__(self, name, price):          # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.name = name                      # 이 물건의 name 에 name 을 담아 주세요
+        self.price = price                    # 이 물건의 price 에 price 를 담아 주세요
+    def __repr__(self):                       # 물건을 글자로 보여 줄 때 쓰는 __repr__ 을 정의해 주세요
+        return self.name                      # 이름 글자를 돌려주세요
+class Bag:                                    # 가방 틀 Bag 을 만들어 주세요
+    def __init__(self, owner):                # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.owner = owner                    # 이 가방의 owner 에 owner 를 담아 주세요
+        self.opened = False                   # 이 가방의 opened 에 False 를 담아 주세요
+        self.items = []                       # 이 가방에만 쓰는 빈 리스트를 붙여 주세요
+    def open(self):                           # open 메서드를 정의해 주세요
+        self.opened = True                    # 이 가방의 opened 에 True 를 담아 주세요
+    def put(self, item):                      # put 메서드를 정의해 주세요
+        if self.opened:                       # 만약 이 가방이 열려 있으면
+            self.items.append(item)           # 물건 객체를 items 끝에 넣어 주세요
+            return item.name + " 넣음"          # 넣었다는 글자를 돌려주세요
+        return "가방이 닫혀 있어요"                   # 닫혀 있으면 이 글자를 돌려주세요
+bag = Bag("민지")                               # 민지의 가방을 만들어 bag 에 담아 주세요
+print(bag.put(Item("지갑", 30000)))             # 지갑을 넣은 결과를 화면에 보여 주세요
+bag.open()                                    # bag 을 열어 주세요
+print(bag.put(Item("열쇠", 5000)))              # 열쇠를 넣은 결과를 화면에 보여 주세요
+bag.put(Item("우산", 12000))                    # 우산을 넣어 주세요
+print(bag.items)                              # bag 의 items 를 화면에 보여 주세요
+print(bag.items[1].price, len(Bag("준호").items))  # 두 번째 물건의 가격과 준호 새 가방의 물건 수를 화면에 보여 주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>지갑을 넣을 때 가방은 열려 있었나요? 리스트를 <code>print</code>하면 항목마다 <code>__repr__</code>이 불려요. <code>Item.__repr__</code>은 무엇을 돌려주나요?</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m3">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m3"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<pre class="out"><code class="nohighlight">가방이 닫혀 있어요
+열쇠 넣음
+[열쇠, 우산]
+12000 0</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p>지갑은 가방이 닫혀 있을 때 넣어서 <code>if</code>를 통과하지 못하고 «가방이 닫혀 있어요»를 돌려줬어요. 리스트 안에는 <code>Item</code> 객체가 들어 있고, 리스트를 보여 줄 때 항목마다 <code>__repr__</code>이 불려 이름 글자가 <b>따옴표 없이</b> 찍혀요(글자 <code>"열쇠"</code>를 담았다면 <code>['열쇠', '우산']</code>처럼 따옴표가 붙어요). 객체를 담았으니 <code>bag.items[1].price</code>로 우산 가격 12000도 꺼낼 수 있어요. <code>Bag("준호")</code>는 <code>__init__</code>이 새 빈 리스트를 붙여 주므로 0개예요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>bag.items[1].price</code>는 왼쪽부터 «bag의 items의 1번 칸(두 번째 물건)의 price»로 읽어요.</li></ul>
+    <p><b>핵심 한 줄:</b> 객체 속에 다른 객체를 통째로 담아 두면(합성), 꺼내서 그 객체의 값과 메서드를 그대로 쓸 수 있어요.</p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <section class="level adv" data-level="adv">
+      <div class="level-head">
+        <span class="tag">고급</span>
+        <h2>고급 — 실생활 사례 짜기</h2>
+        <p>도서관 대출 → 성적표 → 카페 주문 순서로, 빈칸 채우기에서 명세만 보고 처음부터 짜기로 넘어가요. 범위: 7.1~7.5 전체.</p>
+      </div>
+
+      <article class="problem" id="a2">
+        <div class="p-head"><span class="p-id">문제 3</span><span class="p-type">빈칸 채우기</span><h3>도서관 대출 — 객체끼리 서로 가리키기</h3></div>
+        <div class="p-body">
+<p>도서관·책·회원 세 클래스가 서로 객체를 가져요. 도서관은 책들을, 회원은 빌린 책들을, 책은 빌려 간 회원을 가져요. <code>Library.lend</code>를 채워 아래 규칙대로 글자를 돌려주게 하세요(<code>...</code> 줄을 지우고 쓰세요).</p>
+<ul><li>그 제목의 책이 도서관에 없으면 <code>"없는 책"</code></li><li>있지만 누가 빌려 갔으면 <code>"이미 대출 중 (빌린 사람 이름)"</code></li><li>빌릴 수 있으면 책의 <code>borrower</code>에 회원 객체를 붙이고, 회원의 <code>books</code>에 그 책을 넣은 뒤 <code>"대출 완료"</code></li></ul>
+<pre><code class="language-python">class Book:                                   # 책 틀 Book 을 만들어 주세요
+    def __init__(self, title):                # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.title = title                    # 이 책의 title 에 title 을 담아 주세요
+        self.borrower = None                  # 빌려 간 회원 (아직 없으면 None)
+    def __repr__(self):                       # 책을 글자로 보여 줄 때 쓰는 __repr__ 을 정의해 주세요
+        if self.borrower is None:             # 만약 빌려 간 회원이 없으면
+            return self.title + "(있음)"        # «제목(있음)» 을 돌려주세요
+        return self.title + "(대출: " + self.borrower.name + ")"  # «제목(대출: 회원 이름)» 을 돌려주세요
+class Member:                                 # 회원 틀 Member 를 만들어 주세요
+    def __init__(self, name):                 # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.name = name                      # 이 회원의 name 에 name 을 담아 주세요
+        self.books = []                       # 이 회원이 빌린 책 목록을 비워 붙여 주세요
+class Library:                                # 도서관 틀 Library 를 만들어 주세요
+    def __init__(self):                       # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.books = []                       # 이 도서관의 책 목록을 비워 붙여 주세요
+    def add(self, book):                      # 책을 들여놓는 add 메서드를 정의해 주세요
+        self.books.append(book)               # 책 객체를 books 끝에 넣어 주세요
+    def lend(self, title, member):            # 책을 빌려주는 lend 메서드를 정의해 주세요
+        ...                                   # (빈칸) 아래 세 경우에 맞는 글자를 돌려주세요</code></pre>
+<p>실행 줄:</p>
+<pre><code class="language-python">lib = Library()                  # 도서관을 만들어 lib 에 담아 주세요
+lib.add(Book("어린 왕자"))           # 「어린 왕자」 를 들여놓아 주세요
+lib.add(Book("모모"))              # 「모모」 를 들여놓아 주세요
+minji = Member("민지")             # 회원 민지를 만들어 주세요
+junho = Member("준호")             # 회원 준호를 만들어 주세요
+print(lib.lend("어린 왕자", minji))  # 민지가 「어린 왕자」 를 빌린 결과를 화면에 보여 주세요
+print(lib.lend("어린 왕자", junho))  # 준호도 「어린 왕자」 를 빌리려 한 결과를 화면에 보여 주세요
+print(lib.lend("해리 포터", junho))  # 준호가 없는 책을 빌리려 한 결과를 화면에 보여 주세요
+print(lib.lend("모모", junho))     # 준호가 「모모」 를 빌린 결과를 화면에 보여 주세요
+print(minji.books, junho.books)  # 민지와 준호가 빌린 책 목록을 화면에 보여 주세요
+print(lib.books)                 # 도서관의 책 목록을 화면에 보여 주세요</code></pre>
+<p>기대 출력:</p><pre class="out"><code class="nohighlight">대출 완료
+이미 대출 중 (민지)
+없는 책
+대출 완료
+[어린 왕자(대출: 민지)] [모모(대출: 준호)]
+[어린 왕자(대출: 민지), 모모(대출: 준호)]</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p><code>None</code>은 «아직 아무것도 없음»을 뜻하는 값이고, <code>x is None</code>으로 확인해요. <code>for</code>로 책을 하나씩 보며 제목이 같은지 <code>==</code>로 비교하고, 찾은 자리에서 바로 <code>return</code>하세요. 반복문이 끝까지 돌았다면 못 찾은 거예요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a2">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a2"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<pre><code class="language-python">    def lend(self, title, member):            # 책을 빌려주는 lend 메서드를 정의해 주세요
+        for book in self.books:               # 도서관 책을 하나씩 book 으로 꺼내 주세요
+            if book.title == title:           # 만약 제목이 같은 책을 찾으면
+                if book.borrower is not None: # 만약 이미 빌려 간 회원이 있으면
+                    return "이미 대출 중 (" + book.borrower.name + ")"  # 누가 빌렸는지 글자로 돌려주세요
+                book.borrower = member        # 책에 빌려 간 회원 객체를 붙여 주세요
+                member.books.append(book)     # 회원의 책 목록에 같은 책 객체를 넣어 주세요
+                return "대출 완료"                # «대출 완료» 를 돌려주세요
+        return "없는 책"                         # 끝까지 못 찾으면 «없는 책» 을 돌려주세요</code></pre>
+<pre class="out"><code class="nohighlight">대출 완료
+이미 대출 중 (민지)
+없는 책
+대출 완료
+[어린 왕자(대출: 민지)] [모모(대출: 준호)]
+[어린 왕자(대출: 민지), 모모(대출: 준호)]</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p>민지가 빌리면 「어린 왕자」 책 객체의 <code>borrower</code>에 <b>민지 객체</b>가 붙어요. 그래서 준호가 같은 책을 찾으면 <code>book.borrower.name</code>으로 «민지»를 읽을 수 있어요. 「해리 포터」는 반복문이 끝날 때까지 못 찾아서 마지막 줄 «없는 책»에 닿아요.</p>
+<p>도서관의 <code>books</code>와 민지의 <code>books</code>에는 <b>같은 책 객체 하나</b>가 들어 있어요. 그래서 대출한 뒤 도서관 목록을 찍어도 «(대출: 민지)»로 보여요. 책을 복사한 게 아니라 같은 책을 두 목록이 함께 가리키는 거예요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>book.borrower = member.name</code>처럼 이름 글자만 붙이면, 나중에 «빌린 회원의 다른 정보(빌린 책 목록 등)»에 닿을 수 없어요. 객체를 통째로 붙여 두는 것이 합성의 힘이에요.</li></ul>
+    <p><b>핵심 한 줄:</b> 객체가 다른 객체를 속성으로 가지면, 점을 이어(<code>book.borrower.name</code>) 그 객체의 값까지 따라갈 수 있어요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="a3">
+        <div class="p-head"><span class="p-id">문제 4</span><span class="p-type">명세대로 짜기</span><h3>학생 성적표 — 평균으로 순위 매기기</h3></div>
+        <div class="p-body">
+<p>아래 명세대로 두 클래스를 <b>처음부터</b> 짜서, 실행 줄이 기대 출력을 내게 하세요.</p>
+<div class="table-scroll"><table><thead><tr><th>클래스</th><th>가져야 할 것</th></tr></thead><tbody>
+<tr><td><code>Student(name)</code></td><td><code>name</code>, 과목별 점수 딕셔너리 <code>scores</code> · <code>add(과목, 점수)</code> · <code>average()</code> — 점수 평균 · <code>&lt;</code>로 평균 비교 · 보여 줄 때 <code>이름 평균 점수</code></td></tr>
+<tr><td><code>ReportCard(title)</code></td><td>학생 객체 목록 · <code>join(학생)</code> · <code>ranking()</code> — 평균이 높은 학생부터 리스트로 · <code>top()</code> — 평균 1등</td></tr>
+</tbody></table></div>
+<p>실행 줄:</p>
+<pre><code class="language-python">card = ReportCard("3반")  # 3반 성적표를 만들어 card 에 담아 주세요
+s1 = Student("민지")       # 학생 민지를 만들어 주세요
+s1.add("국어", 90)         # 민지의 국어 점수 90 을 적어 주세요
+s1.add("수학", 80)         # 민지의 수학 점수 80 을 적어 주세요
+s2 = Student("준호")       # 학생 준호를 만들어 주세요
+s2.add("국어", 70)         # 준호의 국어 점수 70 을 적어 주세요
+s2.add("수학", 95)         # 준호의 수학 점수 95 를 적어 주세요
+s3 = Student("서연")       # 학생 서연을 만들어 주세요
+s3.add("국어", 88)         # 서연의 국어 점수 88 을 적어 주세요
+s3.add("수학", 88)         # 서연의 수학 점수 88 을 적어 주세요
+for s in [s1, s2, s3]:   # 세 학생을 하나씩 s 로 꺼내 주세요
+    card.join(s)         # 성적표에 s 를 넣어 주세요
+print(s1.scores)         # 민지의 과목별 점수를 화면에 보여 주세요
+print(card.ranking())    # 평균이 높은 순서를 화면에 보여 주세요
+print(card.top())        # 1등을 화면에 보여 주세요
+print(s1 &lt; s2)           # 민지의 평균이 준호보다 낮은가요?</code></pre>
+<p>기대 출력:</p><pre class="out"><code class="nohighlight">{'국어': 90, '수학': 80}
+[서연 평균 88.0, 민지 평균 85.0, 준호 평균 82.5]
+서연 평균 88.0
+False</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p><code>sorted</code>·<code>max</code>는 내부에서 <code>&lt;</code>로 두 학생씩 비교해요. 그래서 <code>Student</code>에 <code>__lt__</code>가 있으면 둘 다 그대로 써요. 높은 순서로 늘어놓으려면 <code>sorted(목록, reverse=True)</code>예요(reverse는 «뒤집어서»). 딕셔너리의 값만 꺼낼 때는 <code>self.scores.values()</code>예요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a3">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a3"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<pre><code class="language-python">class Student:                                # 학생 틀 Student 를 만들어 주세요
+    def __init__(self, name):                 # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.name = name                      # 이 학생의 name 에 name 을 담아 주세요
+        self.scores = {}                      # 이 학생에게만 쓰는 빈 점수 딕셔너리를 붙여 주세요
+    def add(self, subject, score):            # 점수를 적는 add 메서드를 정의해 주세요
+        self.scores[subject] = score          # 과목 이름을 열쇠로 점수를 적어 주세요
+    def average(self):                        # 평균을 내는 average 메서드를 정의해 주세요
+        total = 0                             # total 을 0 에서 시작해 주세요
+        for score in self.scores.values():    # 점수들을 하나씩 score 로 꺼내 주세요
+            total += score                    # total 에 score 를 더해 주세요
+        return total / len(self.scores)       # 합계를 과목 수로 나눠 돌려주세요
+    def __lt__(self, other):                  # &lt; 를 쓸 때 불리는 __lt__ 를 정의해 주세요
+        return self.average() &lt; other.average()  # 내 평균이 더 낮은지를 돌려주세요
+    def __repr__(self):                       # 학생을 글자로 보여 줄 때 쓰는 __repr__ 을 정의해 주세요
+        return self.name + " 평균 " + str(self.average())  # «이름 평균 점수» 글자를 돌려주세요
+class ReportCard:                             # 성적표 틀 ReportCard 를 만들어 주세요
+    def __init__(self, title):                # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.title = title                    # 이 성적표의 title 에 title 을 담아 주세요
+        self.students = []                    # 이 성적표에만 쓰는 빈 학생 목록을 붙여 주세요
+    def join(self, student):                  # 학생을 넣는 join 메서드를 정의해 주세요
+        self.students.append(student)         # 학생 객체를 students 끝에 넣어 주세요
+    def ranking(self):                        # 순위를 내는 ranking 메서드를 정의해 주세요
+        return sorted(self.students, reverse=True)  # 평균이 높은 학생부터 늘어놓아 돌려주세요
+    def top(self):                            # 1등을 찾는 top 메서드를 정의해 주세요
+        return max(self.students)             # 평균이 가장 높은 학생을 돌려주세요</code></pre>
+<pre class="out"><code class="nohighlight">{'국어': 90, '수학': 80}
+[서연 평균 88.0, 민지 평균 85.0, 준호 평균 82.5]
+서연 평균 88.0
+False</code></pre>
+    <h4>왜 이런 답이 나올까요</h4>
+<div class="table-scroll"><table><thead><tr><th>학생</th><th>점수</th><th><code>average()</code></th></tr></thead><tbody>
+<tr><td>민지</td><td>90, 80</td><td>170 / 2 = 85.0</td></tr>
+<tr><td>준호</td><td>70, 95</td><td>165 / 2 = 82.5</td></tr>
+<tr><td>서연</td><td>88, 88</td><td>176 / 2 = 88.0</td></tr>
+</tbody></table></div>
+<p><code>sorted</code>·<code>max</code>가 두 학생을 비교할 때마다 <code>__lt__</code>가 불려 평균을 견줘요. <code>s1 &lt; s2</code>는 85.0 &lt; 82.5라서 <code>False</code>예요. 평균이 <code>85.0</code>처럼 소수점으로 나오는 것은 <code>/</code> 나눗셈의 결과가 언제나 소수(float)이기 때문이에요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>ReportCard</code>는 학생을 «갖는» 것(합성)이고, <code>Student</code>를 물려받지 않아요. «성적표는 학생이다»는 말이 안 되죠.</li></ul>
+    <p><b>핵심 한 줄:</b> 비교 규칙(<code>__lt__</code>)을 클래스에 한 번 적어 두면, 정렬·최댓값은 파이썬 기본 도구가 알아서 해 줘요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="a4">
+        <div class="p-head"><span class="p-id">문제 5</span><span class="p-type">명세대로 짜기</span><h3>카페 단체 주문 — 상속·합성·특별한 메서드 한데 모으기</h3></div>
+        <div class="p-body">
+<p>7장 전체를 한 프로그램에 모아요. 아래 명세대로 세 클래스를 <b>처음부터</b> 짜서, 실행 줄이 기대 출력을 내게 하세요.</p>
+<div class="table-scroll"><table><thead><tr><th>클래스</th><th>가져야 할 것</th></tr></thead><tbody>
+<tr><td><code>Drink(name, price)</code></td><td><code>final_price()</code> — 가격 그대로 · 보여 줄 때 <code>이름 가격원</code></td></tr>
+<tr><td><code>LargeDrink</code></td><td><code>Drink</code>를 <b>상속</b> · 가격이 500원 더 비싸요 · 보여 줄 때 앞에 <code>라지 </code></td></tr>
+<tr><td><code>Order(table)</code></td><td>음료 객체 목록(<b>합성</b>) · <code>add(음료)</code> · <code>total()</code> · <code>주문서 + 주문서</code> → 두 주문을 합친 <b>새 주문서</b> · 보여 줄 때 <code>테이블 테이블 [음료들] 합계 ○원</code></td></tr>
+</tbody></table></div>
+<p>실행 줄:</p>
+<pre><code class="language-python">o1 = Order("1번")                # 1번 테이블 주문서를 만들어 o1 에 담아 주세요
+o1.add(Drink("아메리카노", 2500))    # 아메리카노를 o1 에 더해 주세요
+o1.add(LargeDrink("라떼", 3000))  # 라지 라떼를 o1 에 더해 주세요
+o2 = Order("2번")                # 2번 테이블 주문서를 만들어 o2 에 담아 주세요
+o2.add(Drink("녹차", 2800))       # 녹차를 o2 에 더해 주세요
+print(o1)                       # o1 을 화면에 보여 주세요
+print(o2)                       # o2 를 화면에 보여 주세요
+print(o1 + o2)                  # 두 주문서를 합친 것을 화면에 보여 주세요
+print(o1 + o2 + Order("3번"))    # 빈 3번 주문서까지 이어 합친 것을 화면에 보여 주세요</code></pre>
+<p>기대 출력:</p><pre class="out"><code class="nohighlight">1번 테이블 [아메리카노 2500원, 라지 라떼 3500원] 합계 6000원
+2번 테이블 [녹차 2800원] 합계 2800원
+1번+2번 테이블 [아메리카노 2500원, 라지 라떼 3500원, 녹차 2800원] 합계 8800원
+1번+2번+3번 테이블 [아메리카노 2500원, 라지 라떼 3500원, 녹차 2800원] 합계 8800원</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>마지막 줄 <code>o1 + o2 + Order("3번")</code>은 왼쪽부터 계산해요. <code>o1 + o2</code>의 결과가 숫자라면 다음 <code>+</code>에서 «숫자 + 주문서»가 되어 <code>TypeError</code>가 나요. 그래서 <code>__add__</code>는 <b>새 <code>Order</code></b>를 만들어 돌려줘야 해요. <code>LargeDrink</code>는 <code>super().final_price()</code>와 <code>super().__repr__()</code>로 부모 결과를 받아 고쳐요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a4">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a4"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<pre><code class="language-python">class Drink:                                  # 음료 틀 Drink 를 만들어 주세요
+    def __init__(self, name, price):          # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.name = name                      # 이 음료의 name 에 name 을 담아 주세요
+        self.price = price                    # 이 음료의 price 에 price 를 담아 주세요
+    def final_price(self):                    # 최종 가격을 내는 final_price 메서드를 정의해 주세요
+        return self.price                     # price 를 그대로 돌려주세요
+    def __repr__(self):                       # 음료를 글자로 보여 줄 때 쓰는 __repr__ 을 정의해 주세요
+        return self.name + " " + str(self.final_price()) + "원"  # «이름 가격원» 글자를 돌려주세요
+class LargeDrink(Drink):                      # Drink 를 물려받은 큰 컵 음료 틀을 만들어 주세요
+    def final_price(self):                    # final_price 를 다시 정의해 주세요
+        return super().final_price() + 500    # 부모 가격에 500 을 더해 돌려주세요
+    def __repr__(self):                       # __repr__ 을 다시 정의해 주세요
+        return "라지 " + super().__repr__()     # 부모의 글자 앞에 «라지 » 를 붙여 돌려주세요
+class Order:                                  # 주문서 틀 Order 를 만들어 주세요
+    def __init__(self, table):                # 만들 때 불리는 __init__ 을 정의해 주세요
+        self.table = table                    # 이 주문서에 테이블 번호를 붙여 주세요
+        self.drinks = []                      # 이 주문서에만 쓰는 빈 음료 목록을 붙여 주세요
+    def add(self, drink):                     # 음료를 더하는 add 메서드를 정의해 주세요
+        self.drinks.append(drink)             # 음료 객체를 drinks 끝에 넣어 주세요
+    def total(self):                          # 합계를 내는 total 메서드를 정의해 주세요
+        money = 0                             # money 를 0 에서 시작해 주세요
+        for drink in self.drinks:             # 음료를 하나씩 drink 로 꺼내 주세요
+            money += drink.final_price()      # 그 음료의 최종 가격을 money 에 더해 주세요
+        return money                          # 다 더한 money 를 돌려주세요
+    def __add__(self, other):                 # + 를 쓸 때 불리는 __add__ 를 정의해 주세요
+        merged = Order(self.table + "+" + other.table)  # 두 테이블 번호를 이은 새 주문서를 만들어 주세요
+        for drink in self.drinks + other.drinks:  # 두 주문서의 음료를 하나씩 drink 로 꺼내 주세요
+            merged.add(drink)                 # 꺼낸 음료를 새 주문서에 더해 주세요
+        return merged                         # 새 주문서를 돌려주세요
+    def __repr__(self):                       # 주문서를 글자로 보여 줄 때 쓰는 __repr__ 을 정의해 주세요
+        return self.table + " 테이블 " + str(self.drinks) + " 합계 " + str(self.total()) + "원"  # 테이블·목록·합계 글자를 돌려주세요</code></pre>
+<pre class="out"><code class="nohighlight">1번 테이블 [아메리카노 2500원, 라지 라떼 3500원] 합계 6000원
+2번 테이블 [녹차 2800원] 합계 2800원
+1번+2번 테이블 [아메리카노 2500원, 라지 라떼 3500원, 녹차 2800원] 합계 8800원
+1번+2번+3번 테이블 [아메리카노 2500원, 라지 라떼 3500원, 녹차 2800원] 합계 8800원</code></pre>
+    <h4>왜 이런 답이 나올까요</h4>
+<div class="table-scroll"><table><thead><tr><th>부분</th><th>쓰인 7장 개념</th></tr></thead><tbody>
+<tr><td>라지 라떼 3500원</td><td>상속 + 오버라이딩: <code>LargeDrink.final_price</code>가 부모의 3000에 500을 더해요. <code>__repr__</code>도 부모 글자 앞에 «라지 »를 붙여요. 부모 <code>__repr__</code> 안의 <code>self.final_price()</code>는 라지 음료이면 자식 것을 찾아요</td></tr>
+<tr><td>[아메리카노 2500원, …]</td><td>합성 + <code>__repr__</code>: 주문서가 음료 객체들을 갖고, <code>str(self.drinks)</code>가 음료마다 <code>__repr__</code>을 불러요</td></tr>
+<tr><td>1번+2번 테이블 …</td><td><code>__add__</code>: <code>o1.__add__(o2)</code>가 새 주문서를 만들어 돌려줘요. <code>o1</code>·<code>o2</code>는 그대로예요</td></tr>
+<tr><td>1번+2번+3번 테이블 …</td><td><code>__add__</code>가 <code>Order</code>를 돌려주니 <code>+</code>를 이어 쓸 수 있어요. 3번은 비어 있어 합계가 그대로 8800이에요</td></tr>
+</tbody></table></div>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>total</code>이 음료가 라지인지 묻지 않고 <code>final_price()</code>만 불러도 맞는 값이 나와요. 종류마다 다른 계산은 각 클래스 안에 있어요.</li><li><code>Order</code>는 음료를 «갖는» 것이라 <code>class Order(Drink)</code>로 만들지 않아요.</li></ul>
+    <p><b>핵심 한 줄:</b> 상속은 «종류를 늘리고», 합성은 «여러 개를 모으고», 특별한 메서드는 «파이썬 문법에 붙여요».</p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+  </main>
+
+  <footer>같은 시리즈: <a href="beginner-python-ch07-part1-notes.html">(1) 전반부 정리</a> · <a href="beginner-python-ch07-part1-answers.html">(2) 전반부 퀴즈 해설</a> · <a href="beginner-python-ch07-part1-practice.html">(3) 전반부 실습</a> · <a href="beginner-python-ch07-part2-notes.html">(4) 후반부 정리</a> · <a href="beginner-python-ch07-part2-answers.html">(5) 후반부 퀴즈 해설</a> · (6) 이 글 · <a href="beginner-python-ch07-minigame.html">(7) 미니 게임 실습</a> · 교재: <a href="https://wikidocs.net/84" target="_blank" rel="noopener">왕초보를 위한 Python 07. 객체지향 (위키독스)</a></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function () {
+  if (window.hljs) {
+    hljs.configure({ ignoreUnescapedHTML: true });
+    document.querySelectorAll('pre code:not(.nohighlight)').forEach(function (el) {
+      if (!hljs.getLanguage('python-repl') && el.classList.contains('language-python-repl')) {
+        el.classList.replace('language-python-repl', 'language-python');
+      }
+      hljs.highlightElement(el);
+    });
+  }
+
+  // 메모: 이 브라우저에만 저장
+  var store = null;
+  try { store = window.localStorage; store.getItem('x'); } catch (e) { store = null; }
+  document.querySelectorAll('.memo textarea').forEach(function (ta) {
+    var key = 'py-ch07v3:' + ta.id;
+    try { var v = store && store.getItem(key); if (v) ta.value = v; } catch (e) {}
+    ta.addEventListener('input', function () {
+      try { store && store.setItem(key, ta.value); } catch (e) {}
+    });
+  });
+
+  // 난이도 필터
+  var buttons = document.querySelectorAll('.seg button');
+  var sections = document.querySelectorAll('[data-level]');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = btn.dataset.filter;
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      var picked = null;
+      sections.forEach(function (s) {
+        var lv = s.dataset.level;
+        s.hidden = !(f === 'all' || lv === f);
+        if (lv === f) picked = s;
+      });
+      // 고른 난이도의 첫머리로 옮긴다. 전체면 맨 위로.
+      if (picked) picked.scrollIntoView({ block: 'start' });
+      else window.scrollTo({ top: 0 });
+    });
+  });
+
+  // 목차 링크를 누르면 필터 해제
+  document.querySelectorAll('.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var target = document.querySelector(a.getAttribute('href'));
+      var sec = target && target.closest('[data-level]');
+      if (sec && sec.hidden) document.getElementById('f-all').click();
+    });
+  });
+
+  // 해설 모두 펼치기 / 접기
+  var toggle = document.getElementById('toggle-sol');
+  toggle.addEventListener('click', function () {
+    var all = document.querySelectorAll('details.sol');
+    var open = toggle.dataset.open === '1';
+    all.forEach(function (d) { d.open = !open; });
+    toggle.dataset.open = open ? '0' : '1';
+    toggle.textContent = open ? '정답·해설 모두 펼치기' : '정답·해설 모두 접기';
+  });
+})();
+</script>
+</body>
+</html>
