@@ -51,24 +51,16 @@
 
 <!-- ========== Q3 ========== -->
 <h2 id="q3"><span class="hl">Q3. Rectangle 을 print 하면</span></h2>
-<p><b>문제:</b> <code>__str__</code>이 <code>f"사각형({self.width}x{self.height})"</code>를 돌려주는 <code>Rectangle(5, 3)</code>을 <code>print</code>하면? 보기는 ① <code>Rectangle(5, 3)</code> ② <code>사각형(5x3)</code> ③ <code>&lt;Rectangle object at 0x...&gt;</code> ④ 오류 발생이에요.</p>
+<p><b>문제:</b> 가로·세로를 받고 <code>__str__</code>이 «사각형(가로x세로)» 모양의 글자를 돌려주는 클래스로 객체를 만들어 <code>print</code>하면 무엇이 나오는지 고르는 문제예요. 코드와 보기 네 개는 <a href="https://wikidocs.net/292550" target="_blank" rel="noopener">원문 7.6 퀴즈</a>의 Q3을 옆에 열어 두고 보세요.</p>
 <details class="side-note">
 <summary>답 · print 가 하는 일 · 보기마다의 이유 보기</summary>
 <p><b>답: ② <code>사각형(5x3)</code></b></p>
-<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
-<pre><code>class Rectangle:                                   # Rectangle 클래스를 정의해 주세요
-    def __init__(self, width, height):             # 만들 때 불리는 __init__ 을 정의해 주세요
-        self.width = width                         # 이 사각형의 width 에 width 를 담아 주세요
-        self.height = height                       # 이 사각형의 height 에 height 를 담아 주세요
-    def __str__(self):                             # print 할 때 쓸 글자를 정하는 __str__ 을 정의해 주세요
-        return f"사각형({self.width}x{self.height})"  # 가로x세로 글자를 돌려주세요
-rect = Rectangle(5, 3)                             # rect 에 5x3 사각형을 만들어 담아 주세요
-print(rect)                                        # rect 를 화면에 보여 주세요
-print(str(rect))                                   # rect 를 글자로 바꾼 것을 화면에 보여 주세요
+<p class="run-tag">실행: 로컬 파이썬 — 원문 Q3 코드 아래에 이어서</p>
+<pre><code>print(str(rect))                                   # rect 를 글자로 바꾼 것을 화면에 보여 주세요
 print([rect])                                      # rect 를 담은 리스트를 화면에 보여 주세요</code></pre>
 <pre class="out"><code class="nohighlight">사각형(5x3)
-사각형(5x3)
 [&lt;__main__.Rectangle object at 0x00000207E77CD2E0&gt;]</code></pre>
+<p>원문 코드의 <code>print(rect)</code>는 <code>사각형(5x3)</code>을 찍고, 이어 붙인 두 줄은 위처럼 나와요.</p>
 
 <h4><code>print(rect)</code>가 하는 일</h4>
 <div class="table-scroll fill"><table><thead><tr><th>단계</th><th>일어나는 일</th></tr></thead><tbody>
@@ -81,11 +73,11 @@ print([rect])                                      # rect 를 담은 리스트�
 <p>마지막 줄 <code>print([rect])</code>는 리스트 안의 객체를 글자로 바꿀 때 <code>__str__</code>이 아니라 <code>__repr__</code>을 써요. <code>Rectangle</code>에는 <code>__repr__</code>이 없어서 기본 모양 <code>&lt;… object at 0x…&gt;</code>가 나왔어요(<a href="beginner-python-ch07-part2-notes.html#s75">7.5 정리</a>의 <code>__str__</code>·<code>__repr__</code> 표).</p>
 
 <h4>보기마다의 이유</h4>
-<div class="table-scroll fill"><table><thead><tr><th>보기</th><th>판정</th><th>이유 — 이 보기가 답이 되려면</th></tr></thead><tbody>
-<tr><td>① <code>Rectangle(5, 3)</code></td><td>틀림</td><td>객체를 만든 코드 모양이에요. 객체를 글자로 바꾸는 메서드가 이 글자를 돌려주도록 직접 적었을 때만 이렇게 나와요</td></tr>
-<tr><td>② <code>사각형(5x3)</code></td><td>정답</td><td><code>print</code>가 <code>__str__</code>을 불렀고, <code>__str__</code>이 이 글자를 돌려줬어요</td></tr>
-<tr><td>③ <code>&lt;Rectangle object at 0x...&gt;</code></td><td>틀림</td><td><code>__str__</code>도 <code>__repr__</code>도 없을 때 나오는 기본 모양이에요. 실제로는 <code>&lt;__main__.Rectangle object at 0x…&gt;</code>처럼 앞에 <code>__main__.</code>이 붙어요</td></tr>
-<tr><td>④ 오류 발생</td><td>틀림</td><td><code>__str__</code>이 글자(문자열)를 돌려줘서 문제없어요. 숫자 같은 다른 것을 돌려주면 오류가 나요</td></tr>
+<div class="table-scroll fill"><table><thead><tr><th>보기(원문 번호)</th><th>판정</th><th>이유 — 이 보기가 답이 되려면</th></tr></thead><tbody>
+<tr><td>①</td><td>틀림</td><td>객체를 만든 코드 모양이에요. 객체를 글자로 바꾸는 메서드가 이 글자를 돌려주도록 직접 적었을 때만 이렇게 나와요</td></tr>
+<tr><td>②</td><td>정답</td><td><code>print</code>가 <code>__str__</code>을 불렀고, <code>__str__</code>이 이 글자를 돌려줬어요</td></tr>
+<tr><td>③</td><td>틀림</td><td><code>__str__</code>도 <code>__repr__</code>도 없을 때 나오는 기본 모양이에요. 실제로는 <code>&lt;__main__.Rectangle object at 0x…&gt;</code>처럼 앞에 <code>__main__.</code>이 붙어요</td></tr>
+<tr><td>④</td><td>틀림</td><td><code>__str__</code>이 글자(문자열)를 돌려줘서 문제없어요. 숫자 같은 다른 것을 돌려주면 오류가 나요</td></tr>
 </tbody></table></div>
 <p>세 틀린 보기가 각각 나오는 코드를 만들어 봐요.</p>
 <p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
@@ -103,7 +95,7 @@ print(ReprRect(5, 3))                              # __repr__ 만 있는 사각�
 print(PlainRect(5, 3))                             # 글자로 바꾸는 메서드가 없는 사각형을 화면에 보여 주세요</code></pre>
 <pre class="out"><code class="nohighlight">Rectangle(5, 3)
 &lt;__main__.PlainRect object at 0x0000021C5E8F1A90&gt;</code></pre>
-<p class="run-tag">실행: 로컬 파이썬 — 위 코드에 이어서</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
 <pre><code>class BadRect:                                     # BadRect 클래스를 정의해 주세요
     def __init__(self, width, height):             # 만들 때 불리는 __init__ 을 정의해 주세요
         self.width = width                         # 이 사각형의 width 에 width 를 담아 주세요
@@ -137,29 +129,18 @@ print(str(w) + "x" + str(h))        # 숫자를 글자로 바꿔 이어 붙인 �
 
 <!-- ========== Q5 ========== -->
 <h2 id="q5"><span class="hl">Q5. Calculator 끼리 더하기</span></h2>
-<p><b>문제:</b> <code>__add__</code>가 두 <code>value</code>를 더한 새 <code>Calculator</code>를 돌려줄 때, <code>Calculator(5) + Calculator(3)</code>의 <code>show()</code> 결과는? 보기는 ① <code>5</code> ② <code>8</code> ③ <code>53</code> ④ 오류 발생이에요.</p>
+<p><b>문제:</b> 값 하나를 가진 계산기 클래스에 <code>__add__</code>를 정의해 두고, 값이 5인 계산기와 3인 계산기를 <code>+</code>로 더한 결과의 값을 고르는 문제예요. 코드와 보기 네 개는 <a href="https://wikidocs.net/292550" target="_blank" rel="noopener">원문 7.6 퀴즈</a>의 Q5를 옆에 열어 두고 보세요.</p>
 <details class="side-note">
 <summary>답 · + 가 하는 일 · 보기마다의 이유 보기</summary>
 <p><b>답: ② <code>8</code></b></p>
-<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
-<pre><code>class Calculator:                                  # Calculator 클래스를 정의해 주세요
-    def __init__(self, value):                     # 만들 때 불리는 __init__ 을 정의해 주세요
-        self.value = value                         # 이 계산기의 value 에 value 를 담아 주세요
-    def __add__(self, other):                      # + 를 쓸 때 불리는 __add__ 를 정의해 주세요
-        return Calculator(self.value + other.value)  # 두 value 의 합으로 새 Calculator 를 만들어 돌려주세요
-    def show(self):                                # show 메서드를 정의해 주세요
-        return self.value                          # value 를 돌려주세요
-calc1 = Calculator(5)                              # calc1 에 값이 5 인 계산기를 만들어 담아 주세요
-calc2 = Calculator(3)                              # calc2 에 값이 3 인 계산기를 만들어 담아 주세요
-result = calc1 + calc2                             # result 에 calc1 + calc2 를 담아 주세요
-print(result.show())                               # result 의 값을 화면에 보여 주세요
-print(calc1.show(), calc2.show())                  # 더한 뒤 calc1 과 calc2 의 값을 화면에 보여 주세요
+<p class="run-tag">실행: 로컬 파이썬 — 원문 Q5 코드 아래에 이어서</p>
+<pre><code>print(calc1.show(), calc2.show())                  # 더한 뒤 calc1 과 calc2 의 값을 화면에 보여 주세요
 print(type(result).__name__)                       # result 의 클래스 이름을 화면에 보여 주세요
 print(result)                                      # show() 없이 result 를 화면에 보여 주세요</code></pre>
-<pre class="out"><code class="nohighlight">8
-5 3
+<pre class="out"><code class="nohighlight">5 3
 Calculator
 &lt;__main__.Calculator object at 0x000001A2B3C4D5E0&gt;</code></pre>
+<p>원문 코드의 <code>print(result.show())</code>는 <code>8</code>을 찍고, 이어 붙인 세 줄은 위처럼 나와요.</p>
 
 <h4><code>calc1 + calc2</code>가 하는 일</h4>
 <div class="table-scroll fill"><table><thead><tr><th>단계</th><th>일어나는 일</th></tr></thead><tbody>
@@ -172,13 +153,13 @@ Calculator
 <p>마지막 줄처럼 <code>show()</code> 없이 <code>print(result)</code>를 하면 <code>Calculator</code>에 <code>__str__</code>·<code>__repr__</code>이 없어서 기본 모양이 나와요(<a href="#q3">Q3</a>의 보기 ③과 같은 까닭). 그래서 퀴즈는 <code>show()</code>로 값을 꺼냈어요.</p>
 
 <h4>보기마다의 이유</h4>
-<div class="table-scroll fill"><table><thead><tr><th>보기</th><th>판정</th><th>이유 — 이 보기가 답이 되려면</th></tr></thead><tbody>
-<tr><td>① <code>5</code></td><td>틀림</td><td><code>calc1</code>의 값이에요. <code>__add__</code>는 <code>calc1</code>을 바꾸지 않고 새 객체를 만들어요. <code>calc1.show()</code>를 출력했다면 5예요</td></tr>
-<tr><td>② <code>8</code></td><td>정답</td><td>숫자 5와 3을 더한 값을 가진 새 계산기의 <code>show()</code></td></tr>
-<tr><td>③ <code>53</code></td><td>틀림</td><td>글자 <code>"5"</code>와 <code>"3"</code>을 이어 붙였을 때의 결과예요. <code>Calculator("5")</code>처럼 값을 글자로 넣었다면 53이 나와요</td></tr>
-<tr><td>④ 오류 발생</td><td>틀림</td><td><code>__add__</code>가 있어서 <code>+</code>를 쓸 수 있어요. <code>__add__</code>가 없으면 오류가 나요</td></tr>
+<div class="table-scroll fill"><table><thead><tr><th>보기(원문 번호)</th><th>판정</th><th>이유 — 이 보기가 답이 되려면</th></tr></thead><tbody>
+<tr><td>①</td><td>틀림</td><td><code>calc1</code>의 값이에요. <code>__add__</code>는 <code>calc1</code>을 바꾸지 않고 새 객체를 만들어요. <code>calc1.show()</code>를 출력했다면 5예요</td></tr>
+<tr><td>②</td><td>정답</td><td>숫자 5와 3을 더한 값을 가진 새 계산기의 <code>show()</code></td></tr>
+<tr><td>③</td><td>틀림</td><td>글자 <code>"5"</code>와 <code>"3"</code>을 이어 붙였을 때의 결과예요. <code>Calculator("5")</code>처럼 값을 글자로 넣었다면 53이 나와요</td></tr>
+<tr><td>④</td><td>틀림</td><td><code>__add__</code>가 있어서 <code>+</code>를 쓸 수 있어요. <code>__add__</code>가 없으면 오류가 나요</td></tr>
 </tbody></table></div>
-<p class="run-tag">실행: 로컬 파이썬 — 위 코드에 이어서</p>
+<p class="run-tag">실행: 로컬 파이썬 — 원문 Q5 코드 아래에 이어서</p>
 <pre><code>s1 = Calculator("5")                               # s1 에 값이 글자 "5" 인 계산기를 만들어 담아 주세요
 s2 = Calculator("3")                               # s2 에 값이 글자 "3" 인 계산기를 만들어 담아 주세요
 print((s1 + s2).show())                            # s1 + s2 의 값을 화면에 보여 주세요
