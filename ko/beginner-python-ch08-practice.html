@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8장 예외 실습 문제 12개 — 개념 확인부터 실제 상황 적용까지, try·except·else·finally·raise 코드 읽고 고치고 짜 보기 - Tigermorning</title>
+<meta name="description" content="왕초보를 위한 Python 8장 예외(8.1~8.2) 범위로 만든 실습 12문제. 트레이스백 읽기, 예외 이름, try·except·else·finally 실행 순서, raise를 정리하는 개념 확인 5개, 결과를 예측하는 문제 4개, 사용자 입력·설문·주문 처리에 적용하는 문제 3개와 정답·해설.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root {
+  --ground: #F3F6F5;
+  --surface: #FFFFFF;
+  --sunken: #E8EEEC;
+  --ink: #18221F;
+  --ink-soft: #4B5A56;
+  --ink-faint: #7C8A86;
+  --line: #D3DCD9;
+  --accent: #2B5B84;
+  --accent-ink: #FFFFFF;
+  --memo: #FFF6D1;
+  --memo-line: #E3C75A;
+  --lv-basic: #2A7563;
+  --lv-basic-bg: #DDEFE9;
+  --lv-mid: #2B5B84;
+  --lv-mid-bg: #DCE8F3;
+  --lv-adv: #7A3E6E;
+  --lv-adv-bg: #F0E0EC;
+  --code-bg: #1C2724;
+  --code-ink: #DCE5E1;
+  --c-kw: #F2C94C;
+  --c-str: #9FD8A8;
+  --c-num: #F4A37A;
+  --c-com: #7F938D;
+  --c-fn: #8CC4F2;
+  --c-meta: #6F827C;
+  --font-display: "Hahmlet", "Noto Serif KR", "Batang", serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Nanum Gothic Coding", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #111816;
+    --surface: #18211F;
+    --sunken: #1F2A27;
+    --ink: #E2EAE7;
+    --ink-soft: #A7B5B0;
+    --ink-faint: #74847F;
+    --line: #2C3935;
+    --accent: #7FB2E0;
+    --accent-ink: #0E1A24;
+    --memo: #2A2717;
+    --memo-line: #8C7A33;
+    --lv-basic: #7ACCB5;
+    --lv-basic-bg: #1B322B;
+    --lv-mid: #8DBBE6;
+    --lv-mid-bg: #1C2B38;
+    --lv-adv: #D9A3CC;
+    --lv-adv-bg: #33222F;
+    --code-bg: #0B110F;
+    --code-ink: #D6E0DC;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #111816;
+  --surface: #18211F;
+  --sunken: #1F2A27;
+  --ink: #E2EAE7;
+  --ink-soft: #A7B5B0;
+  --ink-faint: #74847F;
+  --line: #2C3935;
+  --accent: #7FB2E0;
+  --accent-ink: #0E1A24;
+  --memo: #2A2717;
+  --memo-line: #8C7A33;
+  --lv-basic: #7ACCB5;
+  --lv-basic-bg: #1B322B;
+  --lv-mid: #8DBBE6;
+  --lv-mid-bg: #1C2B38;
+  --lv-adv: #D9A3CC;
+  --lv-adv-bg: #33222F;
+  --code-bg: #0B110F;
+  --code-ink: #D6E0DC;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.7;
+  padding-inline: 20px;
+  padding-block: 0 80px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.wrap {
+  max-width: 1100px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 48px;
+}
+
+/* ---------- header ---------- */
+.masthead {
+  grid-column: 1 / -1;
+  padding-block: 48px 8px;
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+.eyebrow b { color: var(--ink-soft); font-weight: 600; }
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 .prompt { font-family: var(--font-mono); color: var(--accent); font-weight: 600; font-size: 0.7em; vertical-align: 0.12em; margin-right: 0.3em; }
+.lead { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+.counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.count {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.count.basic { background: var(--lv-basic-bg); color: var(--lv-basic); }
+.count.mid { background: var(--lv-mid-bg); color: var(--lv-mid); }
+.count.adv { background: var(--lv-adv-bg); color: var(--lv-adv); }
+.count.all { background: var(--sunken); color: var(--ink-soft); }
+
+/* ---------- sidebar ---------- */
+.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding-block: 8px;
+  font-size: 13.5px;
+}
+.toc h2 {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.toc h2:first-child { margin-top: 0; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.toc a {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 6px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  line-height: 1.45;
+}
+.toc a:hover { background: var(--sunken); color: var(--ink); }
+.toc a .n { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.toc .grp-basic h2 { color: var(--lv-basic); }
+.toc .grp-mid h2 { color: var(--lv-mid); }
+.toc .grp-adv h2 { color: var(--lv-adv); }
+
+main { min-width: 0; display: grid; gap: 56px; }
+
+/* ---------- toolbar ---------- */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--ground);
+  padding-block: 12px;
+  margin-block: -12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .ghost {
+  font: 500 13.5px/1 var(--font-body);
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.seg button:hover, .ghost:hover { color: var(--ink); border-color: var(--ink-faint); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+
+/* ---------- intro blocks ---------- */
+.intro { display: grid; gap: 28px; }
+h2.sec {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+.howto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.howto div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.howto .k { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.howto ul, .p-body ul, .sol ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; }
+.howto li { font-size: 14px; color: var(--ink-soft); }
+.note { font-size: 14px; color: var(--ink-soft); margin: 12px 0 0; }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; letter-spacing: 0.05em; color: var(--ink-faint); font-weight: 600; background: var(--sunken); }
+td.src { color: var(--ink-faint); font-size: 13px; white-space: nowrap; }
+.table-scroll.fill td, .table-scroll.fill th { text-align: center; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13px; }
+.table-scroll.fill td:first-child, .table-scroll.fill th:first-child { text-align: left; }
+
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--sunken); padding: 1px 5px; border-radius: 4px; }
+pre { margin: 0; }
+pre code {
+  display: block;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+  tab-size: 4;
+}
+pre.out code { background: var(--sunken); color: var(--ink); border: 1px dashed var(--line); }
+pre.out { position: relative; }
+pre.out::before {
+  content: "출력";
+  position: absolute; top: 6px; right: 10px;
+  font: 600 10.5px/1 var(--font-body); letter-spacing: 0.08em; color: var(--ink-faint);
+}
+.hljs-keyword, .hljs-literal { color: var(--c-kw); }
+.hljs-string { color: var(--c-str); }
+.hljs-number { color: var(--c-num); }
+.hljs-comment { color: var(--c-com); font-style: italic; }
+.hljs-built_in, .hljs-title { color: var(--c-fn); }
+.hljs-meta { color: var(--c-meta); }
+
+/* ---------- level sections ---------- */
+.level { display: grid; gap: 18px; }
+/* display:grid가 hidden 속성을 덮어쓰지 않게 — 난이도 필터가 이 속성으로 숨긴다 */
+[data-level][hidden] { display: none; }
+.level-head { display: grid; gap: 4px; padding-bottom: 4px; }
+.level-head .tag {
+  justify-self: start;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  padding: 2px 10px; border-radius: 999px;
+}
+.level-head h2 { font-family: var(--font-display); font-weight: 700; font-size: 28px; margin: 0; text-wrap: balance; }
+.level-head p { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+.level.basic { --lv: var(--lv-basic); --lv-bg: var(--lv-basic-bg); }
+.level.mid { --lv: var(--lv-mid); --lv-bg: var(--lv-mid-bg); }
+.level.adv { --lv: var(--lv-adv); --lv-bg: var(--lv-adv-bg); }
+.level-head .tag { background: var(--lv-bg); color: var(--lv); }
+
+/* ---------- problem ---------- */
+.problem {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  display: grid;
+  gap: 14px;
+}
+.p-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.p-id { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--lv); font-variant-numeric: tabular-nums; }
+.p-type {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--ink-soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 7px;
+}
+.problem h3 { font-family: var(--font-display); font-weight: 500; font-size: 19px; margin: 0; flex-basis: 100%; line-height: 1.4; text-wrap: balance; }
+.p-body { display: grid; gap: 12px; max-width: 70ch; }
+.p-body p { margin: 0; }
+.p-body li, .sol li { padding-left: 2px; }
+.spec { font-size: 14px; color: var(--ink-soft); }
+
+.memo { display: grid; gap: 6px; }
+.memo label { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.memo label span { font-weight: 400; color: var(--ink-faint); }
+.memo textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  font: 13.5px/1.6 var(--font-mono);
+  color: var(--ink);
+  background: var(--memo);
+  border: 1px dashed var(--memo-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+details.sol { border-top: 1px solid var(--line); padding-top: 12px; }
+details.sol summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 14px; color: var(--lv);
+  padding: 4px 0;
+}
+details.sol summary::-webkit-details-marker { display: none; }
+details.sol summary::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+details.sol[open] summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { details.sol summary::before { transition: none; } }
+.sol-body { display: grid; gap: 12px; padding-top: 10px; max-width: 70ch; }
+.sol-body p { margin: 0; }
+.sol-body h4 { margin: 4px 0 0; font-size: 13px; letter-spacing: 0.04em; color: var(--ink-faint); font-weight: 600; }
+.sol-body .real { background: var(--lv-bg); border-radius: 8px; padding: 10px 14px; font-size: 14.5px; }
+.sol-body .real b { color: var(--lv); }
+
+footer { grid-column: 1 / -1; color: var(--ink-faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; }
+
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .toc { display: none; }
+  .masthead { padding-top: 32px; }
+  .problem { padding: 18px 16px; }
+  pre code { font-size: 13px; padding: 12px 14px; }
+}
+body { margin: 0; }
+.backlink { font-family: var(--font-body); font-size: 13px; text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
+
+details.hint { border-top: 1px solid var(--line); padding-top: 12px; }
+details.hint summary {
+  cursor: pointer; list-style: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 14px; color: var(--ink-soft);
+  padding: 4px 0;
+}
+details.hint summary::-webkit-details-marker { display: none; }
+details.hint summary::before {
+  content: ""; width: 7px; height: 7px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform .15s;
+}
+details.hint[open] summary::before { transform: rotate(45deg); }
+main, .problem, .p-body, .sol-body, .level { min-width: 0; }
+.p-body pre, .sol-body pre { max-width: 100%; overflow-x: auto; }
+.p-body p { margin: 0; }
+.p-body .table-scroll, .sol-body .table-scroll { overflow-x: auto; }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="backlink" href="posts.html#python-basics-books">← Tigermorning 블로그 · 파이썬 스터디 › 왕초보를 위한 Python</a>
+    <a class="backlink" href="beginner-python-ch08-answers.html">← 이전 편: 8장 예외 퀴즈 해설 — 실행 결과 고르기·예외가 나는 입력·함수 안 try</a>
+    <div class="eyebrow"><b>왕초보를 위한 Python</b> · 8장 예외 · 8.1 – 8.2</div>
+    <h1><span class="prompt">&gt;&gt;&gt;</span>8장 예외 실습 문제</h1>
+    <p class="lead">이 글은 두 가지를 함께 묻습니다. <b>개념을 이해했는지 스스로 정리해 보는 문제</b>와, 나이 입력·설문 평균·분식집 주문처럼 <b>실제 프로그램에서 예외를 처리하는 문제</b>예요. 짝짓기, 분류, 빈칸 채우기, 객관식, 결과 예측, 버그 분석, 오류 고치기, 코드 쓰기를 섞었어요. 문제마다 <b>힌트 보기</b>와 <b>정답·해설 보기</b>가 따로 접혀 있어요. 개념은 <a href="beginner-python-ch08-notes.html">8장 정리 글</a>에 모아 두었어요. 코드 실행 결과는 파이썬 3.12.10으로 실제로 돌려서 넣었고, 오류 메시지 속 파일 경로는 파일 이름만 남겼어요.</p>
+    <div class="counts">
+      <span class="count all">12문제</span>
+      <span class="count basic">개념 확인 5</span><span class="count mid">코드 읽기 4</span><span class="count adv">적용 3</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="문제 목록">
+<div class="grp-basic"><h2>개념 확인</h2><ol><li><a href="#b1"><span class="n">1</span>트레이스백 읽기</a></li><li><a href="#b2"><span class="n">2</span>어떤 예외가 날까</a></li><li><a href="#b3"><span class="n">3</span>네 블록은 언제 실행되나</a></li><li><a href="#b4"><span class="n">4</span>함수 안 try가 받는 예외</a></li><li><a href="#b5"><span class="n">5</span>raise로 틀린 값 막기</a></li></ol></div>
+<div class="grp-mid"><h2>코드 읽고 예측</h2><ol><li><a href="#m1"><span class="n">6</span>A부터 F까지 찍히는 순서</a></li><li><a href="#m2"><span class="n">7</span>try를 반복문 밖에 두면</a></li><li><a href="#m3"><span class="n">8</span>평균이 늘 «점수가 없어요»</a></li><li><a href="#m4"><span class="n">9</span>이름이 맞지 않는 except</a></li></ol></div>
+<div class="grp-adv"><h2>실제 상황에 적용</h2><ol><li><a href="#a1"><span class="n">10</span>나이를 다시 묻기</a></li><li><a href="#a2"><span class="n">11</span>설문 평균 오류 고치기</a></li><li><a href="#a3"><span class="n">12</span>분식집 주문 받기</a></li></ol></div>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="유형 필터">
+        <button type="button" id="f-all" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" id="f-basic" data-filter="basic" aria-pressed="false">개념 확인</button><button type="button" id="f-mid" data-filter="mid" aria-pressed="false">코드 읽기</button><button type="button" id="f-adv" data-filter="adv" aria-pressed="false">적용</button>
+      </div>
+      <button type="button" class="ghost" id="toggle-sol">정답·해설 모두 펼치기</button>
+    </div>
+
+    <section class="level basic" data-level="basic">
+      <div class="level-head">
+        <span class="tag">개념 확인</span>
+        <h2>개념 확인</h2>
+        <p>오류 메시지, 예외 이름, 네 블록의 실행 조건, <code>try</code>가 받는 범위, <code>raise</code>를 표와 빈칸으로 스스로 정리해 봐요.</p>
+      </div>
+
+      <article class="problem" id="b1">
+        <div class="p-head"><span class="p-id">문제 1</span><span class="p-type">짝짓기</span><h3>트레이스백 읽기</h3></div>
+        <div class="p-body">
+<p>아래 코드를 실행했더니 트레이스백이 찍혔어요. 표의 왼쪽 질문에 답할 수 있는 <b>메시지 줄</b>을 찾아 적어 보세요.</p>
+<pre><code class="language-python">def share(total, people):          # share 함수를 정의해 주세요
+    return total / people          # total 을 people 로 나눈 값을 돌려주세요
+print(share(30000, 4))             # share(30000, 4) 의 값이 뭐예요?
+print(share(30000, 0))             # share(30000, 0) 의 값이 뭐예요?</code></pre>
+<pre class="out"><code class="nohighlight">7500.0
+Traceback (most recent call last):
+  File "main.py", line 4, in &lt;module&gt;
+    print(share(30000, 0))
+          ^^^^^^^^^^^^^^^
+  File "main.py", line 2, in share
+    return total / people
+           ~~~~~~^~~~~~~~
+ZeroDivisionError: division by zero</code></pre>
+<div class="table-scroll"><table><thead><tr><th>질문</th><th>내 답</th></tr></thead><tbody><tr><td>어떤 종류의 문제인가요? (예외 이름)</td><td>?</td></tr><tr><td>실제로 계산하다 멈춘 줄은 몇 번째 줄인가요?</td><td>?</td></tr><tr><td>그 함수를 부른 줄은 몇 번째 줄인가요?</td><td>?</td></tr><tr><td>첫 번째 <code>print</code>는 실행됐나요?</td><td>?</td></tr></tbody></table></div>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>트레이스백은 맨 아래 줄부터 위로 읽어요. <code>in share</code>는 «함수 share 안», <code>in &lt;module&gt;</code>은 «함수 밖, 파일 본문»이에요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b1">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b1"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<div class="table-scroll"><table><thead><tr><th>질문</th><th>정답</th><th>근거가 된 줄</th></tr></thead><tbody><tr><td>예외 이름</td><td><code>ZeroDivisionError</code> (0으로 나눔)</td><td>맨 아래 줄</td></tr><tr><td>멈춘 줄</td><td>2번째 줄 <code>return total / people</code></td><td><code>File "main.py", line 2, in share</code></td></tr><tr><td>부른 줄</td><td>4번째 줄 <code>print(share(30000, 0))</code></td><td><code>File "main.py", line 4, in &lt;module&gt;</code></td></tr><tr><td>첫 번째 print</td><td>실행됐어요</td><td>트레이스백 위에 <code>7500.0</code>이 먼저 찍혔어요</td></tr></tbody></table></div>
+    <h4>왜 이런 답이 나올까요</h4><p>파이썬은 4번째 줄에서 <code>share</code>를 부르고, <code>share</code> 안의 2번째 줄에서 0으로 나누다 멈췄어요. 트레이스백은 «부른 곳 → 멈춘 곳» 순서로 위에서 아래로 적혀 있고, 예외 이름은 맨 끝에 있어요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li>트레이스백의 <b>첫 줄</b>(line 4)이 원인이라고 생각하기 쉬워요. 그 줄은 함수를 부른 곳이고, 실제로 나누기를 한 곳은 아래쪽 줄(line 2)이에요.</li><li><code>~~~~~~^~~~~~~~</code> 표시는 그 줄 안에서도 <code>total / people</code> 부분이 문제라는 뜻이에요.</li></ul>
+    <p><b>핵심 한 줄:</b> 트레이스백은 맨 아래 예외 이름부터 읽고, 위로 올라가며 «멈춘 줄 → 부른 줄»을 찾아요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="b2">
+        <div class="p-head"><span class="p-id">문제 2</span><span class="p-type">분류</span><h3>어떤 예외가 날까</h3></div>
+        <div class="p-body">
+<p>여섯 줄을 따로따로 실행했어요. 각 줄에서 나는 예외 이름을 적고, <b><code>try</code>로 받을 수 없는 것</b>이 하나 있다면 골라 보세요.</p>
+<pre><code class="language-python">int('3.5')                  # '3.5' 를 정수로 바꿔 주세요
+[10, 20, 30][3]             # [10, 20, 30] 의 3 번 칸이 뭐예요?
+{'사과': 1000}['배']        # {'사과': 1000} 에서 '배' 의 값이 뭐예요?
+'나이: ' + 20               # '나이: ' 와 20 을 이어 주세요
+open('없는파일.txt')        # '없는파일.txt' 를 열어 주세요
+print('안녕'                # '안녕' 을 화면에 보여 주세요 (괄호를 안 닫았어요)</code></pre>
+<div class="table-scroll"><table><thead><tr><th>줄</th><th>예외 이름</th></tr></thead><tbody><tr><td><code>int('3.5')</code></td><td>?</td></tr><tr><td><code>[10, 20, 30][3]</code></td><td>?</td></tr><tr><td><code>{'사과': 1000}['배']</code></td><td>?</td></tr><tr><td><code>'나이: ' + 20</code></td><td>?</td></tr><tr><td><code>open('없는파일.txt')</code></td><td>?</td></tr><tr><td><code>print('안녕'</code></td><td>?</td></tr></tbody></table></div>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>값의 종류는 맞는데 내용이 틀리면 <code>ValueError</code>, 종류 자체가 맞지 않으면 <code>TypeError</code>예요. 번호로 꺼내는 리스트와 키로 꺼내는 딕셔너리는 예외 이름이 달라요. 마지막 줄은 실행되기 전에 걸려요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b2">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b2"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>각 줄을 실행했을 때 맨 아래에 찍힌 줄이에요.</p>
+<pre class="out"><code class="nohighlight">ValueError: invalid literal for int() with base 10: '3.5'
+IndexError: list index out of range
+KeyError: '배'
+TypeError: can only concatenate str (not "int") to str
+FileNotFoundError: [Errno 2] No such file or directory: '없는파일.txt'
+SyntaxError: '(' was never closed</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p><code>int()</code>는 글자를 받지만 <code>'3.5'</code>처럼 소수점이 있는 글자는 정수로 못 바꿔서 <code>ValueError</code>예요. 리스트는 0·1·2번 칸만 있어 3번은 <code>IndexError</code>, 딕셔너리에 없는 키는 <code>KeyError</code>예요. 글자와 숫자는 <code>+</code>로 이을 수 없어 <code>TypeError</code>, 없는 파일은 <code>FileNotFoundError</code>예요.</p>
+    <p><b><code>try</code>로 받을 수 없는 것은 <code>SyntaxError</code>예요.</b> 문법 오류는 파이썬이 코드를 실행하기 전에 읽다가 멈추는 거라서, <code>try</code> 줄조차 실행되지 않아요. 코드를 고치는 수밖에 없어요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>int('3')</code>은 되고 <code>int('3.5')</code>는 안 돼요. 소수가 든 글자는 <code>float('3.5')</code>로 바꿔요.</li></ul>
+    <p><b>핵심 한 줄:</b> 예외 이름은 «무엇이 잘못됐나»를 알려 주는 첫 단서이고, 문법 오류만은 실행 전에 걸려서 <code>try</code>로 받을 수 없어요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="b3">
+        <div class="p-head"><span class="p-id">문제 3</span><span class="p-type">빈칸 채우기</span><h3>네 블록은 언제 실행되나</h3></div>
+        <div class="p-body">
+<p>아래 함수를 <code>divide('10', '4')</code>, <code>divide('10', '0')</code>, <code>divide('열', '2')</code>로 세 번 불렀어요. 각 블록이 <b>실행되면 O, 아니면 X</b>를 적고, 마지막 줄 빈칸 ①·②를 채워 보세요.</p>
+<pre><code class="language-python">def divide(a_text, b_text):              # divide 함수를 정의해 주세요
+    try:                                 # 아래 줄을 시도해 보세요
+        result = int(a_text) / int(b_text)  # 두 글자를 정수로 바꿔 나눈 값을 result 에 담아 주세요
+    except ValueError:                   # 만약 ValueError 가 났다면
+        print('숫자가 아니에요')         # 안내 문구를 화면에 보여 주세요
+    except ZeroDivisionError:            # 만약 ZeroDivisionError 가 났다면
+        print('0으로 나눌 수 없어요')    # 안내 문구를 화면에 보여 주세요
+    else:                                # 예외가 안 났다면
+        print('결과:', result)           # 결과를 화면에 보여 주세요
+    finally:                             # 예외가 났든 안 났든 마지막에
+        print('계산기 정리')             # '계산기 정리' 를 화면에 보여 주세요</code></pre>
+<div class="table-scroll"><table><thead><tr><th>블록</th><th>('10', '4')</th><th>('10', '0')</th><th>('열', '2')</th></tr></thead><tbody><tr><td><code>except ValueError</code></td><td>?</td><td>?</td><td>?</td></tr><tr><td><code>except ZeroDivisionError</code></td><td>?</td><td>?</td><td>?</td></tr><tr><td><code>else</code></td><td>?</td><td>?</td><td>?</td></tr><tr><td><code>finally</code></td><td>?</td><td>?</td><td>?</td></tr></tbody></table></div>
+<p><b><code>else</code>는 ( ① ) 때만, <code>finally</code>는 ( ② ) 실행된다.</b></p>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>세 호출 중 예외가 안 나는 것은 하나뿐이에요. <code>finally</code> 행은 세 칸이 모두 같아요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b3">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b3"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<div class="table-scroll"><table><thead><tr><th>블록</th><th>('10', '4')</th><th>('10', '0')</th><th>('열', '2')</th></tr></thead><tbody><tr><td><code>except ValueError</code></td><td>X</td><td>X</td><td>O</td></tr><tr><td><code>except ZeroDivisionError</code></td><td>X</td><td>O</td><td>X</td></tr><tr><td><code>else</code></td><td>O</td><td>X</td><td>X</td></tr><tr><td><code>finally</code></td><td>O</td><td>O</td><td>O</td></tr></tbody></table></div>
+<p>① <code>try</code>가 예외 없이 끝났을 ② 예외가 났든 안 났든 항상 마지막에</p>
+<p>세 번 부르면 이렇게 나와요.</p><pre class="out"><code class="nohighlight">결과: 2.5
+계산기 정리
+0으로 나눌 수 없어요
+계산기 정리
+숫자가 아니에요
+계산기 정리</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p>한 번 실행에서 <code>except</code>와 <code>else</code>는 둘 중 하나만 실행돼요. 예외가 나면 이름이 맞는 <code>except</code> <b>하나</b>, 안 나면 <code>else</code>예요. <code>finally</code>는 그 뒤에 늘 실행돼요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>except</code>가 여러 개여도 한 번에 하나만 실행돼요. 위에서부터 이름이 맞는 첫 번째 것이에요.</li></ul>
+    <p><b>핵심 한 줄:</b> <code>try</code> → (예외면 맞는 <code>except</code> 하나 / 아니면 <code>else</code>) → 항상 <code>finally</code>.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="b4">
+        <div class="p-head"><span class="p-id">문제 4</span><span class="p-type">객관식</span><h3>함수 안 try가 받는 예외</h3></div>
+        <div class="p-body">
+<p>함수 안에 <code>try</code>를 넣었어요. 아래 다섯 호출 중 <b><code>'계산 불가'</code>가 돌아오는 것</b>을 모두 고르세요.</p>
+<pre><code class="language-python">def safe_div(a, b):         # safe_div 함수를 정의해 주세요
+    try:                    # 아래 줄을 시도해 보세요
+        return a / b        # a 를 b 로 나눈 값을 돌려주세요
+    except:                 # 만약 어떤 예외든 났다면
+        return '계산 불가'  # '계산 불가' 를 돌려주세요</code></pre>
+<ol><li><code>safe_div(10, 0)</code></li><li><code>safe_div('10', 2)</code></li><li><code>safe_div(10, 4)</code></li><li><code>safe_div(열, 2)</code> (따옴표 없음)</li><li><code>safe_div(10)</code> (값을 하나만 줌)</li></ol>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>예외가 <b>함수 안의 <code>return a / b</code> 줄에서</b> 나는지, 함수를 <b>부르는 순간</b>(함수에 들어가기 전) 나는지 나눠 보세요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b4">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b4"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p><b>정답: 1번, 2번</b></p>
+<p>다섯 호출을 각각 실행한 결과예요.</p><pre class="out"><code class="nohighlight">safe_div(10, 0)   → 계산 불가
+safe_div('10', 2) → 계산 불가
+safe_div(10, 4)   → 2.5
+safe_div(열, 2)   → 멈춤: NameError: name '열' is not defined
+safe_div(10)      → 멈춤: TypeError: safe_div() missing 1 required positional argument: 'b'</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p>1번은 0으로 나누기(<code>ZeroDivisionError</code>), 2번은 글자를 숫자로 나누기(<code>TypeError</code>)라서 둘 다 함수 안의 <code>a / b</code>에서 나요. 그래서 <code>except</code>가 받아요. 4번은 없는 변수 <code>열</code>을 읽다가, 5번은 값이 모자라서 <b>함수에 들어가기 전</b>에 예외가 나요. 함수 안의 <code>try</code>는 아직 실행되지도 않았어요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li>5번도 <code>TypeError</code>라서 2번과 같아 보이지만, 나는 자리가 달라요. 예외 이름보다 <b>어느 줄에서 났는가</b>가 받을 수 있는지를 정해요.</li><li>교재 8.1이 따옴표 없는 글자로 함수를 부르는 장면이 바로 4번 경우예요.</li></ul>
+    <p><b>핵심 한 줄:</b> <code>try</code>는 자기 아래에 들여 쓴 줄에서 난 예외만 받고, 함수를 부르는 줄의 예외는 부르는 쪽에서 받아야 해요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="b5">
+        <div class="p-head"><span class="p-id">문제 5</span><span class="p-type">빈칸 채우기</span><h3>raise로 틀린 값 막기</h3></div>
+        <div class="p-body">
+<p>장바구니에 수량 0개를 담는 건 파이썬 입장에선 문제가 없지만 쇼핑몰에서는 틀린 값이에요. 빈칸 ①·② 를 채워, 수량이 0 이하이면 예외를 일으키고 부르는 쪽에서 안내 문구를 보여 주세요. 출력 두 줄도 예측해 보세요.</p>
+<pre><code class="language-python">def add_to_cart(cart, name, qty):                 # add_to_cart 함수를 정의해 주세요
+    if qty &lt;= 0:                                  # 만약 qty 가 0 이하이면
+        ( ① ) ValueError('수량은 1개 이상이어야 해요')  # ValueError 를 일으켜 주세요
+    cart[name] = qty                              # cart 의 name 칸에 qty 를 담아 주세요
+cart = {}                                         # cart 에 빈 딕셔너리를 담아 주세요
+add_to_cart(cart, '연필', 3)                      # 연필 3 개를 담아 주세요
+try:                                              # 아래 줄을 시도해 보세요
+    add_to_cart(cart, '지우개', 0)                # 지우개 0 개를 담아 주세요
+except ValueError ( ② ) e:                        # 만약 ValueError 가 났다면 e 라 불러 주세요
+    print('안내:', e)                             # e 의 설명을 화면에 보여 주세요
+print(cart)                                       # cart 를 화면에 보여 주세요</code></pre>
+<div class="table-scroll"><table><thead><tr><th>빈칸·출력</th><th>내 답</th></tr></thead><tbody><tr><td>①</td><td>?</td></tr><tr><td>②</td><td>?</td></tr><tr><td>출력 1번째 줄</td><td>?</td></tr><tr><td>출력 2번째 줄</td><td>?</td></tr></tbody></table></div>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>예외를 «일으키는» 낱말과, 받은 예외에 이름을 «붙이는» 낱말이에요. <code>raise</code>가 실행되면 그 아래 <code>cart[name] = qty</code>는 실행될까요?</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b5">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b5"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p><b>정답:</b> ① <code>raise</code> ② <code>as</code></p>
+<pre class="out"><code class="nohighlight">안내: 수량은 1개 이상이어야 해요
+{'연필': 3}</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p><code>raise</code>는 그 자리에서 예외를 일으켜 함수를 멈춰요. 그래서 지우개는 <code>cart</code>에 담기지 않고, 부른 쪽의 <code>except ValueError as e</code>가 예외를 받아 설명 글자를 보여 줘요. 연필은 수량이 3이라 그대로 담겼어요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>raise</code> 대신 <code>print('수량 오류')</code>만 하면, 함수는 멈추지 않고 다음 줄로 가서 지우개 0개를 담아 버려요.</li></ul>
+    <p><b>핵심 한 줄:</b> 파이썬은 괜찮다고 보지만 내 프로그램에서는 틀린 값이면, <code>raise</code>로 예외를 일으켜 부른 쪽이 처리하게 해요.</p>
+          </div>
+        </details>
+      </article>
+
+    </section>
+
+    <section class="level mid" data-level="mid">
+      <div class="level-head">
+        <span class="tag">코드 읽기</span>
+        <h2>코드 읽고 예측</h2>
+        <p>조금 더 긴 코드를 읽고 결과를 예측해요. 실제 프로그램에서 자주 만나는 모양이에요.</p>
+      </div>
+
+      <article class="problem" id="m1">
+        <div class="p-head"><span class="p-id">문제 6</span><span class="p-type">결과 예측</span><h3>A부터 F까지 찍히는 순서</h3></div>
+        <div class="p-body">
+<p>글자 하나씩 찍는 함수를 세 번 불렀어요. 찍히는 글자를 순서대로 모두 적어 보세요.</p>
+<pre><code class="language-python">def check(text):                 # check 함수를 정의해 주세요
+    try:                         # 아래 줄을 시도해 보세요
+        n = int(text)            # n 에 text 를 정수로 바꿔 담아 주세요
+        print('A', n)            # 'A' 와 n 을 화면에 보여 주세요
+        r = 10 // n              # r 에 10 을 n 으로 나눈 몫을 담아 주세요
+        print('B', r)            # 'B' 와 r 을 화면에 보여 주세요
+    except ValueError:           # 만약 ValueError 가 났다면
+        print('C')               # 'C' 를 화면에 보여 주세요
+    except ZeroDivisionError:    # 만약 ZeroDivisionError 가 났다면
+        print('D')               # 'D' 를 화면에 보여 주세요
+    else:                        # 예외가 안 났다면
+        print('E')               # 'E' 를 화면에 보여 주세요
+    finally:                     # 예외가 났든 안 났든 마지막에
+        print('F')               # 'F' 를 화면에 보여 주세요
+check('5')                       # '5' 로 확인해 주세요
+check('0')                       # '0' 으로 확인해 주세요
+check('오')                      # '오' 로 확인해 주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>예외가 난 줄 아래의 <code>try</code> 줄은 건너뛰어요. <code>'0'</code>은 숫자로 바뀌는 데는 문제가 없어요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m1">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m1"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>실행하면 이렇게 나와요.</p><pre class="out"><code class="nohighlight">A 5
+B 2
+E
+F
+A 0
+D
+F
+C
+F</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p><code>'5'</code>는 끝까지 문제가 없어 A·B를 찍고 <code>else</code>(E), <code>finally</code>(F)로 가요. <code>'0'</code>은 정수 0으로 바뀌어 A는 찍히지만 <code>10 // 0</code>에서 예외가 나서 B를 건너뛰고 D, F예요. <code>'오'</code>는 첫 줄 <code>int('오')</code>에서 바로 예외라 A도 안 찍히고 C, F예요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>try</code>가 통째로 취소되는 게 아니에요. 예외가 나기 <b>전</b>에 실행된 줄(<code>'0'</code>일 때의 A)은 이미 찍혔어요.</li></ul>
+    <p><b>핵심 한 줄:</b> 예외가 난 줄부터 <code>try</code>의 나머지를 건너뛰고, 그 전 줄의 결과는 남아요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="m2">
+        <div class="p-head"><span class="p-id">문제 7</span><span class="p-type">결과 예측</span><h3>try를 반복문 밖에 두면</h3></div>
+        <div class="p-body">
+<p>주문 수량 목록을 더하는 코드예요. 중간에 숫자가 아닌 글자가 섞여 있어요. <b>코드 A</b>와 <b>코드 B</b>는 <code>try</code>의 자리만 달라요. 각각의 출력을 적어 보세요.</p>
+<p><b>코드 A</b> — <code>try</code>가 <code>for</code> 바깥</p>
+<pre><code class="language-python">items = ['2', '두개', '3']     # items 에 수량 세 개를 담아 주세요
+total = 0                      # total 에 0 을 담아 주세요
+try:                           # 아래 줄을 시도해 보세요
+    for x in items:            # items 에서 하나씩 x 로 꺼내 주세요
+        total += int(x)        # total 에 x 를 정수로 바꿔 더해 주세요
+        print('더함', x)       # '더함' 과 x 를 화면에 보여 주세요
+except ValueError:             # 만약 ValueError 가 났다면
+    print('건너뜀', x)         # '건너뜀' 과 x 를 화면에 보여 주세요
+print('합계', total)           # '합계' 와 total 을 화면에 보여 주세요</code></pre>
+<p><b>코드 B</b> — <code>try</code>가 <code>for</code> 안쪽</p>
+<pre><code class="language-python">items = ['2', '두개', '3']     # items 에 수량 세 개를 담아 주세요
+total = 0                      # total 에 0 을 담아 주세요
+for x in items:                # items 에서 하나씩 x 로 꺼내 주세요
+    try:                       # 아래 줄을 시도해 보세요
+        total += int(x)        # total 에 x 를 정수로 바꿔 더해 주세요
+        print('더함', x)       # '더함' 과 x 를 화면에 보여 주세요
+    except ValueError:         # 만약 ValueError 가 났다면
+        print('건너뜀', x)     # '건너뜀' 과 x 를 화면에 보여 주세요
+print('합계', total)           # '합계' 와 total 을 화면에 보여 주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>예외가 나면 <code>try</code> 블록 전체에서 빠져나가요. 코드 A에서는 <code>for</code>가 통째로 <code>try</code> 안에 있어요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m2">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m2"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>코드 A</p><pre class="out"><code class="nohighlight">더함 2
+건너뜀 두개
+합계 2</code></pre>
+<p>코드 B</p><pre class="out"><code class="nohighlight">더함 2
+건너뜀 두개
+더함 3
+합계 5</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p>코드 A는 <code>'두개'</code>에서 예외가 나는 순간 <code>try</code> 전체, 곧 <code>for</code> 반복까지 빠져나가요. 그래서 <code>'3'</code>은 더해지지 않아요. 코드 B는 반복 한 번마다 <code>try</code>가 새로 시작돼서, <code>'두개'</code>만 건너뛰고 다음 반복으로 넘어가요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li>메시지는 똑같이 «건너뜀 두개»인데, A는 실제로는 «여기서 끝냄»이에요. 메시지만 보고는 차이를 알 수 없어서 합계가 틀린 줄 모르기 쉬워요.</li></ul>
+    <p><b>핵심 한 줄:</b> 하나가 틀려도 나머지를 계속 처리하려면 <code>try</code>를 반복문 <b>안</b>에 둬요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="m3">
+        <div class="p-head"><span class="p-id">문제 8</span><span class="p-type">버그 분석</span><h3>평균이 늘 «점수가 없어요»</h3></div>
+        <div class="p-body">
+<p>성적 프로그램에서 «점수를 세 개나 넣었는데 평균 대신 <i>점수가 없어요</i>만 나온다»는 제보가 들어왔어요. 출력을 예측하고, 원인과 고치는 방법을 적어 보세요.</p>
+<pre><code class="language-python">def average(scores):                         # average 함수를 정의해 주세요
+    try:                                     # 아래 줄을 시도해 보세요
+        return sum(scores) / len(scroes)     # 점수 합을 점수 개수로 나눠 돌려주세요
+    except:                                  # 만약 어떤 예외든 났다면
+        return '점수가 없어요'               # '점수가 없어요' 를 돌려주세요
+print(average([80, 90, 100]))                # [80, 90, 100] 의 평균이 뭐예요?</code></pre>
+<div class="table-scroll"><table><thead><tr><th>질문</th><th>내 답</th></tr></thead><tbody><tr><td>출력</td><td>?</td></tr><tr><td>실제로 난 예외 이름</td><td>?</td></tr><tr><td>고치는 방법 두 가지</td><td>?</td></tr></tbody></table></div>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>3번째 줄의 변수 이름 철자를 매개변수와 한 글자씩 비교해 보세요. 이 함수가 원래 막으려던 예외는 무엇이었을까요?</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m3">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m3"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>출력은 <code>점수가 없어요</code>예요. 실제로 난 예외는 <code>NameError</code>예요(<code>scroes</code>는 <code>scores</code>의 오타).</p>
+<p>고치는 방법 1 — 오타를 고쳐요. 방법 2 — <code>except</code>에 기다리는 예외 이름만 적어요. 빈 리스트일 때의 0으로 나누기만 막으려던 거니까 <code>except ZeroDivisionError:</code>예요. 오타를 고치기 전에 방법 2만 적용하면 이렇게 원인이 드러나요.</p>
+<pre class="out"><code class="nohighlight">NameError: name 'scroes' is not defined. Did you mean: 'scores'?</code></pre>
+<pre><code class="language-python">def average(scores):                         # average 함수를 정의해 주세요
+    try:                                     # 아래 줄을 시도해 보세요
+        return sum(scores) / len(scores)     # 점수 합을 점수 개수로 나눠 돌려주세요
+    except ZeroDivisionError:                # 만약 ZeroDivisionError 가 났다면
+        return '점수가 없어요'               # '점수가 없어요' 를 돌려주세요
+print(average([80, 90, 100]))                # [80, 90, 100] 의 평균이 뭐예요?
+print(average([]))                           # 빈 리스트의 평균이 뭐예요?</code></pre>
+<pre class="out"><code class="nohighlight">90.0
+점수가 없어요</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p>이름 없는 <code>except:</code>는 모든 예외를 받아서, 오타로 난 <code>NameError</code>도 «점수가 없어요»로 바꿔 버려요. 메시지가 원인과 다른 말을 하니 찾기가 어려워요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li>«예외가 안 나니까 잘 된 코드»가 아니에요. <code>except:</code>가 예외를 숨기고 있을 수 있어요.</li></ul>
+    <p><b>핵심 한 줄:</b> <code>except</code>에는 기다리는 예외 이름을 적어서, 예상 못 한 실수가 트레이스백으로 드러나게 해요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="m4">
+        <div class="p-head"><span class="p-id">문제 9</span><span class="p-type">결과 예측</span><h3>이름이 맞지 않는 except</h3></div>
+        <div class="p-body">
+<p>과일 가게 재고를 확인하는 코드예요. 메뉴에 없는 과일을 주문하면 어떻게 될까요? 출력을 끝까지 적어 보세요(멈춘다면 마지막 예외 이름까지).</p>
+<pre><code class="language-python">stock = {'사과': 3, '배': 0}       # stock 에 과일별 재고를 담아 주세요
+def order(name):                   # order 함수를 정의해 주세요
+    try:                           # 아래 줄을 시도해 보세요
+        print('주문:', name)       # '주문:' 과 name 을 화면에 보여 주세요
+        left = stock[name]         # left 에 stock 의 name 재고를 담아 주세요
+        print('남은 개수:', left)  # '남은 개수:' 와 left 를 화면에 보여 주세요
+    except ValueError:             # 만약 ValueError 가 났다면
+        print('잘못된 값')         # '잘못된 값' 을 화면에 보여 주세요
+    finally:                       # 예외가 났든 안 났든 마지막에
+        print('주문 창 닫기')      # '주문 창 닫기' 를 화면에 보여 주세요
+order('사과')                      # 사과를 주문해 주세요
+order('포도')                      # 포도를 주문해 주세요
+print('다음 손님')                 # '다음 손님' 을 화면에 보여 주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>딕셔너리에 없는 키를 꺼내면 어떤 예외가 나나요(문제 2)? 그 이름이 <code>except</code>에 적혀 있나요? 받지 못한 예외가 있어도 <code>finally</code>는 실행될까요?</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m4">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m4"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>실행하면 이렇게 나와요.</p><pre class="out"><code class="nohighlight">주문: 사과
+남은 개수: 3
+주문 창 닫기
+주문: 포도
+주문 창 닫기
+Traceback (most recent call last):
+  File "main.py", line 12, in &lt;module&gt;
+    order('포도')
+  File "main.py", line 5, in order
+    left = stock[name]
+           ~~~~~^^^^^^
+KeyError: '포도'</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p><code>stock['포도']</code>는 <code>KeyError</code>인데 <code>except</code>에는 <code>ValueError</code>만 적혀 있어서 받아 주는 곳이 없어요. 그래도 <code>finally</code>는 실행돼서 «주문 창 닫기»가 찍히고, 그 뒤에 프로그램이 멈춰요. 그래서 «다음 손님»은 찍히지 않아요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>try</code>가 있다고 모든 예외가 처리되는 게 아니에요. <code>except</code>에 적은 이름만 처리돼요.</li><li>고치려면 <code>except KeyError:</code>를 더하거나, <code>stock.get(name)</code>처럼 없는 키에 <code>None</code>을 돌려주는 방법을 써요.</li></ul>
+    <p><b>핵심 한 줄:</b> 이름이 맞는 <code>except</code>가 없으면 예외는 그대로 프로그램을 멈추고, <code>finally</code>만 그 직전에 실행돼요.</p>
+          </div>
+        </details>
+      </article>
+
+    </section>
+
+    <section class="level adv" data-level="adv">
+      <div class="level-head">
+        <span class="tag">적용</span>
+        <h2>실제 상황에 적용</h2>
+        <p>사용자 입력, 섞인 데이터, 주문 처리처럼 실제 프로그램에서 예외 처리를 쓰는 자리예요.</p>
+      </div>
+
+      <article class="problem" id="a1">
+        <div class="p-head"><span class="p-id">문제 10</span><span class="p-type">코드 쓰기</span><h3>나이를 다시 묻기</h3></div>
+        <div class="p-body">
+<p>회원 가입 화면에서 나이를 받아요. 사용자가 «스무살»이나 «20.5»처럼 정수가 아닌 값을 넣으면 프로그램이 멈추지 말고 <b>다시 물어야</b> 해요. 정수가 들어오면 «내년에는 ○ 살이에요»를 보여 주고 끝내는 코드를 짜 보세요. 아래처럼 동작하면 돼요.</p>
+<pre class="out"><code class="nohighlight">나이를 숫자로 입력하세요: 스무살
+스무살 은(는) 숫자가 아니에요. 다시 입력해 주세요.
+나이를 숫자로 입력하세요: 20.5
+20.5 은(는) 숫자가 아니에요. 다시 입력해 주세요.
+나이를 숫자로 입력하세요: 20
+내년에는 21 살이에요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p><code>while True:</code>로 계속 묻고, <code>int()</code>가 성공했을 때만 <code>break</code>로 반복을 끝내요. 성공했을 때만 할 일은 어느 블록에 두면 될까요?</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a1">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a1"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>정답 코드(한 가지 예)예요. 위 예시 화면은 이 코드에 세 값을 차례로 넣어 실행한 결과예요.</p>
+<pre><code class="language-python">while True:                                               # 아래를 계속 반복해 주세요
+    text = input('나이를 숫자로 입력하세요: ')            # 나이를 물어 text 에 담아 주세요
+    try:                                                  # 아래 줄을 시도해 보세요
+        age = int(text)                                   # age 에 text 를 정수로 바꿔 담아 주세요
+    except ValueError:                                    # 만약 ValueError 가 났다면
+        print(text, '은(는) 숫자가 아니에요. 다시 입력해 주세요.')  # 안내 문구를 화면에 보여 주세요
+    else:                                                 # 예외가 안 났다면
+        break                                             # 반복을 끝내 주세요
+print('내년에는', age + 1, '살이에요')                    # 내년 나이를 화면에 보여 주세요</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p><code>int('스무살')</code>과 <code>int('20.5')</code>는 <code>ValueError</code>라서 안내 문구를 찍고 다시 반복해요. <code>int('20')</code>은 성공해서 <code>else</code>의 <code>break</code>로 반복을 끝내요. 반복이 끝났다는 건 <code>age</code>에 정수가 들어 있다는 뜻이라 마지막 줄을 안심하고 계산해요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li><code>break</code>를 <code>try</code> 안 <code>age = int(text)</code> 아래에 둬도 같은 결과예요. <code>else</code>에 두면 «성공했을 때만»이 눈에 더 잘 보여요.</li><li><code>except:</code>는 Ctrl+C(<code>KeyboardInterrupt</code>)까지 받아서, <code>input()</code>을 <code>try</code> 안에 두면 프로그램을 끄기 어려워질 수 있어요. <code>ValueError</code>만 받아요.</li></ul>
+    <p><b>핵심 한 줄:</b> 사용자 입력은 <code>while True</code> + <code>try</code>로 받고, 성공했을 때만 반복을 끝내요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="a2">
+        <div class="p-head"><span class="p-id">문제 11</span><span class="p-type">오류 고치기</span><h3>설문 평균 오류 고치기</h3></div>
+        <div class="p-body">
+<p>만족도 설문(1~5점) 답을 모아 평균을 내는 코드예요. 응답에는 «모름»이나 빈칸이 섞여 있어서 아래 코드는 멈춰요. 숫자가 아닌 응답은 <b>세지 않고 건너뛰고</b>, 숫자 응답이 하나도 없으면 <b>«응답 없음»</b>을 돌려주는 함수 <code>survey_average(answers)</code>로 고쳐 보세요.</p>
+<pre><code class="language-python">answers = ['5', '4', '모름', '3', '']          # answers 에 설문 답 다섯 개를 담아 주세요
+total = 0                                      # total 에 0 을 담아 주세요
+for a in answers:                              # answers 에서 하나씩 a 로 꺼내 주세요
+    total += int(a)                            # total 에 a 를 정수로 바꿔 더해 주세요
+print('평균', total / len(answers))            # 평균을 화면에 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">ValueError: invalid literal for int() with base 10: '모름'</code></pre>
+<p>고친 함수는 이렇게 나와야 해요.</p>
+<pre><code class="language-python">print(survey_average(['5', '4', '모름', '3', '']))   # 4.0
+print(survey_average(['모름', '']))                  # 응답 없음
+print(survey_average([]))                            # 응답 없음</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>고칠 곳은 두 군데예요. ① 숫자로 못 바꾸는 응답은 건너뛰기(<code>continue</code>). ② 숫자 응답 수를 따로 세고(<code>len(answers)</code>는 «모름»까지 세요), 그 수가 0이면 나누기에서 나는 예외를 받기.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a2">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a2"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>정답 코드(한 가지 예)와 실행 결과예요.</p>
+<pre><code class="language-python">def survey_average(answers):       # survey_average 함수를 정의해 주세요
+    total = 0                      # total 에 0 을 담아 주세요
+    count = 0                      # count 에 0 을 담아 주세요
+    for a in answers:              # answers 에서 하나씩 a 로 꺼내 주세요
+        try:                       # 아래 줄을 시도해 보세요
+            total += int(a)        # total 에 a 를 정수로 바꿔 더해 주세요
+        except ValueError:         # 만약 ValueError 가 났다면
+            continue               # 이 응답은 건너뛰고 다음으로 가 주세요
+        count += 1                 # count 에 1 을 더해 주세요
+    try:                           # 아래 줄을 시도해 보세요
+        return total / count       # total 을 count 로 나눈 값을 돌려주세요
+    except ZeroDivisionError:      # 만약 ZeroDivisionError 가 났다면
+        return '응답 없음'         # '응답 없음' 을 돌려주세요
+print(survey_average(['5', '4', '모름', '3', '']))   # 섞인 응답의 평균이 뭐예요?
+print(survey_average(['모름', '']))                  # 숫자 응답이 없을 때 평균이 뭐예요?
+print(survey_average([]))                            # 빈 목록의 평균이 뭐예요?</code></pre>
+<pre class="out"><code class="nohighlight">4.0
+응답 없음
+응답 없음</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p>숫자 응답은 5·4·3 세 개라서 12 ÷ 3 = 4.0이에요. <code>int('모름')</code>과 <code>int('')</code>는 <code>ValueError</code>라서 <code>continue</code>로 건너뛰고 <code>count</code>도 늘리지 않아요. 숫자 응답이 없으면 <code>count</code>가 0이라 나누기에서 <code>ZeroDivisionError</code>가 나고, 그때 «응답 없음»을 돌려줘요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li>원래 코드처럼 <code>len(answers)</code>(5)로 나누면 12 ÷ 5 = 2.4가 나와요. 예외는 안 나지만 답이 틀려요. 건너뛴 응답은 개수에서도 빼야 해요.</li><li><code>try</code>를 반복문 안에 둬야 «모름» 뒤의 «3»까지 더해져요(문제 7).</li></ul>
+    <p><b>핵심 한 줄:</b> 섞인 데이터는 반복문 안의 <code>try</code>로 하나씩 걸러 내고, 걸러 낸 개수도 함께 세요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="a3">
+        <div class="p-head"><span class="p-id">문제 12</span><span class="p-type">코드 쓰기</span><h3>분식집 주문 받기</h3></div>
+        <div class="p-body">
+<p>분식집 메뉴판이 딕셔너리로 있어요. 주문 함수 <code>order(menu, qty)</code>를 짜 보세요. 조건은 네 가지예요.</p>
+<ul><li>메뉴판에 없는 메뉴면 «○○ 은(는) 메뉴에 없어요»</li><li>수량이 0 이하이면 <code>raise</code>로 <code>ValueError</code>를 일으키고, 같은 함수 안에서 받아 «주문 오류: 수량은 1 이상이어야 해요»</li><li>문제없으면 «메뉴 수량 개 금액 원»</li><li>어떤 경우든 마지막에 «-- 주문 접수 끝 --»</li></ul>
+<pre><code class="language-python">prices = {'김밥': 3000, '라면': 4000, '떡볶이': 4500}   # prices 에 메뉴별 가격을 담아 주세요
+order('김밥', 2)                                        # 김밥 2 개를 주문해 주세요
+order('피자', 1)                                        # 피자 1 개를 주문해 주세요
+order('라면', 0)                                        # 라면 0 개를 주문해 주세요</code></pre>
+<pre class="out"><code class="nohighlight">김밥 2 개 6000 원
+-- 주문 접수 끝 --
+피자 은(는) 메뉴에 없어요
+-- 주문 접수 끝 --
+주문 오류: 수량은 1 이상이어야 해요
+-- 주문 접수 끝 --</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>네 블록을 모두 써요. <code>try</code> 안에서 수량을 확인해 <code>raise</code>하고, <code>prices[menu]</code>로 가격을 꺼내요. 없는 키는 <code>KeyError</code>예요. 금액 계산은 성공했을 때만 하니 <code>else</code>, 마지막 줄은 <code>finally</code>예요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a3">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a3"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>정답 코드(한 가지 예)예요. 실행 결과는 문제의 출력과 같아요.</p>
+<pre><code class="language-python">prices = {'김밥': 3000, '라면': 4000, '떡볶이': 4500}   # prices 에 메뉴별 가격을 담아 주세요
+def order(menu, qty):                                   # order 함수를 정의해 주세요
+    try:                                                # 아래 줄을 시도해 보세요
+        if qty &lt;= 0:                                    # 만약 qty 가 0 이하이면
+            raise ValueError('수량은 1 이상이어야 해요')  # ValueError 를 일으켜 주세요
+        price = prices[menu]                            # price 에 prices 의 menu 가격을 담아 주세요
+    except KeyError:                                    # 만약 KeyError 가 났다면
+        print(menu, '은(는) 메뉴에 없어요')             # 안내 문구를 화면에 보여 주세요
+    except ValueError as e:                             # 만약 ValueError 가 났다면 e 라 불러 주세요
+        print('주문 오류:', e)                          # e 의 설명을 화면에 보여 주세요
+    else:                                               # 예외가 안 났다면
+        print(menu, qty, '개', price * qty, '원')       # 메뉴, 수량, 금액을 화면에 보여 주세요
+    finally:                                            # 예외가 났든 안 났든 마지막에
+        print('-- 주문 접수 끝 --')                     # '-- 주문 접수 끝 --' 을 화면에 보여 주세요
+order('김밥', 2)                                        # 김밥 2 개를 주문해 주세요
+order('피자', 1)                                        # 피자 1 개를 주문해 주세요
+order('라면', 0)                                        # 라면 0 개를 주문해 주세요</code></pre>
+    <h4>왜 이런 답이 나올까요</h4><p>김밥은 예외 없이 <code>else</code>에서 금액(3000 × 2)을 찍어요. 피자는 <code>prices['피자']</code>에서 <code>KeyError</code>, 라면 0개는 <code>raise</code>로 일으킨 <code>ValueError</code>가 각자 맞는 <code>except</code>로 가요. 세 경우 모두 <code>finally</code>가 마지막 줄을 찍어요.</p>
+    <h4>헷갈리기 쉬운 곳</h4><ul><li>수량 검사를 <code>prices[menu]</code>보다 뒤에 두면, «피자 0개»는 메뉴 오류만 알려 줘요. 어느 검사를 먼저 할지는 무엇을 먼저 알려 줄지로 정해요.</li><li>금액 계산을 <code>try</code> 안에 두지 않고 <code>else</code>에 둬서, <code>try</code>에는 예외를 기다리는 줄만 남았어요.</li></ul>
+    <p><b>핵심 한 줄:</b> 예외를 기다리는 줄은 <code>try</code>, 문제마다 다른 안내는 <code>except</code>, 성공했을 때만 할 일은 <code>else</code>, 늘 할 마무리는 <code>finally</code>에 둬요.</p>
+          </div>
+        </details>
+      </article>
+
+    </section>
+
+  </main>
+
+  <footer>같은 시리즈: <a href="beginner-python-ch08-notes.html">(1) 정리</a> · <a href="beginner-python-ch08-answers.html">(2) 퀴즈 해설</a> · (3) 이 글 · 교재: <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">왕초보를 위한 Python (위키독스)</a></footer>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function () {
+  if (window.hljs) {
+    hljs.configure({ ignoreUnescapedHTML: true });
+    document.querySelectorAll('pre code:not(.nohighlight)').forEach(function (el) {
+      if (!hljs.getLanguage('python-repl') && el.classList.contains('language-python-repl')) {
+        el.classList.replace('language-python-repl', 'language-python');
+      }
+      hljs.highlightElement(el);
+    });
+  }
+
+  // 메모: 이 브라우저에만 저장
+  var store = null;
+  try { store = window.localStorage; store.getItem('x'); } catch (e) { store = null; }
+  document.querySelectorAll('.memo textarea').forEach(function (ta) {
+    var key = 'py-ch08:' + ta.id;
+    try { var v = store && store.getItem(key); if (v) ta.value = v; } catch (e) {}
+    ta.addEventListener('input', function () {
+      try { store && store.setItem(key, ta.value); } catch (e) {}
+    });
+  });
+
+  // 난이도 필터
+  var buttons = document.querySelectorAll('.seg button');
+  var sections = document.querySelectorAll('[data-level]');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = btn.dataset.filter;
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      var picked = null;
+      sections.forEach(function (s) {
+        var lv = s.dataset.level;
+        s.hidden = !(f === 'all' || lv === f);
+        if (lv === f) picked = s;
+      });
+      // 고른 난이도의 첫머리로 옮긴다. 전체면 맨 위로.
+      if (picked) picked.scrollIntoView({ block: 'start' });
+      else window.scrollTo({ top: 0 });
+    });
+  });
+
+  // 목차 링크를 누르면 필터 해제
+  document.querySelectorAll('.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var target = document.querySelector(a.getAttribute('href'));
+      var sec = target && target.closest('[data-level]');
+      if (sec && sec.hidden) document.getElementById('f-all').click();
+    });
+  });
+
+  // 해설 모두 펼치기 / 접기
+  var toggle = document.getElementById('toggle-sol');
+  toggle.addEventListener('click', function () {
+    var all = document.querySelectorAll('details.sol');
+    var open = toggle.dataset.open === '1';
+    all.forEach(function (d) { d.open = !open; });
+    toggle.dataset.open = open ? '0' : '1';
+    toggle.textContent = open ? '정답·해설 모두 펼치기' : '정답·해설 모두 접기';
+  });
+})();
+</script>
+</body>
+</html>
