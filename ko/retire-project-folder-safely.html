@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>안 쓰는 프로젝트 폴더를 지우기 전에 한 일들 - Tigermorning</title>
+  <meta name="description" content="안 쓰는 프로젝트 폴더를 AI 에이전트에게 지우게 하기 전에 원격 사본·안 올린 파일을 확인하고, 압축 보관을 검증한 뒤 지운 과정과 그 뒤에 낸 실수·정정 기록입니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="안 쓰는 프로젝트 폴더를 지우기 전에 한 일들">
+  <meta property="og:description" content="안 쓰는 프로젝트 폴더를 AI 에이전트에게 지우게 하기 전에 원격 사본·안 올린 파일을 확인하고, 압축 보관을 검증한 뒤 지운 과정과 그 뒤에 낸 실수·정정 기록입니다.">
+  <meta property="og:url" content="https://tigermorning.github.io/blog/ko/retire-project-folder-safely.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="/blog/">Tigermorning</a>
+    </div>
+  </header>
+
+  <div class="page-layout">
+  <div id="sidebar-mount"></div>
+
+  <main>
+    <h1><span class="hl">안 쓰는 프로젝트 폴더를 지우기 전에 한 일들</span></h1>
+    <p class="post-date">2026. 12. 14.</p>
+
+    <p>예전에 하던 팀 프로젝트 폴더가 하나 있었다. 이제는 안 쓴다. 용량도 꽤 차지하고, 그 폴더 때문에 규칙 문서 예시에도 옛 이야기가 남아 있었다. 그래서 에이전트한테 말했다. "이 폴더 이제 안 쓰니까 지워도 돼."</p>
+
+    <p>그냥 지우면 1초면 끝난다. 그런데 에이전트는 지우기 전에 먼저 몇 가지를 확인했다.</p>
+
+    <h2>지우기 전에 본 것</h2>
+
+    <p><strong>원격 저장소가 있나?</strong> git 프로젝트라도 GitHub 같은 원격에 올려 둔 적이 없으면, 지우는 순간 그게 마지막 사본이다. 확인해 보니 원격이 없었다. 게다가 git에 아직 안 올린 파일이 114개였다. 그냥 지웠으면 이 파일들은 영영 사라졌다.</p>
+
+    <p><strong>프로젝트에 딸린 다른 폴더가 있나?</strong> 이 프로젝트 전용으로 에이전트가 쌓아 둔 메모 폴더가 따로 있었다. 폴더만 지우고 메모를 두면 쓰레기가 남는다.</p>
+
+    <p>그래서 에이전트가 선택지를 줬다. 나는 "압축해서 보관한 뒤 지우기"를 골랐다. 메모 폴더도 같이 지우기로 했다.</p>
+
+    <h2>압축했으면 확인한다</h2>
+
+    <p>압축 파일 하나로 묶었다. 366.8MB. 그런데 압축이 끝났다고 바로 지우지 않았다. <strong>압축 파일이 멀쩡한지부터 확인했다.</strong></p>
+
+    <table>
+      <thead><tr><th>확인</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>프로젝트 폴더 파일 수</td><td>13,209개, 원본과 같음</td></tr>
+        <tr><td>메모 폴더 파일 수</td><td>217개, 원본과 같음</td></tr>
+        <tr><td>파일마다 깨졌는지 검사(CRC)</td><td>통과</td></tr>
+        <tr><td>한글 파일 이름 44개</td><td>안 깨짐</td></tr>
+      </tbody>
+    </table>
+
+    <p>한글 파일 이름은 압축할 때 자주 깨진다. 압축은 됐는데 풀어 보니 이름이 외계어면 곤란하다. 그것까지 보고 나서야 두 폴더를 지웠다. 지운 뒤에는 정말 없어졌는지 다시 확인했다.</p>
+
+    <h2>지운 다음에 생긴 일: 내 실수</h2>
+
+    <p>폴더를 지운 김에 작업 기록장도 정리했다. 나는 프로젝트마다 무슨 일을 했는지 적는 기록장을 쓴다. 그 기록장에서 이 프로젝트를 "끝남"으로 바꿨다.</p>
+
+    <p>그런데 이게 실수였다. 기록장의 그 프로젝트 항목은 내가 지운 옛 폴더만 가리키는 게 아니었다. <strong>같은 이름으로 지금 진행 중인 팀 작업도 함께 기록되고 있었다.</strong> 바로 그날만 18건이 쌓여 있었다. "끝남"으로 바꾸면 그 작업의 기록 알림이 꺼진다.</p>
+
+    <p>에이전트가 이걸 발견하고 바로 "진행 중"으로 되돌렸다. 그리고 왜 틀렸는지 정정 기록을 남겼다. 옛 폴더와 진행 중인 팀 작업은 따로 나눠 두고, 옛 폴더 쪽 하위 항목만 끝남으로 바꿨다.</p>
+
+    <h2>실수를 고쳤더니 경고가 하나 떴다</h2>
+
+    <p>되돌리고 나니 다음 세션을 열 때 경고가 떴다.</p>
+
+    <blockquote><p>이 PC에서 경로가 하나도 없는 프로젝트가 있다.</p></blockquote>
+
+    <p>기록장은 "이 폴더에서 일하면 이 프로젝트"라고 폴더 경로로 프로젝트를 알아본다. 그런데 그 프로젝트에 적힌 경로가 전부 내가 방금 지운 옛 폴더였다. 진행 중인 팀 작업 폴더도 목록에 있긴 했는데, 이름 끝에 <code>*</code>(아무 글자나)를 붙인 무늬로 적혀 있어서 검사에서 빠졌다.</p>
+
+    <p>경로를 지금 있는 팀 작업 폴더로 바꿨다. 그리고 경고를 내는 검사를 직접 돌려서 "경로 없는 프로젝트" 목록이 비어 있는 걸 확인했다.</p>
+
+    <h2>지운 뒤에 남은 흔적도 치웠다</h2>
+
+    <p>폴더는 지웠지만 다른 문서에 그 폴더 이야기가 남아 있었다. 규칙 문서에 "이 프로젝트의 ○○ 폴더를 참고하라"는 예시가 있었는데, 이제 그 폴더가 없다. 예시를 "이 프로젝트는 지우고 압축 파일로 보관했다. 필요하면 압축 파일에서 꺼낸다"로 고쳤다.</p>
+
+    <h2>오늘 배운 것</h2>
+
+    <ul>
+      <li>"지워도 돼"는 쉬운데, 지우기 전에 볼 게 있다. 원격 사본이 있나, 안 올린 파일이 있나, 딸린 폴더가 있나.</li>
+      <li>압축했으면 파일 수와 깨짐을 확인한 다음에 지운다. 한글 이름도 본다.</li>
+      <li>정리하다가 엉뚱한 걸 같이 정리할 수 있다. 하나의 이름이 여러 일을 가리키고 있지 않은지 본다.</li>
+      <li>실수는 바로 되돌리고, 왜 틀렸는지 적어 둔다. 고친 뒤에 생기는 경고까지 처리해야 끝이다.</li>
+    </ul>
+
+    <h3>같은 날 함께 쓴 글</h3>
+    <ul>
+      <li><a href="plannotator-first-try.html">에이전트 답장에 빨간 펜을 대 보다: plannotator 처음 써 본 날</a></li>
+      <li><a href="borrowed-retro-rule-holes.html">남의 회고를 읽고 내 규칙의 구멍을 메운 날</a></li>
+      <li><a href="rules-as-picture-book.html">내 AI 규칙을 그림책으로 그려 달라고 했더니</a></li>
+    </ul>
+  </main>
+  </div>
+
+  <footer class="site-footer">
+    &copy; 2026 Tigermorning
+  </footer>
+  <script src="fit-title.js"></script>
+  <script src="sidebar-loader.js"></script>
+</body>
+</html>
