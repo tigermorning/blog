@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>아무것도 읽기 전에 나눈다 — 문서 카드·폭과 깊이·구역 나누기 (25) - Tigermorning</title>
+  <meta name="description" content="딥리서치 에이전트의 ① 기획과 ② 배치를 채웁니다. 아직 문서를 읽지 않은 코디네이터에게 무엇을 보여 줄지(제목·카드·정찰·전부), 절 수와 절마다 읽을 문서 수를 어떻게 정할지, 동시에 뛰는 조사관들이 같은 문서에 몰리지 않게 어떻게 나눌지를 코드와 실행 기록으로 정리했습니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="아무것도 읽기 전에 나눈다 — 문서 카드·폭과 깊이·구역 나누기 (25)">
+  <meta property="og:description" content="코디네이터는 34건 중 한 건도 읽지 않은 채 목차를 짜고 첫 문서를 정해야 합니다. 문서마다 앞 250자 카드를 보여 주고, 조사관에게 남이 맡은 문서를 알려 줍니다.">
+  <meta property="og:url" content="https://tigermorning.github.io/blog/ko/deep-research-plan-and-dispatch.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="/blog/">Tigermorning</a>
+    </div>
+  </header>
+
+  <div class="page-layout">
+  <div id="sidebar-mount"></div>
+
+  <main>
+    <h1><span class="hl">아무것도 읽기 전에 나눈다</span> — 문서 카드·폭과 깊이·구역 나누기 (25)</h1>
+    <p class="post-date">2026. 11. 17.</p>
+    <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
+
+    <a class="post-nav" href="deep-research-why-team.html">
+      <span class="post-nav-label">← 이전 편</span>
+      <span class="post-nav-title">한 명으로는 못 쓰는 보고서 — 코디네이터·서브에이전트와 여섯 노드 뼈대 (24)</span>
+    </a>
+
+    <p class="one-liner">기획과 배치는 아직 문서를 한 건도 읽지 않은 코디네이터가 문서마다 앞부분만 적은 목록을 보고 목차와 절마다의 첫 문서를 정한 뒤, 조사관들에게 다른 조사관이 맡은 문서를 알려 주며 동시에 내보내는 두 단계예요.</p>
+
+    <div class="why-read" id="why-read">
+      <p class="why-read-title">이 글을 읽기 전에</p>
+      <dl>
+        <dt>이런 게 궁금했다면</dt>
+        <dd>
+          <ul>
+            <li>일을 나눠 주는 쪽 AI가 자료를 하나도 안 읽었는데, 누구에게 무엇을 맡길지 어떻게 정하나요?</li>
+            <li>보고서를 여러 절로 잘게 나누는 게 나을까요, 한 절을 깊게 파게 하는 게 나을까요?</li>
+            <li>AI 여러 명이 동시에 일하면 같은 자료를 겹쳐 읽지 않나요?</li>
+          </ul>
+        </dd>
+        <dt>읽고 나면 할 수 있는 것</dt>
+        <dd>
+          <ul>
+            <li>일을 나눠 주는 AI에게 자료를 얼마나 보여 줄지, 비용과 정확도를 함께 놓고 골라요.</li>
+            <li>모델이 지어낸 문서 제목이나 겹친 배정을 코드로 걸러 내요.</li>
+            <li>동시에 일하는 여러 AI가 같은 자료에 몰리지 않게 출발 전에 몫을 나눠요.</li>
+          </ul>
+        </dd>
+        <dt>모르면 이런 일이 생겨요</dt>
+        <dd>
+          <ul>
+            <li>제목만 보고 나눈 탓에 "을사조약에 대한 저항"을 묻는 보고서에 1882년 사건 문서가 배정되고, 그 절 하나가 통째로 엉뚱한 글이 돼요. <a class="suspect-jump" href="#suspect-wrong-seed">언제 의심하나 ↓</a></li>
+            <li>모델이 그럴듯하게 지어낸 문서 제목이 그대로 다음 단계로 넘어가 <code>KeyError</code>로 멈춰요. <a class="suspect-jump" href="#suspect-keyerror">언제 의심하나 ↓</a></li>
+            <li>조사관 넷이 가장 유명한 문서 두세 건에 몰려 같은 문서를 서로 다른 절에서 읽어요. 돈은 넷 몫을 내고 자료는 둘 몫만 얻어요. <a class="suspect-jump" href="#suspect-crowd">언제 의심하나 ↓</a></li>
+          </ul>
+        </dd>
+        <dt>어디에 쓰나</dt>
+        <dd>
+          <ul>
+            <li><strong>여러 사람이나 여러 AI에게 자료 조사를 나눠 맡길 때.</strong> 팀원 넷에게 보고서 절을 하나씩 맡기면서 "너는 이 자료부터 봐"를 정해 주는 일과 같은 판단이에요.</li>
+            <li>문서 목록을 AI에게 보여 줄 때 제목만 줄지, 요약을 함께 줄지 정할 때.</li>
+            <li>병렬로 일하는 프로그램에서 일감이 겹치지 않게 미리 나눌 때.</li>
+          </ul>
+        </dd>
+      </dl>
+    </div>
+
+    <div class="key-point" id="prep">
+      <p class="key-point-label"><span class="key-point-badge">준비물</span>이 편부터 필요한 것</p>
+      <ul>
+        <li><strong><a href="deep-research-why-team.html">24편</a>의 뼈대와 실습 데이터</strong> — <code>corpus.json</code>이 같은 폴더에 있어야 해요.</li>
+        <li><strong>OpenAI API 키</strong>(AI 서비스 이용 권한을 확인하는 비밀 문자열)와 <code>pip install langchain-openai</code>. 이 편부터 모델 <code>gpt-4o-mini</code>를 불러요.</li>
+        <li><strong>키는 코드에 적지 말고 환경 변수로 넣어요.</strong> 터미널에서 Windows PowerShell은 <code>$env:OPENAI_API_KEY="키"</code>, macOS·Linux는 <code>export OPENAI_API_KEY="키"</code>를 친 뒤 같은 터미널에서 실행하면 코드가 키를 알아서 읽어요. 코드에 적으면 파일을 공유하거나 GitHub에 올리는 순간 키가 새요.</li>
+        <li><strong>비용 감각</strong> — 이 시리즈 전체를 처음부터 끝까지 한 바퀴 돌린 측정에서 모델 호출은 225회, 입력은 약 86만 토큰이었고 <code>gpt-4o-mini</code> 요금으로 다 합쳐 1달러를 넘지 않았다고 해요. 제가 직접 잰 값은 아니고, 모델 요금은 바뀔 수 있으니 실행 전에 요금표를 한 번 보세요.</li>
+      </ul>
+    </div>
+
+    <h2 id="problem"><span class="hl">나누는 쪽이 자료를 모른다</span> — 기획 단계의 문제</h2>
+    <p><a href="deep-research-why-team.html#flow">24편의 흐름</a>에서 ① 기획이 할 일은 하나예요. 질문을 받아 <strong>보고서의 목차를 짜고, 절마다 조사관을 붙이고, 어느 문서부터 읽을지 정하는 것</strong>이에요. 조사관에게 첫 문서를 정해 주는 일을 이 시리즈에서는 <strong>배정</strong>이라고 불러요. 그리고 조사관들이 같은 문서에 몰리지 않게, 출발 전에 "이 문서들은 다른 조사관 몫"이라고 알려 주는 일을 <strong>구역 나누기</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>라고 불러요.</p>
+    <p>문제가 하나 있어요. 코디네이터는 <strong>아직 아무것도 읽지 않았어요.</strong> 문서 34건이 각각 무슨 내용인지 모르는 채로 "너는 이 문서부터 읽어"를 정해야 해요. 잘못 배정하면 조사관은 읽기 예산 한 건을 엉뚱한 문서에 쓰고, 조사관들은 동시에 뛰니까 중간에 되돌릴 수도 없어요.</p>
+    <p>그래서 이 단계에서 정할 것은 하나예요. <strong>코디네이터에게 자료를 무엇을 얼마나 보여 줄 것인가.</strong></p>
+
+    <h2 id="analogy"><span class="hl">비유</span> — 재료 상자를 열기 전에 짜는 메뉴판</h2>
+    <p><a href="deep-research-why-team.html#analogy">24편의 주방</a>으로 돌아가요. 주방장은 메뉴판을 짜야 하는데, 창고에는 재료 상자가 34개 쌓여 있고 아직 하나도 열어 보지 않았어요. 주방장이 쓸 수 있는 방법은 넷이에요.</p>
+    <p>첫째, 상자에 붙은 <strong>이름표만</strong> 보고 짠다. 둘째, 이름표 아래 붙은 <strong>내용물 설명 쪽지</strong>까지 읽고 짠다. 셋째, 상자 <strong>하나를 먼저 열어</strong> 본 뒤 그걸 보고 짠다. 넷째, 상자를 <strong>전부 열어</strong> 펼쳐 놓고 짠다. 메뉴판이 정해지면 주방장은 조리사 넷에게 첫 상자를 하나씩 나눠 주고, 조리사마다 "저 상자들은 다른 조리사 몫이니 건드리지 마"라고 일러서 내보내요.</p>
+    <table>
+      <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
+      <tbody>
+        <tr><td>아직 열어 보지 않은 재료 상자 34개</td><td>코디네이터가 읽지 않은 문서 34건</td></tr>
+        <tr><td>상자의 이름표만 보고 짜기</td><td>선택지 ① 문서 제목만 보여 준다</td></tr>
+        <tr><td>이름표 아래 내용물 설명 쪽지까지 읽기</td><td>선택지 ② 제목 + 문서 앞 250자(문서 카드)를 보여 준다</td></tr>
+        <tr><td>상자 하나를 먼저 열어 보기</td><td>선택지 ③ 한 건을 먼저 읽힌 뒤 목차를 짠다</td></tr>
+        <tr><td>상자를 전부 열어 펼쳐 놓기</td><td>선택지 ④ 문서 전부를 보여 준다</td></tr>
+        <tr><td>조리사 넷에게 첫 상자를 하나씩 나눠 주기</td><td>배정 — 절마다 첫 문서를 정한다</td></tr>
+        <tr><td>"저 상자들은 다른 조리사 몫" 이라고 이르기</td><td>구역 나누기 — 다른 조사관이 맡은 문서 목록을 함께 보낸다</td></tr>
+      </tbody>
+    </table>
+    <p><strong>핵심 한 줄:</strong> 코디네이터가 문서를 읽기 전에 정하는 배정의 질은, 문서마다 얼마만큼의 앞부분을 보여 주느냐로 정해져요.</p>
+    <p>다만 여기서 비유가 끊기는 점이 있어요. 주방장이 상자를 열 때 드는 비용은 시간뿐이지만, 코디네이터에게 글을 보여 주는 비용은 <strong>질문이 올 때마다 다시 내는 요금</strong>이에요. 한 번 열어 둔 상자를 다음 연회에도 쓰는 일은 여기서는 일어나지 않아요.</p>
+
+    <h2 id="flow"><span class="hl">전체 흐름</span> — 카드가 목차가 되고 목차가 출발 지시가 된다</h2>
+    <svg viewBox="0 0 720 230" role="img" aria-label="문서 34건에서 제목과 앞 250자로 문서 카드를 만들어 코디네이터에게 준다. 코디네이터는 질문과 카드를 보고 목차, 역할, 첫 문서를 JSON으로 돌려주고, 코드가 없는 제목과 겹친 배정을 바로잡는다. 배치 단계는 절마다 조사관을 Send로 내보내며, 다른 절의 첫 문서와 이미 읽힌 문서를 피하기 목록으로 함께 보낸다">
+      <defs>
+        <marker id="drb1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+      <text x="10" y="18" font-family="var(--font-heading)" font-size="12" fill="var(--accent)">① 기획</text>
+      <rect x="10" y="28" width="120" height="44" rx="6" fill="none" stroke="var(--border)"/>
+      <text x="70" y="47" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">문서 34건</text>
+      <text x="70" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">447,487자</text>
+      <rect x="160" y="28" width="130" height="44" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <text x="225" y="47" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">문서 카드</text>
+      <text x="225" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">제목 + 앞 250자 · 2.0%</text>
+      <rect x="320" y="28" width="150" height="44" rx="6" fill="none" stroke="var(--border)"/>
+      <text x="395" y="47" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">코디네이터 (모델 1회)</text>
+      <text x="395" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">목차·역할·첫 문서 JSON</text>
+      <rect x="500" y="28" width="200" height="44" rx="6" fill="none" stroke="var(--border)"/>
+      <text x="600" y="47" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">코드 검사</text>
+      <text x="600" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">없는 제목·겹친 배정·없는 역할 바로잡기</text>
+      <line x1="130" y1="50" x2="156" y2="50" stroke="var(--muted)" stroke-width="2" marker-end="url(#drb1)"/>
+      <line x1="290" y1="50" x2="316" y2="50" stroke="var(--muted)" stroke-width="2" marker-end="url(#drb1)"/>
+      <line x1="470" y1="50" x2="496" y2="50" stroke="var(--muted)" stroke-width="2" marker-end="url(#drb1)"/>
+      <line x1="600" y1="72" x2="600" y2="100" stroke="var(--muted)" stroke-width="2" marker-end="url(#drb1)"/>
+      <text x="10" y="124" font-family="var(--font-heading)" font-size="12" fill="var(--accent)">② 배치</text>
+      <rect x="420" y="104" width="280" height="40" rx="6" fill="none" stroke="var(--border)"/>
+      <text x="560" y="128" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">목차 4절 × 절마다 읽을 문서 3건</text>
+      <line x1="420" y1="124" x2="372" y2="160" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#drb1)"/>
+      <rect x="10" y="164" width="160" height="54" rx="6" fill="none" stroke="var(--border)"/>
+      <text x="90" y="184" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">조사관 1</text>
+      <text x="90" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">첫 문서 A · 피하기 B C D</text>
+      <rect x="185" y="164" width="160" height="54" rx="6" fill="none" stroke="var(--border)"/>
+      <text x="265" y="184" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">조사관 2</text>
+      <text x="265" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">첫 문서 B · 피하기 A C D</text>
+      <rect x="360" y="164" width="160" height="54" rx="6" fill="none" stroke="var(--border)"/>
+      <text x="440" y="184" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">조사관 3</text>
+      <text x="440" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">첫 문서 C · 피하기 A B D</text>
+      <rect x="535" y="164" width="165" height="54" rx="6" fill="none" stroke="var(--border)"/>
+      <text x="617" y="184" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">조사관 4</text>
+      <text x="617" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">첫 문서 D · 피하기 A B C</text>
+    </svg>
+    <p><strong>그림 읽는 법:</strong> 위 줄의 네 상자는 앞 상자의 결과가 다음 상자의 재료가 되는 순서예요. 코디네이터는 이 편에서 모델을 <strong>한 번만</strong> 불러요. 아래 줄의 조사관 넷은 서로 다른 첫 문서를 받고, 나머지 셋의 첫 문서를 "피하기"로 함께 받아요. 2바퀴에 다시 나갈 때는 피하기 목록에 실제로 읽힌 문서가 더해져요.</p>
+
+    <h2 id="cards"><span class="hl">무엇을 보여 줄까</span> — 네 선택지</h2>
+    <p>위로 갈수록 싸고 눈이 어둡고, 아래로 갈수록 정확하고 비싸요. 글자 수는 이 실습 데이터로 제가 직접 잰 값이에요.</p>
+    <table>
+      <thead><tr><th>선택지</th><th>코디네이터가 보는 양</th><th>얻는 것</th><th>잃는 것</th></tr></thead>
+      <tbody>
+        <tr><td>① 제목 34개만</td><td>수백 자</td><td>거의 공짜. 모델이 한국사 상식이 있어 «갑신정변»이 무엇인지는 제목만 봐도 알아요</td><td><strong>제목에 없는 것은 몰라요.</strong> "을사조약에 대한 저항"을 묻자 1882년 사건인 «임오군란»을 배정한 사례가 있었어요</td></tr>
+        <tr><td><strong>② 제목 + 앞 250자 카드 (고른 것)</strong></td><td>8,835자 — 코퍼스의 2.0%</td><td>위키백과 문서는 첫 문단이 정의라서 무엇을 다루는지, 언제 일인지가 거의 다 들어 있어요</td><td>앞부분이 문서를 대표하지 못하는 자료(머리말이 형식적인 사내 문서 등)에서는 카드가 다 비슷해 보여요</td></tr>
+        <tr><td>③ 한 건을 먼저 읽힌 뒤 짜기</td><td>문서 한 건 + 카드</td><td>실제 본문을 보고 나누니 배정이 덜 빗나가요</td><td>먼저 읽는 단계가 끝나야 조사관이 출발해서, <strong>동시에 뛰어 얻으려던 시간을 그 한 단계로 까먹어요</strong>. 먼저 읽은 문서가 치우쳐 있으면 목차 전체가 치우쳐요</td></tr>
+        <tr><td>④ 문서 전부</td><td>447,487자 ≈ 22만 토큰</td><td>놓치는 게 없어요</td><td><strong>들어가지 않아요.</strong> <code>gpt-4o-mini</code>의 창(12만 8천 토큰)의 1.7배예요. 서브에이전트가 왜 필요한지 보여 주는 반례예요</td></tr>
+      </tbody>
+    </table>
+    <p>②를 고른 이유는 비용 대비 효과예요. 코퍼스의 2.0%를 더 보여 주는 값으로 배정이 달라졌어요. 같은 "을사조약에 대한 저항" 질문에 카드를 준 뒤에는 «을사조약»·«헤이그 특사 사건»·«최익현»이 배정됐다고 해요. ①은 싸지만 배정이 빗나가면 조사관 한 명의 예산이 통째로 날아가니 실제로는 싸지 않아요.</p>
+    <div class="key-point" id="key-card">
+      <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
+      <p><strong>카드에 드는 비용은 질문마다 다시 내는 비용이에요.</strong> 카드를 250자에서 2,000자로 늘리면 배정은 나아질 수 있지만, 매 질문의 기획 단계에서 코퍼스의 상당 부분을 다시 내요. 앞부분이 문서를 대표하지 못하는 자료라면 카드를 늘리지 말고, 미리 만들어 둔 한 줄 요약으로 카드의 재료만 바꿔요. 구조는 그대로예요.</p>
+    </div>
+
+    <h3 id="seed-vs-outline">목차와 배정은 다른 나누기예요</h3>
+    <p>목차를 나누는 것은 <strong>무엇을 쓸지</strong>를 나누는 일이고, 배정은 <strong>무엇을 읽을지</strong>를 나누는 일이에요. 둘을 따로 하는 이유는 동시에 뛰는 조사관들이 서로를 볼 수 없기 때문이에요. 각자 알아서 고르게 두면 넷이 가장 유명한 문서 두세 건에 몰려요.</p>
+    <p>공개된 실행 기록 12회분(질문 3개 × 설정 4개)으로 제가 직접 다시 계산해 봤어요. 같은 문서를 두 절 이상이 읽은 비율(<strong>중복률</strong>)은 배정과 구역 나누기를 켠 기본 설정에서 질문별로 8.3% · 16.7% · 25.0%였고, 둘을 끈 설정에서는 58.3% · 33.3% · 50.0%였어요. <strong>세 질문 모두 끄면 두 배 이상</strong>으로 뛰었어요. 계산 코드는 <a href="deep-research-eval-and-ablation.html">27편</a>에 있어요.</p>
+    <p>배정은 <strong>출발점일 뿐 울타리가 아니에요.</strong> 배정받은 문서를 읽어 보니 관계가 없더라도, 조사관은 다음 한 건을 자기 판단으로 고를 수 있어야 해요. 출발점을 울타리로 만들면 코디네이터의 오판이 그대로 결과가 돼요.</p>
+
+    <h2 id="plan-code"><span class="hl">따라 하기 ①</span> — 설정·모델 호출·카드·기획 노드</h2>
+    <p>이제 <code>deep_research.py</code> 한 파일을 세 편에 걸쳐 채워요. <a href="deep-research-why-team.html#step2">24편의 뼈대</a>와 그래프 연결(<code>build()</code>)은 같고, 노드 함수만 진짜로 바뀌어요. 이 편에서는 파일의 앞부분을 써요.</p>
+    <p class="run-tag">실행: deep_research.py 맨 위에 저장 — 이어지는 코드와 한 파일로 돌려요</p>
+    <pre><code># 딥리서치 에이전트 — 코디네이터가 목차를 짜고, 조사관 넷이 동시에 읽고 쓰고, 빈 칸을 다시 보내고, 이어 붙인다.
+# 필요한 것: pip install langgraph langchain-openai / OPENAI_API_KEY 환경 변수 / 같은 폴더의 corpus.json
+import json, operator, re
+from collections import Counter
+from pathlib import Path
+from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.types import Send
+
+DATA = json.loads(Path("corpus.json").read_text(encoding="utf-8"))
+DOCS, LINKS = DATA["docs"], DATA["links"]
+
+SETTINGS = {
+    "sections": 4,     # 목차의 최대 절 수 (폭)
+    "budget": 3,       # 조사관 한 명이 한 바퀴에 새로 읽을 문서 수 (깊이)
+    "max_rounds": 2,   # 다시 보내는 바퀴의 상한
+    "roles": True,     # False면 모두 같은 범용 조사관
+    "seeds": True,     # False면 첫 문서를 나눠 주지 않는다
+    "zones": True,     # False면 남이 맡은 문서를 피하라고 알려 주지 않는다
+    "retry": True,     # False면 한 바퀴로 끝낸다
+}
+ROLES = {
+    "개요 담당": "주제의 윤곽을 잡고 핵심 사건과 인물을 간추린다",
+    "시간순 담당": "일이 일어난 순서를 따라가며 언제였는지를 분명히 적는다",
+    "인물 담당": "한 사람이 무엇에 관여했고 어떤 일을 겪었는지 따라간다",
+    "원인 담당": "무엇이 무엇으로 이어졌는지 자료에 적힌 대로 따라간다",
+    "비교 담당": "둘 이상을 같은 기준으로 견주어 다른 점을 정리한다",
+}
+COST = {"calls": 0, "sub_chars": 0, "coord_chars": 0}
+CITE = re.compile(r"«([^»]+)»")
+_llm = None
+
+
+def ask(system, user, coord=False, cap=60000):
+    """모델 호출 한 번. 코디네이터가 본 글자와 조사관이 본 글자를 따로 센다."""
+    global _llm
+    if _llm is None:
+        from langchain_openai import ChatOpenAI
+        _llm = ChatOpenAI(model="gpt-4o-mini", temperature=0, timeout=60, max_retries=2)
+    body = user[:cap]
+    COST["calls"] += 1
+    COST["coord_chars" if coord else "sub_chars"] += len(body)
+    return _llm.invoke([{"role": "system", "content": system}, {"role": "user", "content": body}]).content
+
+
+def parse_json(raw, default):
+    """모델 답에서 JSON 부분만 떼어 읽는다. 실패하면 기본값으로 떨어진다."""
+    try:
+        return json.loads(re.search(r"\{.*\}", raw, re.S).group(0))
+    except Exception:
+        return default</code></pre>
+    <p>세 군데를 보세요.</p>
+    <ul>
+      <li><strong><code>SETTINGS</code></strong> — 폭·깊이·바퀴 상한과 장치 넷의 켜고 끄기가 한 곳에 모여 있어요. <a href="deep-research-eval-and-ablation.html">27편</a>에서 이 값을 하나씩 바꿔 가며 무엇이 무너지는지 재요.</li>
+      <li><strong><code>ROLES</code></strong> — 조사관의 역할은 별도의 코드가 아니라 <strong>지시문 첫 문장 하나</strong>예요. 같은 문서를 읽어도 시간순 담당은 날짜를, 인물 담당은 사람을 뽑게 하려는 장치예요.</li>
+      <li><strong><code>ask()</code>의 <code>timeout=60</code>과 글자 세기</strong> — 시간 제한이 없으면 응답이 안 올 때 영원히 기다려요. <code>coord=True</code>로 부른 호출은 코디네이터가 본 글자로 따로 세는데, <a href="deep-research-researcher-review-synthesize.html#isolation">26편</a>에서 이 둘의 비율이 왜 중요한지 나와요.</li>
+    </ul>
+
+    <p class="run-tag">실행: deep_research.py에 이어서 저장</p>
+    <pre><code># ── ① 기획 ─────────────────────────────────────────────────────────────
+CARD = 250   # 코디네이터에게 보여 줄 문서 앞부분 길이
+
+
+def cards():
+    return "\n".join(f"- {t}: {v[:CARD].replace(chr(10), ' ')}" for t, v in DOCS.items())
+
+
+def plan(s):
+    roster = "\n".join(f"- {k}: {v}" for k, v in ROLES.items())
+    raw = ask(
+        "너는 리서치 팀의 코디네이터다. 질문에 답하는 보고서의 목차를 짜고 절마다 조사관 한 명을 붙인다. "
+        f"절은 최대 {SETTINGS['sections']}개.\n"
+        "목차는 질문이 묻는 내용 덩어리(사건·시기·인물·쟁점)로 나눠라. '개요·연표·인물·분석' 같은 "
+        "글의 형식으로 나누면 조사관들이 같은 문서를 겹쳐 읽게 된다.\n"
+        "절마다 가장 먼저 읽을 문서를 문서 카드 목록에서 하나 고르되, 절끼리 서로 다른 문서를 줘라.\n"
+        f"조사관은 아래 명단에서 골라라.\n{roster}\n"
+        'JSON으로만 답하라: {"title":"보고서 제목","outline":[{"title":"절 제목","brief":"이 절이 밝힐 것",'
+        '"role":"명단의 이름","start_doc":"카드 목록의 제목"}]}',
+        f"[질문] {s['question']}\n[문서 카드]\n{cards()}", coord=True)
+    obj = parse_json(raw, {})
+    outline, taken = [], set()
+    for item in obj.get("outline", [])[:SETTINGS["sections"]]:
+        seed = str(item.get("start_doc") or "")
+        if SETTINGS["seeds"]:
+            if seed not in DOCS or seed in taken:           # 없는 제목·겹친 제목은 코드가 바로잡는다
+                seed = next(t for t in DOCS if t not in taken)
+            taken.add(seed)
+        else:
+            seed = ""
+        role = item.get("role", "")
+        outline.append({"title": item.get("title", "무제"), "brief": item.get("brief", s["question"]),
+                        "brief0": item.get("brief", s["question"]),
+                        "role": role if SETTINGS["roles"] and role in ROLES else "개요 담당",
+                        "start_doc": seed, "budget": SETTINGS["budget"]})
+    if not outline:                                         # 모델이 아무것도 못 줬을 때 돌아갈 곳
+        outline = [{"title": "개요", "brief": s["question"], "brief0": s["question"], "role": "개요 담당",
+                    "start_doc": "", "budget": SETTINGS["budget"]}]
+    seeds = " · ".join(f"{t['role']}→«{t['start_doc'] or '자율'}»" for t in outline)
+    return {"title": obj.get("title", s["question"]), "outline": outline,
+            "todo": list(range(len(outline))), "round": 0,
+            "log": [f"① 기획: 절 {len(outline)}개 · {seeds}"]}</code></pre>
+    <p>지시문에서 가장 중요한 줄은 <strong>"목차는 질문이 묻는 내용 덩어리로 나눠라"</strong>예요. 이 문장이 없으면 모델은 '개요·연표·인물·분석'처럼 <strong>글의 형식</strong>으로 나누기 쉬워요. 그러면 네 조사관이 같은 사건을 네 각도로 보게 되고, 같은 사건은 같은 문서에 적혀 있으니 같은 문서를 네 번 읽어요.</p>
+    <p>그리고 코드는 <strong>모델의 답을 그대로 믿지 않아요.</strong> 모델에게 JSON으로 답하게 하고, 받은 JSON을 코드가 한 번 더 검사하는 방식을 <strong>구조화 출력 + 코드 검증</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>이라고 불러요. 모델은 "조일수호조규 속약"처럼 진짜 있을 법한 문서 제목을 지어내기도 해요. 사람 눈으로는 걸러지지 않고, 걸러 내지 않으면 다음 단계의 <code>DOCS[제목]</code>에서 <code>KeyError</code>로 멈춰요.</p>
+    <div class="key-point" id="key-validate">
+      <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
+      <p><strong>코드 검증은 형식만 봐요.</strong> 배정된 문서가 실제로 있는 문서인지, 절끼리 겹치지 않는지는 확인하지만, 그 문서가 <strong>질문에 맞는 문서인지</strong>는 확인하지 못해요. 그쪽은 조사관이 읽어 보고 판단하고(<a href="deep-research-researcher-review-synthesize.html">26편</a>), 평가 지표가 사후에 잡아요(<a href="deep-research-eval-and-ablation.html">27편</a>).</p>
+    </div>
+
+    <h3 id="plan-check">검증 코드가 실제로 바로잡는지 — 키 없이 확인</h3>
+    <p>모델을 부르지 않고도 이 검사가 제대로 도는지 볼 수 있어요. <code>ask()</code> 자리에 정해진 답을 돌려주는 가짜 함수를 넣는 거예요. 저는 가짜 코디네이터가 일부러 <strong>겹친 첫 문서</strong>(3절에 2절과 같은 «청일 전쟁»)와 <strong>없는 제목</strong>(«조일수호조규 속약»), <strong>명단에 없는 역할</strong>을 돌려주게 하고 돌려 봤어요. 기획 줄이 이렇게 찍혔어요.</p>
+    <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 가짜 모델로 돌린 출력이에요</span></p>
+    <pre><code>① 기획: 절 4개 · 원인 담당→«동학 농민 혁명» · 원인 담당→«청일 전쟁» · 시간순 담당→«운요호 사건» · 개요 담당→«강화도 조약»</code></pre>
+    <p>겹친 «청일 전쟁»과 없는 «조일수호조규 속약»은 아직 아무도 맡지 않은 문서로 바뀌었고, 명단에 없던 역할은 «개요 담당»으로 바뀌었어요. 다만 바꿔 넣은 문서는 <strong>목록에서 아직 안 쓴 첫 문서</strong>일 뿐 질문에 맞는 문서는 아니에요. 바로 위 <a href="#key-validate">"형식만 본다"</a>가 이 뜻이에요.</p>
+
+    <section class="quiz-box" id="quiz-card">
+      <p class="quiz-box-title">카드를 늘리면?</p>
+      <p class="quiz-question">문서 카드를 앞 250자에서 앞 2,000자로 늘리면 무슨 일이 생길까요?</p>
+      <ol class="quiz-options">
+        <li>배정이 더 정확해지고 비용은 거의 같다. 카드는 어차피 짧으므로</li>
+        <li>배정이 더 정확해질 수 있지만 카드 총량이 여덟 배 가까이 늘어, 매 질문마다 그만큼을 낸다</li>
+        <li>달라지는 것이 없다. 모델은 첫 문단만 읽으므로</li>
+        <li>조사관이 문서를 읽을 필요가 없어진다. 카드만으로 절을 쓸 수 있으므로</li>
+      </ol>
+      <details class="quiz-reveal">
+        <summary>정답과 풀이 보기</summary>
+        <div class="quiz-breakdown">
+          <p><span class="quiz-correct">정답: 2번.</span> 250자 카드 34장이 8,835자(코퍼스의 2.0%)예요. 여덟 배로 늘리면 총량도 그만큼 늘고, 이건 <strong>한 번 내고 끝나는 색인 비용이 아니라 질문마다 내는 비용</strong>이에요.</p>
+          <ul>
+            <li><strong>1번:</strong> "비용은 거의 같다"가 틀렸어요.</li>
+            <li><strong>3번:</strong> 모델이 긴 입력의 가운데를 덜 반영하는 경향은 있지만, 첫 문단만 읽는 건 아니에요. 그리고 토큰 값은 그대로 내요.</li>
+            <li><strong>4번:</strong> 가장 그럴듯한 오답이에요. 카드 2,000자로 절을 쓰면 그건 문서 조각을 찾아 붙이는 검색 기반 RAG와 같아져요. 문서를 통째로 읽히는 이유는 질문에 맞는 대목이 문서 뒷부분에 있을 때가 많아서예요.</li>
+          </ul>
+        </div>
+        <p class="quiz-takeaway">한 줄로: 기획 단계에 보여 주는 글은 질문 수만큼 곱해져요.</p>
+      </details>
+    </section>
+
+    <h2 id="width-depth"><span class="hl">얼마나 넓게 나눌까</span> — 폭과 깊이는 한 덩어리</h2>
+    <p>목차를 몇 절로 나눌지를 <strong>폭</strong>, 절 하나를 맡은 조사관에게 문서를 몇 건까지 읽힐지를 <strong>깊이</strong>라고 부를게요. 둘은 따로 정하고 싶어지지만, 한 번 돌 때 읽는 문서의 총량은 <strong>절 수 × 절마다 읽을 문서 수</strong>로 딱 떨어져요. 4절 × 3건이면 12건이고, 같은 12건을 2절에 몰아주면 한 명이 6건을 읽어요. 총량을 정해 두면 폭을 늘리는 일은 곧 깊이를 깎는 일이에요.</p>
+    <p>그러면 어느 쪽으로 기울일까요. 여기서는 숫자를 박아 두는 대신 <strong>예측 두 개</strong>를 적어 두고, <a href="deep-research-eval-and-ablation.html#predictions">27편</a>에서 직접 돌려 확인해요.</p>
+    <ul>
+      <li><strong>예측 ① — 총량이 같다면 넓게 편 쪽이 글에 낫다.</strong> 2절 × 4건과 4절 × 2건은 둘 다 8건을 읽어요. 절이 넓으면 조사관이 맡은 주제가 커지고, 가장 두꺼운 문서 하나로 절 전체를 쓰게 돼요. 그러면 인용이 한 문서에 몰리고(편중), 문장마다 근거를 붙이기 어려워져요.</li>
+      <li><strong>예측 ② — 더 읽게 하면 읽는 양과 분량은 늘지만, 근거가 촘촘해진다는 보장은 없다.</strong> 한 건 더 읽는다고 그 내용이 글에 들어간다는 법이 없어요. 확실히 느는 것은 읽은 문서 수와 호출이고, 같이 나빠지는 것은 중복률이에요.</li>
+    </ul>
+    <table>
+      <thead><tr><th>선택지</th><th>얻는 것</th><th>잃는 것</th></tr></thead>
+      <tbody>
+        <tr><td>2절 × 4건 — 좁고 깊게</td><td>조율할 게 적고, 한 갈래를 깊이 파요. 답이 한두 문서에 몰린 좁은 질문에 맞아요</td><td>절 하나가 맡는 범위가 넓어져 한 문서에 기대고, 근거를 붙일 자리가 줄어요</td></tr>
+        <tr><td>3절 × 3건 — 가운데</td><td>고민할 게 적어요</td><td>절이 셋이면 '배경·전개·결과'처럼 형식으로 나뉘기 쉬워요. 넓은 절 제목을 받은 조사관은 요약체로 써서 근거가 성겨져요</td></tr>
+        <tr><td>4절 × 2건 — 넓고 얕게</td><td>절이 좁아 근거를 붙이기 쉽고, 적게 읽어 겹칠 기회도 적어요. 호출 수는 2절 × 4건과 같아요</td><td>배정받은 한 건에 다음 한 건이 전부라, 배정이 빗나가면 만회할 기회가 없어요</td></tr>
+        <tr><td><strong>4절 × 3건 — 넓고 깊게 (고른 것)</strong></td><td>좁은 절의 장점에 <strong>한 건의 여유</strong>가 붙어, 배정이 빗나가도 조사관이 만회할 수 있고 장문 보고서를 채울 양이 생겨요</td><td>가장 비싸요. 읽는 건수가 4절 × 2건의 1.5배라 호출도 그만큼 늘고 중복률도 같이 올라요</td></tr>
+      </tbody>
+    </table>
+    <p>4절 × 3건을 고른 이유는 <strong>만드는 것이 장문 보고서이기 때문</strong>이에요. 근거율이 가장 높아서 고른 게 아니에요 — 예측 ②대로라면 근거율로는 4절 × 2건과 구별되지 않아요. 짧고 정확한 답이 목표라면 4절 × 2건이 맞는 답이에요. 그리고 4절 × 3건의 약점인 중복은 바로 아래 구역 나누기가 막아요. 그 장치가 없으면 4절 × 3건은 4절 × 2건보다 나쁜 선택이 돼요.</p>
+
+    <h2 id="zones"><span class="hl">따라 하기 ②</span> — 배치 노드와 구역 나누기</h2>
+    <p>팬아웃 자체는 <a href="deep-research-why-team.html#code-points">24편의 뼈대</a>에 이미 있어요. 이번에 채우는 것은 <strong>각 조사관에게 무엇을 들려 보낼 것인가</strong>예요. 조사관들은 서로를 볼 수 없지만 <strong>코디네이터는 누가 어디서 시작하는지 알아요.</strong> 그러니 조사관 1을 보낼 때 "2·3·4번은 이 문서들을 맡았으니 너는 그쪽 말고"라고 일러 줄 수 있어요. 이렇게 동시에 일하는 쪽들에게 겹치지 않는 범위를 미리 알려 주는 것이 앞에서 말한 <strong>구역 나누기</strong>예요.</p>
+    <p class="run-tag">실행: deep_research.py에 이어서 저장</p>
+    <pre><code># ── ② 배치 ─────────────────────────────────────────────────────────────
+def dispatch(s):
+    return {"round": s["round"] + 1, "log": [f"② 배치: {s['round'] + 1}바퀴 · 조사관 {len(s['todo'])}명"]}
+
+
+def fanout(s):
+    if not s["todo"]:
+        return "review"
+    latest = {sec["no"]: sec for sec in s.get("sections", [])}
+    sends = []
+    for i in s["todo"]:
+        others = {t["start_doc"] for j, t in enumerate(s["outline"]) if j != i and t["start_doc"]}
+        others |= {d for no, sec in latest.items() if no != i for d in sec["read"]}   # 2바퀴부터는 실제로 읽힌 것까지
+        task = {**s["outline"][i], "no": i, "avoid": sorted(others) if SETTINGS["zones"] else []}
+        sends.append(Send("researcher", {"question": s["question"], "round": s["round"],
+                                         "task": task, "prior": latest.get(i, {})}))
+    return sends</code></pre>
+    <ul>
+      <li><strong><code>others</code></strong> — 나를 뺀 나머지 절의 첫 문서예요. 2바퀴부터는 다른 절이 <strong>실제로 읽은 문서</strong>까지 더해요. 1바퀴가 끝나면 코디네이터가 누가 무엇을 읽었는지 알게 되니까요.</li>
+      <li><strong><code>"prior": latest.get(i, {})</code></strong> — 다시 보낼 때 지난 바퀴의 원고와 읽은 문서를 함께 보내요. 그래야 조사관이 처음부터 다시 읽지 않아요. 1바퀴에는 빈 사전이 가요.</li>
+      <li><strong>같은 함수가 첫 파견과 재파견을 모두 처리해요.</strong> 1바퀴의 <code>todo</code>는 모든 절이고, 2바퀴의 <code>todo</code>는 부족한 절뿐이에요.</li>
+    </ul>
+    <div class="key-point" id="key-zone-limit">
+      <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
+      <p><strong>1바퀴의 피하기 목록에는 다른 절의 첫 문서만 들어가요.</strong> 조사관들이 두 번째·세 번째로 고를 문서는 출발할 때 아무도 몰라서, 그 몫은 여전히 겹칠 수 있어요. 앞의 가짜 모델 시험에서 조사관마다 후보 목록의 맨 앞 문서를 고르게 했더니, 네 명 모두 첫 문서 다음으로 같은 «갑신정변»을 집어 중복률이 44.4%가 됐어요. 구역 나누기는 <strong>낭비를 줄이는 장치</strong>이고, 겹침을 완전히 없애지는 못해요.</p>
+    </div>
+    <p>실제 실행 기록에서는 효과가 분명했어요. 앞에서 본 대로 구역과 배정을 끄면 세 질문 모두 중복률이 두 배 이상 뛰었고, 인용이 가장 많이 몰린 문서 하나의 몫(<strong>편중</strong>)도 세 질문 모두 올랐어요(25.0% → 50.0%, 14.3% → 33.3%, 20.7% → 43.3%). 반면 문장 중 근거가 붙은 비율(근거율)은 질문에 따라 오르기도 내리기도 했어요. 이 장치가 사 주는 것은 품질보다 <strong>낭비 줄이기</strong>라는 뜻이에요.</p>
+
+    <section class="quiz-box" id="quiz-realtime">
+      <p class="quiz-box-title">실시간으로 피할 수 있을까?</p>
+      <p class="quiz-question">피하기 목록을 만들 때, 다른 조사관이 <strong>지금 읽고 있는</strong> 문서를 실시간으로 넣어 줄 수 있을까요?</p>
+      <ol class="quiz-options">
+        <li>가능하다. State를 읽으면 다른 조사관의 진행 상황을 볼 수 있으므로</li>
+        <li>가능하다. 리듀서가 즉시 합쳐 주므로 다른 조사관의 <code>visited</code>를 바로 볼 수 있다</li>
+        <li>불가능하다. 동시에 실행되는 동안에는 각자 받은 입력만 보고, 결과는 모두 끝난 뒤에야 합쳐지므로</li>
+        <li>불가능하다. LangGraph가 병렬 노드끼리 State를 못 보게 막아 두었으므로</li>
+      </ol>
+      <details class="quiz-reveal">
+        <summary>정답과 풀이 보기</summary>
+        <div class="quiz-breakdown">
+          <p><span class="quiz-correct">정답: 3번.</span> 팬아웃으로 뜬 조사관들은 같은 단계 안에서 각자 <code>Send</code>로 받은 입력만 보고 실행되고, 돌려준 값은 그 단계가 <strong>모두 끝난 뒤에</strong> 리듀서로 합쳐져요. 그래서 나눌 수 있는 시점은 "출발 전 배정"과 "다음 바퀴의 피하기 목록" 두 번뿐이에요.</p>
+          <ul>
+            <li><strong>1번·2번:</strong> 같은 오해예요. 리듀서는 단계가 끝날 때 동작하고, 실행 중에는 동작하지 않아요.</li>
+            <li><strong>4번:</strong> 결론은 맞지만 이유가 틀렸어요. 막아서가 아니라 <strong>동시에 실행되기 때문에</strong> 볼 것이 아직 없는 거예요. 공유 저장소를 따로 만들어 잠그면 기술적으로는 가능하지만, 그 순간 동시에 뛰어 얻으려던 이득을 기다리는 데 반납해요.</li>
+          </ul>
+        </div>
+        <p class="quiz-takeaway">한 줄로: 동시에 뛰는 쪽끼리는 출발 전에 나누는 수밖에 없어요.</p>
+      </details>
+    </section>
+
+    <h2 id="choice"><span class="hl">나쁜 선택 vs 좋은 선택</span> — "1894년" 질문의 목차</h2>
+    <table class="choice-table">
+      <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="choice-bad">목차를 "개요 · 연표 · 주요 인물 · 원인 분석"으로 짜고 첫 문서도 정해 주지 않는다 → 네 조사관이 모두 동학 농민 혁명·청일 전쟁 문서로 몰려 같은 문서를 네 번 읽어요. 연표 절과 원인 절이 같은 사건을 다른 말로 두 번 써요.</td>
+          <td class="choice-good">목차를 "동학 농민 혁명 · 청일 전쟁 · 갑오개혁 · …"처럼 사건 단위로 짜고, 절마다 다른 첫 문서를 주고, 나머지 절의 첫 문서를 피하기로 함께 보낸다 → 조사관마다 다른 문서에서 출발해 인용이 고르게 퍼져요.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="apply-box apply-box--try" id="try-it">
+      <p class="apply-box-title">직접 해 보기 — 기획과 배치를 흔들어 보기</p>
+      <p>세 편을 다 채운 뒤(<a href="deep-research-researcher-review-synthesize.html">26편</a>까지) <code>python deep_research.py</code>로 돌리면 기획 줄과 조사 줄을 볼 수 있어요. 그다음 값을 하나씩 바꿔 보세요.</p>
+      <ol>
+        <li><strong>카드 끄기.</strong> <code>CARD = 0</code>으로 바꾸면 제목만 보여 주는 것과 같아요. 기획 줄에 찍힌 첫 문서를 비교해 보세요. 질문의 연도와 어긋나는 문서가 섞여 들어오는지 봐요.</li>
+        <li><strong>카드를 뒤에서 자르기.</strong> <code>v[:CARD]</code>를 <code>v[-CARD:]</code>로 바꿔요. 위키백과 문서 끝은 대개 참고 문헌·같이 보기라서 카드가 쓸모없어져요. 카드가 효과를 내려면 그 자리에 정의가 있어야 한다는 걸 확인하는 단계예요.</li>
+        <li><strong>절을 여섯으로.</strong> <code>SETTINGS["sections"] = 6</code>. 절이 늘면서 뒤쪽 절의 제목이 점점 애매해지는지 봐요. 나눌 내용이 떨어졌는데도 칸을 채우려는 거예요.</li>
+        <li><strong>구역 끄기.</strong> <code>SETTINGS["zones"] = False</code>로 같은 질문을 돌리고, 조사 줄에서 같은 문서를 여러 절이 읽는지 세어 봐요.</li>
+        <li><strong>막다른 문서 찾기.</strong> «거문도 사건»은 34건 중 유일하게 <strong>다른 문서로 나가는 링크가 0개</strong>인 문서예요(다른 문서 8건이 이 문서를 가리키기는 해요). 질문을 "거문도 사건은 무엇이고 왜 일어났는가?"로 바꾸고, 이 문서를 읽은 조사관이 다음 후보를 어디서 고르는지 봐요. <a href="deep-research-researcher-review-synthesize.html#candidates">26편의 후보 목록</a>에 물러나는 길을 둔 이유가 여기 있어요.</li>
+      </ol>
+    </div>
+
+    <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 나누는 단계를 설계할 때 정하는 값</h2>
+    <p>카드 길이와 폭·깊이처럼 내 데이터로 다시 정해야 하는 값과, 그 값을 정할 때 기준이 될 측정값을 모았어요. 글자 수와 실행 기록의 지표는 제가 직접 계산했어요.</p>
+    <table>
+      <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
+      <tbody>
+        <tr><td>문서 카드 길이 · 카드 전체 크기</td><td>문서마다 앞 250자 · 34장 합계 8,835자(코퍼스의 2.0%)</td><td>질문마다 기획 단계에서 내는 값이에요. 내 자료의 첫 문단이 정의 역할을 하는지 먼저 보고 길이를 정해요.</td></tr>
+        <tr><td>폭 × 깊이 (고른 값)</td><td>4절 × 3건 = 한 바퀴 12건</td><td>장문 보고서용이에요. 짧고 정확한 답이면 4절 × 2건이 맞아요.</td></tr>
+        <tr><td>중복률 — 배정·구역 켬 vs 끔 (실행 기록 3질문)</td><td>8.3 / 16.7 / 25.0% → 58.3 / 33.3 / 50.0%</td><td>끄면 세 질문 모두 두 배 이상이에요. 내 시스템에서 이 값이 30%를 넘기 시작하면 구역 나누기부터 의심해요.</td></tr>
+        <tr><td>편중 — 배정·구역 켬 vs 끔 (같은 기록)</td><td>25.0 / 14.3 / 20.7% → 50.0 / 33.3 / 43.3%</td><td>인용이 한 문서에 몰리는 정도예요. 중복률과 함께 오르면 조사관들이 같은 문서로 모이고 있다는 뜻이에요.</td></tr>
+        <tr><td>가장 긴 문서 · 평균 길이</td><td>«흥선대원군» 58,195자 · 평균 약 1만 3천 자</td><td>조사관이 읽는 한 건이 이 정도라, 원문을 그대로 위로 올리면 코디네이터의 창이 금방 차요(<a href="deep-research-researcher-review-synthesize.html#return">26편</a>).</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 배정과 구역이 빗나갈 때</h2>
+    <p>배정이 빗나가도 보고서는 <strong>멀쩡해 보여요.</strong> 조사관은 엉뚱한 문서를 읽어도 그 내용으로 그럴듯한 절을 써 오니까요. 그래서 증상은 글보다 로그와 지표에서 먼저 보여요.</p>
+    <table class="suspect-table">
+      <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
+      <tbody>
+        <tr id="suspect-wrong-seed">
+          <td>보고서의 한 절이 질문의 시대·주제와 어긋난다. 글은 매끄럽고 인용도 붙어 있다</td>
+          <td>① 기획 로그 줄의 <code>역할→«첫 문서»</code> 목록. 조사관 코드는 범인이 아닐 때가 많아요</td>
+          <td>질문과 절 제목, 첫 문서를 나란히 놓고 읽어요. 어긋나면 카드 길이와 카드 재료(앞부분이 정의인지)를 봐요 — <a href="#cards">네 선택지</a></td>
+        </tr>
+        <tr id="suspect-keyerror">
+          <td>기획 다음 단계에서 <code>KeyError</code>로 멈추고, 오류 메시지에 처음 보는 문서 제목이 있다</td>
+          <td><code>plan()</code>이 모델의 JSON을 받아 쓰는 줄. 특히 <code>start_doc</code>을 그대로 쓰는 곳</td>
+          <td>받은 제목이 <code>DOCS</code>에 있는지, 다른 절과 겹치지 않는지 검사하고 아니면 바꿔 넣어요 — <a href="#plan-check">검증 시험</a></td>
+        </tr>
+        <tr id="suspect-crowd">
+          <td>조사 로그에서 같은 문서가 여러 절에 반복해서 나오고, 읽은 문서 수가 절 수 × 예산보다 훨씬 적다</td>
+          <td><code>fanout()</code>이 만드는 <code>avoid</code> 목록, 그리고 <code>SETTINGS["zones"]</code></td>
+          <td>조사관마다 받은 <code>avoid</code>를 출력해 봐요. 비어 있으면 구역이 꺼진 거예요. 1바퀴에는 첫 문서만 들어간다는 한계도 함께 봐요 — <a href="#key-zone-limit">구역의 한계</a></td>
+        </tr>
+        <tr id="suspect-long-but-thin">
+          <td>절을 늘렸더니 보고서는 길어졌는데 근거가 붙은 문장 비율은 그대로다</td>
+          <td><code>SETTINGS["sections"]</code>와 <code>budget</code>, 그리고 편중·중복률 지표</td>
+          <td>편중과 중복률이 함께 올랐다면 같은 자료를 여러 절이 돌려쓰는 중이에요. 폭보다 구역과 깊이를 먼저 봐요 — <a href="#width-depth">폭과 깊이</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 — Claude Code 등</p>
+    <pre><code>이 프로젝트에서 작업을 여러 하위 에이전트(또는 워커)에게 나눠 주는 코드를 찾아 줘.
+(1) 나눠 주는 쪽이 받는 입력(문서 목록·요약 등)을 만드는 곳, (2) 모델이 돌려준 배정을 검사하는 곳,
+(3) 하위 에이전트마다 "다른 쪽이 맡은 것"을 알려 주는지 여부를 파일·줄 번호로 보여 줘.
+배정을 검사하지 않고 그대로 쓰는 곳이 있다면 함께 알려 줘. 아직 코드는 고치지 마.</code></pre>
+
+    <h2 id="key-recap"><span class="hl">이 편에서 꼭 기억할 것</span></h2>
+    <ul class="key-recap">
+      <li><a href="#key-card">카드 비용은 질문마다 다시 내는 비용 — 길이 대신 재료를 바꾼다</a></li>
+      <li><a href="#key-validate">코드 검증은 형식만 본다 — 맞는 문서인지는 읽고 재서 안다</a></li>
+      <li><a href="#key-zone-limit">1바퀴 구역에는 첫 문서만 — 구역 나누기는 낭비를 줄일 뿐 겹침을 없애지 못한다</a></li>
+    </ul>
+
+    <p><a href="deep-research-researcher-review-synthesize.html">다음 편</a>에서는 ③ 조사관이 실제로 문서를 읽고 자기 절을 써 오게 만들어요. 조사관에게 무엇을 돌려받을지, "부족하다"는 판단을 누가 할지, 편집자가 절을 다시 쓸지를 차례로 정해요.</p>
+
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">구역 나누기 — 동시에 일하는 작업자들이 서로 통신하지 못할 때, 출발 전에 겹치지 않는 작업 범위를 각자에게 알려 주는 방법이에요. <a href="#fnref1">↩</a></li>
+        <li id="fn2">구조화 출력과 코드 검증 — 모델에게 정해진 JSON 형식으로 답하게 하고, 받은 값이 실제 목록에 있는지·서로 겹치지 않는지를 코드가 한 번 더 확인해서 쓰는 방식이에요(도구 입력 형식은 <a href="tool-contract-and-schema.html">도구 계약과 스키마 편</a>에서 처음 다뤘어요). <a href="#fnref2">↩</a></li>
+      </ol>
+    </section>
+
+    <hr>
+
+    <h3 id="series-list">"딥리서치 에이전트 만들기" 시리즈</h3>
+    <a class="post-nav" href="deep-research-why-team.html">
+      <span class="post-nav-label">(1)</span>
+      <span class="post-nav-title">한 명으로는 못 쓰는 보고서 — 코디네이터·서브에이전트와 여섯 노드 뼈대</span>
+    </a>
+    <p class="post-date">(2) 아무것도 읽기 전에 나눈다 — 문서 카드·폭과 깊이·구역 나누기 (이 글)</p>
+    <a class="post-nav" href="deep-research-researcher-review-synthesize.html">
+      <span class="post-nav-label">(3)</span>
+      <span class="post-nav-title">읽은 사람이 쓴다 — 조사관·자기신고 재위임·이어 붙이기</span>
+    </a>
+    <a class="post-nav" href="deep-research-eval-and-ablation.html">
+      <span class="post-nav-label">(4)</span>
+      <span class="post-nav-title">정답표 없이 재고 하나씩 꺼 본다 — 계기판과 절제 실험</span>
+    </a>
+
+    <a class="post-nav" href="deep-research-researcher-review-synthesize.html">
+      <span class="post-nav-label">다음 편 →</span>
+      <span class="post-nav-title">읽은 사람이 쓴다 — 조사관·자기신고 재위임·이어 붙이기 (26)</span>
+    </a>
+
+  </main>
+  </div>
+
+  <footer class="site-footer">
+    &copy; 2026 Tigermorning
+  </footer>
+  <script src="fit-title.js"></script>
+  <script src="sidebar-loader.js"></script>
+</body>
+</html>

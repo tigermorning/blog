@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산타 작업실의 마지막 밤 — 1~9장을 모두 쓰는 크리스마스 통합 문제 - Tigermorning</title>
+<meta name="description" content="왕초보를 위한 Python 1~9장을 한 번에 쓰는 통합 문제입니다. 편지 파일을 읽어 선물 목록을 만들고, 잘못 쓴 편지를 골라내고, 썰매 배달 횟수를 구하고, 테스트와 시간 재기까지 일곱 단계로 풀어요.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="산타 작업실의 마지막 밤 — 1~9장을 모두 쓰는 크리스마스 통합 문제">
+<meta property="og:description" content="편지 파일 하나로 1~9장을 모두 써 보는 왕초보 통합 문제입니다.">
+<meta property="og:url" content="https://tigermorning.github.io/blog/ko/beginner-python-christmas-santa.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root{--night:#12283a;--night2:#1d3f52;--snow:#f4f7f8;--card:#fff;--ink:#1c2b33;--soft:#51636c;--line:#d5dfe3;--berry:#ad2434;--pine:#1f6650;--pine-bg:#e2f0ea;--gold:#f2c14e;--warn-bg:#fdebec;--code:#152a36;--code-ink:#e6eef1;--disp:"Hahmlet","Batang",serif;--body:"IBM Plex Sans KR","Malgun Gothic",sans-serif;--mono:"Nanum Gothic Coding",Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--snow);color:var(--ink);font:16.5px/1.75 var(--body)}
+a{color:var(--pine);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(var(--night),var(--night2) 75%);color:#fff}
+.hero-in{position:relative;z-index:1;max-width:1000px;margin:auto;padding:28px 20px 0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:end}
+.hero a{color:#cfe3ea;font-size:14px}
+h1{font:700 clamp(32px,5.4vw,52px)/1.25 var(--disp);margin:18px 0 14px;word-break:keep-all;text-wrap:balance}
+.hero p{margin:0 0 14px;max-width:34em;color:#e2edf1}
+.hero .txt{padding-bottom:56px}
+.tree{display:block;width:100%;height:auto}
+.orn{fill:#33584d;transition:fill .5s}
+.orn.on{fill:var(--c,#f2c14e);filter:drop-shadow(0 0 6px var(--c,#f2c14e))}
+.star{fill:#4d6a62;transition:fill .5s}.star.on{fill:var(--gold);filter:drop-shadow(0 0 10px var(--gold))}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(24px,720px)}}
+@media (prefers-reduced-motion:reduce){.flake{display:none}html{scroll-behavior:auto}.orn,.star{transition:none}}
+main{max-width:800px;margin:auto;padding:40px 20px 80px}
+h2{font:700 27px/1.35 var(--disp);margin:0 0 12px;word-break:keep-all}
+h3{font-size:17px;margin:22px 0 6px}
+section{margin-bottom:52px}
+.mission{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--berry);border-radius:6px 6px 14px 14px;padding:26px 28px}
+.mission.done{border-top-color:var(--pine)}
+.chap{font-size:14px;color:var(--soft);margin:0 0 12px}
+.letters{list-style:none;counter-reset:l;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.letters li{counter-increment:l;background:#fffaf0;border:1px solid #e8dcc3;border-radius:4px;padding:7px 12px;font-family:var(--mono)}
+.letters li::before{content:counter(l);display:inline-block;width:2em;color:var(--berry);font-weight:700}
+.think{background:var(--pine-bg);border-radius:10px;padding:14px 20px;margin:16px 0}
+.think>b{display:block;color:var(--pine)}
+.think ul{margin:4px 0 0;padding-left:1.2em}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--soft);font-size:14px}
+.scroll{overflow-x:auto}
+code{font-family:var(--mono);background:#e8eef0;padding:1px 5px;border-radius:4px;font-size:.94em}
+pre{margin:12px 0;overflow-x:auto;background:var(--code);color:var(--code-ink);border-radius:8px;padding:14px 16px;font:14px/1.6 var(--mono)}
+pre code{background:none;padding:0;font-size:1em;color:inherit}
+pre.out{background:#e8eef0;color:var(--ink)}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;color:var(--pine)}
+label{display:block;font-weight:600;font-size:15px}
+input,textarea{font:16px/1.5 var(--mono);width:100%;border:1.5px solid #9fb0b8;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin:14px 0}
+button{font:600 15.5px/1 var(--body);border:0;border-radius:999px;padding:12px 20px;background:var(--berry);color:#fff;cursor:pointer}
+button:hover{background:#8d1b29}
+button.sub{background:#fff;color:var(--pine);box-shadow:inset 0 0 0 1.5px var(--pine)}button.sub:hover{background:var(--pine-bg)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.msg{margin:12px 0 0;padding:10px 14px;border-radius:8px;background:var(--warn-bg)}
+.msg:empty{display:none}.msg.ok{background:var(--pine-bg)}
+.elf{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+.elf.found{border-color:var(--pine);background:var(--pine-bg)}
+footer{border-top:1px solid var(--line);padding-top:16px;color:var(--soft);font-size:14.5px}
+@media(max-width:720px){.hero-in{grid-template-columns:1fr;gap:0}.hero .txt{padding-bottom:14px}.tree{max-width:210px;margin:auto}.mission{padding:20px 16px}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="hero-in">
+    <div class="txt">
+      <a href="posts.html#python-basics-books">← 파이썬 스터디 › 왕초보를 위한 Python</a>
+      <h1>산타 작업실의 마지막 밤</h1>
+      <p>크리스마스이브예요. 산타 할아버지의 편지 정리 컴퓨터가 고장 났어요. 썰매가 떠나기 전에, 편지를 읽고 선물을 나누는 프로그램을 여러분이 만들어 주세요.</p>
+      <p>1장부터 9장까지 배운 것을 모두 쓰는 큰 문제 하나를 일곱 걸음으로 나눴어요. 한 걸음을 마칠 때마다 트리에 불이 하나씩 켜져요.</p>
+      <p id="prog" aria-live="polite"></p>
+    </div>
+    <svg class="tree" viewBox="0 0 300 330" role="img" aria-label="걸음을 마칠 때마다 장식에 불이 켜지는 크리스마스트리">
+      <rect x="134" y="268" width="32" height="62" fill="#6b4a35"/>
+      <path d="M150 42L208 124H180L236 198H202L262 278H38L98 198H64L120 124H92Z" fill="#1f6650"/>
+      <path d="M112 124Q150 142 190 122M84 198Q150 222 218 196" stroke="#8fc3ad" stroke-width="3" fill="none"/>
+      <path class="star" id="star" d="M150 8L158 30L182 31L163 45L170 68L150 54L130 68L137 45L118 31L142 30Z"/>
+      <circle class="orn" cx="150" cy="98" r="10" style="--c:#f2c14e"/><circle class="orn" cx="124" cy="164" r="10" style="--c:#ff7b7b"/><circle class="orn" cx="176" cy="166" r="10" style="--c:#8fd3ff"/><circle class="orn" cx="84" cy="254" r="10" style="--c:#f2c14e"/><circle class="orn" cx="130" cy="240" r="10" style="--c:#8fd3ff"/><circle class="orn" cx="174" cy="250" r="10" style="--c:#ff7b7b"/><circle class="orn" cx="218" cy="256" r="10" style="--c:#f2c14e"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+<section>
+  <h2>편지는 이렇게 생겼어요</h2>
+  <p>편지 한 통이 한 줄이에요. <b>이름, 착한 일 점수, 갖고 싶은 선물</b>이 쉼표로 이어져 있어요. 맨 앞 빨간 숫자는 줄 번호이고, 파일에는 적혀 있지 않아요.</p>
+  <ol class="letters"><li>민준,8,로봇</li><li>서연,10,인형</li><li>도윤,세개,기차</li><li>하은,4,로봇</li><li>민준,9,기차</li><li>지호,7</li><li>서준,5,기차</li><li>도윤,6,인형</li><li>유나,9,공룡</li><li>시우,7,로봇</li></ol>
+</section>
+
+<section id="rules">
+  <h2>산타의 규칙 여섯 가지</h2>
+  <ol>
+    <li>점수가 <b>5점 이상</b>이면 갖고 싶은 선물을 줘요. 5점보다 낮으면 <b>양말</b>을 줘요.</li>
+    <li>이런 편지는 <b>다시 볼 편지</b>예요: 칸이 세 개가 아닌 편지, 점수가 0부터 10까지의 정수가 아닌 편지, 선물 가게에 없는 선물을 적은 편지. 점수가 몇 점이든 똑같아요.</li>
+    <li>다시 볼 편지를 만나도 멈추지 않아요. <b>줄 번호를 적어 두고</b> 다음 편지로 가요.</li>
+    <li>선물은 <b>한 아이에게 하나</b>예요. 같은 이름으로 편지가 또 오면 <b>먼저 온 편지</b>만 따라요. 이름이 같으면 같은 아이예요.</li>
+    <li>다시 볼 편지는 <b>오지 않은 편지로</b> 쳐요. 같은 아이가 제대로 다시 써 보내면 그 편지를 따라요.</li>
+    <li>썰매에는 <b>10kg까지</b> 실을 수 있어요. 선물은 이름이 정해진 순서대로 싣고, 다음 선물을 실으면 10kg을 넘을 때 배달을 나가요. 돌아와서 빈 썰매에 그 선물부터 다시 실어요.</li>
+  </ol>
+  <h3>선물 가게</h3>
+  <div class="scroll"><table><thead><tr><th>선물</th><th>로봇</th><th>인형</th><th>기차</th><th>양말</th></tr></thead><tbody><tr><td>무게</td><td>3kg</td><td>1kg</td><td>4kg</td><td>1kg</td></tr></tbody></table></div>
+</section>
+
+<section class="mission" data-m="1">
+  <h2>1. 먼저 내가 컴퓨터가 되어 봐요</h2>
+  <p class="chap">종이와 연필만 있으면 돼요</p>
+  <p>코드는 아직 쓰지 않아요. 위의 편지 열 통을 1번부터 한 통씩 읽으며 규칙대로 처리해 보세요. 손으로 할 수 없는 일은 코드로도 쓸 수 없어요.</p>
+  <div class="fields">
+    <label>다시 볼 편지의 줄 번호<input id="a1" placeholder="쉼표로 이어서" autocomplete="off"></label>
+    <label>양말을 받는 아이<input id="a2" placeholder="이름" autocomplete="off"></label>
+    <label>배달을 나간 횟수<input id="a3" inputmode="numeric" placeholder="숫자" autocomplete="off"></label>
+  </div>
+  <button type="button" id="c1">맞는지 보기</button>
+  <p class="msg" id="m1" role="status"></p>
+  <div class="think"><b>풀면서 적어 두세요</b><ul><li>방금 머릿속으로 무엇을 <b>기억하고</b> 있었나요? 그것들이 곧 변수가 돼요.</li><li>한 통을 읽을 때마다 같은 순서로 한 일은 무엇인가요? 그것이 반복문 안에 들어가요.</li></ul></div>
+</section>
+
+<section class="mission" data-m="2">
+  <h2>2. 무엇을 어디에 담을까요</h2>
+  <p class="chap">1장 리스트 · 4장 데이터 타입</p>
+  <p>프로그램이 기억해야 할 것은 세 가지예요. 리스트, 튜플, 딕셔너리, 세트 가운데 무엇에 담을지 고르고, <b>왜 그것을 골랐는지</b> 한 문장씩 적어 보세요.</p>
+  <ul><li>선물마다 정해진 무게</li><li>다시 볼 편지의 줄 번호</li><li>어떤 아이가 어떤 선물을 받는지</li></ul>
+  <label for="t2">내가 고른 것과 까닭</label><textarea id="t2"></textarea>
+  <details><summary>생각이 막히면</summary><p>담은 뒤에 <b>어떻게 꺼낼지</b>를 상상해 보세요. 순서대로 훑을 건가요, 이름을 대고 바로 찾을 건가요? 세 번째 것을 잘 고르면 «이 아이의 편지가 전에 왔나?»까지 함께 풀려요.</p></details>
+  <div class="btns"><button type="button" class="sub self">까닭까지 적었어요</button></div>
+</section>
+
+<section class="mission" data-m="3">
+  <h2>3. 편지 한 통을 읽는 함수</h2>
+  <p class="chap">2장 조건문 · 3장 함수 · 4장 문자열 · 8장 예외</p>
+  <p><code>santa.py</code>를 만들고 함수 <code>read_letter(line)</code>을 써 보세요. 편지 한 줄을 받아 <b>이름, 점수, 선물</b>을 돌려줘요. 점수는 글자가 아니라 숫자로 돌려줘요. 다시 볼 편지라면 <code>ValueError</code>를 일으켜요.</p>
+  <div class="think"><b>먼저 생각해 보세요</b><ul><li>다시 볼 편지가 되는 까닭은 여러 가지예요. 그중 파이썬이 <b>알아서</b> <code>ValueError</code>를 내 주는 것은 무엇이고, 내가 직접 일으켜야 하는 것은 무엇일까요?</li><li>칸이 두 개뿐인 편지에서 세 번째 칸을 꺼내면 어떤 예외가 날까요? 그 예외의 이름도 <code>ValueError</code>인가요?</li></ul></div>
+  <details><summary>생각이 막히면</summary><p>글자를 쉼표로 나누는 문자열 메서드가 있어요. 나눈 다음에는 꺼내기 전에 조각의 개수부터 확인해요. 예외를 직접 일으키는 말은 <a href="beginner-python-ch08-notes.html#s6">8장 정리 6절</a>에 있어요.</p></details>
+  <p>다 썼으면 위의 편지 1번, 3번, 6번, 9번을 하나씩 넣어 보세요. 1번만 값이 나오고 나머지는 <code>ValueError</code>가 나야 해요.</p>
+  <div class="btns"><button type="button" class="sub self">네 통 모두 그렇게 돼요</button></div>
+</section>
+
+<section class="mission" data-m="4">
+  <h2>4. 썰매 만들기</h2>
+  <p class="chap">1장 사칙 연산 · 2장 반복문 · 7장 객체지향</p>
+  <p>클래스 <code>Sleigh</code>를 만들어 보세요. 썰매는 <b>지금 실은 무게</b>와 <b>배달을 나간 횟수</b>를 기억하고, 메서드 <code>load(weight)</code>로 선물 하나를 실어요. 그다음 무게 리스트를 받아 배달 횟수를 돌려주는 함수 <code>count_trips(weights)</code>를 써요.</p>
+  <div class="think"><b>먼저 생각해 보세요</b><ul><li>10kg을 넘는지는 선물을 싣기 <b>전에</b> 봐야 할까요, 실은 <b>뒤에</b> 봐야 할까요?</li><li>마지막 선물을 싣고 나면 더 실을 것이 없어요. 그 썰매의 배달은 누가 세어 주나요?</li><li>선물이 하나도 없는 날에는 배달을 몇 번 나갈까요?</li></ul></div>
+  <details><summary>생각이 막히면</summary><p>종이에 <code>4, 4, 3</code>을 적고, 선물을 하나 실을 때마다 두 기억(무게, 횟수)이 어떻게 바뀌는지 표로 그려 보세요. 횟수를 <b>나갈 때</b> 셀지, <b>새 썰매에 싣기 시작할 때</b> 셀지에 따라 마지막 처리가 달라져요.</p></details>
+  <div class="btns"><button type="button" class="sub self">세 질문에 답할 수 있어요</button></div>
+</section>
+
+<section class="mission" data-m="5">
+  <h2>5. 장난꾸러기 요정 셋을 찾아요</h2>
+  <p class="chap">9장 테스팅</p>
+  <p>요정 셋도 <code>count_trips</code>를 만들어 왔는데, <b>셋 다 어딘가 틀렸어요.</b> 코드는 보여 주지 않아요. 무게를 넣어 보고, 규칙대로 센 답과 요정의 답이 <b>달라지는 무게 목록</b>을 찾으면 돼요. 9장에서 한 테스트와 똑같아요.</p>
+  <p>무게는 1부터 10까지의 정수를 쉼표로 이어 적어요. 칸을 비워 두면 선물이 하나도 없는 날이에요.</p>
+  <div class="elf" data-e="0"><b>졸린 요정</b><div class="fields"><label>선물 무게들<input class="w" autocomplete="off"></label><label>내가 센 배달 횟수<input class="x" inputmode="numeric" autocomplete="off"></label><button type="button">시험하기</button></div><p class="msg" role="status"></p></div>
+  <div class="elf" data-e="1"><b>겁 많은 요정</b><div class="fields"><label>선물 무게들<input class="w" autocomplete="off"></label><label>내가 센 배달 횟수<input class="x" inputmode="numeric" autocomplete="off"></label><button type="button">시험하기</button></div><p class="msg" role="status"></p></div>
+  <div class="elf" data-e="2"><b>부지런한 요정</b><div class="fields"><label>선물 무게들<input class="w" autocomplete="off"></label><label>내가 센 배달 횟수<input class="x" inputmode="numeric" autocomplete="off"></label><button type="button">시험하기</button></div><p class="msg" role="status"></p></div>
+  <details><summary>생각이 막히면</summary><p>아무 숫자나 넣지 말고, 규칙이 <b>바뀌는 자리</b>를 노려요. 규칙 6번에서 답이 갈리는 숫자는 무엇인가요? 아주 적은 선물은 어떨까요? 이렇게 조건이 바뀌는 자리의 값을 고르는 법은 <a href="beginner-python-ch09-notes.html#s4">9장 정리 4절</a>에 있어요.</p></details>
+  <h3>내 함수도 시험해요</h3>
+  <p>요정을 잡은 무게 목록 셋을 <code>test_santa.py</code>에 <code>unittest</code>로 옮겨 적고, 내 <code>count_trips</code>에 돌려 보세요.</p>
+</section>
+
+<section class="mission" data-m="6">
+  <h2>6. 진짜 편지 40통</h2>
+  <p class="chap">5장 모듈 · 6장 파일 · 지금까지 만든 모든 것</p>
+  <p>이제 다 이어 붙여요. 아래 버튼으로 <code>letters.txt</code>를 받아 <code>santa.py</code>와 같은 폴더에 두고, 이런 프로그램을 완성하세요.</p>
+  <ol><li><code>letters.txt</code>를 한 줄씩 읽어요.</li><li>산타의 규칙대로 선물을 정해요.</li><li>아이마다 받을 선물을 <code>delivery.txt</code>에 한 줄씩 써요.</li><li>아래 다섯 칸에 넣을 숫자를 화면에 보여 줘요.</li></ol>
+  <div class="btns"><button type="button" id="dl">letters.txt 받기</button><button type="button" class="sub" id="cp">내용 복사하기</button></div>
+  <p class="msg" id="mcp" role="status"></p>
+  <div class="think"><b>먼저 생각해 보세요</b><ul><li>파일에서 읽은 줄의 끝에는 눈에 안 보이는 글자가 하나 붙어 있어요. 그대로 두면 선물 이름이 어떻게 될까요?</li><li><code>try</code>는 반복문의 안과 밖 중 어디에 둬야 3번 편지 다음에 4번 편지를 읽을까요?</li><li>다시 볼 편지를 보낸 아이의 이름도 «이미 온 아이»로 적어야 할까요? 규칙 5번을 다시 읽어 보세요.</li></ul></div>
+  <div class="fields" id="big"><label>선물 받는 아이 수<input inputmode="numeric" autocomplete="off"></label><label>다시 볼 편지 수<input inputmode="numeric" autocomplete="off"></label><label>양말 받는 아이 수<input inputmode="numeric" autocomplete="off"></label><label>선물 무게의 합<input inputmode="numeric" autocomplete="off"></label><label>배달 횟수<input inputmode="numeric" autocomplete="off"></label></div>
+  <button type="button" id="c6">산타에게 보고하기</button>
+  <p class="msg" id="m6" role="status"></p>
+  <details><summary>생각이 막히면</summary><p>40통으로 바로 하지 말고, 먼저 맨 위의 편지 열 통으로 파일을 만들어 돌려 보세요. 1번 걸음에서 손으로 구한 답과 같아야 해요. 파일 읽기와 쓰기는 <a href="beginner-python-ch06-notes.html">6장 정리</a>에 있어요.</p></details>
+</section>
+
+<section class="mission" data-m="7">
+  <h2>7. 온 세상 편지가 온다면</h2>
+  <p class="chap">9장 성능</p>
+  <p>«이 아이의 편지가 전에 왔나?»를 확인할 때, 이름을 <b>리스트</b>에 모아 찾는 방법과 <b>딕셔너리</b>에서 찾는 방법이 있어요. 답은 같아요.</p>
+  <p>서로 다른 이름 5000개와 10000개로 두 방법의 시간을 재는 프로그램을 짜 보세요. <b>돌리기 전에 먼저 예상을 적어요.</b> 편지가 두 배가 되면 각각 몇 배쯤 걸릴까요?</p>
+  <label for="t7">내 예상과 까닭, 그리고 실제 결과</label><textarea id="t7"></textarea>
+  <details><summary>생각이 막히면</summary><p>출석부 맨 앞부터 이름을 하나씩 짚으며 찾는 모습을 떠올려 보세요. 출석부가 길어지면 한 번 찾는 데 드는 일도 늘고, 찾는 횟수도 늘어요. 서로 다른 이름은 반복문으로 <code>'아이' + str(i)</code>처럼 만들면 돼요. 재는 법은 <a href="beginner-python-ch09-notes.html#s5">9장 정리 5절</a>에 있어요.</p></details>
+  <div class="btns"><button type="button" class="sub self">예상과 결과를 견줘 봤어요</button></div>
+</section>
+
+<section>
+  <h2>산타의 풀이</h2>
+  <p>풀이는 한 가지 예예요. 내 코드가 이것과 달라도, 6번 걸음의 다섯 숫자가 맞고 테스트를 통과하면 잘 만든 거예요. <b>스스로 끝까지 해 본 다음</b> 열어 보세요.</p>
+  <details><summary>풀이 열기</summary>
+    <h3>1번 — 손으로 푼 답</h3>
+    <div class="scroll"><table><thead><tr><th>줄</th><th>어떻게 되나</th><th>썰매 무게</th></tr></thead><tbody>
+    <tr><td>1 민준</td><td>로봇 3kg</td><td>3</td></tr><tr><td>2 서연</td><td>인형 1kg</td><td>4</td></tr><tr><td>3 도윤</td><td>점수가 숫자가 아니라 다시 볼 편지</td><td>4</td></tr><tr><td>4 하은</td><td>4점이라 양말 1kg</td><td>5</td></tr><tr><td>5 민준</td><td>먼저 온 편지가 있어서 지나감</td><td>5</td></tr><tr><td>6 지호</td><td>칸이 두 개라 다시 볼 편지</td><td>5</td></tr><tr><td>7 서준</td><td>딱 5점이라 기차 4kg</td><td>9</td></tr><tr><td>8 도윤</td><td>3번은 오지 않은 편지로 치니 인형 1kg</td><td>10 (딱 맞음)</td></tr><tr><td>9 유나</td><td>공룡은 가게에 없어 다시 볼 편지</td><td>10</td></tr><tr><td>10 시우</td><td>로봇 3kg을 실으면 13kg이라 배달을 나가고 새로 실음</td><td>3</td></tr></tbody></table></div>
+    <p>다시 볼 편지는 3, 6, 9번, 양말은 하은, 배달은 두 번이에요.</p>
+    <h3>2번 — 담을 곳</h3>
+    <ul><li>선물 무게는 <b>딕셔너리</b>: 선물 이름을 대면 무게가 바로 나와요.</li><li>줄 번호는 <b>리스트</b>: 나온 순서대로 뒤에 붙이면 돼요.</li><li>아이와 선물은 <b>딕셔너리</b>: 이름으로 찾고, 이름이 이미 있는지도 바로 알 수 있어요. 넣은 순서가 지켜져서 썰매에 싣는 순서도 그대로예요.</li></ul>
+    <h3>3번, 4번, 6번 — santa.py</h3>
+    <pre><code>WEIGHTS = {'로봇': 3, '인형': 1, '기차': 4, '양말': 1}    # WEIGHTS 에 선물별 무게를 담아 주세요
+
+def read_letter(line):                                    # read_letter 함수를 정의해 주세요
+    parts = line.split(',')                               # parts 에 line 을 쉼표로 나눈 조각들을 담아 주세요
+    if len(parts) != 3:                                   # 만약 조각이 3 개가 아니면
+        raise ValueError('칸이 세 개가 아니에요')         # ValueError 를 일으켜 주세요
+    name = parts[0]                                       # name 에 첫 번째 조각을 담아 주세요
+    score = int(parts[1])                                 # score 에 두 번째 조각을 정수로 바꿔 담아 주세요
+    gift = parts[2]                                       # gift 에 세 번째 조각을 담아 주세요
+    if score &lt; 0 or score &gt; 10:                           # 만약 score 가 0 보다 작거나 10 보다 크면
+        raise ValueError('점수는 0~10 이에요')            # ValueError 를 일으켜 주세요
+    if gift not in WEIGHTS:                               # 만약 gift 가 WEIGHTS 에 없으면
+        raise ValueError('가게에 없는 선물이에요')        # ValueError 를 일으켜 주세요
+    return name, score, gift                              # 이름, 점수, 선물을 묶어 돌려주세요
+
+def make_plan(lines):                                     # make_plan 함수를 정의해 주세요
+    gifts = {}                                            # gifts 에 빈 딕셔너리를 담아 주세요
+    bad = []                                              # bad 에 빈 리스트를 담아 주세요
+    number = 0                                            # number 에 0 을 담아 주세요
+    for line in lines:                                    # lines 에서 하나씩 line 으로 꺼내 주세요
+        number += 1                                       # number 에 1 을 더해 주세요
+        try:                                              # 아래 줄을 시도해 보세요
+            name, score, gift = read_letter(line)         # 편지를 읽어 name, score, gift 에 담아 주세요
+        except ValueError:                                # 만약 ValueError 가 났다면
+            bad.append(number)                            # bad 에 줄 번호를 더해 주세요
+            continue                                      # 다음 편지로 가 주세요
+        if name in gifts:                                 # 만약 name 이 gifts 에 이미 있으면
+            continue                                      # 다음 편지로 가 주세요
+        if score &gt;= 5:                                    # 만약 score 가 5 이상이면
+            gifts[name] = gift                            # gifts 의 name 자리에 gift 를 담아 주세요
+        else:                                             # 아니면
+            gifts[name] = '양말'                          # gifts 의 name 자리에 '양말' 을 담아 주세요
+    return gifts, bad                                     # gifts 와 bad 를 묶어 돌려주세요
+
+class Sleigh:                                             # Sleigh 클래스를 정의해 주세요
+    def __init__(self):                                   # 처음 만들 때 할 일을 정의해 주세요
+        self.trips = 0                                    # 나간 횟수에 0 을 담아 주세요
+        self.weight = 0                                   # 지금 실은 무게에 0 을 담아 주세요
+
+    def load(self, weight):                               # load 메서드를 정의해 주세요
+        if self.trips == 0 or self.weight + weight &gt; 10:  # 만약 첫 선물이거나 실으면 10 을 넘으면
+            self.trips += 1                               # 나간 횟수에 1 을 더해 주세요
+            self.weight = 0                               # 지금 실은 무게를 0 으로 비워 주세요
+        self.weight += weight                             # 지금 실은 무게에 weight 를 더해 주세요
+
+def count_trips(weights):                                 # count_trips 함수를 정의해 주세요
+    sleigh = Sleigh()                                     # sleigh 에 새 썰매를 담아 주세요
+    for weight in weights:                                # weights 에서 하나씩 weight 로 꺼내 주세요
+        sleigh.load(weight)                               # 썰매에 weight 를 실어 주세요
+    return sleigh.trips                                   # 나간 횟수를 돌려주세요
+
+def main():                                               # main 함수를 정의해 주세요
+    lines = []                                            # lines 에 빈 리스트를 담아 주세요
+    f = open('letters.txt', encoding='utf-8')             # letters.txt 를 열어 f 에 담아 주세요
+    for line in f:                                        # f 에서 한 줄씩 line 으로 꺼내 주세요
+        lines.append(line.strip())                        # 줄 끝의 줄 바꿈을 떼고 lines 에 더해 주세요
+    f.close()                                             # f 를 닫아 주세요
+
+    gifts, bad = make_plan(lines)                         # 편지를 정리해 gifts 와 bad 에 담아 주세요
+    weights = []                                          # weights 에 빈 리스트를 담아 주세요
+    socks = 0                                             # socks 에 0 을 담아 주세요
+    f = open('delivery.txt', 'w', encoding='utf-8')       # delivery.txt 를 쓰기로 열어 f 에 담아 주세요
+    for name in gifts:                                    # gifts 에서 이름을 하나씩 name 으로 꺼내 주세요
+        gift = gifts[name]                                # gift 에 그 아이의 선물을 담아 주세요
+        weights.append(WEIGHTS[gift])                     # weights 에 선물 무게를 더해 주세요
+        if gift == '양말':                                # 만약 gift 가 '양말' 이면
+            socks += 1                                    # socks 에 1 을 더해 주세요
+        f.write(name + ' - ' + gift + '\n')               # 이름과 선물을 한 줄로 써 주세요
+    f.close()                                             # f 를 닫아 주세요
+
+    print('선물 받는 아이:', len(gifts))                  # 아이 수를 화면에 보여 주세요
+    print('다시 볼 편지:', len(bad), bad)                 # 다시 볼 편지 수와 줄 번호를 보여 주세요
+    print('양말:', socks)                                 # 양말 수를 화면에 보여 주세요
+    print('총 무게:', sum(weights))                       # 무게의 합을 화면에 보여 주세요
+    print('배달 횟수:', count_trips(weights))             # 배달 횟수를 화면에 보여 주세요
+
+if __name__ == '__main__':                                # 만약 이 파일을 직접 실행한 것이면
+    main()                                                # main 을 실행해 주세요</code></pre>
+    <p>점수가 «세개»인 편지는 <code>int()</code>가 알아서 <code>ValueError</code>를 내요. 칸 수, 점수 범위, 없는 선물은 파이썬 눈에는 문제가 아니거나 다른 이름의 예외(<code>IndexError</code>)가 나서, 직접 <code>raise</code>로 일으켜요. 배달 횟수는 새로 싣기 시작할 때 세요. 그래서 마지막 썰매를 따로 챙기지 않아도 돼요.</p>
+    <p>맨 위의 편지 열 통으로 돌린 결과예요.</p><pre class="out"><code>선물 받는 아이: 6
+다시 볼 편지: 3 [3, 6, 9]
+양말: 1
+총 무게: 13
+배달 횟수: 2</code></pre>
+    <p>진짜 편지 40통의 결과예요.</p><pre class="out"><code>선물 받는 아이: 27
+다시 볼 편지: 7 [4, 9, 15, 19, 24, 27, 40]
+양말: 5
+총 무게: 67
+배달 횟수: 8</code></pre>
+    <h3>5번 — 요정들의 실수와 테스트</h3>
+    <ul><li><b>졸린 요정</b>은 마지막 썰매를 세지 않아요. 선물이 하나라도 있으면 드러나요.</li><li><b>겁 많은 요정</b>은 딱 10kg도 무겁다고 해요. <code>4, 4, 1, 1</code>처럼 합이 딱 10인 썰매가 있어야 드러나요.</li><li><b>부지런한 요정</b>은 선물이 없어도 한 번 나가요. 빈 목록을 넣어야만 드러나요.</li></ul>
+    <pre><code>import santa                                                       # santa 모듈을 가져와 주세요
+import unittest                                                    # unittest 모듈을 가져와 주세요
+
+class TestSanta(unittest.TestCase):                                # TestCase 를 물려받는 TestSanta 클래스를 정의해 주세요
+    def test_score_5(self):                                        # 점수 5 테스트를 정의해 주세요
+        gifts, bad = santa.make_plan(['가,5,기차'])                # 편지 한 통을 정리해 gifts 와 bad 에 담아 주세요
+        self.assertEqual(gifts, {'가': '기차'})                    # 원하는 선물을 받는지 확인해 주세요
+
+    def test_score_4(self):                                        # 점수 4 테스트를 정의해 주세요
+        gifts, bad = santa.make_plan(['가,4,기차'])                # 편지 한 통을 정리해 gifts 와 bad 에 담아 주세요
+        self.assertEqual(gifts, {'가': '양말'})                    # 양말을 받는지 확인해 주세요
+
+    def test_rewrite(self):                                        # 고쳐 쓴 편지 테스트를 정의해 주세요
+        gifts, bad = santa.make_plan(['가,열,기차', '가,9,기차'])  # 편지 두 통을 정리해 gifts 와 bad 에 담아 주세요
+        self.assertEqual(gifts, {'가': '기차'})                    # 두 번째 편지로 선물을 받는지 확인해 주세요
+        self.assertEqual(bad, [1])                                 # 첫 줄만 다시 볼 편지인지 확인해 주세요
+
+    def test_trips(self):                                          # 배달 횟수 테스트를 정의해 주세요
+        self.assertEqual(santa.count_trips([]), 0)                 # 선물이 없으면 0 번인지 확인해 주세요
+        self.assertEqual(santa.count_trips([4, 4, 1, 1]), 1)       # 딱 10 이면 1 번인지 확인해 주세요
+        self.assertEqual(santa.count_trips([4, 4, 3]), 2)          # 11 이면 2 번인지 확인해 주세요
+
+if __name__ == '__main__':                                         # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                                                # 테스트를 모두 실행해 주세요</code></pre><pre class="out"><code>....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK</code></pre>
+    <h3>7번 — 시간 비교</h3>
+    <pre><code>from time import process_time                                            # time 모듈에서 process_time 을 가져와 주세요
+
+def with_list(names):                                                    # with_list 함수를 정의해 주세요
+    seen = []                                                            # seen 에 빈 리스트를 담아 주세요
+    for name in names:                                                   # names 에서 하나씩 name 으로 꺼내 주세요
+        if name not in seen:                                             # 만약 name 이 seen 에 없으면
+            seen.append(name)                                            # seen 에 name 을 더해 주세요
+
+def with_dict(names):                                                    # with_dict 함수를 정의해 주세요
+    seen = {}                                                            # seen 에 빈 딕셔너리를 담아 주세요
+    for name in names:                                                   # names 에서 하나씩 name 으로 꺼내 주세요
+        if name not in seen:                                             # 만약 name 이 seen 에 없으면
+            seen[name] = '선물'                                          # seen 의 name 자리에 '선물' 을 담아 주세요
+
+for n in [5000, 10000]:                                                  # 5000, 10000 을 하나씩 n 으로 꺼내 주세요
+    names = []                                                           # names 에 빈 리스트를 담아 주세요
+    for i in range(n):                                                   # 0 부터 n 전까지 i 로 꺼내 주세요
+        names.append('아이' + str(i))                                    # 서로 다른 이름을 names 에 더해 주세요
+    start = process_time()                                               # 시작 눈금을 start 에 담아 주세요
+    with_list(names)                                                     # 리스트 방법을 실행해 주세요
+    middle = process_time()                                              # 가운데 눈금을 middle 에 담아 주세요
+    with_dict(names)                                                     # 딕셔너리 방법을 실행해 주세요
+    end = process_time()                                                 # 끝 눈금을 end 에 담아 주세요
+    print(n, '통 | 리스트', middle - start, '| 딕셔너리', end - middle)  # 편지 수와 두 처리 시간을 보여 주세요</code></pre><pre class="out"><code>5000 통 | 리스트 0.15625 | 딕셔너리 0.0
+10000 통 | 리스트 0.546875 | 딕셔너리 0.0</code></pre>
+    <p>시간은 컴퓨터마다 달라요. 리스트는 찾을 때마다 앞에서부터 하나씩 짚어요. 이름이 두 배면 찾는 횟수도 두 배, 한 번에 짚는 양도 두 배라서 하는 일이 네 배쯤으로 늘어요. 딕셔너리는 이름이 많아져도 한 번 찾는 일이 거의 늘지 않아요. <code>0.0</code>은 시계 눈금이 움직이기 전에 끝났다는 뜻이에요.</p>
+  </details>
+</section>
+
+<footer>
+  <p>2026. 12. 24. · 위키독스 <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">『왕초보를 위한 Python』</a> 1~9장 범위로 새로 만든 문제예요. 풀이는 파이썬 3.12.10으로 돌려서 확인했어요. 적은 답은 이 브라우저에만 저장돼요. <a href="beginner-python-ch09-notes.html">9장 정리</a> · <a href="beginner-python-ch09-practice.html">9장 실습</a></p>
+</footer>
+</main>
+<script>
+(function(){
+  var BIG="슬아,2,기차\n시온,10,로봇\n찬솔,5,로봇\n은우,열,기차\n태오,10,로봇\n보나,7,로봇\n나래,10,로봇\n로운,4,기차\n새벽,11,로봇\n하람,4,로봇\n소율,5,기차\n주원,7,기차\n우주,7,인형\n은우,6,로봇\n해솔,6\n라희,6,인형\n한결,10,로봇\n자윤,10,기차\n윤슬,3,공룡\n가온,5,인형\n다인,4,기차\n새벽,6,기차\n다온,9,인형\n별이,8,비행기\n예나,5,인형\n이안,5,기차\n건우,-1,인형\n하늘,8,로봇\n건우,7,로봇\n마루,2,기차\n슬아,9,인형\n시온,3,인형\n보나,9,기차\n소율,10,기차\n채아,9,로봇\n지안,5,기차\n아람,5,로봇\n찬솔,7,인형\n나래,2,로봇\n해솔,모름,인형\n", ANS=[27, 7, 5, 67, 8], WRONG={"ge5": [27, 7, 12, 54, 6], "badname": [24, 7, 5, 57, 6], "ge10": [27, 7, 5, 67, 9], "last": [27, 7, 5, 67, 7], "duplast": [27, 7, 6, 62, 7], "dupnone": [33, 7, 7, 79, 9], "range": [27, 5, 6, 64, 7], "gift": [28, 6, 6, 68, 8]};
+  var $=function(s,r){return (r||document).querySelector(s)}, all=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var store=null; try{store=localStorage;store.getItem('x')}catch(e){store=null}
+  function get(k){try{return store&&store.getItem('py-xmas:'+k)}catch(e){return null}}
+  function set(k,v){try{store&&store.setItem('py-xmas:'+k,v)}catch(e){}}
+  var done={}; try{done=JSON.parse(get('done')||'{}')||{}}catch(e){done={}}
+  function paint(){
+    var n=0; all('.mission').forEach(function(s,i){var on=!!done[s.dataset.m]; if(on)n++; s.classList.toggle('done',on); all('.orn')[i].classList.toggle('on',on); var b=$('.self',s); if(b){b.setAttribute('aria-pressed',String(on))}});
+    $('#star').classList.toggle('on',n===7);
+    $('#prog').textContent=n===7?'일곱 걸음을 모두 마쳤어요. 별까지 켜졌어요. 메리 크리스마스!':'일곱 걸음 가운데 '+n+'걸음을 마쳤어요.';
+  }
+  function finish(m,on){done[m]=on!==false;set('done',JSON.stringify(done));paint()}
+  all('.self').forEach(function(b){b.onclick=function(){var m=b.closest('.mission').dataset.m;finish(m,!done[m])}});
+  function say(el,t,ok){el.textContent=t;el.classList.toggle('ok',!!ok)}
+  var norm=function(s){return s.replace(/\s/g,'')};
+  $('#c1').onclick=function(){
+    var a=norm($('#a1').value).split(',').filter(Boolean).sort(function(x,y){return x-y}).join(), b=norm($('#a2').value), c=norm($('#a3').value), no=[];
+    if(!a||!b||!c) return say($('#m1'),'세 칸을 모두 채워 주세요.');
+    if(a!=='3,6,9') no.push('다시 볼 편지: 규칙 2번의 세 가지 까닭을 편지마다 하나씩 대 보세요.');
+    if(b!=='하은') no.push('양말: 규칙 1번의 «이상»에 그 점수도 들어가는지 생각해 보세요.');
+    if(c!=='2') no.push('배달 횟수: 규칙 4, 5번으로 선물 받을 아이부터 다시 정하고, 하나 실을 때마다 무게를 적어 보세요.');
+    if(no.length) say($('#m1'),'조금만 더요. '+no.join(' ')); else {say($('#m1'),'세 가지 모두 맞아요. 방금 머리로 한 일을 이제 코드로 옮겨요.',true);finish(1)}
+  };
+  function trips(w,over){var t=0,c=0;w.forEach(function(x){if(t===0||over(c+x)){t++;c=0}c+=x});return t}
+  var right=function(w){return trips(w,function(s){return s>10})};
+  var elves=[function(w){return Math.max(0,right(w)-1)},function(w){return trips(w,function(s){return s>=10})},function(w){return Math.max(1,right(w))}];
+  var found={}; try{found=JSON.parse(get('elf')||'{}')||{}}catch(e){found={}}
+  all('.elf').forEach(function(el){
+    var i=el.dataset.e, m=$('.msg',el); if(found[i]) el.classList.add('found');
+    $('button',el).onclick=function(){
+      var raw=norm($('.w',el).value), w=raw?raw.split(',').map(Number):[], x=norm($('.x',el).value);
+      if(w.some(function(n){return !(n>=1&&n<=10&&n%1===0)})) return say(m,'무게는 1부터 10까지의 정수를 쉼표로 이어 적어 주세요.');
+      if(!/^\d+$/.test(x)) return say(m,'규칙대로라면 몇 번인지 먼저 세어서 적어 주세요.');
+      var r=right(w), g=elves[i](w);
+      if(+x!==r) return say(m,'요정의 답은 '+g+'번이에요. 그런데 내가 센 횟수도 규칙과 달라요. 하나 실을 때마다 무게를 적으며 다시 세어 보세요.');
+      if(g===r) return say(m,'요정도 '+g+'번이래요. 이 목록에서는 실수가 드러나지 않아요. 다른 목록을 골라 보세요.');
+      found[i]=1;set('elf',JSON.stringify(found));el.classList.add('found');
+      say(m,'찾았어요! 요정은 '+g+'번이라고 했어요. 이 요정은 무엇을 잘못 생각했을까요? 이 목록을 내 테스트에 적어 두세요.',true);
+      if(found[0]&&found[1]&&found[2]) finish(5);
+    };
+  });
+  $('#dl').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BIG],{type:'text/plain;charset=utf-8'}));a.download='letters.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+  $('#cp').onclick=function(){var ok=function(){say($('#mcp'),'복사했어요. letters.txt 라는 새 파일에 붙여 넣고 UTF-8로 저장하세요.',true)},no=function(){say($('#mcp'),'복사하지 못했어요. 받기 버튼을 써 주세요.')};navigator.clipboard?navigator.clipboard.writeText(BIG).then(ok,no):no()};
+  var TIP={ge5:'점수가 딱 5점인 아이를 어떻게 했는지 보세요.',badname:'다시 볼 편지를 보낸 아이가 나중에 제대로 써 보냈어요. 그 편지는 어떻게 했나요?',ge10:'썰매가 딱 10kg일 때를 다시 보세요.',last:'마지막 썰매도 세었나요?',duplast:'같은 아이의 편지가 둘이면 어느 쪽을 따라야 할까요?',dupnone:'한 아이가 선물을 두 개 받고 있지 않나요?',range:'점수가 숫자이기만 하면 되나요? 규칙 2번을 다시 보세요.',gift:'점수가 낮은 아이의 편지도 선물 이름을 확인했나요?'};
+  $('#c6').onclick=function(){
+    var f=all('#big input'), v=f.map(function(i){return norm(i.value)}), m=$('#m6');
+    if(v.some(function(x){return !/^\d+$/.test(x)})) return say(m,'다섯 칸을 모두 숫자로 채워 주세요.');
+    v=v.map(Number); var bad=v.filter(function(x,i){return x!==ANS[i]}).length;
+    if(!bad){say(m,'다섯 숫자가 모두 맞아요. 썰매가 떠날 수 있어요!',true);return finish(6)}
+    for(var k in WRONG) if(WRONG[k].join()===v.join()) return say(m,'거의 다 왔어요. '+TIP[k]);
+    say(m,'아직 맞지 않는 칸이 '+bad+'개 있어요. 편지 열 통짜리 파일로 돌려서 1번 걸음의 답과 같은지 먼저 확인해 보세요.');
+  };
+  all('textarea').forEach(function(t){var v=get(t.id);if(v)t.value=v;t.oninput=function(){set(t.id,t.value)}});
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) for(var i=0;i<26;i++){var d=document.createElement('i'),z=2+Math.random()*4;d.className='flake';d.style.cssText='left:'+Math.random()*100+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(9+Math.random()*10)+'s;animation-delay:-'+Math.random()*19+'s';$('#hero').appendChild(d)}
+  paint();
+})();
+</script>
+</body>
+</html>

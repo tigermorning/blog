@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>9장 테스팅과 성능 문제 해설 — 윤년 테스트 숙제·숫자 읽기(0~100)·퀴즈 네 문제 - Tigermorning</title>
+  <meta name="description" content="위키독스 『왕초보를 위한 Python』 9장의 문제를 풀어 설명했습니다. 윤년 함수의 남은 분기 테스트하기, 0부터 100까지 한글로 읽는 함수와 테스트, unittest 결과와 실행 시간에 관한 퀴즈 네 문제를 실제로 돌려 확인합니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="9장 테스팅과 성능 문제 해설 — 윤년 테스트 숙제·숫자 읽기(0~100)·퀴즈 네 문제">
+  <meta property="og:description" content="테스트와 실행 시간에 관한 교재 문제 여섯 개의 풀이입니다.">
+  <meta property="og:url" content="https://tigermorning.github.io/blog/ko/beginner-python-ch09-answers.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../style.css">
+  <script src="cwx.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="/blog/">Tigermorning</a>
+    </div>
+  </header>
+
+  <div class="page-layout">
+  <div id="sidebar-mount"></div>
+
+  <main>
+    <a class="post-nav" href="beginner-python-ch09-notes.html">
+      <span class="post-nav-label">← 이전 편</span>
+      <span class="post-nav-title">9장 테스팅과 성능 정리(9.1~9.2) — unittest, 분기와 경계값, process_time</span>
+    </a>
+
+    <h1><span class="hl">9장 테스팅과 성능 문제 해설</span> — 윤년 테스트 숙제·숫자 읽기(0~100)·퀴즈 네 문제 (2)</h1>
+    <p class="post-date">2026. 12. 24.</p>
+    <p class="post-date">※ 이 글은 위키독스 <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">『왕초보를 위한 Python』</a> <a href="https://wikidocs.net/106250" target="_blank" rel="noopener">9.1 테스팅</a>의 숙제, <a href="https://wikidocs.net/124001" target="_blank" rel="noopener">9.1.1 연습 문제</a>, <a href="https://wikidocs.net/292559" target="_blank" rel="noopener">9.3 퀴즈</a>를 제 나름의 언어로 풀어 설명한 것입니다. 문제 원문은 링크에서 먼저 풀어 보세요. 풀이 코드는 제가 새로 쓴 것이고, 실행 결과는 파이썬 3.12.10(윈도우)로 실제로 돌려서 넣었어요.</p>
+
+    <p class="one-liner">테스트 문제는 어떤 메서드가 실행되고 두 값이 같은지를 보면 풀리고, 시간 문제는 끝 눈금에서 시작 눈금을 빼면 풀려요.</p>
+
+<h2><span class="hl">한눈에 정리</span></h2>
+<div class="table-scroll fill"><table><thead><tr><th>문제</th><th>답</th><th>왜</th></tr></thead><tbody>
+<tr><td><a href="#hw">9.1 숙제</a></td><td>1900은 <code>False</code>, 2000은 <code>True</code></td><td>아직 테스트하지 않은 세 번째·네 번째 분기로 가는 해예요</td></tr>
+<tr><td><a href="#ex">9.1.1 숫자 읽기</a></td><td>십의 자리와 일의 자리를 나눠 읽기</td><td>0, 10~19, 100은 따로 챙겨요</td></tr>
+<tr><td><a href="#q1">Q1</a> 성공 조건</td><td>1번 (8을 반환할 때)</td><td><code>assertEqual</code>은 두 값이 같을 때만 통과해요</td></tr>
+<tr><td><a href="#q2">Q2</a> 시간 계산</td><td>2번 (<code>end - start</code>)</td><td>나중 눈금에서 처음 눈금을 빼요</td></tr>
+<tr><td><a href="#q3">Q3</a> 테스트 개수</td><td>2번 (3개)</td><td>이름이 <code>test</code>로 시작하는 메서드만 세요</td></tr>
+<tr><td><a href="#q4">Q4</a> 결과의 뜻</td><td>2번 (3개 모두 성공)</td><td>점 세 개와 <code>OK</code></td></tr>
+</tbody></table></div>
+<p>※ 정리 글의 <a href="beginner-python-ch09-notes.html#s2">2절 unittest로 확인하기</a>와 <a href="beginner-python-ch09-notes.html#s5">5절 걸린 시간 재기</a>를 먼저 읽고 오면 바로 풀려요.</p>
+
+<h2 id="hw"><span class="hl">9.1 숙제 — 남은 두 분기 테스트하기</span></h2>
+<p><strong>문제:</strong> 교재는 윤년이면 <code>True</code>, 아니면 <code>False</code>를 돌려주는 함수 <code>is_leap_year</code>를 2020년과 2077년으로 테스트했어요. 함수의 갈래는 네 개라 두 개가 남았어요. 1900년과 2000년을 테스트하는 코드를 더하는 숙제예요. <a href="https://wikidocs.net/106250" target="_blank" rel="noopener">원문 보기</a></p>
+<details class="side-note">
+<summary>풀이 · 실행 결과 · 설명 보기</summary>
+<p>해가 어느 갈래로 가는지부터 정해요. 조건은 위에서부터 차례로 확인해요.</p>
+<div class="table-scroll fill"><table><thead><tr><th>해</th><th>4로 나누어떨어지나</th><th>100으로</th><th>400으로</th><th>결과</th></tr></thead><tbody>
+<tr><td>2077</td><td>아니요</td><td>—</td><td>—</td><td><code>False</code> (첫 번째 갈래)</td></tr>
+<tr><td>2020</td><td>예</td><td>아니요</td><td>—</td><td><code>True</code> (두 번째 갈래)</td></tr>
+<tr><td><b>1900</b></td><td>예</td><td>예</td><td>아니요</td><td><code>False</code> (세 번째 갈래)</td></tr>
+<tr><td><b>2000</b></td><td>예</td><td>예</td><td>예</td><td><code>True</code> (네 번째 갈래)</td></tr>
+</tbody></table></div>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK <span class="run-tag-why">— 원문 test_LeapYear.py 의 클래스 안, 마지막 테스트 아래에</span></p>
+<pre><code>    def test_1900(self):                                      # 1900 년 테스트를 정의해 주세요
+        self.assertEqual(LeapYear.is_leap_year(1900), False)  # 1900 년의 결과가 False 와 같은지 확인해 주세요
+
+    def test_2000(self):                                      # 2000 년 테스트를 정의해 주세요
+        self.assertEqual(LeapYear.is_leap_year(2000), True)   # 2000 년의 결과가 True 와 같은지 확인해 주세요</code></pre>
+<pre class="out"><code class="nohighlight">....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK</code></pre>
+<p>점이 네 개, <code>Ran 4 tests</code>예요. 네 갈래를 모두 한 번씩 지나갔어요.</p>
+<p>※ 헷갈리기 쉬운 곳: 1900은 4로 나누어떨어지니 윤년 같지만, 100으로 나누어떨어지고 400으로는 안 되는 해라서 평년이에요. 규칙 자체는 <a href="beginner-python-ch02-qna.html">2장 해설의 윤년 문제</a>에서 풀었어요.</p>
+</details>
+
+<h2 id="ex"><span class="hl">9.1.1 연습 문제 — 숫자 읽기(0~100)</span></h2>
+<p><strong>문제:</strong> 0부터 100까지의 정수를 받아 한글로 읽은 글자를 돌려주는 함수 <code>korean_number</code>를 <code>korean_0_to_100.py</code>에 쓰는 문제예요. 0, 1, 2를 확인하는 테스트가 주어지고, 테스트를 더 넣어도 돼요. <a href="https://wikidocs.net/124001" target="_blank" rel="noopener">원문 보기</a></p>
+<details class="side-note">
+<summary>풀이 · 실행 결과 · 설명 보기</summary>
+<p><b>먼저 숫자를 몇 갈래로 나눌지 정해요.</b></p>
+<div class="table-scroll fill"><table><thead><tr><th>숫자</th><th>읽는 법</th><th>예</th></tr></thead><tbody>
+<tr><td>0</td><td>따로 정해요</td><td>영</td></tr>
+<tr><td>1~9</td><td>일의 자리 글자</td><td>3 → 삼</td></tr>
+<tr><td>10~19</td><td>십 + 일의 자리 («일십»이라고 하지 않아요)</td><td>10 → 십, 11 → 십일</td></tr>
+<tr><td>20~99</td><td>십의 자리 + 십 + 일의 자리</td><td>20 → 이십, 99 → 구십구</td></tr>
+<tr><td>100</td><td>따로 정해요</td><td>백</td></tr>
+</tbody></table></div>
+<p class="run-tag">실행: <code>korean_0_to_100.py</code>로 저장 — 테스트 파일과 같은 폴더에</p>
+<pre><code>digits = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구']  # digits 에 0~9 자리의 글자를 담아 주세요
+
+def korean_number(n):                                                # korean_number 함수를 정의해 주세요
+    if n == 0:                                                       # 만약 n 이 0 이면
+        return '영'                                                  # '영' 을 돌려주세요
+    if n == 100:                                                     # 만약 n 이 100 이면
+        return '백'                                                  # '백' 을 돌려주세요
+    tens = n // 10                                                   # tens 에 n 을 10 으로 나눈 몫을 담아 주세요
+    ones = n % 10                                                    # ones 에 n 을 10 으로 나눈 나머지를 담아 주세요
+    if tens == 0:                                                    # 만약 tens 가 0 이면
+        return digits[ones]                                          # 일의 자리 글자를 돌려주세요
+    if tens == 1:                                                    # 만약 tens 가 1 이면
+        return '십' + digits[ones]                                   # '십' 뒤에 일의 자리 글자를 붙여 돌려주세요
+    return digits[tens] + '십' + digits[ones]                        # 십의 자리 글자, '십', 일의 자리 글자를 붙여 돌려주세요</code></pre>
+<p><code>digits</code>의 0번 칸을 빈 글자 <code>''</code>로 둔 것이 요령이에요. 20은 <code>'이' + '십' + ''</code>이 되어 저절로 «이십»이 돼요. <code>//</code>는 몫, <code>%</code>는 나머지예요.</p>
+<p><b>주어진 테스트 0, 1, 2만으로는 부족해요.</b> 셋 다 한 자리 수라서, 두 자리 수를 읽는 코드가 틀려도 통과해요. 갈래가 바뀌는 자리를 더 넣었어요.</p>
+<p class="run-tag">실행: <code>test_korean_more.py</code>로 저장 — 저장한 뒤 이 파일을 실행해요</p>
+<pre><code>from korean_0_to_100 import korean_number              # korean_0_to_100 모듈에서 korean_number 를 가져와 주세요
+import unittest                                        # unittest 모듈을 가져와 주세요
+
+class TestMore(unittest.TestCase):                     # TestCase 를 물려받는 TestMore 클래스를 정의해 주세요
+    def test_edges(self):                              # 갈림길 값 테스트를 정의해 주세요
+        self.assertEqual(korean_number(0), '영')       # 0 이 '영' 과 같은지 확인해 주세요
+        self.assertEqual(korean_number(9), '구')       # 9 가 '구' 와 같은지 확인해 주세요
+        self.assertEqual(korean_number(10), '십')      # 10 이 '십' 과 같은지 확인해 주세요
+        self.assertEqual(korean_number(11), '십일')    # 11 이 '십일' 과 같은지 확인해 주세요
+        self.assertEqual(korean_number(20), '이십')    # 20 이 '이십' 과 같은지 확인해 주세요
+        self.assertEqual(korean_number(99), '구십구')  # 99 가 '구십구' 와 같은지 확인해 주세요
+        self.assertEqual(korean_number(100), '백')     # 100 이 '백' 과 같은지 확인해 주세요
+
+    def test_all_different(self):                      # 101 개가 모두 다른지 보는 테스트를 정의해 주세요
+        names = []                                     # names 에 빈 리스트를 담아 주세요
+        for n in range(101):                           # 0 부터 100 까지 n 으로 꺼내 주세요
+            names.append(korean_number(n))             # names 에 n 을 읽은 글자를 더해 주세요
+        self.assertEqual(len(set(names)), 101)         # 겹치지 않는 글자가 101 개인지 확인해 주세요
+
+if __name__ == '__main__':                             # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                                    # 테스트를 모두 실행해 주세요</code></pre>
+<pre class="out"><code class="nohighlight">..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK</code></pre>
+<p><code>test_all_different</code>는 101개를 하나씩 눈으로 보지 않고도 «서로 다른 숫자가 같은 글자로 읽히는 실수»를 찾아요. 겹치는 글자가 있으면 세트의 개수가 101보다 작아져요. 다만 «모두 다르다»가 «모두 맞다»는 뜻은 아니라서 위의 갈림길 테스트와 함께 써요.</p>
+</details>
+
+<h2><span class="hl">9.3 퀴즈</span></h2>
+<h3 id="q1">Q1. 테스트가 성공하는 조건은?</h3>
+<p><strong>문제:</strong> 두 수를 더하는 함수에 3과 5를 넣은 결과를 <code>assertEqual</code>로 8과 비교하는 테스트가 있어요. 이 테스트가 언제 성공하는지 고르는 문제예요. <a href="https://wikidocs.net/292559" target="_blank" rel="noopener">원문 보기</a></p>
+<details class="side-note">
+<summary>풀이 · 실행 결과 · 설명 보기</summary>
+<p><strong>정답: 1번(8을 반환할 때)</strong></p>
+<div class="table-scroll fill"><table><thead><tr><th>보기</th><th>왜 아닌가 / 왜 맞나</th></tr></thead><tbody>
+<tr><td><b>1번</b></td><td>나온 값 8과 기대한 값 8이 같아서 통과해요</td></tr>
+<tr><td>2번</td><td>3은 넣은 값 중 하나예요. 3과 8은 달라서 <code>F</code>가 떠요</td></tr>
+<tr><td>3번</td><td>5도 넣은 값이에요. 역시 <code>F</code></td></tr>
+<tr><td>4번</td><td>함수가 틀리면 실패해요. 늘 성공한다면 테스트를 할 이유가 없어요</td></tr>
+</tbody></table></div>
+<p>같은 모양의 다른 예제로 확인해 볼게요. <code>double(7)</code>이 14인지 보는 테스트예요. 원문 Q1처럼 <code>unittest.main()</code>이 없어서, 파일을 그냥 실행하면 아무것도 안 찍혀요. 아래 명령으로 돌려요.</p>
+<p class="run-tag">실행: <code>test_double.py</code>로 저장 — 아래 명령이 이 파일을 읽어요</p>
+<pre><code>import unittest                          # unittest 모듈을 가져와 주세요
+
+def double(n):                           # double 함수를 정의해 주세요
+    return n * 2                         # n 에 2 를 곱한 값을 돌려주세요
+
+class TestDouble(unittest.TestCase):     # TestCase 를 물려받는 TestDouble 클래스를 정의해 주세요
+    def test_seven(self):                # 7 테스트를 정의해 주세요
+        self.assertEqual(double(7), 14)  # double(7) 이 14 와 같은지 확인해 주세요</code></pre>
+<p class="run-tag">실행: 로컬 터미널</p>
+<pre><code class="nohighlight">python -m unittest test_double.py</code></pre>
+<pre class="out"><code class="nohighlight">.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</code></pre>
+<p>함수를 <code>n * 2</code> 대신 <code>n + 2</code>로 잘못 쓰면 9가 나와서 실패해요.</p>
+<pre class="out"><code class="nohighlight">F
+======================================================================
+FAIL: test_seven (test_double.TestDouble.test_seven)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_double.py", line 8, in test_seven
+    self.assertEqual(double(7), 14)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 9 != 14
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)</code></pre>
+</details>
+
+<h3 id="q2">Q2. 실행 시간을 구하는 식은?</h3>
+<p><strong>문제:</strong> 함수를 실행하기 전에 <code>process_time()</code>을 <code>start</code>에, 실행한 뒤에 <code>end</code>에 담았어요. 걸린 시간을 구하는 식을 고르는 문제예요. <a href="https://wikidocs.net/292559" target="_blank" rel="noopener">원문 보기</a></p>
+<details class="side-note">
+<summary>풀이 · 실행 결과 · 설명 보기</summary>
+<p><strong>정답: 2번(<code>end - start</code>)</strong></p>
+<p>오백만 번 더하는 코드로 네 값을 직접 찍어 봤어요.</p>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK <span class="run-tag-why">— 숫자는 실행할 때마다 달라요</span></p>
+<pre><code>from time import process_time       # time 모듈에서 process_time 을 가져와 주세요
+
+start = process_time()              # 시작 눈금을 start 에 담아 주세요
+total = 0                           # total 에 0 을 담아 주세요
+for i in range(5000000):            # 오백만 번 반복해 주세요
+    total += i                      # total 에 i 를 더해 주세요
+end = process_time()                # 끝 눈금을 end 에 담아 주세요
+print('start:', start)              # start 를 보여 주세요
+print('end:', end)                  # end 를 보여 주세요
+print('end - start:', end - start)  # end 에서 start 를 뺀 값을 보여 주세요
+print('start - end:', start - end)  # start 에서 end 를 뺀 값을 보여 주세요
+print('end + start:', end + start)  # end 와 start 를 더한 값을 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">start: 0.03125
+end: 0.46875
+end - start: 0.4375
+start - end: -0.4375
+end + start: 0.5</code></pre>
+<div class="table-scroll fill"><table><thead><tr><th>보기</th><th>왜 아닌가 / 왜 맞나</th></tr></thead><tbody>
+<tr><td>1번 <code>end + start</code></td><td>두 눈금을 더한 값이라 시간의 길이가 아니에요</td></tr>
+<tr><td><b>2번 <code>end - start</code></b></td><td>0.46875 − 0.03125 = 0.4375초. 두 눈금 사이의 길이예요</td></tr>
+<tr><td>3번 <code>start - end</code></td><td>순서가 거꾸로라 음수가 돼요</td></tr>
+<tr><td>4번 <code>end * start</code></td><td>눈금끼리 곱한 값은 시간으로서 뜻이 없어요</td></tr>
+</tbody></table></div>
+<p><code>start</code>가 0이 아닌 것도 봐 두세요. 파이썬이 켜지면서 이미 쓴 시간이 들어 있어요. 그래서 <code>end</code>만 보면 안 되고 꼭 빼야 해요.</p>
+</details>
+
+<h3 id="q3">Q3. 실행되는 테스트는 몇 개?</h3>
+<p><strong>문제:</strong> 테스트 클래스 안에 메서드가 네 개 있어요. 덧셈·뺄셈·곱셈을 확인하는 메서드 이름은 <code>test_</code>로 시작하고, 글자를 돌려주는 하나는 <code>helper_function</code>이에요. 실행되는 테스트 개수를 고르는 문제예요. <a href="https://wikidocs.net/292559" target="_blank" rel="noopener">원문 보기</a></p>
+<details class="side-note">
+<summary>풀이 · 실행 결과 · 설명 보기</summary>
+<p><strong>정답: 2번(3개)</strong></p>
+<p><code>unittest</code>는 이름이 <code>test</code>로 시작하는 메서드만 골라 실행해요. <code>helper_function</code>은 <code>h</code>로 시작하니 빠져요. 같은 규칙을 메서드 세 개짜리 예제로 따라가 볼게요.</p>
+<div id="cwx-q3"></div>
+<script>
+(function(){
+  function S(found, now, marks, fl){
+    return cwx.box('찾은 테스트', found, 'raw') + cwx.box('지금 실행 중', now, 'raw') + cwx.box('찍힌 표시', marks, 'raw '+(fl||''));
+  }
+  var steps = [
+    {c:-1, s:S('','',''), t:"클래스 안에 메서드가 세 개 있어요. 몇 개가 테스트로 실행될까요?"},
+    {c:1, s:S('test_upper','',''), t:"이름이 <code>test</code>로 시작해요. 테스트로 골라요."},
+    {c:3, s:S('test_upper','',''), t:"<code>make_word</code>는 <code>test</code>로 시작하지 않아요. 고르지 않아요."},
+    {c:5, s:S('test_upper, test_length','',''), t:"<code>test_length</code>도 골라요. 모두 두 개예요."},
+    {c:6, s:S('test_upper, test_length','test_length',''), t:"이름 순서로 <code>test_length</code>부터 실행해요. 이 줄이 <code>self.make_word()</code>를 불러요."},
+    {c:4, s:S('test_upper, test_length','test_length → make_word',''), t:"<b>다른 테스트가 불렀기 때문에</b> <code>make_word</code>가 실행돼요. 개수에는 들어가지 않아요."},
+    {c:6, s:S('test_upper, test_length','test_length','.','flash'), t:"'python'은 6글자. 통과예요."},
+    {c:2, s:S('test_upper, test_length','test_upper','..','flash'), t:"<code>test_upper</code>도 통과예요."},
+    {c:-1, s:S('test_upper, test_length','(끝)','..'), p:'..\nRan 2 tests\nOK', t:"메서드는 세 개지만 테스트는 두 개예요."}
+  ];
+  cwx('cwx-q3',{label:'이름이 test 로 시작하는 메서드만 테스트로 골라 실행하는 단계별 그림', stateTitle:'고른 테스트와 결과',
+    code:["class TestText(unittest.TestCase):","    def test_upper(self):","        self.assertEqual('py'.upper(), 'PY')","    def make_word(self):","        return 'python'","    def test_length(self):","        self.assertEqual(len(self.make_word()), 6)"], steps:steps});
+})();
+</script>
+<p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK <span class="run-tag-why">— .py 파일로 저장해 실행</span></p>
+<pre><code>import unittest                                     # unittest 모듈을 가져와 주세요
+
+class TestText(unittest.TestCase):                  # TestCase 를 물려받는 TestText 클래스를 정의해 주세요
+    def test_upper(self):                           # 대문자 테스트를 정의해 주세요
+        self.assertEqual('py'.upper(), 'PY')        # 'py' 의 대문자가 'PY' 와 같은지 확인해 주세요
+
+    def make_word(self):                            # make_word 메서드를 정의해 주세요
+        return 'python'                             # 'python' 을 돌려주세요
+
+    def test_length(self):                          # 길이 테스트를 정의해 주세요
+        self.assertEqual(len(self.make_word()), 6)  # make_word 가 준 글자의 길이가 6 과 같은지 확인해 주세요
+
+if __name__ == '__main__':                          # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                                 # 테스트를 모두 실행해 주세요</code></pre>
+<pre class="out"><code class="nohighlight">..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK</code></pre>
+<p>파일 이름 뒤에 <code>-v</code>를 붙여 실행하면(<code>python test_text.py -v</code>) 어떤 테스트가 돌았는지 이름까지 나와요. <code>v</code>는 verbose, «자세히»라는 뜻이에요.</p>
+<pre class="out"><code class="nohighlight">test_length (__main__.TestText.test_length) ... ok
+test_upper (__main__.TestText.test_upper) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK</code></pre>
+<p>※ 테스트 이름에 <code>test</code>를 빠뜨리면 오류 없이 조용히 빠져요. 테스트를 더한 뒤에는 <code>Ran</code> 옆 숫자가 늘었는지 꼭 봐요.</p>
+</details>
+
+<h3 id="q4">Q4. 이 실행 결과의 뜻은?</h3>
+<p><strong>문제:</strong> 점 세 개, <code>Ran 3 tests in 0.012s</code>, <code>OK</code>가 찍힌 결과가 무슨 뜻인지 고르는 문제예요. <a href="https://wikidocs.net/292559" target="_blank" rel="noopener">원문 보기</a></p>
+<details class="side-note">
+<summary>풀이 · 실행 결과 · 설명 보기</summary>
+<p><strong>정답: 2번(3개 테스트 모두 성공)</strong></p>
+<div class="table-scroll fill"><table><thead><tr><th>보기</th><th>왜 아닌가 / 왜 맞나</th></tr></thead><tbody>
+<tr><td>1번</td><td>실패가 있으면 점 하나가 <code>F</code>로 바뀌고 마지막 줄이 <code>FAILED (failures=1)</code>이 돼요</td></tr>
+<tr><td><b>2번</b></td><td>점 하나가 통과 하나예요. 점 세 개와 <code>OK</code>니 모두 통과예요</td></tr>
+<tr><td>3번</td><td>3은 되풀이한 횟수가 아니에요. 서로 다른 테스트의 개수예요</td></tr>
+<tr><td>4번</td><td>0.012초는 기다린 시간이 아니라 테스트를 실행하는 데 걸린 시간이에요</td></tr>
+</tbody></table></div>
+<p>실패했을 때의 화면은 <a href="beginner-python-ch09-notes.html#s3">정리 글 3절</a>에 있어요. 두 화면을 나란히 보면 어디를 봐야 하는지 금방 익숙해져요.</p>
+</details>
+
+    <h2><span class="hl">함께 보기</span></h2>
+    <ul>
+      <li><a href="beginner-python-ch09-notes.html">9장 테스팅과 성능 정리(9.1~9.2) — unittest, 분기와 경계값, process_time</a> — 이 글에서 쓴 문법과 추가 학습 프롬프트 세 개의 답을 모아 놨어요.</li>
+      <li><a href="beginner-python-ch09-practice.html">9장 실습 문제 12개</a> — 풀이를 본 다음 직접 확인해요.</li>
+      <li><a href="https://wikidocs.net/106250" target="_blank" rel="noopener">9.1 테스팅</a> · <a href="https://wikidocs.net/124001" target="_blank" rel="noopener">9.1.1 연습 문제</a> · <a href="https://wikidocs.net/292559" target="_blank" rel="noopener">9.3 퀴즈</a> (위키독스) — 문제가 속한 원래 교재예요.</li>
+    </ul>
+
+    <a class="post-nav" href="beginner-python-ch09-practice.html">
+      <span class="post-nav-label">다음 편 →</span>
+      <span class="post-nav-title">9장 테스팅과 성능 실습 문제 12개 — 테스트 결과 읽기부터 경계값 버그 찾기·두 풀이 시간 비교까지</span>
+    </a>
+
+    <h3 id="series-list">"왕초보 Python 9장 테스팅과 성능 (9.1~9.3)" 시리즈</h3>
+    <a class="post-nav" href="beginner-python-ch09-notes.html">
+      <span class="post-nav-label">(1)</span>
+      <span class="post-nav-title">9장 테스팅과 성능 정리(9.1~9.2) — unittest, 분기와 경계값, process_time</span>
+    </a>
+    <p class="post-date">(2) 9장 테스팅과 성능 문제 해설 — 윤년 테스트 숙제·숫자 읽기(0~100)·퀴즈 네 문제 (이 글)</p>
+    <a class="post-nav" href="beginner-python-ch09-practice.html">
+      <span class="post-nav-label">(3)</span>
+      <span class="post-nav-title">9장 테스팅과 성능 실습 문제 12개 — 테스트 결과 읽기부터 경계값 버그 찾기·두 풀이 시간 비교까지</span>
+    </a>
+
+  </main>
+  </div>
+
+  <footer class="site-footer">
+    &copy; 2026 Tigermorning
+  </footer>
+  <script src="fit-title.js"></script>
+  <script src="sidebar-loader.js"></script>
+</body>
+</html>

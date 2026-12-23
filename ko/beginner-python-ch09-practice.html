@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9장 테스팅과 성능 실습 문제 12개 — 테스트 결과 읽기부터 경계값 버그 찾기·두 풀이 시간 비교까지 - Tigermorning</title>
+<meta name="description" content="왕초보를 위한 Python 9장 테스팅과 성능(9.1~9.3) 범위로 만든 실습 12문제. unittest 결과 읽기, 실행되는 테스트 고르기, 분기와 경계값, 경과 시간과 처리 시간을 다루는 개념 확인 5개, 코드 읽기 4개, 배송비·비밀번호·주문 집계에 적용하는 문제 3개와 정답·해설.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root {
+  --ground: #F3F6F5;
+  --surface: #FFFFFF;
+  --sunken: #E8EEEC;
+  --ink: #18221F;
+  --ink-soft: #4B5A56;
+  --ink-faint: #7C8A86;
+  --line: #D3DCD9;
+  --accent: #2B5B84;
+  --accent-ink: #FFFFFF;
+  --memo: #FFF6D1;
+  --memo-line: #E3C75A;
+  --lv-basic: #2A7563;
+  --lv-basic-bg: #DDEFE9;
+  --lv-mid: #2B5B84;
+  --lv-mid-bg: #DCE8F3;
+  --lv-adv: #7A3E6E;
+  --lv-adv-bg: #F0E0EC;
+  --code-bg: #1C2724;
+  --code-ink: #DCE5E1;
+  --c-kw: #F2C94C;
+  --c-str: #9FD8A8;
+  --c-num: #F4A37A;
+  --c-com: #7F938D;
+  --c-fn: #8CC4F2;
+  --c-meta: #6F827C;
+  --font-display: "Hahmlet", "Noto Serif KR", "Batang", serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Nanum Gothic Coding", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #111816;
+    --surface: #18211F;
+    --sunken: #1F2A27;
+    --ink: #E2EAE7;
+    --ink-soft: #A7B5B0;
+    --ink-faint: #74847F;
+    --line: #2C3935;
+    --accent: #7FB2E0;
+    --accent-ink: #0E1A24;
+    --memo: #2A2717;
+    --memo-line: #8C7A33;
+    --lv-basic: #7ACCB5;
+    --lv-basic-bg: #1B322B;
+    --lv-mid: #8DBBE6;
+    --lv-mid-bg: #1C2B38;
+    --lv-adv: #D9A3CC;
+    --lv-adv-bg: #33222F;
+    --code-bg: #0B110F;
+    --code-ink: #D6E0DC;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #111816;
+  --surface: #18211F;
+  --sunken: #1F2A27;
+  --ink: #E2EAE7;
+  --ink-soft: #A7B5B0;
+  --ink-faint: #74847F;
+  --line: #2C3935;
+  --accent: #7FB2E0;
+  --accent-ink: #0E1A24;
+  --memo: #2A2717;
+  --memo-line: #8C7A33;
+  --lv-basic: #7ACCB5;
+  --lv-basic-bg: #1B322B;
+  --lv-mid: #8DBBE6;
+  --lv-mid-bg: #1C2B38;
+  --lv-adv: #D9A3CC;
+  --lv-adv-bg: #33222F;
+  --code-bg: #0B110F;
+  --code-ink: #D6E0DC;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.7;
+  padding-inline: 20px;
+  padding-block: 0 80px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.wrap {
+  max-width: 1100px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 48px;
+}
+
+/* ---------- header ---------- */
+.masthead {
+  grid-column: 1 / -1;
+  padding-block: 48px 8px;
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+.eyebrow b { color: var(--ink-soft); font-weight: 600; }
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 .prompt { font-family: var(--font-mono); color: var(--accent); font-weight: 600; font-size: 0.7em; vertical-align: 0.12em; margin-right: 0.3em; }
+.lead { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+.counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.count {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.count.basic { background: var(--lv-basic-bg); color: var(--lv-basic); }
+.count.mid { background: var(--lv-mid-bg); color: var(--lv-mid); }
+.count.adv { background: var(--lv-adv-bg); color: var(--lv-adv); }
+.count.all { background: var(--sunken); color: var(--ink-soft); }
+
+/* ---------- sidebar ---------- */
+.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding-block: 8px;
+  font-size: 13.5px;
+}
+.toc h2 {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.toc h2:first-child { margin-top: 0; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.toc a {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 6px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  line-height: 1.45;
+}
+.toc a:hover { background: var(--sunken); color: var(--ink); }
+.toc a .n { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.toc .grp-basic h2 { color: var(--lv-basic); }
+.toc .grp-mid h2 { color: var(--lv-mid); }
+.toc .grp-adv h2 { color: var(--lv-adv); }
+
+main { min-width: 0; display: grid; gap: 56px; }
+
+/* ---------- toolbar ---------- */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--ground);
+  padding-block: 12px;
+  margin-block: -12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .ghost {
+  font: 500 13.5px/1 var(--font-body);
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.seg button:hover, .ghost:hover { color: var(--ink); border-color: var(--ink-faint); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+
+/* ---------- intro blocks ---------- */
+.intro { display: grid; gap: 28px; }
+h2.sec {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+.howto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.howto div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.howto .k { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.howto ul, .p-body ul, .sol ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; }
+.howto li { font-size: 14px; color: var(--ink-soft); }
+.note { font-size: 14px; color: var(--ink-soft); margin: 12px 0 0; }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; letter-spacing: 0.05em; color: var(--ink-faint); font-weight: 600; background: var(--sunken); }
+td.src { color: var(--ink-faint); font-size: 13px; white-space: nowrap; }
+.table-scroll.fill td, .table-scroll.fill th { text-align: center; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13px; }
+.table-scroll.fill td:first-child, .table-scroll.fill th:first-child { text-align: left; }
+
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--sunken); padding: 1px 5px; border-radius: 4px; }
+pre { margin: 0; }
+pre code {
+  display: block;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+  tab-size: 4;
+}
+pre.out code { background: var(--sunken); color: var(--ink); border: 1px dashed var(--line); }
+pre.out { position: relative; }
+pre.out::before {
+  content: "출력";
+  position: absolute; top: 6px; right: 10px;
+  font: 600 10.5px/1 var(--font-body); letter-spacing: 0.08em; color: var(--ink-faint);
+}
+.hljs-keyword, .hljs-literal { color: var(--c-kw); }
+.hljs-string { color: var(--c-str); }
+.hljs-number { color: var(--c-num); }
+.hljs-comment { color: var(--c-com); font-style: italic; }
+.hljs-built_in, .hljs-title { color: var(--c-fn); }
+.hljs-meta { color: var(--c-meta); }
+
+/* ---------- level sections ---------- */
+.level { display: grid; gap: 18px; }
+/* display:grid가 hidden 속성을 덮어쓰지 않게 — 난이도 필터가 이 속성으로 숨긴다 */
+[data-level][hidden] { display: none; }
+.level-head { display: grid; gap: 4px; padding-bottom: 4px; }
+.level-head .tag {
+  justify-self: start;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  padding: 2px 10px; border-radius: 999px;
+}
+.level-head h2 { font-family: var(--font-display); font-weight: 700; font-size: 28px; margin: 0; text-wrap: balance; }
+.level-head p { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+.level.basic { --lv: var(--lv-basic); --lv-bg: var(--lv-basic-bg); }
+.level.mid { --lv: var(--lv-mid); --lv-bg: var(--lv-mid-bg); }
+.level.adv { --lv: var(--lv-adv); --lv-bg: var(--lv-adv-bg); }
+.level-head .tag { background: var(--lv-bg); color: var(--lv); }
+
+/* ---------- problem ---------- */
+.problem {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  display: grid;
+  gap: 14px;
+}
+.p-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.p-id { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--lv); font-variant-numeric: tabular-nums; }
+.p-type {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--ink-soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 7px;
+}
+.problem h3 { font-family: var(--font-display); font-weight: 500; font-size: 19px; margin: 0; flex-basis: 100%; line-height: 1.4; text-wrap: balance; }
+.p-body { display: grid; gap: 12px; max-width: 70ch; }
+.p-body p { margin: 0; }
+.p-body li, .sol li { padding-left: 2px; }
+.spec { font-size: 14px; color: var(--ink-soft); }
+
+.memo { display: grid; gap: 6px; }
+.memo label { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.memo label span { font-weight: 400; color: var(--ink-faint); }
+.memo textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  font: 13.5px/1.6 var(--font-mono);
+  color: var(--ink);
+  background: var(--memo);
+  border: 1px dashed var(--memo-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+details.sol { border-top: 1px solid var(--line); padding-top: 12px; }
+details.sol summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 14px; color: var(--lv);
+  padding: 4px 0;
+}
+details.sol summary::-webkit-details-marker { display: none; }
+details.sol summary::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+details.sol[open] summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { details.sol summary::before { transition: none; } }
+.sol-body { display: grid; gap: 12px; padding-top: 10px; max-width: 70ch; }
+.sol-body p { margin: 0; }
+.sol-body h4 { margin: 4px 0 0; font-size: 13px; letter-spacing: 0.04em; color: var(--ink-faint); font-weight: 600; }
+.sol-body .real { background: var(--lv-bg); border-radius: 8px; padding: 10px 14px; font-size: 14.5px; }
+.sol-body .real b { color: var(--lv); }
+
+footer { grid-column: 1 / -1; color: var(--ink-faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; }
+
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .toc { display: none; }
+  .masthead { padding-top: 32px; }
+  .problem { padding: 18px 16px; }
+  pre code { font-size: 13px; padding: 12px 14px; }
+}
+body { margin: 0; }
+.backlink { font-family: var(--font-body); font-size: 13px; text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
+
+details.hint { border-top: 1px solid var(--line); padding-top: 12px; }
+details.hint summary {
+  cursor: pointer; list-style: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 14px; color: var(--ink-soft);
+  padding: 4px 0;
+}
+details.hint summary::-webkit-details-marker { display: none; }
+details.hint summary::before {
+  content: ""; width: 7px; height: 7px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform .15s;
+}
+details.hint[open] summary::before { transform: rotate(45deg); }
+main, .problem, .p-body, .sol-body, .level { min-width: 0; }
+.p-body pre, .sol-body pre { max-width: 100%; overflow-x: auto; }
+.p-body p { margin: 0; }
+.p-body .table-scroll, .sol-body .table-scroll { overflow-x: auto; }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="backlink" href="posts.html#python-basics-books">← Tigermorning 블로그 · 파이썬 스터디 › 왕초보를 위한 Python</a>
+    <a class="backlink" href="beginner-python-ch09-answers.html">← 이전 편: 9장 테스팅과 성능 문제 해설 — 윤년 테스트 숙제·숫자 읽기(0~100)·퀴즈 네 문제</a>
+    <div class="eyebrow"><b>왕초보를 위한 Python</b> · 9장 테스팅과 성능 · 9.1 – 9.3</div>
+    <h1><span class="prompt">&gt;&gt;&gt;</span>9장 테스팅과 성능 실습 문제</h1>
+    <p class="lead">함수가 맞는지 <b>테스트로 확인하는 문제</b>와 <b>걸린 시간을 재는 문제</b>를 섞었어요. 빈칸 채우기, 고르기, 결과 읽기, 버그 찾기, 테스트 쓰기, 코드 쓰기가 있어요. 문제마다 <b>힌트 보기</b>와 <b>정답·해설 보기</b>가 따로 접혀 있어요. 개념은 <a href="beginner-python-ch09-notes.html">9장 정리 글</a>에 모아 두었어요. 코드 실행 결과는 파이썬 3.12.10으로 실제로 돌려서 넣었고, 오류 메시지에서는 파일 경로와 번역 주석을 뺐어요.</p>
+    <div class="counts">
+      <span class="count all">12문제</span>
+      <span class="count basic">개념 확인 5</span><span class="count mid">코드 읽기 4</span><span class="count adv">적용 3</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="문제 목록">
+<div class="grp-basic"><h2>개념 확인</h2><ol><li><a href="#b1"><span class="n">1</span>테스트 파일의 다섯 자리</a></li><li><a href="#b2"><span class="n">2</span>실행되는 테스트 고르기</a></li><li><a href="#b3"><span class="n">3</span>1990 != 1800</a></li><li><a href="#b4"><span class="n">4</span>아직 안 가 본 분기</a></li><li><a href="#b5"><span class="n">5</span>어느 시간이 늘어날까</a></li></ol></div>
+<div class="grp-mid"><h2>코드 읽고 예측</h2><ol><li><a href="#m1"><span class="n">6</span>점, F, E의 순서</a></li><li><a href="#m2"><span class="n">7</span>틀린 함수인데 OK</a></li><li><a href="#m3"><span class="n">8</span>천만 번 더했는데 0.0초</a></li><li><a href="#m4"><span class="n">9</span>두 배로 늘리면 몇 번 더 돌까</a></li></ol></div>
+<div class="grp-adv"><h2>실제 상황에 적용</h2><ol><li><a href="#a1"><span class="n">10</span>무료 배송이 안 된 3만 원</a></li><li><a href="#a2"><span class="n">11</span>테스트를 보고 비밀번호 검사 만들기</a></li><li><a href="#a3"><span class="n">12</span>주문 개수 세기, 어느 풀이가 빠를까</a></li></ol></div>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="유형 필터">
+        <button type="button" id="f-all" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" id="f-basic" data-filter="basic" aria-pressed="false">개념 확인</button><button type="button" id="f-mid" data-filter="mid" aria-pressed="false">코드 읽기</button><button type="button" id="f-adv" data-filter="adv" aria-pressed="false">적용</button>
+      </div>
+      <button type="button" class="ghost" id="toggle-sol">정답·해설 모두 펼치기</button>
+    </div>
+
+    <section class="level basic" data-level="basic">
+      <div class="level-head">
+        <span class="tag">개념 확인</span>
+        <h2>개념 확인</h2>
+        <p>테스트 파일의 모양, 실행되는 이름, 실패 메시지, 분기, 두 가지 시간을 스스로 정리해 봐요.</p>
+      </div>
+
+      <article class="problem" id="b1">
+        <div class="p-head"><span class="p-id">문제 1</span><span class="p-type">빈칸 채우기</span><h3>테스트 파일의 다섯 자리</h3></div>
+        <div class="p-body">
+<p>더하기를 확인하는 테스트 파일에서 다섯 군데를 비웠어요. ①~⑤에 들어갈 말을 적어 보세요.</p>
+<pre><code class="language-python">import ( ① )
+
+def add(a, b):
+    return a + b
+
+class TestAdd(unittest.( ② )):
+    def ( ③ )_add(self):
+        self.( ④ )(add(2, 3), 5)
+
+if __name__ == '__main__':
+    unittest.( ⑤ )()</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>②는 물려받는 클래스, ③은 자동으로 실행되려면 꼭 지켜야 하는 이름 앞부분, ④는 두 값이 같은지 확인하는 메서드예요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b1">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b1"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<div class="table-scroll"><table><thead><tr><th>자리</th><th>답</th><th>하는 일</th></tr></thead><tbody>
+<tr><td>①</td><td><code>unittest</code></td><td>테스트 모듈 가져오기</td></tr>
+<tr><td>②</td><td><code>TestCase</code></td><td><code>assertEqual</code> 같은 메서드를 물려받기</td></tr>
+<tr><td>③</td><td><code>test</code></td><td>이 이름으로 시작해야 실행돼요</td></tr>
+<tr><td>④</td><td><code>assertEqual</code></td><td>나온 값과 기대한 값 비교</td></tr>
+<tr><td>⑤</td><td><code>main</code></td><td>테스트를 모두 찾아 실행</td></tr>
+</tbody></table></div>
+<p>채운 코드를 실행하면 이렇게 나와요.</p>
+<pre class="out"><code class="nohighlight">.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</code></pre>
+<h4>왜 이런 답이 나올까요</h4><p>다섯 자리는 순서대로 이어져요. 모듈을 가져오고 → 클래스를 물려받고 → 테스트 메서드를 만들고 → 값을 비교하고 → 실행해요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li><code>TestAdd</code>라는 클래스 이름은 마음대로 지어도 돼요. 꼭 지켜야 하는 것은 메서드 이름의 <code>test</code>예요.</li></ul>
+<p><b>핵심 한 줄:</b> <code>TestCase</code>를 물려받은 클래스 안의 <code>test</code> 메서드가 테스트 하나예요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="b2">
+        <div class="p-head"><span class="p-id">문제 2</span><span class="p-type">고르기</span><h3>실행되는 테스트 고르기</h3></div>
+        <div class="p-body">
+<p>메서드가 다섯 개 있어요. 이 파일을 실행하면 <b>어느 메서드가 테스트로 실행될까요?</b> 모두 고르고, <code>Ran</code> 옆에 찍힐 숫자도 적어 보세요.</p>
+<pre><code class="language-python">import unittest                                   # unittest 모듈을 가져와 주세요
+
+class TestCart(unittest.TestCase):                # TestCase 를 물려받는 TestCart 클래스를 정의해 주세요
+    def test_total(self):                         # test_total 메서드를 정의해 주세요
+        self.assertEqual(1000 + 2000, 3000)       # 두 값이 같은지 확인해 주세요
+
+    def check_count(self):                        # check_count 메서드를 정의해 주세요
+        self.assertEqual(len(['빵', '우유']), 2)  # 두 값이 같은지 확인해 주세요
+
+    def testing_name(self):                       # testing_name 메서드를 정의해 주세요
+        self.assertEqual('빵' + '집', '빵집')     # 두 값이 같은지 확인해 주세요
+
+    def Test_empty(self):                         # Test_empty 메서드를 정의해 주세요
+        self.assertEqual(len([]), 0)              # 두 값이 같은지 확인해 주세요
+
+    def total_test(self):                         # total_test 메서드를 정의해 주세요
+        self.assertEqual(3 * 1000, 3000)          # 두 값이 같은지 확인해 주세요
+
+if __name__ == '__main__':                        # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                               # 테스트를 모두 실행해 주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p><code>unittest</code>는 이름의 <b>맨 앞 네 글자</b>를 봐요. 대문자와 소문자는 다른 글자예요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b2">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b2"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p><b>정답: <code>test_total</code>, <code>testing_name</code> — 2개</b></p>
+<pre class="out"><code class="nohighlight">..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK</code></pre>
+<div class="table-scroll"><table><thead><tr><th>메서드</th><th>실행되나</th><th>이유</th></tr></thead><tbody>
+<tr><td><code>test_total</code></td><td>O</td><td><code>test</code>로 시작</td></tr>
+<tr><td><code>check_count</code></td><td>X</td><td><code>check</code>로 시작</td></tr>
+<tr><td><code>testing_name</code></td><td>O</td><td>밑줄이 없어도 앞 네 글자가 <code>test</code></td></tr>
+<tr><td><code>Test_empty</code></td><td>X</td><td>대문자 <code>T</code></td></tr>
+<tr><td><code>total_test</code></td><td>X</td><td><code>test</code>가 뒤에 있음</td></tr>
+</tbody></table></div>
+<h4>왜 이런 답이 나올까요</h4><p>이름이 규칙에 맞지 않는 세 개는 오류도 없이 그냥 빠져요. 화면에는 <code>OK</code>가 찍히니 모르고 지나가기 쉬워요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>다들 <code>test_</code>처럼 밑줄까지 붙여 써요. 읽기 쉬워서 따르는 습관이에요.</li></ul>
+<p><b>핵심 한 줄:</b> 테스트를 더했으면 <code>Ran</code> 옆 숫자도 늘었는지 확인해요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="b3">
+        <div class="p-head"><span class="p-id">문제 3</span><span class="p-type">결과 읽기</span><h3>1990 != 1800</h3></div>
+        <div class="p-body">
+<p>10% 할인 함수를 테스트했더니 실패했어요. 코드와 결과를 보고 표를 채워 보세요.</p>
+<pre><code class="language-python">import unittest                                 # unittest 모듈을 가져와 주세요
+
+def discount(price):                            # discount 함수를 정의해 주세요
+    return price - 10                           # price 에서 10 을 뺀 값을 돌려주세요
+
+class TestDiscount(unittest.TestCase):          # TestCase 를 물려받는 TestDiscount 클래스를 정의해 주세요
+    def test_ten_percent(self):                 # 10% 할인 테스트를 정의해 주세요
+        self.assertEqual(discount(2000), 1800)  # 2000 원을 할인한 값이 1800 과 같은지 확인해 주세요
+
+if __name__ == '__main__':                      # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                             # 테스트를 모두 실행해 주세요</code></pre>
+<pre class="out"><code class="nohighlight">F
+======================================================================
+FAIL: test_ten_percent (__main__.TestDiscount.test_ten_percent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_b3.py", line 8, in test_ten_percent
+    self.assertEqual(discount(2000), 1800)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1990 != 1800
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)</code></pre>
+<div class="table-scroll"><table><thead><tr><th>질문</th><th>내 답</th></tr></thead><tbody>
+<tr><td>실패한 테스트 이름은?</td><td>?</td></tr>
+<tr><td>함수가 돌려준 값은?</td><td>?</td></tr>
+<tr><td>기대한 값은?</td><td>?</td></tr>
+<tr><td>어느 줄을 어떻게 고칠까요?</td><td>?</td></tr>
+</tbody></table></div>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p><code>assertEqual(나온 값, 기대한 값)</code>에 적은 순서대로 <code>왼쪽 != 오른쪽</code>이 찍혀요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b3">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b3"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<div class="table-scroll"><table><thead><tr><th>질문</th><th>답</th></tr></thead><tbody>
+<tr><td>실패한 테스트 이름은?</td><td><code>test_ten_percent</code></td></tr>
+<tr><td>함수가 돌려준 값은?</td><td>1990</td></tr>
+<tr><td>기대한 값은?</td><td>1800</td></tr>
+<tr><td>어느 줄을 어떻게 고칠까요?</td><td><code>return price - 10</code>을 <code>return price * 90 // 100</code>으로</td></tr>
+</tbody></table></div>
+<h4>왜 이런 답이 나올까요</h4><p>함수는 10%가 아니라 10원을 빼고 있어요. 2000 − 10 = 1990. 2000원의 90%는 2000 × 90 // 100 = 1800이에요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>통과시키려고 기대한 값 1800을 1990으로 바꾸면 안 돼요. 테스트는 통과하지만 할인은 여전히 틀려요. 어느 쪽이 맞는지 먼저 손으로 계산해 봐요.</li></ul>
+<p><b>핵심 한 줄:</b> <code>F</code>가 뜨면 왼쪽(나온 값)과 오른쪽(기대한 값) 중 어느 쪽이 틀렸는지부터 정해요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="b4">
+        <div class="p-head"><span class="p-id">문제 4</span><span class="p-type">표 채우기</span><h3>아직 안 가 본 분기</h3></div>
+        <div class="p-body">
+<p>놀이공원 요금 함수예요. 지금까지 <b>3살, 10살, 15살</b>을 테스트했어요. 각 분기를 테스트한 나이를 적고, 비어 있는 분기에는 어떤 나이를 넣을지 정해 보세요.</p>
+<pre><code class="language-python">def ticket_price(age):  # ticket_price 함수를 정의해 주세요
+    if age &lt; 7:         # 만약 age 가 7 보다 작으면
+        return 0        # 0 을 돌려주세요
+    elif age &lt; 19:      # 아니고 만약 age 가 19 보다 작으면
+        return 5000     # 5000 을 돌려주세요
+    elif age &lt; 65:      # 아니고 만약 age 가 65 보다 작으면
+        return 10000    # 10000 을 돌려주세요
+    else:               # 모두 아니면
+        return 5000     # 5000 을 돌려주세요</code></pre>
+<div class="table-scroll"><table><thead><tr><th>분기</th><th>테스트한 나이</th><th>더 넣을 나이</th></tr></thead><tbody>
+<tr><td><code>age &lt; 7</code></td><td>?</td><td>?</td></tr>
+<tr><td><code>age &lt; 19</code></td><td>?</td><td>?</td></tr>
+<tr><td><code>age &lt; 65</code></td><td>?</td><td>?</td></tr>
+<tr><td><code>else</code></td><td>?</td><td>?</td></tr>
+</tbody></table></div>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>비어 있는 분기를 먼저 채우고, 그다음 조건이 바뀌는 자리(7, 19, 65)의 양쪽 값을 더해요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b4">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b4"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<div class="table-scroll"><table><thead><tr><th>분기</th><th>테스트한 나이</th><th>더 넣을 나이(예)</th></tr></thead><tbody>
+<tr><td><code>age &lt; 7</code></td><td>3</td><td>6</td></tr>
+<tr><td><code>age &lt; 19</code></td><td>10, 15</td><td>7, 18</td></tr>
+<tr><td><code>age &lt; 65</code></td><td>없음</td><td>30, 19, 64</td></tr>
+<tr><td><code>else</code></td><td>없음</td><td>70, 65</td></tr>
+</tbody></table></div>
+<h4>왜 이런 답이 나올까요</h4><p>세 번 테스트했지만 10살과 15살은 같은 길로 가요. 아래 두 분기는 한 번도 실행되지 않아서, 거기에 실수가 있어도 알 수 없어요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>테스트 개수가 많다고 안심할 수 없어요. 서로 <b>다른 길</b>로 가는지가 중요해요.</li></ul>
+<p><b>핵심 한 줄:</b> 분기마다 하나, 조건이 바뀌는 자리마다 양쪽 값을 넣어요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="b5">
+        <div class="p-head"><span class="p-id">문제 5</span><span class="p-type">분류</span><h3>어느 시간이 늘어날까</h3></div>
+        <div class="p-body">
+<p>아래 상황에서 경과 시간(<code>perf_counter</code>)과 처리 시간(<code>process_time</code>)이 <b>눈에 띄게 늘어나는지</b> O, X로 적어 보세요.</p>
+<div class="table-scroll"><table><thead><tr><th>상황</th><th>경과 시간</th><th>처리 시간</th></tr></thead><tbody>
+<tr><td><code>time.sleep(3)</code>으로 3초 쉬기</td><td>?</td><td>?</td></tr>
+<tr><td><code>input()</code>에서 사용자가 10초 동안 고민하기</td><td>?</td><td>?</td></tr>
+<tr><td>반복문으로 천만 번 더하기</td><td>?</td><td>?</td></tr>
+</tbody></table></div>
+<p>이어서, 어떤 프로그램이 <b>2분 계산 → 3분 쉬기 → 1분 계산</b>을 했어요. 경과 시간과 처리 시간은 각각 몇 분일까요?</p>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>처리 시간은 컴퓨터가 실제로 계산한 시간만 세요. 쉬거나 기다린 시간은 세지 않아요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-b5">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-b5"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<div class="table-scroll"><table><thead><tr><th>상황</th><th>경과 시간</th><th>처리 시간</th></tr></thead><tbody>
+<tr><td><code>time.sleep(3)</code></td><td>O</td><td>X</td></tr>
+<tr><td><code>input()</code> 기다리기</td><td>O</td><td>X</td></tr>
+<tr><td>천만 번 더하기</td><td>O</td><td>O</td></tr>
+</tbody></table></div>
+<p>경과 시간은 2 + 3 + 1 = <b>6분</b>, 처리 시간은 2 + 1 = <b>3분</b>이에요.</p>
+<h4>왜 이런 답이 나올까요</h4><p>쉬는 동안에도 벽시계는 가지만, 컴퓨터는 내 프로그램을 위해 계산하지 않아요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>«사용자가 얼마나 기다리나»가 궁금하면 경과 시간을 봐야 해요. 처리 시간이 짧아도 기다리는 일이 많으면 느리게 느껴져요.</li></ul>
+<p><b>핵심 한 줄:</b> 경과 시간은 기다린 것까지, 처리 시간은 계산한 것만 세요.</p>
+          </div>
+        </details>
+      </article>
+
+    </section>
+
+    <section class="level mid" data-level="mid">
+      <div class="level-head">
+        <span class="tag">코드 읽기</span>
+        <h2>코드 읽고 예측</h2>
+        <p>실행하기 전에 결과를 먼저 적어 보세요. <code>OK</code>나 <code>0.0</code>을 그대로 믿으면 안 되는 경우도 있어요.</p>
+      </div>
+
+      <article class="problem" id="m1">
+        <div class="p-head"><span class="p-id">문제 6</span><span class="p-type">결과 예측</span><h3>점, F, E의 순서</h3></div>
+        <div class="p-body">
+<p>이 파일을 실행하면 맨 첫 줄에 글자 세 개가 찍혀요. <b>어떤 글자가 어떤 순서로</b> 찍힐까요?</p>
+<pre><code class="language-python">import unittest                           # unittest 모듈을 가져와 주세요
+
+class TestMix(unittest.TestCase):         # TestCase 를 물려받는 TestMix 클래스를 정의해 주세요
+    def test_c(self):                     # test_c 메서드를 정의해 주세요
+        self.assertEqual(7 // 2, 3)       # 7 // 2 가 3 과 같은지 확인해 주세요
+
+    def test_a(self):                     # test_a 메서드를 정의해 주세요
+        self.assertEqual(7 / 2, 3)        # 7 / 2 가 3 과 같은지 확인해 주세요
+
+    def test_b(self):                     # test_b 메서드를 정의해 주세요
+        self.assertEqual(int('일곱'), 7)  # int('일곱') 이 7 과 같은지 확인해 주세요
+
+if __name__ == '__main__':                # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                       # 테스트를 모두 실행해 주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>코드에 적힌 순서가 아니라 이름 순서로 실행돼요. 값이 다르면 <code>F</code>, 비교하기 전에 예외가 나면 <code>E</code>예요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m1">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m1"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p><b>정답: <code>FE.</code></b></p>
+<pre class="out"><code class="nohighlight">FE.
+======================================================================
+ERROR: test_b (__main__.TestMix.test_b)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_m1.py", line 11, in test_b
+    self.assertEqual(int('일곱'), 7)
+                     ^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '일곱'
+
+======================================================================
+FAIL: test_a (__main__.TestMix.test_a)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_m1.py", line 8, in test_a
+    self.assertEqual(7 / 2, 3)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3.5 != 3
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+FAILED (failures=1, errors=1)</code></pre>
+<h4>왜 이런 답이 나올까요</h4><p><code>test_a</code> → <code>test_b</code> → <code>test_c</code> 순서예요. <code>7 / 2</code>는 3.5라 3과 달라서 <code>F</code>. <code>int('일곱')</code>은 비교하기도 전에 <code>ValueError</code>가 나서 <code>E</code>. <code>7 // 2</code>는 3이라 점이에요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>아래 설명은 <code>ERROR</code>가 <code>FAIL</code>보다 먼저 나와요. 첫 줄의 실행 순서와 달라도 이상한 것이 아니에요.</li><li>하나가 실패해도 나머지 테스트는 계속 실행돼요.</li></ul>
+<p><b>핵심 한 줄:</b> 이름 순서로 하나씩 실행하고, 하나마다 글자 하나를 찍어요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="m2">
+        <div class="p-head"><span class="p-id">문제 7</span><span class="p-type">버그 찾기</span><h3>틀린 함수인데 OK</h3></div>
+        <div class="p-body">
+<p><code>is_even</code>은 짝수면 <code>True</code>를 돌려줘야 하는데 실수가 있어요. 테스트를 두 개 썼는데도 <code>OK</code>가 나왔어요. <b>① 함수의 실수</b>와 <b>② 테스트가 그 실수를 놓친 까닭</b>을 찾아보세요.</p>
+<pre><code class="language-python">import unittest                                   # unittest 모듈을 가져와 주세요
+
+def is_even(n):                                   # is_even 함수를 정의해 주세요
+    return n % 2 == 1                             # n 을 2 로 나눈 나머지가 1 인지 돌려주세요
+
+class TestEven(unittest.TestCase):                # TestCase 를 물려받는 TestEven 클래스를 정의해 주세요
+    def test_even(self):                          # 짝수 테스트를 정의해 주세요
+        self.assertEqual(is_even(4), True)        # is_even(4) 가 True 와 같은지 확인해 주세요
+
+    def test_even(self):                          # 짝수 테스트를 정의해 주세요
+        self.assertEqual(type(is_even(4)), bool)  # is_even(4) 의 자료형이 bool 과 같은지 확인해 주세요
+
+if __name__ == '__main__':                        # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                               # 테스트를 모두 실행해 주세요</code></pre>
+<pre class="out"><code class="nohighlight">.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p><code>Ran</code> 옆 숫자를 보세요. 두 개를 썼는데 몇 개가 실행됐나요? 두 메서드의 이름을 견줘 보세요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m2">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m2"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p><b>① 나머지가 1이면 홀수예요.</b> <code>n % 2 == 0</code>이어야 해요.<br><b>② 두 테스트의 이름이 <code>test_even</code>으로 같아요.</b> 나중 것이 앞의 것을 덮어써서 하나만 실행됐어요.</p>
+<p>두 번째 메서드 이름을 <code>test_type</code>으로 바꾸고 다시 돌리면, 숨어 있던 실패가 드러나요.</p>
+<pre class="out"><code class="nohighlight">F.
+======================================================================
+FAIL: test_even (__main__.TestEven.test_even)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_m2_fix.py", line 8, in test_even
+    self.assertEqual(is_even(4), True)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.003s
+
+FAILED (failures=1)</code></pre>
+<h4>왜 이런 답이 나올까요</h4><p>한 클래스에 같은 이름의 메서드를 두 번 쓰면 마지막 것만 남아요. 변수에 값을 다시 담으면 앞의 값이 사라지는 것과 같아요. 파이썬은 이걸 오류로 알려 주지 않아요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>테스트를 복사해 붙인 뒤 이름을 안 바꿀 때 자주 생겨요.</li><li>드러난 실패는 함수를 <code>n % 2 == 0</code>으로 고치면 사라져요.</li></ul>
+<p><b>핵심 한 줄:</b> <code>OK</code>만 보지 말고 <code>Ran</code> 옆 숫자가 내가 쓴 개수와 같은지 봐요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="m3">
+        <div class="p-head"><span class="p-id">문제 8</span><span class="p-type">버그 찾기</span><h3>천만 번 더했는데 0.0초</h3></div>
+        <div class="p-body">
+<p>천만 번 더하는 함수의 시간을 쟀는데 0.0이 나왔어요. 컴퓨터가 정말 그렇게 빠른 걸까요? 이유를 찾고 고쳐 보세요.</p>
+<pre><code class="language-python">from time import process_time     # time 모듈에서 process_time 을 가져와 주세요
+
+def add_up(n):                    # add_up 함수를 정의해 주세요
+    total = 0                     # total 에 0 을 담아 주세요
+    for i in range(n):            # 0 부터 n 전까지 i 로 꺼내 주세요
+        total += i                # total 에 i 를 더해 주세요
+    return total                  # total 을 돌려주세요
+
+start = process_time()            # 시작 눈금을 start 에 담아 주세요
+end = process_time()              # 끝 눈금을 end 에 담아 주세요
+result = add_up(10000000)         # result 에 add_up(10000000) 의 값을 담아 주세요
+print('걸린 시간:', end - start)  # end 에서 start 를 뺀 값을 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">걸린 시간: 0.0</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>마지막 네 줄을 위에서부터 하나씩 따라가 보세요. <code>end</code>에 눈금을 담을 때 함수는 실행됐나요?</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m3">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m3"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p><b><code>end</code>를 함수보다 먼저 읽었어요.</b> 두 줄의 순서를 바꿔요.</p>
+<pre><code class="language-python">start = process_time()            # 시작 눈금을 start 에 담아 주세요
+result = add_up(10000000)         # result 에 add_up(10000000) 의 값을 담아 주세요
+end = process_time()              # 끝 눈금을 end 에 담아 주세요
+print('걸린 시간:', end - start)  # end 에서 start 를 뺀 값을 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">걸린 시간: 0.734375</code></pre>
+<h4>왜 이런 답이 나올까요</h4><p>원래 코드는 시작 눈금을 읽자마자 끝 눈금을 읽어요. 그 사이에 한 일이 없으니 0.0이에요. 함수는 시간을 다 잰 뒤에 실행됐어요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>순서가 맞아도 0.0이 나올 수 있어요. 일이 너무 빨리 끝나 눈금이 안 움직인 경우예요. 그때는 여러 번 되풀이해 재요(<a href="beginner-python-ch09-notes.html#s6">정리 글 6절</a>).</li></ul>
+<p><b>핵심 한 줄:</b> 시작 눈금 → 잴 코드 → 끝 눈금. 잴 코드가 두 눈금 사이에 있어야 해요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="m4">
+        <div class="p-head"><span class="p-id">문제 9</span><span class="p-type">결과 예측</span><h3>두 배로 늘리면 몇 번 더 돌까</h3></div>
+        <div class="p-body">
+<p>반복이 몇 번 도는지 세는 함수 두 개예요. 실행 결과 세 줄을 예측해 보세요. 그리고 <b><code>n</code>이 80이면</b> 두 값이 얼마일지도 적어 보세요.</p>
+<pre><code class="language-python">def slow_count(n):                          # slow_count 함수를 정의해 주세요
+    count = 0                               # count 에 0 을 담아 주세요
+    for i in range(n):                      # 0 부터 n 전까지 i 로 꺼내 주세요
+        for j in range(n):                  # 0 부터 n 전까지 j 로 꺼내 주세요
+            count += 1                      # count 에 1 을 더해 주세요
+    return count                            # count 를 돌려주세요
+
+def fast_count(n):                          # fast_count 함수를 정의해 주세요
+    count = 0                               # count 에 0 을 담아 주세요
+    for i in range(n):                      # 0 부터 n 전까지 i 로 꺼내 주세요
+        count += 1                          # count 에 1 을 더해 주세요
+    return count                            # count 를 돌려주세요
+
+for n in [10, 20, 40]:                      # 10, 20, 40 을 하나씩 n 으로 꺼내 주세요
+    print(n, slow_count(n), fast_count(n))  # n 과 두 함수의 값을 보여 주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p><code>slow_count</code>는 바깥 반복이 한 번 돌 때마다 안쪽 반복이 <code>n</code>번 돌아요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-m4">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-m4"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<pre class="out"><code class="nohighlight">10 100 10
+20 400 20
+40 1600 40</code></pre>
+<p><code>n</code>이 80이면 <code>slow_count</code>는 80 × 80 = <b>6400</b>, <code>fast_count</code>는 <b>80</b>이에요.</p>
+<h4>왜 이런 답이 나올까요</h4><p>반복문 안에 반복문이 있으면 <code>n × n</code>번 돌아요. <code>n</code>이 두 배가 되면 100 → 400 → 1600처럼 <b>네 배</b>가 돼요. 반복문이 하나면 10 → 20 → 40처럼 두 배만 늘어요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li><code>n</code>이 10일 때는 100번과 10번이라 둘 다 금방 끝나요. 차이는 <code>n</code>이 커질수록 벌어져요.</li></ul>
+<p><b>핵심 한 줄:</b> 걸린 시간은 반복이 도는 횟수를 따라 늘어나요. 겹친 반복문은 <code>n</code>이 두 배면 네 배예요.</p>
+          </div>
+        </details>
+      </article>
+
+    </section>
+
+    <section class="level adv" data-level="adv">
+      <div class="level-head">
+        <span class="tag">적용</span>
+        <h2>실제 상황에 적용</h2>
+        <p>배송비, 비밀번호, 주문 목록처럼 실제 프로그램에 나오는 일을 테스트하고 시간을 재요.</p>
+      </div>
+
+      <article class="problem" id="a1">
+        <div class="p-head"><span class="p-id">문제 10</span><span class="p-type">테스트 쓰기</span><h3>무료 배송이 안 된 3만 원</h3></div>
+        <div class="p-body">
+<p>쇼핑몰 배송비 규칙이에요.</p>
+<ul><li>30000원 <b>이상</b>이면 무료</li><li>10000원 이상 30000원 미만이면 2500원</li><li>10000원 미만이면 4000원</li></ul>
+<p>아래 함수에는 실수가 하나 있어요. 눈으로 찾지 말고, <b>경계값을 확인하는 테스트 네 개</b>를 써서 찾아보세요. 그다음 함수를 고쳐요.</p>
+<p><code>shipping.py</code></p>
+<pre><code class="language-python">def shipping_fee(total):  # shipping_fee 함수를 정의해 주세요
+    if total &gt; 30000:     # 만약 total 이 30000 보다 크면
+        return 0          # 0 을 돌려주세요
+    elif total &gt;= 10000:  # 아니고 만약 total 이 10000 이상이면
+        return 2500       # 2500 을 돌려주세요
+    else:                 # 모두 아니면
+        return 4000       # 4000 을 돌려주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>조건이 바뀌는 자리는 10000과 30000이에요. 바로 아래 값과 그 값, 이렇게 두 개씩이면 네 개가 돼요. 기대한 값은 코드가 아니라 <b>규칙</b>을 보고 적어요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a1">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a1"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p><code>test_shipping.py</code></p>
+<pre><code class="language-python">import shipping                                               # shipping 모듈을 가져와 주세요
+import unittest                                               # unittest 모듈을 가져와 주세요
+
+class TestShipping(unittest.TestCase):                        # TestCase 를 물려받는 TestShipping 클래스를 정의해 주세요
+    def test_9999(self):                                      # 9999 원 테스트를 정의해 주세요
+        self.assertEqual(shipping.shipping_fee(9999), 4000)   # 배송비가 4000 과 같은지 확인해 주세요
+
+    def test_10000(self):                                     # 10000 원 테스트를 정의해 주세요
+        self.assertEqual(shipping.shipping_fee(10000), 2500)  # 배송비가 2500 과 같은지 확인해 주세요
+
+    def test_29999(self):                                     # 29999 원 테스트를 정의해 주세요
+        self.assertEqual(shipping.shipping_fee(29999), 2500)  # 배송비가 2500 과 같은지 확인해 주세요
+
+    def test_30000(self):                                     # 30000 원 테스트를 정의해 주세요
+        self.assertEqual(shipping.shipping_fee(30000), 0)     # 배송비가 0 과 같은지 확인해 주세요
+
+if __name__ == '__main__':                                    # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                                           # 테스트를 모두 실행해 주세요</code></pre>
+<p>돌려 보면 30000원에서 실패해요.</p>
+<pre class="out"><code class="nohighlight">..F.
+======================================================================
+FAIL: test_30000 (__main__.TestShipping.test_30000)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_shipping.py", line 15, in test_30000
+    self.assertEqual(shipping.shipping_fee(30000), 0)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2500 != 0
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+FAILED (failures=1)</code></pre>
+<p><code>total &gt; 30000</code>을 <code>total &gt;= 30000</code>으로 고치면 모두 통과해요.</p>
+<pre class="out"><code class="nohighlight">....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK</code></pre>
+<h4>왜 이런 답이 나올까요</h4><p><code>&gt;</code>는 30000을 빼고, <code>&gt;=</code>는 30000을 넣어요. 50000원이나 20000원으로만 테스트했다면 둘의 차이가 드러나지 않아요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>기대한 값을 함수 코드를 보고 적으면 실수까지 그대로 옮겨요. 꼭 규칙을 보고 적어요.</li><li>이름 순서는 글자로 비교해서 <code>test_10000</code>, <code>test_29999</code>, <code>test_30000</code>, <code>test_9999</code>예요. 그래서 <code>F</code>가 세 번째에 찍혔어요.</li></ul>
+<p><b>핵심 한 줄:</b> «이상·미만»이 나오는 규칙은 그 숫자와 바로 옆 숫자를 테스트해요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="a2">
+        <div class="p-head"><span class="p-id">문제 11</span><span class="p-type">코드 쓰기</span><h3>테스트를 보고 비밀번호 검사 만들기</h3></div>
+        <div class="p-body">
+<p>이번에는 테스트가 먼저 있어요. 이 다섯 테스트를 모두 통과하는 <code>password.py</code>의 <code>is_strong</code> 함수를 써 보세요. 규칙은 테스트에서 읽어 내요.</p>
+<p><code>test_password.py</code></p>
+<pre><code class="language-python">import password                                                    # password 모듈을 가져와 주세요
+import unittest                                                    # unittest 모듈을 가져와 주세요
+
+class TestPassword(unittest.TestCase):                             # TestCase 를 물려받는 TestPassword 클래스를 정의해 주세요
+    def test_good(self):                                           # 통과하는 비밀번호 테스트를 정의해 주세요
+        self.assertEqual(password.is_strong('python2026'), True)   # 결과가 True 와 같은지 확인해 주세요
+
+    def test_exactly_8(self):                                      # 딱 8 글자 테스트를 정의해 주세요
+        self.assertEqual(password.is_strong('python26'), True)     # 결과가 True 와 같은지 확인해 주세요
+
+    def test_7(self):                                              # 7 글자 테스트를 정의해 주세요
+        self.assertEqual(password.is_strong('pytho26'), False)     # 결과가 False 와 같은지 확인해 주세요
+
+    def test_no_digit(self):                                       # 숫자가 없는 비밀번호 테스트를 정의해 주세요
+        self.assertEqual(password.is_strong('pythonista'), False)  # 결과가 False 와 같은지 확인해 주세요
+
+    def test_not_text(self):                                       # 글자가 아닌 값 테스트를 정의해 주세요
+        with self.assertRaises(ValueError):                        # 아래 줄에서 ValueError 가 나는지 확인해 주세요
+            password.is_strong(20262026)                           # 숫자 20262026 을 검사해 주세요
+
+if __name__ == '__main__':                                         # 만약 이 파일을 직접 실행한 것이면
+    unittest.main()                                                # 테스트를 모두 실행해 주세요</code></pre>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>규칙은 세 가지예요. 글자가 아니면 <code>ValueError</code>, 8글자보다 짧으면 <code>False</code>, 숫자가 하나도 없으면 <code>False</code>. 확인하는 순서는 종류 → 길이 → 숫자예요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a2">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a2"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>정답 코드(한 가지 예)예요. <code>password.py</code></p>
+<pre><code class="language-python">def is_strong(text):                            # is_strong 함수를 정의해 주세요
+    if type(text) != str:                       # 만약 text 가 문자열이 아니면
+        raise ValueError('글자로 넣어 주세요')  # ValueError 를 일으켜 주세요
+    if len(text) &lt; 8:                           # 만약 text 의 길이가 8 보다 작으면
+        return False                            # False 를 돌려주세요
+    for c in text:                              # text 에서 한 글자씩 c 로 꺼내 주세요
+        if c in '0123456789':                   # 만약 c 가 숫자 글자 중 하나이면
+            return True                         # True 를 돌려주세요
+    return False                                # False 를 돌려주세요</code></pre>
+<pre class="out"><code class="nohighlight">.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK</code></pre>
+<h4>왜 이런 답이 나올까요</h4><p>숫자 글자를 찾는 순간 <code>True</code>를 돌려주고, 끝까지 못 찾으면 마지막 줄에서 <code>False</code>를 돌려줘요. <code>assertRaises</code>는 아래 줄에서 <code>ValueError</code>가 나야 통과예요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>종류 검사를 맨 앞에 두지 않으면 <code>len(20262026)</code>에서 <code>TypeError</code>가 나서 <code>E</code>가 떠요.</li><li>마지막 <code>return False</code>를 <code>for</code> 안에 넣으면 첫 글자만 보고 끝나요.</li><li>연습용 규칙이에요. 이 검사를 통과했다고 안전한 비밀번호라는 뜻은 아니에요.</li></ul>
+<p><b>핵심 한 줄:</b> 테스트를 먼저 읽으면 함수가 무엇을 해야 하는지 규칙 목록이 나와요.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="problem" id="a3">
+        <div class="p-head"><span class="p-id">문제 12</span><span class="p-type">코드 쓰기</span><h3>주문 개수 세기, 어느 풀이가 빠를까</h3></div>
+        <div class="p-body">
+<p>주문 목록에서 메뉴마다 몇 번 나왔는지 세는 풀이 두 개예요.</p>
+<pre><code class="language-python">def count_slow(words):                    # count_slow 함수를 정의해 주세요
+    result = {}                           # result 에 빈 딕셔너리를 담아 주세요
+    for w in words:                       # words 에서 하나씩 w 로 꺼내 주세요
+        result[w] = words.count(w)        # result 의 w 자리에 words 속 w 의 개수를 담아 주세요
+    return result                         # result 를 돌려주세요
+
+def count_fast(words):                    # count_fast 함수를 정의해 주세요
+    result = {}                           # result 에 빈 딕셔너리를 담아 주세요
+    for w in words:                       # words 에서 하나씩 w 로 꺼내 주세요
+        result[w] = result.get(w, 0) + 1  # result 의 w 자리 값(없으면 0)에 1 을 더해 담아 주세요
+    return result                         # result 를 돌려주세요</code></pre>
+<p>아래 순서로 프로그램을 완성해 보세요.</p>
+<ol><li>짧은 목록 <code>['빵', '우유', '빵']</code>으로 두 풀이의 답이 같은지 확인하기</li><li>함수와 목록을 받아 처리 시간을 돌려주는 <code>measure(func, data)</code> 만들기</li><li>다섯 메뉴를 1000번, 2000번, 4000번 되풀이한 목록으로 두 풀이의 시간 출력하기</li></ol>
+        </div>
+        <details class="hint"><summary>힌트 보기</summary>
+          <div class="sol-body">
+<p>함수 이름을 괄호 없이 넘기면 함수 자체를 전달해요: <code>measure(count_slow, words)</code>. <code>measure</code> 안에서는 <code>func(data)</code>로 불러요. 리스트를 되풀이할 때는 <code>['빵', '우유'] * 1000</code>처럼 곱해요.</p>
+          </div>
+        </details>
+        <div class="memo"><label for="memo-a3">내 답 <span>이 브라우저에만 저장</span></label><textarea id="memo-a3"></textarea></div>
+        <details class="sol"><summary>정답·해설 보기</summary>
+          <div class="sol-body">
+<p>정답 코드(한 가지 예)와 실행 결과예요. 시간은 컴퓨터마다 달라요.</p>
+<pre><code class="language-python">from time import process_time                                                  # time 모듈에서 process_time 을 가져와 주세요
+
+def count_slow(words):                                                         # count_slow 함수를 정의해 주세요
+    result = {}                                                                # result 에 빈 딕셔너리를 담아 주세요
+    for w in words:                                                            # words 에서 하나씩 w 로 꺼내 주세요
+        result[w] = words.count(w)                                             # result 의 w 자리에 words 속 w 의 개수를 담아 주세요
+    return result                                                              # result 를 돌려주세요
+
+def count_fast(words):                                                         # count_fast 함수를 정의해 주세요
+    result = {}                                                                # result 에 빈 딕셔너리를 담아 주세요
+    for w in words:                                                            # words 에서 하나씩 w 로 꺼내 주세요
+        result[w] = result.get(w, 0) + 1                                       # result 의 w 자리 값(없으면 0)에 1 을 더해 담아 주세요
+    return result                                                              # result 를 돌려주세요
+
+def measure(func, data):                                                       # measure 함수를 정의해 주세요
+    start = process_time()                                                     # 시작 눈금을 start 에 담아 주세요
+    func(data)                                                                 # func 에 data 를 넣어 실행해 주세요
+    end = process_time()                                                       # 끝 눈금을 end 에 담아 주세요
+    return end - start                                                         # end 에서 start 를 뺀 값을 돌려주세요
+
+small = ['빵', '우유', '빵']                                                   # small 에 짧은 단어 목록을 담아 주세요
+print(count_slow(small))                                                       # 느린 풀이의 답이 뭐예요?
+print(count_slow(small) == count_fast(small))                                  # 두 풀이의 답이 같아요?
+
+for times in [1000, 2000, 4000]:                                               # 1000, 2000, 4000 을 하나씩 times 로 꺼내 주세요
+    words = ['빵', '우유', '커피', '사과', '김밥'] * times                     # words 에 다섯 단어를 times 번 되풀이한 목록을 담아 주세요
+    print(len(words), measure(count_slow, words), measure(count_fast, words))  # 단어 수와 두 처리 시간을 보여 주세요</code></pre>
+<pre class="out"><code class="nohighlight">{'빵': 2, '우유': 1}
+True
+5000 0.421875 0.0
+10000 1.09375 0.0
+20000 3.578125 0.0</code></pre>
+<h4>왜 이런 답이 나올까요</h4><p><code>words.count(w)</code>는 목록을 처음부터 끝까지 훑어요. 그 일을 단어마다 하니 겹친 반복문과 같아서, 목록이 두 배가 되면 시간은 몇 배로 늘어요. <code>count_fast</code>는 목록을 한 번만 훑어요. <code>0.0</code>은 눈금이 움직이기 전에 끝났다는 뜻이에요.</p>
+<h4>헷갈리기 쉬운 곳</h4><ul><li>시간을 재기 전에 답이 같은지 먼저 봐요. 빨라도 답이 틀리면 쓸 수 없어요.</li><li><code>measure(count_slow(words), words)</code>처럼 괄호를 붙이면 함수가 아니라 함수의 <b>결과</b>를 넘겨요.</li><li>반복문이 하나만 보여도 그 안의 <code>count</code>가 속에서 또 훑어요.</li></ul>
+<p><b>핵심 한 줄:</b> 답이 같은지 확인하고, 크기를 늘려 가며 시간을 재요.</p>
+          </div>
+        </details>
+      </article>
+
+    </section>
+
+  </main>
+
+  <footer>같은 시리즈: <a href="beginner-python-ch09-notes.html">(1) 정리</a> · <a href="beginner-python-ch09-answers.html">(2) 문제 해설</a> · (3) 이 글 · 다음에 풀 것: <a href="beginner-python-christmas-santa.html">1~9장 통합 문제</a> · 교재: <a href="https://wikidocs.net/book/2" target="_blank" rel="noopener">왕초보를 위한 Python (위키독스)</a></footer>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function () {
+  if (window.hljs) {
+    hljs.configure({ ignoreUnescapedHTML: true });
+    document.querySelectorAll('pre code:not(.nohighlight)').forEach(function (el) {
+      if (!hljs.getLanguage('python-repl') && el.classList.contains('language-python-repl')) {
+        el.classList.replace('language-python-repl', 'language-python');
+      }
+      hljs.highlightElement(el);
+    });
+  }
+
+  // 메모: 이 브라우저에만 저장
+  var store = null;
+  try { store = window.localStorage; store.getItem('x'); } catch (e) { store = null; }
+  document.querySelectorAll('.memo textarea').forEach(function (ta) {
+    var key = 'py-ch09:' + ta.id;
+    try { var v = store && store.getItem(key); if (v) ta.value = v; } catch (e) {}
+    ta.addEventListener('input', function () {
+      try { store && store.setItem(key, ta.value); } catch (e) {}
+    });
+  });
+
+  // 난이도 필터
+  var buttons = document.querySelectorAll('.seg button');
+  var sections = document.querySelectorAll('[data-level]');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = btn.dataset.filter;
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      var picked = null;
+      sections.forEach(function (s) {
+        var lv = s.dataset.level;
+        s.hidden = !(f === 'all' || lv === f);
+        if (lv === f) picked = s;
+      });
+      // 고른 난이도의 첫머리로 옮긴다. 전체면 맨 위로.
+      if (picked) picked.scrollIntoView({ block: 'start' });
+      else window.scrollTo({ top: 0 });
+    });
+  });
+
+  // 목차 링크를 누르면 필터 해제
+  document.querySelectorAll('.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var target = document.querySelector(a.getAttribute('href'));
+      var sec = target && target.closest('[data-level]');
+      if (sec && sec.hidden) document.getElementById('f-all').click();
+    });
+  });
+
+  // 해설 모두 펼치기 / 접기
+  var toggle = document.getElementById('toggle-sol');
+  toggle.addEventListener('click', function () {
+    var all = document.querySelectorAll('details.sol');
+    var open = toggle.dataset.open === '1';
+    all.forEach(function (d) { d.open = !open; });
+    toggle.dataset.open = open ? '0' : '1';
+    toggle.textContent = open ? '정답·해설 모두 펼치기' : '정답·해설 모두 접기';
+  });
+})();
+</script>
+</body>
+</html>
