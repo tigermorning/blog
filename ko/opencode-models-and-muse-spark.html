@@ -26,9 +26,9 @@
     <h1><span class="hl">모델 이름이 왜 이렇게 많을까</span> — opencode 모델 고르기와 Muse Spark 1.3 (1)</h1>
     <p class="post-date">2026. 9. 8.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
-    <p class="post-date">※ 이 글은 같이 공부하는 분들과 나눈 대화에서 출발해, 공식 문서와 공개된 자료를 직접 확인하고 제 나름의 언어로 정리한 것입니다.</p>
+    <p class="post-date">※ 이 글은 같이 공부하는 분들과 나눈 대화에서 시작했어요. 공식 문서와 공개된 자료를 직접 확인하고 제 나름의 말로 정리했어요.</p>
 
-    <p class="one-liner">opencode(터미널에서 쓰는 AI 코딩 도구)의 모델 목록은 <strong>몇 안 되는 모델을 제공자·버전·요금 티어·추론 강도 네 축으로 곱해 나열한 것</strong>이에요.</p>
+    <p class="one-liner">opencode(터미널에서 쓰는 AI 코딩 도구)의 모델 목록은 <strong>몇 안 되는 모델을 제공자·버전·요금 티어·추론 강도 네 가지로 곱해서 늘어놓은 것</strong>이에요. 제공자는 모델을 쓰게 해 주는 창구, 요금 티어는 요금 등급, 추론 강도는 답하기 전에 생각하는 깊이예요.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -47,11 +47,16 @@
     <hr>
 
     <h2><span class="hl">먼저, opencode가 뭔가요</span></h2>
-    <p><strong>opencode</strong>는 터미널<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup> 안에서 도는 AI 코딩 도구예요. 제가 <a href="choosing-ai-coding-tools.html">AI 코딩 도구 고르기 — 터미널이냐 편집기냐 클라우드냐</a>에서 나눠 본 네 부류 중 <strong>터미널형</strong>에 해당해요. 채팅창에 말하듯 시키면 그게 내 프로젝트 폴더의 파일을 직접 읽고 고치는 물건이라고 보면 돼요.</p>
-    <p>이런 도구를 통틀어 <strong>하네스(harness)</strong>라고 불러요. 모델(글을 만들어 내는 AI 본체) 자체가 아니라, 모델을 붙들어 놓고 파일을 읽히고 명령을 돌리게 만드는 껍데기예요(<a href="harness-observation-and-feature-map.html">맡길 일부터 관찰까지 — 하네스 보는 법</a>에서 자세히 다뤘어요). opencode의 특징은 이 껍데기가 <strong>어떤 회사의 모델에도 붙는다</strong>는 점이에요. Claude를 쓰든 GPT를 쓰든 Gemini를 쓰든, 껍데기는 그대로예요. 그래서 처음 켜면 겁이 나요. <code>/models</code>(모델 목록을 여는 opencode 명령)를 눌렀을 때 나오는 목록이 <strong>수백 줄</strong>이거든요. 목록이 길어서 막막한 게 정상이에요. 이 글은 그 목록을 읽는 법에 관한 거예요.</p>
+    <p><strong>opencode</strong>는 터미널<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup> 안에서 도는 AI 코딩 도구예요. 제가 <a href="choosing-ai-coding-tools.html">AI 코딩 도구 고르기 — 터미널이냐 편집기냐 클라우드냐</a>에서 네 부류로 나눠 봤는데, 그중 <strong>터미널형</strong>이에요. 채팅하듯 말로 시키면, 내 프로젝트 폴더의 파일을 직접 읽고 고쳐 줘요.</p>
+    <p>이런 도구를 통틀어 <strong>하네스(harness)</strong>라고 불러요. 모델(글을 만들어 내는 AI 본체) 자체가 아니에요. 모델을 붙들어 놓고 파일을 읽히고 명령을 돌리게 만드는 껍데기예요(<a href="harness-observation-and-feature-map.html">맡길 일부터 관찰까지 — 하네스 보는 법</a>에서 자세히 다뤘어요). opencode의 특징은 이 껍데기가 <strong>어떤 회사의 모델에도 붙는다</strong>는 점이에요. Claude를 쓰든 GPT를 쓰든 Gemini를 쓰든 껍데기는 그대로예요.</p>
+    <p>그래서 처음 켜면 겁이 나요. <code>/models</code>(모델 목록을 여는 opencode 명령)를 누르면 목록이 <strong>수백 줄</strong>이나 나오거든요. 막막한 게 정상이에요. 이 글은 그 목록을 읽는 법을 다뤄요.</p>
 
     <h2><span class="hl">비유</span> — 기차표 예매 화면</h2>
-    <p>서울에서 부산까지 가려고 예매 앱을 열었다고 해볼게요. 실제로 그 시간대에 부산으로 가는 열차는 서너 편밖에 없어요. 그런데 검색 결과는 수십 줄이 뜹니다. 왜냐면 <strong>같은 열차 한 편</strong>이 여러 번 나오거든요. 코레일 앱에서 산 것, 여행사 사이트에서 산 것, 역 창구에서 산 것이 각각 다른 줄로 보여요. 같은 노선을 달리는 신형 차량과 구형 차량도 따로 줄이 돼요. 거기에 일반운임·조기할인·청소년할인이 또 갈라져요. 일반실과 특실도 다시 갈라져요. 열차는 넷인데 줄은 마흔 줄이 되는 거예요.</p>
+    <p>서울에서 부산까지 가려고 예매 앱을 열었다고 해 볼게요. 그 시간대에 부산으로 가는 열차는 실제로 서너 편밖에 없어요. 그런데 검색 결과는 수십 줄이 떠요. <strong>같은 열차 한 편</strong>이 여러 번 나오기 때문이에요. 코레일 앱에서 산 것, 여행사 사이트에서 산 것, 역 창구에서 산 것이 다른 줄로 보여요. 같은 노선을 달리는 신형 차량과 구형 차량도 따로 줄이 돼요. 거기에 일반운임·조기할인·청소년할인이 또 갈라져요. 일반실과 특실도 다시 갈라져요. 그래서 열차는 넷인데 줄은 마흔 줄이 되는 거예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 418" role="img" aria-label="진짜 열차는 한 편인데, 예매처와 운임과 좌석과 차량이 달라서 화면에는 표가 여러 줄로 보인다."><rect x="8" y="8" width="384" height="142" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="34" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">진짜 열차는 한 편</text><path d="M24 130H376" fill="none" stroke="#a9743c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="kid-bob"><path d="M84 56H300q46 6 52 58H84z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="68" width="34" height="22" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><rect x="156" y="68" width="34" height="22" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><rect x="208" y="68" width="34" height="22" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(304 86) scale(1.2)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="116" cy="118" r="11" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><circle cx="176" cy="118" r="11" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><circle cx="256" cy="118" r="11" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><circle cx="316" cy="118" r="11" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/></g><path class="kid-march" d="M200 156V178" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 186) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="200" width="384" height="210" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="227" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">화면에는 여러 줄</text><rect x="22" y="240" width="174" height="46" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M66 244v38" fill="none" stroke="#c9bda8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(44 262) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="131" y="260" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">코레일 앱</text><text x="131" y="279" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">일반운임</text><rect x="204" y="240" width="174" height="46" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M248 244v38" fill="none" stroke="#c9bda8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(226 262) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="313" y="260" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">코레일 앱</text><text x="313" y="279" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">조기할인</text><rect x="22" y="294" width="174" height="46" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M66 298v38" fill="none" stroke="#c9bda8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(44 316) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="131" y="314" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">여행사</text><text x="131" y="333" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">일반실</text><rect x="204" y="294" width="174" height="46" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M248 298v38" fill="none" stroke="#c9bda8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(226 316) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="313" y="314" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">여행사</text><text x="313" y="333" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">특실</text><rect x="22" y="348" width="174" height="46" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M66 352v38" fill="none" stroke="#c9bda8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(44 370) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="131" y="368" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">역 창구</text><text x="131" y="387" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">청소년할인</text><rect x="204" y="348" width="174" height="46" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M248 352v38" fill="none" stroke="#c9bda8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(226 370) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="313" y="368" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">역 창구</text><text x="313" y="387" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">신형 차량</text></svg>
+      <figcaption>열차 한 편이 예매처·운임·좌석·차량에 따라 여러 줄로 갈라져요. 모델 목록도 이렇게 길어져요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
@@ -60,218 +65,177 @@
         <tr><td>같은 노선의 신형·구형 차량</td><td><strong>버전</strong> — 1.1 / 1.2 / 1.3</td></tr>
         <tr><td>운임제 — 일반 / 조기할인 / 청소년</td><td><strong>요금 티어</strong> — Standard / Contributor / Contributor Free</td></tr>
         <tr><td>좌석 등급 — 일반실 / 특실</td><td><strong>추론 강도 변형</strong> — 이름 뒤에 붙는 <code>#high</code> 같은 꼬리표</td></tr>
-        <tr><td>목록이 길어 보이는 이유</td><td>이 네 축이 서로 <strong>곱해지기</strong> 때문</td></tr>
+        <tr><td>목록이 길어 보이는 이유</td><td>이 네 축(고르는 항목)이 서로 <strong>곱해지기</strong> 때문이에요</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 목록의 길이는 "쓸 수 있는 모델이 몇 개인가"가 아니라 "내가 골라야 할 항목(제공자·모델·버전·요금 티어·추론 강도)이 몇 개인가"를 보여주는 거예요.</p>
-    <p>다만 비유가 맞지 않는 점이 있어요. 기차는 어느 예매처에서 사든 앉는 좌석이 똑같아요. 하지만 AI 모델은 <strong>어느 제공자를 거치느냐에 따라 실제로 달라질 수 있어요</strong>. 컨텍스트 한도<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>를 제공자가 더 좁게 잘라 놓기도 해요. 속도가 다르기도 해요. 무엇보다 <strong>내 코드가 어떻게 취급되는지</strong>가 달라요. 이 마지막 항목은 아래에서 따로 볼게요.</p>
+    <p><strong>핵심 한 줄:</strong> 목록이 길다고 쓸 수 있는 모델이 그만큼 많은 건 아니에요. 내가 골라야 할 항목(제공자·모델·버전·요금 티어·추론 강도)이 여러 개라는 뜻이에요.</p>
+    <p>다만 비유가 맞지 않는 점이 있어요. 기차는 어느 예매처에서 사든 앉는 좌석이 똑같아요. 하지만 AI 모델은 <strong>어느 제공자를 거치느냐에 따라 실제로 달라질 수 있어요</strong>. 제공자가 컨텍스트 한도<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>(한 번에 볼 수 있는 글의 양)를 더 좁게 잘라 놓기도 해요. 속도가 다르기도 해요. 무엇보다 <strong>내 코드가 어떻게 다뤄지는지</strong>가 달라요. 이 마지막 항목은 아래에서 따로 볼게요.</p>
 
     <h2><span class="hl">모델 이름 읽는 법</span></h2>
-    <p>opencode에서 모델 하나를 가리키는 이름은 <code>제공자/모델이름</code> 형식이에요. 슬래시 앞이 "어느 창구로 사느냐", 뒤가 "무슨 열차냐"인 셈이죠. 여기에 추론 강도(AI가 답을 내기 전에 얼마나 깊이 생각할지)를 고르는 <code>#</code> 꼬리표가 붙을 수 있어요. 공식 문서가 못 박아 둔 규칙이 하나 있어요. 이 규칙 덕분에 이름을 안전하게 잘라 읽을 수 있어요.</p>
+    <p>opencode에서는 모델 하나를 <code>제공자/모델이름</code>이라고 적어요. 슬래시 앞은 "어느 창구로 사느냐", 뒤는 "무슨 열차냐"인 셈이에요. 여기에 <code>#</code> 꼬리표가 붙을 수도 있어요. 추론 강도(AI가 답을 내기 전에 얼마나 깊이 생각할지)를 고르는 꼬리표예요. 공식 문서에는 이름을 안전하게 잘라 읽을 수 있는 규칙이 적혀 있어요.</p>
     <ul>
       <li>제공자 이름에는 <code>/</code>와 <code>#</code>이 들어갈 수 없어요 → <strong>첫 번째 슬래시까지가 항상 제공자</strong>예요.</li>
       <li>모델 이름에는 <code>#</code>이 들어갈 수 없어요 → <strong>마지막 <code>#</code>부터가 항상 변형</strong>이에요.</li>
     </ul>
 
     <h2><span class="hl">전체 흐름</span> — 이름 해부와 목록이 만들어지는 길</h2>
-    <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="모델 이름의 구조와 opencode 모델 목록이 만들어지는 흐름">
-      <text x="10" y="22" font-family="var(--font-heading)" font-size="17" fill="var(--accent)">A. 이름 해부하기</text>
-
-      <rect x="10" y="36" width="700" height="46" rx="8" fill="none" stroke="var(--border)" stroke-width="3"/>
-      <text x="26" y="66" font-family="monospace" font-size="16" fill="var(--ink)">opencode</text>
-      <text x="112" y="66" font-family="monospace" font-size="16" fill="var(--muted)">/</text>
-      <text x="128" y="66" font-family="monospace" font-size="16" fill="var(--ink)">muse-spark-1-3-contributor-free</text>
-
-      <line x1="60" y1="86" x2="60" y2="104" stroke="var(--muted)" stroke-width="2"/>
-      <text x="20" y="120" font-family="var(--font-body)" font-size="13" fill="var(--muted)">제공자</text>
-      <line x1="300" y1="86" x2="300" y2="104" stroke="var(--muted)" stroke-width="2"/>
-      <text x="200" y="120" font-family="var(--font-body)" font-size="13" fill="var(--muted)">모델 본체 + 버전(1-3) + 요금 티어(contributor-free)</text>
-
-      <rect x="10" y="136" width="700" height="46" rx="8" fill="none" stroke="var(--border)" stroke-width="3"/>
-      <text x="26" y="166" font-family="monospace" font-size="16" fill="var(--ink)">openai</text>
-      <text x="90" y="166" font-family="monospace" font-size="16" fill="var(--muted)">/</text>
-      <text x="106" y="166" font-family="monospace" font-size="16" fill="var(--ink)">gpt-5.2</text>
-      <text x="186" y="166" font-family="monospace" font-size="16" fill="var(--accent)">#high</text>
-      <line x1="210" y1="186" x2="210" y2="204" stroke="var(--accent)" stroke-width="2"/>
-      <text x="150" y="220" font-family="var(--font-body)" font-size="13" fill="var(--accent)">추론 강도 변형</text>
-
-      <text x="10" y="264" font-family="var(--font-heading)" font-size="17" fill="var(--accent)">B. 이 목록은 어디서 오나</text>
-
-      <rect x="10" y="280" width="160" height="40" rx="8" fill="none" stroke="var(--border)" stroke-width="3"/>
-      <text x="26" y="305" font-family="var(--font-body)" font-size="13" fill="var(--ink)">models.dev 공개 목록</text>
-      <rect x="10" y="326" width="160" height="40" rx="8" fill="none" stroke="var(--border)" stroke-width="3"/>
-      <text x="26" y="351" font-family="var(--font-body)" font-size="13" fill="var(--ink)">내가 로그인한 제공자</text>
-      <rect x="10" y="372" width="160" height="24" rx="8" fill="none" stroke="var(--border)" stroke-width="3"/>
-      <text x="26" y="389" font-family="var(--font-body)" font-size="13" fill="var(--ink)">내 opencode.json</text>
-
-      <line x1="170" y1="300" x2="215" y2="330" stroke="var(--muted)" stroke-width="2"/>
-      <line x1="170" y1="346" x2="215" y2="340" stroke="var(--muted)" stroke-width="2"/>
-      <line x1="170" y1="384" x2="215" y2="352" stroke="var(--muted)" stroke-width="2"/>
-
-      <rect x="220" y="316" width="150" height="50" rx="8" fill="none" stroke="var(--accent)" stroke-width="3"/>
-      <text x="236" y="338" font-family="var(--font-body)" font-size="13" fill="var(--ink)">내 컴퓨터의 캐시</text>
-      <text x="236" y="357" font-family="monospace" font-size="11" fill="var(--muted)">models.json</text>
-
-      <line x1="370" y1="341" x2="415" y2="341" stroke="var(--muted)" stroke-width="2"/>
-      <polygon points="415,335 428,341 415,347" fill="var(--muted)"/>
-
-      <rect x="432" y="316" width="130" height="50" rx="8" fill="none" stroke="var(--border)" stroke-width="3"/>
-      <text x="448" y="338" font-family="var(--font-body)" font-size="13" fill="var(--ink)">/models 화면에</text>
-      <text x="448" y="357" font-family="var(--font-body)" font-size="13" fill="var(--ink)">보이는 목록</text>
-
-      <line x1="562" y1="341" x2="607" y2="341" stroke="var(--muted)" stroke-width="2"/>
-      <polygon points="607,335 620,341 607,347" fill="var(--muted)"/>
-
-      <rect x="624" y="316" width="86" height="50" rx="8" fill="none" stroke="var(--border)" stroke-width="3"/>
-      <text x="640" y="347" font-family="var(--font-body)" font-size="13" fill="var(--ink)">내 선택</text>
-
-      <text x="220" y="392" font-family="var(--font-body)" font-size="12" fill="var(--accent)">↑ 새 모델이 안 보이면 대개 여기가 낡은 것</text>
-    </svg>
-    <p class="post-date">읽는 법: A의 두 상자는 모델 이름 한 줄을 조각으로 자른 것이고, B의 화살표는 왼쪽 세 곳에서 모은 정보가 <strong>내 컴퓨터에 저장된 캐시<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup> 파일 하나</strong>를 거쳐 화면 목록이 된다는 뜻이에요. 화면에 없는 모델은 "존재하지 않는 모델"이 아니라 "이 캐시가 아직 모르는 모델"일 때가 많아요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 318" role="img" aria-label="opencode/muse-spark-1-3-contributor-free는 제공자, 모델, 버전 1-3, 요금 티어로 나뉜다. openai/gpt-5.2#high는 제공자, 모델과 버전, 추론 강도로 나뉜다."><rect x="8" y="8" width="384" height="154" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">이름은 칸이 이어진 기차예요</text><path d="M20 106H380" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(16 54)"><rect x="0" y="0" width="78" height="46" rx="8" fill="#ff9f9f" stroke="#3b3630" stroke-width="3"/><text x="39.0" y="28" text-anchor="middle" font-family="monospace" font-size="13" fill="#3b3630">opencode</text><circle cx="16" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="62" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g><text x="55.0" y="136" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">제공자</text><text x="101" y="84" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">/</text><g transform="translate(108 54)"><rect x="0" y="0" width="88" height="46" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><text x="44.0" y="28" text-anchor="middle" font-family="monospace" font-size="13" fill="#3b3630">muse-spark</text><circle cx="16" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="72" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g><text x="152.0" y="136" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">모델</text><g transform="translate(202 54)"><rect x="0" y="0" width="46" height="46" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><text x="23.0" y="28" text-anchor="middle" font-family="monospace" font-size="13" fill="#3b3630">1-3</text><circle cx="23.0" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g><text x="225.0" y="136" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">버전</text><g transform="translate(254 54)"><rect x="0" y="0" width="130" height="46" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><text x="65.0" y="28" text-anchor="middle" font-family="monospace" font-size="13" fill="#3b3630">contributor-free</text><circle cx="16" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="114" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g><text x="319.0" y="136" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">요금 티어</text><rect x="8" y="174" width="384" height="136" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><path d="M70 250H330" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(56 198)"><rect x="0" y="0" width="74" height="46" rx="8" fill="#ff9f9f" stroke="#3b3630" stroke-width="3"/><text x="37.0" y="28" text-anchor="middle" font-family="monospace" font-size="13" fill="#3b3630">openai</text><circle cx="16" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="58" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g><text x="93.0" y="280" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">제공자</text><text x="139" y="228" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">/</text><g transform="translate(148 198)"><rect x="0" y="0" width="84" height="46" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><text x="42.0" y="28" text-anchor="middle" font-family="monospace" font-size="13" fill="#3b3630">gpt-5.2</text><circle cx="16" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="68" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g><text x="190.0" y="280" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">모델+버전</text><g transform="translate(240 198)"><rect x="0" y="0" width="76" height="46" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><text x="38.0" y="28" text-anchor="middle" font-family="monospace" font-size="13" fill="#3b3630">#high</text><circle cx="16" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="60" cy="50" r="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g><text x="278.0" y="280" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">추론 강도</text></svg>
+      <figcaption>첫 번째 / 앞은 제공자예요. # 뒤는 추론 강도예요.</figcaption>
+    </figure>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 462" role="img" aria-label="models.dev 공개 목록, 로그인한 제공자, 내 opencode.json 설정이 내 컴퓨터의 캐시 models.json에 모인다. 그것이 /models 화면의 목록이 되고 내가 고른다. 캐시가 낡으면 새 모델이 안 보인다."><rect x="8" y="8" width="124" height="86" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="70" y="32" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">models.dev</text><text x="70" y="52" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">공개 목록</text><g transform="translate(70 72) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="138" y="8" width="124" height="86" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="32" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">로그인한</text><text x="200" y="52" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">제공자</text><g transform="translate(200 72) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="268" y="8" width="124" height="86" rx="16" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="330" y="32" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">내 설정</text><text x="330" y="52" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">opencode.json</text><g transform="translate(330 72) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><path class="kid-march" d="M70 100L150 138M200 100V138M330 100L250 138" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 146) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="70" y="158" width="260" height="128" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="184" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">내 컴퓨터의 캐시</text><g transform="translate(90 198)"><g class="kid-bob"><path d="M0 0h48l14 14v56h-62z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M48 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(31.0 31.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="242" y="222" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">models.json</text><text x="242" y="246" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">받아 둔 목록이에요</text><text x="242" y="270" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#c5352a">낡으면 새 모델을 몰라요</text><path class="kid-march" d="M200 292V318" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 326) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="338" width="190" height="112" rx="14" fill="#3b3630" stroke="#3b3630" stroke-width="3"/><rect x="50" y="348" width="170" height="92" rx="6" fill="#fff" stroke="#3b3630" stroke-width="0"/><text x="135" y="368" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">/models</text><rect x="62" y="376" width="146" height="15" rx="5" fill="#dcf7ea" stroke="#3b3630" stroke-width="2"/><rect x="62" y="396" width="146" height="15" rx="5" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><rect x="62" y="416" width="146" height="15" rx="5" fill="#e3f0fd" stroke="#3b3630" stroke-width="2"/><g transform="translate(318 402)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path class="kid-march" d="M276 396H246" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(238 396) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="318" y="450" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">내가 골라요</text></svg>
+      <figcaption>새 모델이 안 보이면 대개 가운데 캐시가 낡은 거예요.</figcaption>
+    </figure>
+    <p class="post-date">읽는 법: 첫 그림은 모델 이름 한 줄을 조각으로 자른 거예요. 둘째 그림은 세 곳에서 모은 정보가 <strong>내 컴퓨터에 저장된 캐시<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>(받아 둔 것을 잠시 저장하는 자리) 파일 하나</strong>를 거쳐 화면 목록이 된다는 뜻이에요. 화면에 없다고 "존재하지 않는 모델"은 아니에요. "이 캐시가 아직 모르는 모델"일 때가 많아요.</p>
 
     <h2><span class="hl">Muse Spark 1.3이 뭐길래</span></h2>
-    <p>제가 이 글을 쓰게 된 계기가 이거예요. 같이 공부하는 분이 "1.3이 컨텍스트 용량이 훨씬 커서 1.3 쓰는 게 낫다"고 했는데, 제 목록엔 1.3이 없었거든요.</p>
-    <p><strong>Muse Spark 1.3</strong>은 Meta가 2026년 9월 2일에 낸 코딩용 모델이에요. 자기네 코딩 도구인 Muse Code와 Meta Model API에 먼저 올렸고, opencode에서는 아래에서 설명할 <strong>Contributor 계열</strong>로 쓸 수 있어요.</p>
+    <p>제가 이 글을 쓰게 된 까닭이 이거예요. 같이 공부하는 분이 "1.3이 컨텍스트 용량이 훨씬 커서 1.3 쓰는 게 낫다"고 했어요. 그런데 제 목록엔 1.3이 없었거든요.</p>
+    <p><strong>Muse Spark 1.3</strong>은 Meta가 2026년 9월 2일에 낸 코딩용 모델이에요. Meta의 코딩 도구인 Muse Code와 Meta Model API에 먼저 올라왔어요. opencode에서는 아래에서 설명할 <strong>Contributor 계열</strong>로 쓸 수 있어요.</p>
     <p>Meta가 내세운 건 두 가지예요.</p>
     <ul>
-      <li><strong>1M 토큰 컨텍스트 창</strong> — 토큰은 AI가 글을 읽는 작은 조각 단위예요. 한 번의 대화에 담아 둘 수 있는 분량이 아주 크다는 뜻이에요.</li>
-      <li><strong>같은 일을 더 적은 단계로 끝낸다</strong> — 1.2와 비교해 도구 호출<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup> 횟수가 약 20%, 쓰는 토큰이 약 25% 줄었다고 발표했어요.</li>
+      <li><strong>1M 토큰 컨텍스트 창</strong> — 토큰은 AI가 글을 읽는 작은 조각이에요. 한 번의 대화에 담아 둘 수 있는 양이 아주 크다는 뜻이에요.</li>
+      <li><strong>같은 일을 더 적은 단계로 끝낸다</strong> — 1.2와 견줘 도구 호출<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>(AI가 파일 읽기 같은 동작을 요청하는 일) 횟수가 약 20%, 쓰는 토큰이 약 25% 줄었다고 발표했어요.</li>
     </ul>
-    <p>여기서 제가 헷갈렸던 걸 짚고 갈게요. <strong>"컨텍스트가 커진 덕분에 좋아진 게 아니에요."</strong> 공개된 설명을 보면 1.3의 개선은 학습·튜닝(모델을 더 훈련하고 다듬는 일)에서 온 것이지 컨텍스트 창을 늘려서 생긴 게 아니에요. 컨텍스트가 크다는 것과 그 큰 컨텍스트를 꽉 채워 쓰는 게 좋다는 건 아예 다른 얘기예요. 창을 채울수록 중간에 넣은 정보를 놓치기 쉬워진다는 건 <a href="lost-in-the-middle-and-context-rot.html">중간이 사라진다 — Lost in the Middle과 컨텍스트 부패</a>에서 다뤘어요. 그래서 예산처럼 관리해야 한다는 건 <a href="context-window-budget.html">컨텍스트 창 예산 세우기</a>에서 다뤘어요.</p>
+    <p>여기서 제가 헷갈렸던 걸 짚고 갈게요. <strong>"컨텍스트가 커진 덕분에 좋아진 게 아니에요."</strong> 공개된 설명을 보면 1.3은 학습·튜닝(모델을 더 훈련하고 다듬는 일)으로 좋아졌어요. 컨텍스트 창을 늘려서 좋아진 게 아니에요. 컨텍스트가 크다는 것과, 그걸 꽉 채워 쓰면 좋다는 건 아예 다른 얘기예요. 창을 채울수록 중간에 넣은 정보를 놓치기 쉬워져요. 그 이야기는 <a href="lost-in-the-middle-and-context-rot.html">중간이 사라진다 — Lost in the Middle과 컨텍스트 부패</a>에서 다뤘어요. 그래서 용돈처럼 예산을 세워 써야 해요. 그 방법은 <a href="context-window-budget.html">컨텍스트 창 예산 세우기</a>에 있어요.</p>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 모델을 고르기 전에 볼 것</h2>
-    <p>Muse Spark 1.3의 사양·발표 수치·요금을 모은 표예요. 위 "Muse Spark 1.3이 뭐길래"와 아래 "가장 중요한 축" 절에서 온 값이에요.</p>
+    <p>Muse Spark 1.3의 사양·발표 수치·요금을 모은 표예요. 위의 "Muse Spark 1.3이 뭐길래"와 아래의 "가장 중요한 축"에 나온 값이에요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>출시일</td><td>2026년 9월 2일</td><td>Muse Code + Meta Model API에 먼저 올라왔어요. 출시 직후라면 내 목록이 아직 모르는 게 정상일 수 있어요</td></tr>
-        <tr><td>컨텍스트 창</td><td>1,048,576 토큰 (흔히 "1M")</td><td>기술 사양이에요. 이 한도까지 채워 쓰라는 뜻이 아니에요</td></tr>
-        <tr><td>도구 호출 횟수</td><td>1.2 대비 약 20% 감소</td><td>Meta 자체 발표, 동급 엔지니어링 과업 기준이라 내 과제에서는 직접 재 봐야 알아요</td></tr>
-        <tr><td>토큰 사용량</td><td>1.2 대비 약 25% 감소</td><td>Meta 자체 발표, 같은 기준</td></tr>
-        <tr><td>Standard 요금</td><td>입력 100만 토큰당 $1.25 / 출력 $4.25</td><td>1.2와 동일(인상 없음). 학습에 쓰이지 않는 쪽이라 업무 폴더의 기본값 후보예요</td></tr>
-        <tr><td>Contributor 요금</td><td>입력 100만 토큰당 $0.10 / 출력 $0.20</td><td>학습 사용 동의가 조건이에요. 싸다고 업무 폴더에 쓰면 안 돼요</td></tr>
-        <tr><td>Contributor Free</td><td>$0</td><td>무료 풀이라 예고 없이 바뀔 수 있어요. 어제 있던 모델이 오늘 없을 수 있어요</td></tr>
+        <tr><td>출시일</td><td>2026년 9월 2일</td><td>Muse Code + Meta Model API에 먼저 올라왔어요. 나온 직후라면 내 목록이 아직 모르는 게 정상일 수 있어요</td></tr>
+        <tr><td>컨텍스트 창</td><td>1,048,576 토큰 (흔히 "1M")</td><td>기술 사양이에요. 이 한도까지 꽉 채워 쓰라는 뜻이 아니에요</td></tr>
+        <tr><td>도구 호출 횟수</td><td>1.2보다 약 20% 줄었어요</td><td>Meta가 직접 발표한 값이에요. 비슷한 수준의 개발 과제로 쟀어요. 내 과제에서는 직접 재 봐야 알아요</td></tr>
+        <tr><td>토큰 사용량</td><td>1.2보다 약 25% 줄었어요</td><td>이것도 Meta가 직접 발표했고, 기준도 같아요</td></tr>
+        <tr><td>Standard 요금</td><td>입력 100만 토큰당 $1.25 / 출력 $4.25</td><td>1.2와 같아요(오르지 않았어요). 내 코드가 학습에 쓰이지 않는 쪽이에요. 그래서 업무 폴더의 기본값으로 먼저 생각해 볼 만해요</td></tr>
+        <tr><td>Contributor 요금</td><td>입력 100만 토큰당 $0.10 / 출력 $0.20</td><td>내 코드를 학습에 써도 된다고 동의해야 해요. 싸다고 업무 폴더에 쓰면 안 돼요</td></tr>
+        <tr><td>Contributor Free</td><td>$0</td><td>무료 모델 모음이라 예고 없이 바뀔 수 있어요. 어제 있던 모델이 오늘 없을 수 있어요</td></tr>
       </tbody>
     </table>
-    <p class="post-date">표 아래 단서: 20%·25%라는 감소 폭은 <strong>Meta가 자기 모델을 자기 기준으로 잰 값</strong>이에요. 독립 기관이 검증한 수치가 아니니 "내 작업에서도 그만큼 줄어든다"로 읽으면 안 돼요. 이런 근거 등급 구분은 <a href="harness-evaluation-and-comparison.html">결과와 궤적을 함께 본다 — 평가 루프와 일곱 하네스 비교</a>에서 다뤘어요.</p>
+    <p class="post-date">표 아래 단서: 20%·25% 줄었다는 값은 <strong>Meta가 자기 모델을 자기 기준으로 잰 값</strong>이에요. 독립 기관이 검증한 수치가 아니에요. 그러니 "내 작업에서도 그만큼 줄어든다"로 읽으면 안 돼요. 이렇게 근거에 등급을 매기는 법은 <a href="harness-evaluation-and-comparison.html">결과와 궤적을 함께 본다 — 평가 루프와 일곱 하네스 비교</a>에서 다뤘어요.</p>
 
     <h2><span class="hl">가장 중요한 축</span> — 요금 티어는 사실 데이터 정책이에요</h2>
-    <p>비유의 "운임제"에 해당하는 축인데, 이건 그냥 싸고 비싼 문제가 아니라서 따로 봐야 해요.</p>
+    <p>비유에서 "운임제"였던 축이에요. 그런데 이건 그냥 싸고 비싼 문제가 아니에요. 그래서 따로 봐야 해요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 372" role="img" aria-label="Standard는 100만 토큰당 입력 1.25달러, 출력 4.25달러이고 학습에 안 쓴다. Contributor는 0.10달러와 0.20달러로 싸지만 학습에 쓴다. Contributor Free는 0달러이고 학습에 쓰며 언제 사라질지 모른다."><text x="110" y="24" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">내가 내는 값</text><text x="300" y="24" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">내 코드는 어디로?</text><rect x="8" y="36" width="384" height="102" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="100" y="68" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">Standard</text><text x="100" y="94" text-anchor="middle" font-family="var(--font-body)" font-size="17" fill="#3b3630">$1.25 / $4.25</text><text x="100" y="118" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">100만 토큰당</text><path class="kid-march" d="M196 82H212" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(222 82) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(238 54)"><path d="M0 0h30l14 14v40h-44z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 24.3) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M272 80v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="266" y="80" width="36" height="28" rx="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="348" y="78" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">학습에</text><text x="348" y="100" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">안 써요</text><rect x="8" y="148" width="384" height="102" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="100" y="180" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">Contributor</text><text x="100" y="206" text-anchor="middle" font-family="var(--font-body)" font-size="17" fill="#3b3630">$0.10 / $0.20</text><text x="100" y="230" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">100만 토큰당</text><path class="kid-march" d="M196 194H212" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(222 194) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(262 220)"><g class="kid-bob kid-d1"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g></g><g transform="translate(286 194)"><path d="M0 0h12l14 14v18h-26z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M12 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><text x="350" y="194" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">학습에</text><text x="350" y="216" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">써요</text><rect x="8" y="260" width="384" height="102" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="100" y="292" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">Contributor Free</text><text x="100" y="318" text-anchor="middle" font-family="var(--font-body)" font-size="17" fill="#3b3630">$0</text><text x="100" y="342" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">돈 대신 코드를 내요</text><path class="kid-march" d="M196 306H212" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(222 306) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(262 332)"><g class="kid-bob kid-d2"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g></g><g transform="translate(286 306)"><path d="M0 0h12l14 14v18h-26z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M12 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><text x="350" y="292" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">학습에</text><text x="350" y="312" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">써요</text><text x="350" y="352" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#c5352a">사라질 수도</text></svg>
+      <figcaption>값은 앞이 입력, 뒤가 출력이에요. 싼 두 가지는 내 코드를 학습에 내줘요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>티어</th><th>가격</th><th>내 프롬프트와 결과물이</th></tr></thead>
       <tbody>
-        <tr><td>Standard</td><td>$1.25 / $4.25 per 100만 토큰</td><td>모델 개선에 쓰이지 <strong>않음</strong></td></tr>
-        <tr><td>Contributor</td><td>$0.10 / $0.20 per 100만 토큰</td><td>다음 모델 학습에 <strong>쓰임</strong> (그 대가로 할인)</td></tr>
-        <tr><td>Contributor Free</td><td>$0</td><td>학습에 <strong>쓰임</strong> + 언제 사라질지 모름</td></tr>
+        <tr><td>Standard</td><td>100만 토큰당 $1.25 / $4.25</td><td>모델 개선에 쓰이지 <strong>않아요</strong></td></tr>
+        <tr><td>Contributor</td><td>100만 토큰당 $0.10 / $0.20</td><td>다음 모델 학습에 <strong>쓰여요</strong> (그 대가로 할인해 줘요)</td></tr>
+        <tr><td>Contributor Free</td><td>$0</td><td>학습에 <strong>쓰여요</strong> + 언제 사라질지 몰라요</td></tr>
       </tbody>
     </table>
-    <p>즉 무료 티어는 "공짜"가 아니라 <strong>내가 친 코드와 프롬프트를 학습 재료로 내주고 그 값으로 받는 것</strong>이에요. 학습이란 AI가 많은 자료를 보고 더 나아지는 일이에요. 이름에 <code>contributor</code>(기여자)가 들어간 게 그 뜻이고요.</p>
-    <p>그리고 여기서 한 번 더 갈라 읽어야 할 게 있어요. <strong>"학습에 쓰지 않는다"와 "남지 않는다"는 다른 말</strong>이에요. Standard를 골라도 그건 학습에 안 쓴다는 약속이에요. 로그(무슨 일이 있었는지 남는 기록)가 아예 없다는 뜻이 아니에요. 이 구분은 <a href="where-does-your-data-stay.html">데이터는 어디에 남는가</a>에서 여섯 가지 확인 항목으로 정리해 뒀어요.</p>
+    <p>그러니까 무료 티어는 "공짜"가 아니에요. <strong>내가 친 코드와 프롬프트(AI에게 쓴 부탁)를 학습 재료로 내주고 그 값으로 받는 것</strong>이에요. 학습이란 AI가 많은 자료를 보고 더 나아지는 일이에요. 이름에 <code>contributor</code>(기여자)가 들어간 게 그 뜻이고요.</p>
+    <p>여기서 하나 더 구별할 게 있어요. <strong>"학습에 쓰지 않는다"와 "남지 않는다"는 다른 말</strong>이에요. Standard를 고르면 학습에 안 쓴다고 약속해 줘요. 하지만 로그(무슨 일이 있었는지 남는 기록)가 아예 없다는 뜻은 아니에요. 이 차이는 <a href="where-does-your-data-stay.html">데이터는 어디에 남는가</a>에서 여섯 가지 확인 항목으로 정리해 뒀어요.</p>
 
     <h2><span class="hl">나쁜 선택 vs 좋은 선택</span></h2>
-    <p>같은 상황 — "무료 모델이 있길래 반가워서 바로 골랐다".</p>
+    <p>이런 상황이에요. "무료 모델이 있길래 반가워서 바로 골랐다."</p>
     <table class="choice-table">
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">회사에서 맡은 사내 프로젝트 폴더를 열어 둔 채 <code>contributor-free</code> 모델을 골랐다 → 그 폴더의 코드·설정·주석·고객 이름까지 전부 모델 학습 재료로 넘어간다. 나중에 알아채도 이미 보낸 건 되돌릴 방법이 없다.</td>
-          <td class="choice-good">연습용 빈 폴더를 하나 만들고 거기서만 <code>contributor-free</code>를 쓴다 → 공짜로 성능을 체감해 보되, 넘어가는 건 어차피 남에게 보여도 되는 연습 코드뿐이다. 업무 저장소에서는 <code>opencode.json</code>의 기본 모델을 Standard 계열로 따로 지정해 둔다.</td>
+          <td class="choice-bad">회사에서 맡은 프로젝트 폴더를 열어 둔 채 <code>contributor-free</code> 모델을 골라요. → 그 폴더의 코드·설정·주석·고객 이름까지 전부 모델 학습 재료로 넘어가요. 나중에 알아채도 이미 보낸 건 되돌릴 방법이 없어요.</td>
+          <td class="choice-good">연습용 빈 폴더를 하나 만들고 거기서만 <code>contributor-free</code>를 써요. → 공짜로 성능을 느껴 볼 수 있어요. 넘어가는 건 어차피 남에게 보여도 되는 연습 코드뿐이에요. 업무 저장소에서는 <code>opencode.json</code>의 기본 모델을 Standard 계열로 따로 정해 둬요.</td>
         </tr>
       </tbody>
     </table>
-    <p>기차표 비유로 돌아가면 — 조기할인표가 싸다고 좋은 게 아니라, 그 표에 붙은 조건(환불 불가·날짜 변경 불가)을 읽고 골라야 하는 것과 같아요.</p>
+    <p>기차표 비유로 돌아가 볼게요. 조기할인표가 싸다고 다 좋은 건 아니에요. 그 표에 붙은 조건(환불 불가·날짜 변경 불가)을 읽고 골라야 해요. 무료 모델도 똑같아요.</p>
 
     <h2><span class="hl">1.3이 목록에 안 보일 때</span></h2>
-    <p>제 경우가 이랬어요. 그분 화면엔 있는데 제 화면엔 없었죠. 앞의 그림에서 본 <strong>캐시</strong>가 원인일 때가 대부분이에요. opencode는 매번 인터넷에서 목록을 새로 받지 않아요. 예전에 받아 둔 목록 파일을 재사용해요. 새 모델이 나온 지 며칠 안 됐으면 그 파일이 아직 모르는 거예요. 아래 다섯 단계는 직접 해 보는 순서예요. 위에서부터 차례로 해보세요. 앞 단계에서 해결되면 뒤는 안 해도 돼요.</p>
-    <p><strong>1단계 — opencode 자체를 최신으로 올린다.</strong> 새 제공자·새 모델을 알아보는 코드가 프로그램 안에 들어 있어서, 프로그램이 낡으면 캐시를 지워도 소용없어요.</p>
+    <p>제가 그랬어요. 그분 화면엔 있는데 제 화면엔 없었죠. 대부분은 앞의 그림에서 본 <strong>캐시</strong> 때문이에요. opencode는 매번 인터넷에서 목록을 새로 받지 않아요. 예전에 받아 둔 목록 파일을 다시 써요. 그래서 새 모델이 나온 지 며칠 안 됐으면 그 파일이 아직 모르는 거예요. 아래 다섯 단계는 직접 해 보는 순서예요. 위에서부터 차례로 해 보세요. 앞 단계에서 해결되면 뒤는 안 해도 돼요.</p>
+    <p><strong>1단계 — opencode 자체를 최신으로 올려요.</strong> 새 제공자·새 모델을 알아보는 코드가 프로그램 안에 들어 있어요. 그래서 프로그램이 낡으면 캐시를 지워도 소용없어요.</p>
     <p class="run-tag">실행: 로컬 터미널</p>
     <pre>opencode upgrade</pre>
-    <p><strong>2단계 — 모델 목록을 새로 받는다.</strong> 갱신 플래그(명령 뒤에 붙이는 옵션)를 붙여 실행하면 캐시를 다시 채워요.</p>
+    <p><strong>2단계 — 모델 목록을 새로 받아요.</strong> 새로 받으라는 플래그(명령 뒤에 붙이는 옵션)를 붙여 실행하면 캐시를 다시 채워요.</p>
     <p class="run-tag">실행: 로컬 터미널</p>
-    <pre>opencode --refresh</pre>
-    <p><strong>3단계 — 캐시 파일을 직접 지운다.</strong> 지워도 다음 실행 때 알아서 다시 만들어지니 안전해요.</p>
+    <pre>opencode models --refresh</pre>
+    <p><strong>3단계 — 캐시 파일을 직접 지워요.</strong> 지워도 다음에 실행할 때 알아서 다시 만들어져요. 그래서 안전해요.</p>
     <p class="run-tag">실행: 로컬 터미널</p>
     <pre>rm ~/.cache/opencode/models.json</pre>
-    <p><strong>4단계 — 로그인 상태를 확인한다.</strong> opencode 안에서 <code>/connect</code>(제공자에 로그인해 연결하는 명령)를 쳐서 제공자 연결을 확인하고, <code>/models</code>에서 목록을 다시 봐요. 무료 모델만 보고 싶으면 목록에서 "free"로 걸러 보면 돼요.</p>
-    <p><strong>5단계 — 이름을 직접 지정해서 켠다.</strong> 목록에 안 떠도 이름을 정확히 주면 붙는 경우가 있어요.</p>
+    <p><strong>4단계 — 로그인 상태를 확인해요.</strong> opencode 안에서 <code>/connect</code>(제공자에 로그인해 연결하는 명령)를 쳐서 제공자가 연결됐는지 봐요. 그다음 <code>/models</code>에서 목록을 다시 봐요. 무료 모델만 보고 싶으면 목록에서 "free"로 걸러 보면 돼요.</p>
+    <p><strong>5단계 — 이름을 직접 적어서 켜요.</strong> 목록에 안 떠도 이름을 정확히 주면 연결되는 경우가 있어요.</p>
     <p class="run-tag">실행: 로컬 터미널</p>
     <pre>opencode -m opencode/muse-spark-1-3-contributor-free</pre>
-    <p>매번 치기 귀찮으면 프로젝트 폴더에 설정 파일로 못 박아 둘 수 있어요. opencode는 시작할 때 이 파일을 읽어서 기본 모델을 정해요.</p>
+    <p>매번 치기 귀찮으면 프로젝트 폴더에 설정 파일로 적어 둘 수 있어요. opencode는 시작할 때 이 파일을 읽어서 기본 모델을 정해요.</p>
     <p class="run-tag">실행: 프로젝트 폴더에 opencode.json으로 저장 — opencode가 시작할 때 자동으로 읽어요</p>
     <pre>{
   "model": "opencode/muse-spark-1-3-contributor-free"
 }</pre>
-    <p>여기까지 했는데도 없다면, <strong>그 모델이 무료 풀에서 빠진 것일 수 있어요.</strong> 무료 목록은 고정이 아니라 계속 돌아가요 — 종료 날짜를 예고하지 않는다는 게 명시돼 있고요. 어제 있던 게 오늘 없는 건 제 설정이 잘못돼서가 아닐 수 있다는 뜻이에요.</p>
+    <p>여기까지 했는데도 없다면, <strong>그 모델이 무료 모음에서 빠진 것일 수 있어요.</strong> 무료 목록은 정해져 있지 않고 계속 바뀌어요. 끝나는 날짜를 미리 알리지 않는다고 분명히 적혀 있고요. 그러니 어제 있던 게 오늘 없어도 제 설정이 잘못된 게 아닐 수 있어요.</p>
 
     <h2><span class="hl">알아두면 좋은 것</span> — Zen이라는 창구</h2>
-    <p>모델 이름 앞에 붙는 <code>opencode/</code>가 뭔지 궁금하셨을 거예요. 이건 <strong>opencode Zen</strong>이라는 <strong>게이트웨이<sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup></strong>예요. opencode 팀이 직접 테스트해 본 모델만 모아 놓은 창구라고 보면 돼요.</p>
+    <p>모델 이름 앞에 붙는 <code>opencode/</code>가 뭔지 궁금하셨을 거예요. 이건 <strong>opencode Zen</strong>이라는 <strong>게이트웨이<sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup></strong>(여러 회사 모델을 한곳에 모아 이어 주는 창구)예요. opencode 팀이 직접 테스트해 본 모델만 모아 놓았어요.</p>
     <table>
       <thead><tr><th>좋은 점</th><th>대가</th></tr></thead>
       <tbody>
         <tr>
-          <td><strong>계정을 하나만 만들면 돼요.</strong> 원래는 Anthropic에 가입해서 키(서비스를 쓰는 비밀 열쇠 글자) 받고, OpenAI에 가입해서 키 받고, Google에도 가입해서… 이걸 다 해야 하는데, Zen은 그 창구를 하나로 합쳐 줘요. 여러 회사 모델을 한 계정으로 쓰고 청구서도 한 장이에요.</td>
-          <td>요청이 한 곳을 더 거치니 그만큼 중간에 낀 사람이 하나 늘어나는 셈이고, Zen이 골라 넣은 모델만 쓸 수 있어요. 이 "중간에 하나 더 끼우는" 구조 자체가 무엇인지는 <a href="what-is-proxy-server.html">프록시 서버란 무엇인가</a>에 정리돼 있어요.</td>
+          <td><strong>계정을 하나만 만들면 돼요.</strong> 원래는 Anthropic에 가입해서 키(서비스를 쓰는 비밀 열쇠 글자)를 받고, OpenAI에 가입해서 또 받고, Google에도 가입해야 해요. Zen은 그 창구를 하나로 합쳐 줘요. 여러 회사 모델을 한 계정으로 쓰고 청구서도 한 장이에요.</td>
+          <td>요청이 한 곳을 더 거쳐요. 그만큼 중간에 낀 사람이 하나 늘어나는 셈이에요. 그리고 Zen이 골라 넣은 모델만 쓸 수 있어요. 이렇게 "중간에 하나 더 끼우는" 구조가 무엇인지는 <a href="what-is-proxy-server.html">프록시 서버란 무엇인가</a>에 정리돼 있어요.</td>
         </tr>
       </tbody>
     </table>
-    <p>참고로 Zen에는 결제 정보 없이 쓸 수 있는 무료 구간이 따로 있는데, 하루 요청 수 같은 제한이 걸려 있어요. 유료로 넘어가면 쓴 만큼 내는 방식이고요.</p>
+    <p>참고로 Zen에는 결제 정보 없이 쓸 수 있는 무료 구간이 따로 있어요. 대신 하루 요청 수 같은 제한이 걸려 있어요. 유료로 넘어가면 쓴 만큼 돈을 내요.</p>
 
     <h2><span class="hl">그래서 초보자는 뭘 골라야 하나</span></h2>
-    <p>축이 넷이라 어렵게 느껴지지만, 처음엔 이 순서로만 결정하면 돼요. 아래 표는 읽기만 해도 돼요.</p>
+    <p>고를 게 네 가지라 어렵게 느껴져요. 하지만 처음엔 이 순서로만 정하면 돼요. 아래 표는 읽기만 해도 돼요.</p>
     <table>
       <thead><tr><th>순서</th><th>결정할 것</th><th>초보자 기본값</th></tr></thead>
       <tbody>
-        <tr><td>①</td><td>어느 창구로 살 것인가 (제공자)</td><td>이미 쓰는 구독이 있으면 그것(Claude Pro/Max, ChatGPT Plus, GitHub Copilot). 없으면 Zen 하나로 시작</td></tr>
-        <tr><td>②</td><td>이 폴더의 코드를 학습에 내줘도 되나</td><td>연습 폴더 → Contributor 무료도 OK / 업무·과제 폴더 → Standard</td></tr>
-        <tr><td>③</td><td>어떤 모델</td><td>목록 위쪽의 코딩용 대형 모델 하나만 정해 두고, 비교는 나중에</td></tr>
-        <tr><td>④</td><td>추론 강도 변형(<code>#high</code> 등)</td><td>안 건드림. 기본값이 대부분 맞아요</td></tr>
+        <tr><td>①</td><td>어느 창구로 살까요? (제공자)</td><td>이미 쓰는 구독이 있으면 그걸 써요(Claude Pro/Max, ChatGPT Plus, GitHub Copilot). 없으면 Zen 하나로 시작해요</td></tr>
+        <tr><td>②</td><td>이 폴더의 코드를 학습에 내줘도 되나요?</td><td>연습 폴더 → Contributor 무료도 괜찮아요 / 업무·과제 폴더 → Standard를 써요</td></tr>
+        <tr><td>③</td><td>어떤 모델을 쓸까요?</td><td>목록 위쪽의 코딩용 대형 모델 하나만 정해 둬요. 비교는 나중에 해요</td></tr>
+        <tr><td>④</td><td>추론 강도 변형(<code>#high</code> 등)</td><td>안 건드려요. 기본값이 대부분 맞아요</td></tr>
       </tbody>
     </table>
-    <p>제일 흔한 실수는 ③부터 고민하는 거예요. 모델 이름을 비교하느라 하루를 쓰기 전에, ②를 먼저 정해 두는 게 훨씬 중요해요. ③은 나중에 한 줄 고쳐서 바꿀 수 있어요. 하지만 ②는 이미 보낸 데이터를 되돌릴 수 없거든요.</p>
+    <p>제일 흔한 실수는 ③부터 고민하는 거예요. 모델 이름을 비교하느라 하루를 다 쓰기 전에, ②를 먼저 정하는 게 훨씬 중요해요. ③은 나중에 한 줄만 고치면 바꿀 수 있어요. 하지만 ②는 이미 보낸 데이터를 되돌릴 수 없거든요.</p>
 
     <h2><span class="hl">직접 해보기</span></h2>
-    <p>연습 폴더를 하나 만들고 이걸 직접 재보세요. "어느 모델이 더 똑똑한가"가 아니라 <strong>"같은 일에 얼마를 쓰는가"</strong>를 보는 연습이에요.</p>
+    <p>연습 폴더를 하나 만들고 직접 재 보세요. "어느 모델이 더 똑똑한가"를 보는 게 아니에요. <strong>"같은 일에 얼마를 쓰는가"</strong>를 보는 연습이에요.</p>
     <ul>
-      <li><strong>바꿀 것:</strong> 모델 하나만. 프롬프트와 폴더 내용은 고정.</li>
-      <li><strong>시킬 것:</strong> 짧은 과제 하나 — 예를 들어 "이 폴더의 HTML 파일에서 제목만 뽑아 목록 파일로 만들어 줘".</li>
+      <li><strong>바꿀 것:</strong> 모델 하나만 바꿔요. 프롬프트와 폴더 내용은 그대로 둬요.</li>
+      <li><strong>시킬 것:</strong> 짧은 과제 하나면 돼요. 예를 들어 "이 폴더의 HTML 파일에서 제목만 뽑아 목록 파일로 만들어 줘"예요.</li>
       <li><strong>잴 것:</strong> ⓐ 끝날 때까지 걸린 시간, ⓑ 도구 호출 횟수(에이전트가 파일을 몇 번 읽고 몇 번 고쳤는지), ⓒ 세션 사용량 화면에 뜬 토큰 수.</li>
-      <li><strong>비교할 것:</strong> 같은 과제를 두 모델로 각각 두 번씩(총 네 번). 한 번씩만 재면 그날 운을 재게 돼요.</li>
+      <li><strong>비교할 것:</strong> 같은 과제를 두 모델로 각각 두 번씩(모두 네 번) 해요. 한 번씩만 재면 그날 운을 재게 돼요.</li>
     </ul>
-    <p>이렇게 재 보면 "좋은 모델"이 아니라 <strong>"내 과제에 싼 모델"</strong>이 보여요. 비용을 이런 식으로 다루는 관점은 <a href="ai-permissions-local-models-and-token-cost.html">AI에게 컴퓨터를 맡길 때 — 권한, 로컬 모델, 토큰 비용</a>에 더 있어요.</p>
+    <p>이렇게 재 보면 "좋은 모델"이 아니라 <strong>"내 과제에 싼 모델"</strong>이 보여요. 비용을 이렇게 보는 법은 <a href="ai-permissions-local-models-and-token-cost.html">AI에게 컴퓨터를 맡길 때 — 권한, 로컬 모델, 토큰 비용</a>에 더 있어요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 모델을 고른 뒤 아무 일도 없어 보일 때</h2>
-    <p>모델 고르기의 실수는 대부분 <strong>고른 순간에는 아무 일도 안 일어나요</strong>. 무료 티어는 에러 없이 잘 돌고, 큰 창은 넣는 대로 다 받아 줘요. 그래서 증상을 기다리기보다 화면의 모델 이름과 사용량 숫자를 먼저 보는 쪽이 싸요.</p>
+    <p>모델을 잘못 골라도 대부분 <strong>고른 순간에는 아무 일도 안 일어나요</strong>. 무료 티어는 에러 없이 잘 돌아요. 큰 창은 넣는 대로 다 받아 줘요. 그래서 증상을 기다리지 말고, 화면의 모델 이름과 사용량 숫자를 먼저 보세요. 그게 더 싸게 막는 길이에요.</p>
     <p>증상이 아직 없어도, <strong>업무 폴더에서 이런 부탁을 하기 직전</strong>이라면 한 번 확인하고 넘어가요.</p>
     <ul>
-      <li>"이 프로젝트 전체를 훑고 구조를 설명해 줘" — 지금 선택된 모델 이름에 <code>contributor</code>가 들어 있지 않은지</li>
-      <li>"이 로그 보고 원인 찾아 줘"처럼 고객 이름이나 키가 섞인 내용을 붙일 때 — Standard여도 로그는 남을 수 있으니, 그 부분을 지우고 붙였는지 (<a href="where-does-your-data-stay.html">데이터는 어디에 남는가</a>)</li>
+      <li>"이 프로젝트 전체를 훑고 구조를 설명해 줘"라고 하기 전 — 지금 고른 모델 이름에 <code>contributor</code>가 들어 있지 않은지 봐요</li>
+      <li>"이 로그 보고 원인 찾아 줘"처럼 고객 이름이나 키가 섞인 내용을 붙이기 전 — 그 부분을 지웠는지 봐요. Standard여도 로그는 남을 수 있어요 (<a href="where-does-your-data-stay.html">데이터는 어디에 남는가</a>)</li>
     </ul>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-contributor-work">
           <td>업무 폴더에서 opencode를 켰는데, 화면에 뜬 <strong>모델 이름에 <code>contributor</code>가 들어 있어요</strong>. 연습할 때 무료 모델을 골랐던 기억이 나요</td>
-          <td>그 폴더의 <strong><code>opencode.json</code>에 적힌 <code>"model"</code> 줄</strong>이에요. 파일이 없거나 그 줄이 없으면, 이 폴더의 기본 모델을 따로 정해 두지 않은 거예요</td>
-          <td>무언가 시키기 전에 <code>/models</code>에서 이름에 <code>contributor</code>가 없는 Standard 계열로 바꾸고, 같은 폴더의 <code>opencode.json</code>에도 그 이름을 적어 둬요. 이미 일을 시킨 뒤라면 보낸 건 되돌릴 수 없으니, 그 세션(opencode를 켜고 끌 때까지의 한 번의 작업)의 작업 기록에서 에이전트가 읽은 파일부터 적어 둬요</td>
+          <td>그 폴더의 <strong><code>opencode.json</code>에 적힌 <code>"model"</code> 줄</strong>이에요. 파일이 없거나 그 줄이 없나요? 그러면 이 폴더의 기본 모델을 따로 정해 두지 않은 거예요</td>
+          <td>무언가 시키기 전에 <code>/models</code>에서 이름에 <code>contributor</code>가 없는 Standard 계열로 바꿔요. 같은 폴더의 <code>opencode.json</code>에도 그 이름을 적어 둬요. 이미 일을 시켰다면 보낸 건 되돌릴 수 없어요. 그 세션(opencode를 켜고 끌 때까지의 한 번의 작업)의 작업 기록을 열어, 에이전트가 읽은 파일부터 적어 둬요</td>
         </tr>
         <tr id="suspect-vendor-number">
-          <td>"토큰 약 25% 감소"라길래 1.3으로 바꿨는데, <strong>세션 사용량이 기대만큼 안 줄었거나 오히려 늘었어요</strong></td>
-          <td>발표 수치가 아니라 <strong>내 과제로 잰 숫자</strong>예요. 세션 사용량 화면의 토큰 수와, 에이전트가 파일을 몇 번 읽고 고쳤는지를 봐요. 20%·25%는 Meta가 자기 기준 과업으로 잰 값이에요</td>
-          <td>프롬프트와 폴더는 그대로 두고 모델만 바꿔, 같은 과제를 두 모델로 두 번씩 돌려요(직접 해보기 순서 그대로). 한 번씩만 재면 그날 운을 재게 돼요</td>
+          <td>"토큰 약 25% 감소"라길래 1.3으로 바꿨어요. 그런데 <strong>세션 사용량이 기대만큼 안 줄었거나 오히려 늘었어요</strong></td>
+          <td>발표 수치가 아니라 <strong>내 과제로 잰 숫자</strong>예요. 세션 사용량 화면의 토큰 수를 봐요. 에이전트가 파일을 몇 번 읽고 고쳤는지도 봐요. 20%·25%는 Meta가 자기 기준 과제로 잰 값이에요</td>
+          <td>프롬프트와 폴더는 그대로 두고 모델만 바꿔요. 같은 과제를 두 모델로 두 번씩 돌려요(직접 해보기 순서 그대로). 한 번씩만 재면 그날 운을 재게 돼요</td>
         </tr>
         <tr id="suspect-big-context">
-          <td>1M 창이라길래 폴더 전체나 긴 문서를 통째로 넣고 시켰더니, <strong>중간에 넣은 조건이나 파일 내용을 빠뜨린 결과</strong>가 나오고 사용량도 크게 늘어요</td>
-          <td>모델이 아니라 <strong>한 대화에 넣은 분량</strong>이에요. 빠진 내용이 입력의 어디쯤 있었는지 봐요. 창 안에 다 들어갔어도 중간은 묻힐 수 있어요</td>
-          <td>그 과제에 필요한 파일만 넣은 새 대화에서 같은 부탁을 해 봐요. 결과가 나아지면 창을 채운 게 문제였어요. 빠진 자리를 찾는 법은 <a href="tokens-and-context-window-cost.html#suspect-lost-middle">토큰과 컨텍스트 글의 이 줄</a>에 있어요</td>
+          <td>1M 창이라길래 폴더 전체나 긴 문서를 통째로 넣고 시켰어요. 그랬더니 <strong>중간에 넣은 조건이나 파일 내용을 빠뜨린 결과</strong>가 나오고 사용량도 크게 늘어요</td>
+          <td>모델이 아니라 <strong>한 대화에 넣은 양</strong>이에요. 빠진 내용이 입력의 어디쯤 있었는지 봐요. 창 안에 다 들어갔어도 중간은 묻힐 수 있어요</td>
+          <td>그 과제에 필요한 파일만 넣은 새 대화에서 같은 부탁을 해 봐요. 결과가 나아지면 창을 너무 채운 게 문제였어요. 빠진 자리를 찾는 법은 <a href="tokens-and-context-window-cost.html#suspect-lost-middle">토큰과 컨텍스트 글의 이 줄</a>에 있어요</td>
         </tr>
       </tbody>
     </table>
-    <p>첫째 줄은 증상이 떠도 이미 늦은 경우가 많아요. 그래서 업무 폴더를 처음 열 때, 일을 시키기 전에 모델 이름부터 봐요.</p>
+    <p>첫째 줄은 증상을 봤을 때 이미 늦은 경우가 많아요. 그래서 업무 폴더를 처음 열면, 일을 시키기 전에 모델 이름부터 봐요.</p>
 
     <h2>함께 읽으면 좋은 글</h2>
-    <p class="post-date">더 알아보기: 여기서 "제공자"라고 부른 축이 사실은 <strong>세 개의 독립된 결정</strong>(사용자 화면 / 내 프로그램이 도는 컴퓨터 / 모델이 도는 컴퓨터) 중 하나라는 이야기는 <a href="my-harness-platform-and-provider.html">어디서 돌리고 무엇에 연결할까 — 플랫폼·언어·모델 제공자</a>에 있어요.</p>
+    <p class="post-date">더 알아보기: 여기서 "제공자"라고 부른 축은 사실 <strong>따로따로 정하는 세 가지</strong>(사용자 화면 / 내 프로그램이 도는 컴퓨터 / 모델이 도는 컴퓨터) 중 하나예요. 그 이야기는 <a href="my-harness-platform-and-provider.html">어디서 돌리고 무엇에 연결할까 — 플랫폼·언어·모델 제공자</a>에 있어요.</p>
     <p class="post-date">더 알아보기: 토큰이 왜 돈이 되는지, 왜 대화가 길어질수록 비싸지는지는 <a href="tokens-and-context-window-cost.html">토큰과 컨텍스트 창, 그리고 비용</a>에서 봐요.</p>
-    <p class="post-date">더 알아보기: opencode 같은 터미널 도구가 처음이라 명령어 자체가 낯설다면 <a href="terminal-practice.html">터미널 연습</a>부터 보고 오시면 편해요.</p>
+    <p class="post-date">더 알아보기: opencode 같은 터미널 도구가 처음이라 명령어가 낯설다면 <a href="terminal-practice.html">터미널 연습</a>부터 보고 오면 편해요.</p>
 
     <a class="post-nav" href="opencode-sisyphus-orchestration.html">
       <span class="post-nav-label">다음 편 →</span>
@@ -280,12 +244,12 @@
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">터미널 — 컴퓨터에 글자로 명령을 쳐 넣는 창으로, 자세한 구조는 <a href="terminal-shell-kernel-prompt.html">터미널·셸·커널·프롬프트</a>에 있어요. <a href="#fnref1">↩</a></li>
-        <li id="fn2">제공자(provider) — 모델을 실제로 돌려 주고 요금을 청구하는 회사나 창구를 뜻하며, 고르는 기준은 <a href="my-harness-platform-and-provider.html">플랫폼·언어·모델 제공자</a>에 정리돼 있어요. <a href="#fnref2">↩</a></li>
-        <li id="fn3">컨텍스트 창 — 모델이 한 번에 볼 수 있는 글자 분량의 상한으로, <a href="tokens-and-context-window-cost.html">토큰과 컨텍스트 창, 그리고 비용</a>에서 다뤘어요. <a href="#fnref3">↩</a></li>
-        <li id="fn4">캐시 — 매번 다시 받지 않으려고 받아 둔 것을 잠시 저장해 두는 자리로, 개념은 <a href="what-is-browser-cache.html">브라우저 캐시란 무엇인가</a>와 같아요. <a href="#fnref4">↩</a></li>
-        <li id="fn5">도구 호출 — 모델이 파일 읽기·명령 실행 같은 동작을 스스로 요청하는 것으로, 한 번의 호출이 어떻게 오가는지는 <a href="mcp-skill-tool-call-anatomy.html">도구 하나가 호출되기까지</a>에 있어요. <a href="#fnref5">↩</a></li>
-        <li id="fn6">게이트웨이 — 여러 회사의 모델을 하나의 창구로 모아 대신 중계해 주는 서비스예요. <a href="#fnref6">↩</a></li>
+        <li id="fn1">터미널 — 컴퓨터에 글자로 명령을 쳐 넣는 창이에요. 자세한 구조는 <a href="terminal-shell-kernel-prompt.html">터미널·셸·커널·프롬프트</a>에 있어요. <a href="#fnref1">↩</a></li>
+        <li id="fn2">제공자(provider) — 모델을 실제로 돌려 주고 요금을 청구하는 회사나 창구예요. 고르는 기준은 <a href="my-harness-platform-and-provider.html">플랫폼·언어·모델 제공자</a>에 정리돼 있어요. <a href="#fnref2">↩</a></li>
+        <li id="fn3">컨텍스트 창 — 모델이 한 번에 볼 수 있는 글자 양의 한도예요. <a href="tokens-and-context-window-cost.html">토큰과 컨텍스트 창, 그리고 비용</a>에서 다뤘어요. <a href="#fnref3">↩</a></li>
+        <li id="fn4">캐시 — 매번 다시 받지 않으려고, 받아 둔 것을 잠시 저장해 두는 자리예요. 개념은 <a href="what-is-browser-cache.html">브라우저 캐시란 무엇인가</a>와 같아요. <a href="#fnref4">↩</a></li>
+        <li id="fn5">도구 호출 — 모델이 파일 읽기·명령 실행 같은 동작을 스스로 요청하는 거예요. 한 번의 호출이 어떻게 오가는지는 <a href="mcp-skill-tool-call-anatomy.html">도구 하나가 호출되기까지</a>에 있어요. <a href="#fnref5">↩</a></li>
+        <li id="fn6">게이트웨이 — 여러 회사의 모델을 하나의 창구로 모아 대신 이어 주는 서비스예요. <a href="#fnref6">↩</a></li>
       </ol>
     </section>
 
