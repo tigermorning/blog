@@ -32,7 +32,7 @@
       <span class="post-nav-title">다음에 어느 코드가 실행될까 — LangGraph와 워크플로·에이전트 (1)</span>
     </a>
 
-    <p class="one-liner">LangGraph로 흐름을 짠다는 건 값을 담는 State, 일을 하는 함수인 Node, 어느 Node 다음에 어느 Node를 실행할지 정하는 Edge 세 가지를 따로 적어 하나로 합치는 일이다.</p>
+    <p class="one-liner">LangGraph로 흐름을 짠다는 건 세 가지를 따로 적어 하나로 합치는 일이에요. 값을 담는 State, 일을 하는 함수인 Node, 어느 Node 다음에 어느 Node를 실행할지 정하는 Edge예요.</p>
 
     <div class="why-read why-read--short" id="why-read">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -43,87 +43,46 @@
       </ul>
     </div>
 
-    <p>1편에서는 밑그림만 봤어요. LangGraph가 while문 뭉치를 값(State)·일하는 함수(Node)·다음에 어느 함수를 실행할지(Edge) 세 조각으로 뜯는 도구라는 것, 그리고 그 <strong>다음에 실행할 함수를 누가 고르느냐</strong>가 워크플로와 에이전트를 가른다는 것까지요. 이번 편에서는 그 세 조각으로 <strong>실제 그래프를 만들어 돌려 봐요</strong>. 점과 선으로 이뤄진 이 구조를 왜 그래프라고 부르는지도 1편에 적어 뒀어요.</p>
-    <p>이번 편의 코드는 전부 <strong>API 키(서비스를 쓸 때 내는 비밀 문자열) 없이</strong> 돌아가요. LLM은 한 번도 안 부르고, 길은 전부 규칙이 골라요. 라우터 자리에 모델을 앉히는 건 4편이에요. 파이썬 코드 자체가 낯설다면 파이썬 코드 눈으로 읽기를 먼저 보고 오면 편해요.</p>
-    <p>순서는 이래요. 주방 비유로 세 낱말에 자리를 잡아 주고 → 흐름 그림 한 장을 먼저 보고 → 일직선 그래프를 하나 만들고 → 그 그래프를 <strong>일부러 깨뜨려</strong> State 합치기 규칙을 확인하고 → 조건부 엣지로 갈림길과 반복을 넣어요.</p>
+    <p>1편에서는 밑그림만 봤어요. LangGraph는 while문 뭉치를 세 조각으로 뜯는 도구였어요. 값(State), 일하는 함수(Node), 다음에 어느 함수를 실행할지(Edge)예요. 그리고 <strong>다음에 실행할 함수를 누가 고르느냐</strong>가 워크플로와 에이전트를 갈랐어요. 이번 편에서는 그 세 조각으로 <strong>실제 그래프를 만들어 돌려 봐요</strong>. 점과 선으로 이뤄진 이 구조를 왜 그래프라고 부르는지도 1편에 적어 뒀어요.</p>
+    <p>이번 편의 코드는 전부 <strong>API 키(서비스를 쓸 때 내는 비밀 문자열) 없이</strong> 돌아가요. LLM(글을 읽고 쓰는 거대한 AI 모델)은 한 번도 안 불러요. 길은 전부 규칙이 골라요. 라우터(다음 길을 고르는 함수) 자리에 모델을 앉히는 건 4편이에요. 파이썬 코드 자체가 낯설다면 파이썬 코드 눈으로 읽기를 먼저 보고 오면 편해요.</p>
+    <p>순서는 이래요. 먼저 주방 비유로 세 낱말에 자리를 잡아 줘요. 흐름 그림 한 장도 미리 봐요. 그다음 일직선 그래프를 하나 만들어요. 그 그래프를 <strong>일부러 깨뜨려</strong> State 합치기 규칙을 확인해요. 마지막으로 조건부 엣지로 갈림길과 반복을 넣어요.</p>
 
     <h2 id="analogy"><span class="hl">비유</span> — 식당 주방의 주문 전표와 동선표</h2>
-    <p>1편에서 무대만 세워 둔 그 주방으로 돌아갈게요. 이번에는 주방 <strong>안에서</strong> 전표가 도는 모습이에요. 주문이 들어오면 <strong>전표 한 장</strong>이 주방을 돌아요. 접수대 직원은 전표에 메뉴를 옮겨 적고, 화구 담당은 조리를 마쳤다고 자기 칸에만 체크해요. 다른 사람이 적은 칸은 건드리지 않아요.</p>
-    <p>전표가 다음에 어느 조리대로 갈지는 벽에 붙은 <strong>동선표</strong>가 정해요. "손질대 다음은 화구." 동선표 중간에는 갈림길도 있어요. 검수대 직원이 맛을 보고, 싱거우면 전표를 <strong>화구 담당에게 되돌려</strong> 보내고, 간이 맞으면 <strong>홀로 내보내요</strong>. 영업을 시작하기 전에 사장님이 이 동선표를 확정해 둬요.</p>
+    <p>1편에서 무대만 세워 둔 그 주방으로 돌아갈게요. 이번에는 주방 <strong>안에서</strong> 전표가 도는 모습이에요. 주문이 들어오면 <strong>전표 한 장</strong>이 주방을 돌아요. 전표는 주문을 적은 종이예요. 접수대 직원은 전표에 메뉴를 옮겨 적어요. 화구 담당은 조리를 마쳤다고 자기 칸에만 체크해요. 다른 사람이 적은 칸은 건드리지 않아요.</p>
+    <p>전표가 다음에 어느 조리대로 갈지는 벽에 붙은 <strong>동선표</strong>가 정해요. "손질대 다음은 화구." 동선표 중간에는 갈림길도 있어요. 검수대 직원이 맛을 봐요. 싱거우면 전표를 <strong>화구 담당에게 되돌려</strong> 보내요. 간이 맞으면 <strong>홀로 내보내요</strong>. 영업을 시작하기 전에 사장님이 이 동선표를 확정해 둬요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 408" role="img" aria-label="전표 한 장이 접수대 직원에서 화구 담당으로 간다. 접수대 직원은 메뉴 칸만 적고, 화구 담당은 조리 칸만 체크하고 다른 칸은 그대로 둔다."><rect x="8" y="8" width="384" height="154" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">주방을 도는 전표 한 장</text><g transform="translate(70 50)"><g class="kid-bob"><rect x="0" y="0" width="260" height="100" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M0 34H260M0 67H260M104 0V100" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="52" y="23" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">주문</text><text x="52" y="56" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">메뉴</text><text x="52" y="89" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">조리</text><text x="182" y="23" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">손님이 적어요</text><text x="182" y="56" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">접수대 직원이 적어요</text><text x="182" y="89" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">화구 담당이 체크해요</text></g></g><rect x="8" y="174" width="186" height="226" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="101" y="201" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">접수대 직원</text><g transform="translate(101 258)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffcf9a" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="26.0" y="298.0" width="150" height="28" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="101" y="317" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">메뉴 칸만 적어요</text><text x="101" y="352" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">다른 칸은</text><text x="101" y="375" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">그대로 둬요</text><rect x="206" y="174" width="186" height="226" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="299" y="201" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">화구 담당</text><g transform="translate(299 258)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="219.0" y="298.0" width="160" height="28" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="299" y="317" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">조리 칸만 체크해요</text><text x="299" y="352" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">앞사람 글씨도</text><text x="299" y="375" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">그대로 있어요</text><path class="kid-march" d="M168 250H226" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(232 250) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <figcaption>전표 한 장이 State예요. 각자 자기 칸만 적고 다음 사람에게 넘겨요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
         <tr><td>주방을 도는 전표 한 장</td><td><strong>State</strong> — 노드들이 함께 읽고 쓰는 공용 데이터</td></tr>
-        <tr><td>조리대 직원이 자기 칸에만 체크하기</td><td><strong>부분 업데이트</strong> — 노드는 바꾼 키만 돌려주고 나머지는 그대로 남아요</td></tr>
-        <tr><td>전표 양식에 미리 인쇄된 칸 이름 (아직 아무도 안 적은 칸 포함)</td><td><strong>State 선언</strong> — 어떤 칸이 있을 수 있는지만 정해요. 칸의 값은 어떤 노드가 돌려줘야 비로소 생겨요 (아래에서 직접 확인)</td></tr>
+        <tr><td>조리대 직원이 자기 칸에만 체크하기</td><td><strong>부분 업데이트</strong> — 노드는 바꾼 키(칸 이름)만 돌려주고 나머지는 그대로 남아요</td></tr>
+        <tr><td>전표 양식에 미리 인쇄된 칸 이름 (아직 아무도 안 적은 칸 포함)</td><td><strong>State 선언</strong> — 어떤 칸이 있을 수 있는지만 정해요. 칸의 값은 어떤 노드가 돌려줘야 생겨요 (아래에서 직접 확인)</td></tr>
         <tr><td>조리대 하나 (접수대·화구·검수대)</td><td><strong>Node</strong> — State를 받아 딕셔너리(이름과 값을 짝지어 모아 둔 파이썬 자료형)를 돌려주는 평범한 파이썬 함수</td></tr>
         <tr><td>동선표의 화살표 "손질대 다음은 화구"</td><td><strong>Edge</strong> — <code>add_edge(A, B)</code>, A가 끝나면 B로</td></tr>
         <tr><td>검수대 직원이 전표를 보고 화구 담당에게 되돌리거나 홀로 내보내기</td><td><strong>조건부 엣지</strong> — <strong>라우터 함수</strong>가 State를 읽고 다음 노드 이름을 돌려줘요</td></tr>
         <tr><td>주문 접수 창구 / 홀로 나가는 창구</td><td><code>START</code> / <code>END</code></td></tr>
-        <tr><td>사장님이 영업 전에 동선표를 확정하기</td><td><code>compile()</code> — 설계한 그래프를 실행 가능한 객체로 바꿔요</td></tr>
+        <tr><td>사장님이 영업 전에 동선표를 확정하기</td><td><code>compile()</code> — 설계한 그래프를 실제로 돌릴 수 있는 것으로 바꿔요</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 일은 Node(함수)가 하고 다음에 어느 Node를 실행할지는 Edge가 정해요 — LangGraph는 이 연결을 코드로 쓰는 도구예요.</p>
-    <p>다만 여기서 비유가 끊기는 점이 있어요. 사람 직원은 동선표에 없어도 눈치껏 옆 조리대를 도와주지만, 그래프는 <strong>그어 둔 선을 따라가요</strong>(노드 코드에서 행선지를 직접 지정하는 고급 방법도 따로 있지만, 그것도 코드에 적어야 가요). 그리고 검수대(라우터)는 다음 목적지를 고르는 일만 해요. 전표에 값을 적는 건 노드가 반환값으로 하는 일이에요. 라우터가 전표에 직접 적으려 하면 무슨 일이 생기는지는 3편에서 직접 해 봤어요.</p>
+    <p><strong>핵심 한 줄:</strong> 일은 Node(함수)가 하고, 다음에 어느 Node를 실행할지는 Edge가 정해요. LangGraph는 이 연결을 코드로 쓰는 도구예요.</p>
+    <p>다만 비유가 안 맞는 점도 있어요. 사람 직원은 동선표에 없어도 눈치껏 옆 조리대를 도와줘요. 하지만 그래프는 <strong>그어 둔 선을 따라가요</strong>. (노드 코드에서 갈 곳을 직접 지정하는 고급 방법도 따로 있어요. 그것도 코드에 적어야 가요.) 그리고 검수대(라우터)는 다음 목적지를 고르는 일만 해요. 전표에 값을 적는 건 노드가 반환값(함수가 일을 마치고 돌려주는 값)으로 하는 일이에요. 라우터가 전표에 직접 적으려 하면 무슨 일이 생기는지는 3편에서 직접 해 봤어요.</p>
 
     <h2 id="big-picture"><span class="hl">전체 흐름</span> — 간 맞추기 그래프 한 장</h2>
-    <p>아래에서 직접 만들 두 번째 예제를 그림으로 먼저 볼게요. 1편에서 while문으로 봤던 바로 그 간 맞추기를, 이번에는 세 조각으로 뜯어 그린 모습이에요. <strong>읽는 법:</strong> 실선은 앞 노드가 끝나면 항상 지나가는 선이고, 점선은 라우터가 여러 갈래 중 <strong>하나만</strong> 고르는 선이에요. <code>add_salt</code>에서 <code>taste</code>로 올라가는 실선이 "다시 간 보기", 즉 반복이에요. 반복이 끝나는 출구가 두 개(<code>serve</code>, <code>call_chef</code>)라는 점도 눈여겨보세요.</p>
-    <svg viewBox="0 0 760 330" role="img" aria-label="START에서 taste로 가고, taste에서 조건에 따라 serve, call_chef, add_salt 중 하나로 가며, add_salt는 다시 taste로 돌아오는 간 맞추기 그래프">
-      <defs>
-        <marker id="lgah1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
-      <rect x="150" y="12" width="390" height="48" rx="8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
-      <text x="345" y="33" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">전표(State): salt · tries · result</text>
-      <text x="345" y="51" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">모든 노드가 같은 전표를 읽고, 바꾼 칸만 돌려줘요</text>
-
-      <rect x="16" y="136" width="84" height="40" rx="20" fill="none" stroke="var(--border)"/>
-      <text x="58" y="161" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="var(--ink)">START</text>
-
-      <rect x="150" y="128" width="130" height="56" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="215" y="152" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="var(--accent)">taste</text>
-      <text x="215" y="171" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">간 보기 + 라우터</text>
-
-      <rect x="150" y="252" width="130" height="56" rx="8" fill="none" stroke="var(--border)"/>
-      <text x="215" y="276" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="var(--ink)">add_salt</text>
-      <text x="215" y="295" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">소금 한 숟갈</text>
-
-      <rect x="400" y="82" width="140" height="56" rx="8" fill="none" stroke="var(--border)"/>
-      <text x="470" y="106" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="var(--ink)">serve</text>
-      <text x="470" y="125" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">내보내기</text>
-
-      <rect x="400" y="180" width="140" height="56" rx="8" fill="none" stroke="var(--border)"/>
-      <text x="470" y="204" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="var(--ink)">call_chef</text>
-      <text x="470" y="223" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">셰프 호출 (정상 종료)</text>
-
-      <rect x="636" y="136" width="100" height="40" rx="20" fill="none" stroke="var(--border)"/>
-      <text x="686" y="161" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="var(--ink)">END</text>
-
-      <line x1="100" y1="156" x2="146" y2="156" stroke="var(--muted)" stroke-width="2" marker-end="url(#lgah1)"/>
-      <line x1="280" y1="146" x2="396" y2="116" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#lgah1)"/>
-      <text x="300" y="118" font-family="var(--font-body)" font-size="11" fill="var(--muted)">salt ≥ 3</text>
-      <line x1="280" y1="168" x2="396" y2="202" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#lgah1)"/>
-      <text x="300" y="206" font-family="var(--font-body)" font-size="11" fill="var(--muted)">tries ≥ 5</text>
-      <line x1="540" y1="112" x2="632" y2="150" stroke="var(--muted)" stroke-width="2" marker-end="url(#lgah1)"/>
-      <line x1="540" y1="206" x2="632" y2="164" stroke="var(--muted)" stroke-width="2" marker-end="url(#lgah1)"/>
-      <line x1="195" y1="184" x2="195" y2="248" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#lgah1)"/>
-      <text x="188" y="222" text-anchor="end" font-family="var(--font-body)" font-size="11" fill="var(--muted)">그 외(싱거움)</text>
-      <line x1="235" y1="252" x2="235" y2="188" stroke="var(--accent)" stroke-width="2" marker-end="url(#lgah1)"/>
-      <text x="243" y="222" font-family="var(--font-body)" font-size="11" fill="var(--accent)">다시 간 보기 = 반복</text>
-
-      <line x1="400" y1="282" x2="440" y2="282" stroke="var(--muted)" stroke-width="2"/>
-      <text x="450" y="286" font-family="var(--font-body)" font-size="11" fill="var(--muted)">항상 지나가는 선 (add_edge)</text>
-      <line x1="400" y1="306" x2="440" y2="306" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>
-      <text x="450" y="310" font-family="var(--font-body)" font-size="11" fill="var(--muted)">라우터가 하나를 고르는 선 (조건부 엣지)</text>
-    </svg>
+    <p>아래에서 직접 만들 두 번째 예제를 그림으로 먼저 볼게요. 1편에서 while문으로 봤던 바로 그 간 맞추기예요. 이번에는 세 조각으로 뜯어 그렸어요. <strong>읽는 법:</strong> 실선은 앞 노드가 끝나면 항상 지나가는 선이에요. 점선은 라우터가 여러 갈래 중 <strong>하나만</strong> 고르는 선이에요. <code>add_salt</code>에서 <code>taste</code>로 올라가는 실선이 "다시 간 보기", 즉 반복이에요. 반복이 끝나는 출구가 두 개(<code>serve</code>, <code>call_chef</code>)라는 점도 눈여겨보세요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 486" role="img" aria-label="START에서 taste로 간다. taste에서는 salt가 3 이상이면 serve로, tries가 5 이상이면 call_chef로, 그 외에는 add_salt로 간다. add_salt는 다시 taste로 돌아온다. serve와 call_chef는 END로 간다."><g transform="translate(70 12)"><rect x="0" y="0" width="260" height="62" rx="8" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><path d="M14 -5v11M30 -5v11M46 -5v11M62 -5v11M78 -5v11M94 -5v11M110 -5v11M126 -5v11M142 -5v11M158 -5v11M174 -5v11M190 -5v11M206 -5v11M222 -5v11M238 -5v11" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="130.0" y="30" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">전표(State)</text><text x="130.0" y="51" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">salt · tries · result</text></g><rect x="14.0" y="121.0" width="80" height="34" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="54" y="143" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">START</text><path d="M96 138H128" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(132 138) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="138" y="96" width="124" height="104" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="120" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">taste</text><g transform="translate(200 143)"><g class="kid-bob"><path d="M-40-4h-10M40-4h10" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36-16h72v30q0 14-14 14h-44q-14 0-14-14z" fill="#9fe3c4" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M-40-16h80" fill="none" stroke="#3b3630" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(0 4) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="200" y="193" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">간 보기 + 라우터</text><rect x="138" y="304" width="124" height="104" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="328" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">add_salt</text><g transform="translate(200 356)"><g class="kid-shake"><path d="M-13-10h26l4 34h-34z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M-13-10q13-16 26 0z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 8) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="200" y="401" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">소금 한 숟갈</text><path class="kid-march" d="M172 206V292" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(172 298) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="162" y="246" text-anchor="end" font-family="var(--font-body)" font-size="15" fill="#3b3630">싱거워요</text><text x="162" y="267" text-anchor="end" font-family="var(--font-body)" font-size="14" fill="#3b3630">(그 외)</text><path d="M228 300V214" fill="none" stroke="#e0483c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(228 208) rotate(-90)" fill="none" stroke="#e0483c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="238" y="268" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">다시 간 보기</text><text x="238" y="289" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">= 반복</text><rect x="286" y="90" width="106" height="70" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="339" y="113" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">serve</text><text x="339" y="133" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">내보내기</text><text x="339" y="153" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">salt ≥ 3</text><path class="kid-march" d="M266 126H274" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(280 126) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="286" y="172" width="106" height="70" rx="16" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="339" y="195" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">call_chef</text><text x="339" y="215" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">셰프 호출</text><text x="339" y="235" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">tries ≥ 5</text><path class="kid-march" d="M264 178L274 188" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(280 194) rotate(40)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="310.0" y="313.0" width="64" height="34" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="342" y="335" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">END</text><path d="M-9-8L4 0L-9 8" transform="translate(384 330) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M350 246V302" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(350 306) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M392 126Q399 126 399 140V318Q399 330 386 330" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="420" width="384" height="58" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M24 440H64" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(66 440) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="445" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">항상 지나가는 선</text><path class="kid-march" d="M24 463H64" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(66 463) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="468" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">라우터가 하나만 고르는 선</text></svg>
+      <figcaption>빨간 선이 반복이에요. 나가는 문은 <code>serve</code>와 <code>call_chef</code> 두 개예요.</figcaption>
+    </figure>
 
     <h2 id="build-line"><span class="hl">직접 만들기 ①</span> — LLM 없이 일직선 그래프</h2>
-    <p>개념 설명보다 한 번 돌려 보는 게 빨라요. 먼저 설치예요. 이 시리즈의 코드는 langgraph 1.2, langchain-core 1.6, langchain 1.4, langchain-openai 1.6 줄기에서 확인했어요(제가 새로 설치한 버전은 1.2.11·1.6.2·1.4.0·1.6.2였어요). 파이썬 코드 자체가 낯설다면 파이썬 코드 눈으로 읽기를 먼저 보고 오면 편해요.</p>
+    <p>개념 설명보다 한 번 돌려 보는 게 빨라요. 먼저 설치예요. 이 시리즈의 코드는 아래 버전에서 확인했어요. langgraph 1.2, langchain-core 1.6, langchain 1.4, langchain-openai 1.6 줄기예요. 제가 새로 설치한 버전은 1.2.11·1.6.2·1.4.0·1.6.2였어요. 파이썬 코드 자체가 낯설다면 파이썬 코드 눈으로 읽기를 먼저 보고 오면 편해요.</p>
     <p class="run-tag">실행: 로컬 터미널 <span class="run-tag-why">— 가상 환경을 켠 상태에서 한 번만</span></p>
     <pre><code>pip install -U langgraph langchain langchain-openai</code></pre>
-    <p>첫 그래프는 LLM 없이, 손님이 쉼표로 적은 주문을 메뉴 목록으로 정리하고 접시 수를 세는 두 단계짜리예요.</p>
-    <p>붙여넣는 자리가 위와 달라요. <code>pip install</code>은 터미널 명령이라 PowerShell 창에 그대로 치면 되지만, <strong>실행: 로컬 파이썬</strong>이 붙은 아래 블록은 파이썬 문법이에요. 같은 PowerShell 창에 붙이면 <code>'from' 키워드는 이 언어 버전에서 지원되지 않습니다</code> 같은 오류가 나요. 블록 전체를 <code>graph1.py</code> 같은 파일로 저장하고, 터미널에서 <code>python graph1.py</code>로 돌리면 돼요. 파이썬 대화형 창에 한 줄씩 붙이는 방법도 있지만, <code>class</code>나 <code>def</code>처럼 들여쓴 덩어리가 중간 빈 줄에서 끊겨서 파일로 저장하는 쪽이 편해요.</p>
+    <p>첫 그래프는 LLM 없이 도는 두 단계짜리예요. 손님이 쉼표로 적은 주문을 메뉴 목록으로 정리하고, 접시 수를 세요.</p>
+    <p>붙여넣는 자리가 위와 달라요. <code>pip install</code>은 터미널(글자로 명령을 내리는 창) 명령이라 PowerShell 창에 그대로 치면 돼요. 하지만 <strong>실행: 로컬 파이썬</strong>이 붙은 아래 블록은 파이썬 문법이에요. 같은 PowerShell 창에 붙이면 <code>'from' 키워드는 이 언어 버전에서 지원되지 않습니다</code> 같은 오류가 나요. 블록 전체를 <code>graph1.py</code> 같은 파일로 저장하고, 터미널에서 <code>python graph1.py</code>로 돌리면 돼요. 파이썬 대화형 창에 한 줄씩 붙이는 방법도 있어요. 하지만 <code>class</code>나 <code>def</code>처럼 들여쓴 덩어리가 중간 빈 줄에서 끊겨요. 그래서 파일로 저장하는 쪽이 편해요.</p>
     <p class="run-tag">실행: 로컬 파이썬 <span class="run-tag-why">— 터미널이 아니라 <code>.py</code> 파일에 저장해서 <code>python 파일이름.py</code>로 실행해요</span></p>
     <pre><code>from typing_extensions import TypedDict
 from langgraph.graph import StateGraph, START, END
@@ -154,14 +113,14 @@ print(graph.invoke({"order": " 김치찌개,  계란말이 ,공기밥 ", "log": 
     <pre><code>{'order': ' 김치찌개,  계란말이 ,공기밥 ', 'dishes': ['김치찌개', '계란말이', '공기밥'], 'count': 3, 'log': '시작 &gt; 접수 &gt; 집계'}</code></pre>
     <p>출력을 세 재료 순서대로 읽어 볼게요.</p>
     <ul>
-      <li><strong>State</strong> — <code>Ticket</code>은 <strong>TypedDict<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup></strong>로 전표의 칸을 미리 적어 둔 거예요. <code>take_order</code>는 <code>dishes</code>와 <code>log</code>만 돌려줬는데 <code>order</code>가 사라지지 않았죠. LangGraph가 반환된 딕셔너리를 기존 State에 <strong>합쳐 주기</strong> 때문이에요. 칸이 스무 개로 늘어도 노드는 자기 관심사만 다루면 되니, 노드를 따로 만들고 따로 시험하기 쉬워요.</li>
+      <li><strong>State</strong> — <code>Ticket</code>은 <strong>TypedDict<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup></strong>로 전표의 칸을 미리 적어 둔 거예요. <code>take_order</code>는 <code>dishes</code>와 <code>log</code>만 돌려줬어요. 그런데 <code>order</code>가 사라지지 않았죠. LangGraph가 돌려받은 딕셔너리를 원래 State에 <strong>합쳐 주기</strong> 때문이에요. 칸이 스무 개로 늘어도 노드는 자기 일에 필요한 칸만 다루면 돼요. 그래서 노드를 따로 만들고 따로 시험하기 쉬워요.</li>
       <li><strong>Node</strong> — 그냥 파이썬 함수예요. 문자열을 다듬어도, DB(데이터를 모아 둔 저장소)를 조회해도, LLM을 불러도, 심지어 다른 그래프를 실행해도 돼요. <code>add_node("이름", 함수)</code>에 적은 이름이 엣지를 이을 때의 주소가 돼요.</li>
-      <li><strong>Edge</strong> — <code>START</code>는 입구, <code>END</code>는 출구예요. <code>invoke()</code>에 넘긴 딕셔너리가 첫 State가 되어 <code>START</code>에서 출발하고, <code>END</code>에 닿는 순간의 State 전체가 반환값이에요.</li>
+      <li><strong>Edge</strong> — <code>START</code>는 입구, <code>END</code>는 출구예요. <code>invoke()</code>(그래프를 돌리라는 명령)에 넘긴 딕셔너리가 첫 State가 되어 <code>START</code>에서 출발해요. <code>END</code>에 닿는 순간의 State 전체가 반환값이에요.</li>
     </ul>
-    <p><code>log</code>가 계속 뒤에 붙은 건 노드가 직접 <code>+</code>로 이어 붙였기 때문이에요. 여러 노드가 <strong>동시에</strong> 같은 칸에 쓰면 이 방식이 깨지는데, 그 문제와 해결책(리듀서)은 8편 병렬화에서 봐요.</p>
+    <p><code>log</code>가 계속 뒤에 붙은 건 노드가 직접 <code>+</code>로 이어 붙였기 때문이에요. 여러 노드가 <strong>동시에</strong> 같은 칸에 쓰면 이 방식이 깨져요. 그 문제와 해결책(리듀서, 여러 값을 어떻게 합칠지 정한 규칙)은 8편 병렬화에서 봐요.</p>
 
     <h2 id="merge-rules"><span class="hl">합치기 규칙 확인하기</span> — 안 돌려준 칸, 아직 없는 칸</h2>
-    <p>여기서 꼭 한 번 해 볼 게 있어요. State 병합 규칙을 직접 확인해 보는 실습이에요. 코드를 조금 바꾸고, <strong>돌리기 전에 결과를 먼저 예상한 뒤</strong> 실행해서 맞춰 보는 거예요. 저는 처음에 무엇을 확인하라는 건지부터 헷갈려서, 위의 전표 예제에 그대로 옮겨 두 가지를 돌려 봤어요.</p>
+    <p>여기서 꼭 한 번 해 볼 게 있어요. State 합치기 규칙을 직접 확인해 보는 실습이에요. 코드를 조금 바꾸고, <strong>돌리기 전에 결과를 먼저 예상해요</strong>. 그다음 실행해서 맞춰 봐요. 저는 처음에 무엇을 확인하라는 건지부터 헷갈렸어요. 그래서 위의 전표 예제에 그대로 옮겨 두 가지를 돌려 봤어요.</p>
 
     <h3>확인 ① — 돌려주지 않은 칸은 어떻게 될까</h3>
     <p><code>count_dishes</code>의 반환값에서 <code>log</code>를 빼서 <code>return {"count": len(state["dishes"])}</code>만 남겨요. 나머지 코드는 위와 같아요. 바꾸기 전과 후를 나란히 두면 이래요.</p>
@@ -175,8 +134,8 @@ return {"count": len(state["dishes"])}        # 조각 A만 남았다 (조각 B�
     <p>조각 A와 조각 B는 <strong>서로 아무 상관이 없어요.</strong> B를 지워도 접시를 세는 A는 그대로 돌아요. 돌리기 전에 먼저 예상해 보세요. 마지막 <code>log</code>는 <code>None</code>이 될까요, 빈 문자열이 될까요, 아니면 그대로일까요?</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 위처럼 반환값 한 줄만 바꿔 실행했을 때 제 화면에 찍힌 출력이에요</span></p>
     <pre><code>{'order': ' 김치찌개,  계란말이 ,공기밥 ', 'dishes': ['김치찌개', '계란말이', '공기밥'], 'count': 3, 'log': '시작 &gt; 접수'}</code></pre>
-    <p><code>log</code>는 지워지지 않고 <code>take_order</code>가 적어 둔 <code>'시작 &gt; 접수'</code>에서 멈춰 있어요. 반환값에서 키를 뺀다는 건 "이번엔 이 칸을 건드리지 않는다"는 뜻이지, State에서 지우라는 뜻이 아니에요. 주방으로 치면 집계 담당이 '거쳐 간 조리대' 칸에 아무것도 적지 않고 전표를 넘긴 거예요. 그 칸에는 앞사람이 적은 글씨가 그대로 남아요.</p>
-    <p>여기서 <strong>"집계가 빠졌다"를 "집계를 안 했다"로 읽기 쉬워요.</strong> 두 출력의 칸을 하나씩 맞대 보면 아니라는 게 보여요.</p>
+    <p><code>log</code>는 지워지지 않고 <code>take_order</code>가 적어 둔 <code>'시작 &gt; 접수'</code>에서 멈춰 있어요. 반환값에서 키(칸 이름)를 빼면 "이번엔 이 칸을 건드리지 않는다"는 뜻이에요. State에서 지우라는 뜻이 아니에요. 주방으로 치면 집계 담당이 '거쳐 간 조리대' 칸에 아무것도 적지 않고 전표를 넘긴 거예요. 그 칸에는 앞사람이 적은 글씨가 그대로 남아요.</p>
+    <p>여기서 <strong>"집계가 빠졌다"를 "집계를 안 했다"로 읽기 쉬워요.</strong> 두 출력의 칸을 하나씩 맞대 보면 그게 아니라는 걸 알 수 있어요.</p>
     <table>
       <thead><tr><th>전표의 칸</th><th>바꾸기 전</th><th>log를 뺀 뒤</th></tr></thead>
       <tbody>
@@ -184,11 +143,11 @@ return {"count": len(state["dishes"])}        # 조각 A만 남았다 (조각 B�
         <tr><td><code>log</code><br>거쳐 간 조리대</td><td><code>'시작 &gt; 접수 &gt; 집계'</code></td><td><code>'시작 &gt; 접수'</code></td></tr>
       </tbody>
     </table>
-    <p>접시를 세는 일은 그대로 했어요. <code>count</code>에 찍힌 <code>3</code>이 그 증거예요. 안 붙은 건 <code>log</code> 문자열 끝의 <code>" &gt; 집계"</code> 네 글자뿐이에요.</p>
-    <p><strong><code>log</code> 칸은 이 프로그램이 실제로 쓰는 값이 아니라서</strong> 이런 일이 가능해요. 어느 노드를 거쳤는지 사람이 눈으로 확인하려고 만들어 둔 메모 칸이거든요. <code>Ticket</code>에서 <code>log</code> 줄을 지우고 두 노드에서도 <code>log</code>를 다 빼 보면, <code>count</code>는 여전히 <code>3</code>으로 나와요. 접시를 세는 데 메모는 필요 없으니까요. 손님에게 나가는 건 접시 수지 조리대 목록이 아닌 것과 같아요 — 다만 나중에 전표만 봐서는 "집계 담당이 이 전표를 봤나?"를 알 수 없게 돼요.</p>
+    <p>접시를 세는 일은 그대로 했어요. <code>count</code>에 찍힌 <code>3</code>이 그 증거예요. 안 붙은 건 <code>log</code> 문자열 끝의 <code>" &gt; 집계"</code>뿐이에요.</p>
+    <p><strong><code>log</code> 칸은 이 프로그램이 실제로 쓰는 값이 아니라서</strong> 이런 일이 가능해요. 어느 노드를 거쳤는지 사람이 눈으로 확인하려고 만들어 둔 메모 칸이거든요. <code>Ticket</code>에서 <code>log</code> 줄을 지우고 두 노드에서도 <code>log</code>를 다 빼 봐도, <code>count</code>는 여전히 <code>3</code>으로 나와요. 접시를 세는 데 메모는 필요 없으니까요. 손님에게 나가는 건 접시 수지 조리대 목록이 아닌 것과 같아요. 다만 나중에 전표만 봐서는 "집계 담당이 이 전표를 봤나?"를 알 수 없게 돼요.</p>
     <div class="key-point" id="key-partial-update">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>노드가 돌려준 칸만 새 값으로 바뀌고, 돌려주지 않은 칸은 <strong>이전 값 그대로</strong> 남아요(부분 업데이트). 그래서 노드는 전표 전체를 다시 적어 돌려줄 필요 없이 자기가 바꾼 칸만 돌려주면 돼요. 안 돌려준 칸이 <code>None</code>으로 비워진다, 전표에서 지워진다, 전체를 안 돌려줬으니 에러가 난다 — 이렇게 착각하기 쉬운데 셋 다 아니에요.</p>
+      <p>노드가 돌려준 칸만 새 값으로 바뀌어요. 돌려주지 않은 칸은 <strong>이전 값 그대로</strong> 남아요(부분 업데이트). 그래서 노드는 전표 전체를 다시 적을 필요 없이, 자기가 바꾼 칸만 돌려주면 돼요. 착각하기 쉬운 게 셋 있어요. "안 돌려준 칸이 <code>None</code>(값 없음)으로 비워진다", "전표에서 지워진다", "전체를 안 돌려줬으니 에러가 난다"예요. 셋 다 아니에요.</p>
     </div>
 
     <h3>확인 ② — 순서를 뒤집으면</h3>
@@ -209,21 +168,21 @@ KeyError: 'dishes'
 During task with name 'count_dishes' and id '...'</code></pre>
     <p>이런 에러 기록을 <strong>트레이스백</strong>이라고 해요. 처음 보면 겁나지만 <strong>맨 아래부터 거꾸로</strong> 읽으면 금방 풀려요.</p>
     <ul>
-      <li><strong><code>KeyError: 'dishes'</code></strong> — 무슨 일이 났는지예요. 딕셔너리에서 <code>'dishes'</code>라는 키를 꺼내려 했는데 없었다는 <strong>KeyError</strong>예요.</li>
+      <li><strong><code>KeyError: 'dishes'</code></strong> — 무슨 일이 났는지예요. 딕셔너리에서 <code>'dishes'</code>라는 키를 꺼내려 했는데 없었다는 뜻이에요. 이런 에러를 <strong>KeyError</strong>라고 해요.</li>
       <li><strong><code>During task with name 'count_dishes'</code></strong> — 어느 노드에서 났는지예요. LangGraph가 덧붙여 주는 줄이에요.</li>
       <li><strong><code>line 15, in count_dishes</code></strong> — 정확히 어느 줄인지예요. 그 아래 물결표와 꺾쇠(<code>~~~~~^^^^^^^^^^</code>)가 <code>state["dishes"]</code>를 가리키고 있어요.</li>
-      <li><strong>중간의 langgraph 줄들</strong> — 그래프 엔진 내부를 지나간 경로라서, 처음엔 건너뛰어도 돼요.</li>
+      <li><strong>중간의 langgraph 줄들</strong> — 그래프를 돌리는 langgraph 안쪽을 지나간 길이에요. 처음엔 건너뛰어도 돼요.</li>
     </ul>
     <p>한 문장으로 옮기면 <strong>"count_dishes가 dishes를 꺼내려 했는데 전표에 그 칸이 없었다"</strong>예요. 왜 없었는지는 전표를 단계마다 따라가 보면 보여요.</p>
     <table>
       <thead><tr><th>시점</th><th>전표에 있는 칸</th><th>일어난 일</th></tr></thead>
       <tbody>
         <tr><td><code>invoke()</code> 직후</td><td><code>order</code>, <code>log</code></td><td>입력으로 넣은 두 칸뿐이에요</td></tr>
-        <tr><td><code>count_dishes</code> 차례</td><td><code>order</code>, <code>log</code></td><td><code>dishes</code>를 읽으려는데 아직 아무도 안 만들어서 에러로 멈춰요</td></tr>
+        <tr><td><code>count_dishes</code> 차례</td><td><code>order</code>, <code>log</code></td><td><code>dishes</code>를 읽으려는데 아직 아무도 안 만들었어요. 그래서 에러로 멈춰요</td></tr>
         <tr><td><code>take_order</code> 차례</td><td>—</td><td>실행될 기회조차 없어요</td></tr>
       </tbody>
     </table>
-    <p>"<code>Ticket</code>에 <code>dishes</code>라고 적어 뒀잖아?" 싶을 수 있어요. 여기가 이 편에서 제일 걸리는 자리라, State가 실제로 무엇인지부터 한 계단 내려가 볼게요.</p>
+    <p>"<code>Ticket</code>에 <code>dishes</code>라고 적어 뒀잖아?" 싶을 수 있어요. 이 편에서 제일 걸리기 쉬운 자리예요. State가 실제로 무엇인지부터 한 계단 내려가 볼게요.</p>
     <p><strong>State는 그냥 파이썬 딕셔너리예요.</strong> 딕셔너리는 이름표가 붙은 서랍장이라고 보면 돼요. 값을 넣는 순간 그 이름의 서랍이 <strong>생겨요.</strong> 안 넣으면 서랍이 비어 있는 게 아니라 <strong>서랍 자체가 없어요.</strong> 그리고 <code>Ticket</code>처럼 TypedDict로 적어 둔 칸 이름은 "이 서랍장에는 이런 이름표를 쓸 겁니다"라고 <strong>적어 둔 목록</strong>일 뿐이에요. 목록을 적는다고 서랍이 생기지는 않아요. LangGraph 없이 파이썬만으로 확인할 수 있어요.</p>
     <p class="run-tag">실행: 로컬 파이썬 <span class="run-tag-why">— 그래프 없이 이 다섯 줄만 따로 돌려 봐도 돼요</span></p>
     <pre><code>t: Ticket = {"order": "김치찌개,계란말이", "log": "시작"}
@@ -235,18 +194,22 @@ print(t["dishes"])       # 없는 칸을 대괄호로 꺼내면</code></pre>
     <pre><code>['order', 'log']
 None
 KeyError: 'dishes'</code></pre>
-    <p><code>Ticket</code>에 칸 이름을 넷 적어 뒀는데 실제로 있는 건 둘뿐이에요. <code>dishes</code>와 <code>count</code>는 <code>None</code>이나 빈 리스트로 들어 있던 게 아니라 <strong>아예 없어요</strong>. 그리고 <code>invoke()</code>에 넘긴 딕셔너리가 <strong>곧 시작 State</strong>라서, 그래프도 서랍 두 개짜리로 출발해요. 순서를 뒤집은 그래프에서 첫 노드가 받은 State의 키를 찍어 봤더니 정말 <code>['log', 'order']</code> 두 개였어요.</p>
-    <p>여기서 주방 비유도 끊겨요. 종이 전표는 칸이 <strong>인쇄돼 있어서</strong> "칸은 있는데 아직 안 적혔다"가 가능해요. 딕셔너리에는 그 중간 상태가 없어요 — <strong>있거나, 아예 없거나</strong> 둘뿐이에요. 그리고 없는 칸을 대괄호로 읽으려 하면 파이썬은 빈 값을 주는 대신 그 자리에서 멈춰요. 위 출력의 <code>None</code>과 <code>KeyError</code>가 그 차이예요.</p>
+    <p><code>Ticket</code>에 칸 이름을 넷 적어 뒀는데 실제로 있는 건 둘뿐이에요. <code>dishes</code>와 <code>count</code>는 <code>None</code>이나 빈 리스트(빈 목록)로 들어 있던 게 아니에요. <strong>아예 없어요</strong>. 그리고 <code>invoke()</code>에 넘긴 딕셔너리가 <strong>곧 시작 State</strong>예요. 그래서 그래프도 서랍 두 개짜리로 출발해요. 순서를 뒤집은 그래프에서 첫 노드가 받은 State의 키를 찍어 봤더니 정말 <code>['log', 'order']</code> 두 개였어요.</p>
+    <p>여기서는 주방 비유도 안 맞아요. 종이 전표는 칸이 <strong>인쇄돼 있어서</strong> "칸은 있는데 아직 안 적혔다"가 가능해요. 딕셔너리에는 그 중간 상태가 없어요. <strong>있거나, 아예 없거나</strong> 둘뿐이에요. 그리고 없는 칸을 대괄호로 읽으려 하면 파이썬은 빈 값을 주지 않고 그 자리에서 멈춰요. 위 출력의 <code>None</code>과 <code>KeyError</code>가 그 차이예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 390" role="img" aria-label="왼쪽 종이 전표에는 dishes와 count 칸이 비어 있지만 인쇄돼 있다. 오른쪽 딕셔너리 서랍장에는 order와 log 서랍만 있고 dishes와 count는 서랍 자체가 없다. 없는 서랍을 대괄호로 열면 KeyError로 멈춘다."><rect x="8" y="8" width="186" height="266" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="101" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">종이 전표</text><rect x="28" y="50" width="146" height="150" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="40" y="74.0" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">order</text><text x="162" y="74.0" text-anchor="end" font-family="var(--font-body)" font-size="15" fill="#3b3630">있음</text><path d="M28 87.5H174" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="40" y="111.5" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">log</text><text x="162" y="111.5" text-anchor="end" font-family="var(--font-body)" font-size="15" fill="#3b3630">있음</text><path d="M28 125.0H174" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="40" y="149.0" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">dishes</text><path d="M28 162.5H174" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="40" y="186.5" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">count</text><text x="101" y="228" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">칸은 인쇄돼 있고</text><text x="101" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">아직 안 적혔어요</text><rect x="206" y="8" width="186" height="266" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="299" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">딕셔너리 서랍장</text><g transform="translate(299 72)"><g class="kid-bob"><rect x="-64" y="-18" width="128" height="36" rx="6" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><text x="0" y="5" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">order</text></g></g><g transform="translate(299 116)"><g class="kid-bob kid-d1"><rect x="-64" y="-18" width="128" height="36" rx="6" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><text x="0" y="5" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">log</text></g></g><rect x="235" y="142" width="128" height="58" rx="8" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-dasharray="6 6"/><text x="299" y="166" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">dishes, count</text><text x="299" y="187" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">서랍이 없어요</text><text x="299" y="228" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">값을 넣는 순간</text><text x="299" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">서랍이 생겨요</text><rect x="8" y="286" width="384" height="96" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(44 350)"><g class="kid-shake"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/></g></g><text x="84" y="328" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">없는 서랍을 대괄호로 열면 멈춰요</text><text x="84" y="355" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">KeyError: 'dishes'</text></svg>
+      <figcaption>종이에는 빈칸이 있지만, 딕셔너리에는 «있거나 아예 없거나»뿐이에요.</figcaption>
+    </figure>
     <p>그래서 노드마다 <strong>읽는 칸</strong>과 <strong>만드는 칸</strong>을 나눠 보면 순서가 저절로 정해져요.</p>
     <table>
       <thead><tr><th>노드</th><th>읽는 칸 (먼저 있어야 하는 것)</th><th>만드는 칸</th></tr></thead>
       <tbody>
-        <tr><td><code>take_order</code></td><td><code>order</code>, <code>log</code> — 둘 다 입력으로 처음부터 있어요</td><td><code>dishes</code>, <code>log</code></td></tr>
+        <tr><td><code>take_order</code></td><td><code>order</code>, <code>log</code> — 둘 다 입력에 넣어서 처음부터 있어요</td><td><code>dishes</code>, <code>log</code></td></tr>
         <tr><td><code>count_dishes</code></td><td><code>dishes</code>, <code>log</code> — <code>dishes</code>는 <code>take_order</code>가 돌려줘야 생겨요</td><td><code>count</code>, <code>log</code></td></tr>
       </tbody>
     </table>
-    <p><code>take_order</code>는 맨 처음에 돌아도 필요한 게 다 있고, <code>count_dishes</code>는 반드시 <code>take_order</code> 뒤에 와야 해요. 그리고 LangGraph는 "이 노드가 <code>dishes</code>를 필요로 하니 <code>take_order</code>부터 돌리자" 같은 판단을 해 주지 않아요. <strong>엣지로 정한 순서 그대로 실행할 뿐</strong>이라서, 값을 만드는 노드가 그 값을 읽는 노드보다 앞에 오도록 잇는 건 사람의 몫이에요. 참고로 <code>add_node</code> 두 줄의 순서만 바꿔 보면 결과가 원래와 똑같이 나와요. 노드를 등록하는 순서는 실행 순서와 상관없어요.</p>
-    <p>에러를 없애려고 <code>state["dishes"]</code>를 <code>state.get("dishes", [])</code>로 바꾸는 방법도 떠올릴 수 있어요. <code>.get()</code>은 키가 없으면 에러를 내는 대신 뒤에 준 기본값을 돌려주는 딕셔너리 메서드예요. 바꾸는 자리는 <code>count_dishes</code> 함수 안, <code>len()</code> 괄호 속 한 군데예요.</p>
+    <p><code>take_order</code>는 맨 처음에 돌아도 필요한 게 다 있어요. <code>count_dishes</code>는 반드시 <code>take_order</code> 뒤에 와야 해요. 그리고 LangGraph는 "이 노드가 <code>dishes</code>를 필요로 하니 <code>take_order</code>부터 돌리자" 같은 판단을 해 주지 않아요. <strong>엣지로 정한 순서 그대로 실행할 뿐</strong>이에요. 그래서 값을 만드는 노드가 그 값을 읽는 노드보다 앞에 오도록 잇는 건 사람이 할 일이에요. 참고로 <code>add_node</code> 두 줄의 순서만 바꿔 보면 결과가 원래와 똑같이 나와요. 노드를 등록하는 순서는 실행 순서와 상관없어요.</p>
+    <p>에러를 없애려고 <code>state["dishes"]</code>를 <code>state.get("dishes", [])</code>로 바꾸는 방법도 떠올릴 수 있어요. <code>.get()</code>은 딕셔너리에 딸린 기능이에요. 키가 없으면 에러를 내는 대신, 뒤에 적어 준 기본값을 돌려줘요. 바꾸는 자리는 <code>count_dishes</code> 함수 안, <code>len()</code> 괄호 속 한 군데예요.</p>
     <p class="run-tag">실행: 로컬 파이썬 <span class="run-tag-why">— 엣지는 뒤집힌 그대로 두고 <code>count_dishes</code>의 이 줄만 바꿔요</span></p>
     <pre><code># 바꾸기 전
 def count_dishes(state: Ticket):
@@ -257,10 +220,10 @@ def count_dishes(state: Ticket):
 def count_dishes(state: Ticket):
     return {"count": len(state.get("dishes", [])), "log": state["log"] + " &gt; 집계"}
 #                        ^^^^^^^^^^^^^^^^^^^^^^^ 칸이 없으면 [] 를 대신 준다</code></pre>
-    <p>같은 줄의 <code>state["log"]</code>는 그대로 둬요. <code>log</code>는 <code>invoke()</code>에 넣어 준 칸이라 처음부터 있거든요. <strong><code>.get()</code>은 실제로 없는 칸에만 필요해요.</strong> 그리고 기본값 <code>[]</code>를 빼고 <code>state.get("dishes")</code>라고만 쓰면 <code>None</code>이 돌아오고, <code>len(None)</code>에서 이번엔 <code>TypeError</code>가 나요. <code>len()</code>에 넘길 값이니 빈 리스트를 줘야 해요. 이렇게 바꿔서 돌려 봤어요.</p>
+    <p>같은 줄의 <code>state["log"]</code>는 그대로 둬요. <code>log</code>는 <code>invoke()</code>에 넣어 준 칸이라 처음부터 있거든요. <strong><code>.get()</code>은 실제로 없는 칸에만 필요해요.</strong> 그리고 기본값 <code>[]</code>를 빼고 <code>state.get("dishes")</code>라고만 쓰면 <code>None</code>이 돌아와요. 그러면 <code>len(None)</code>에서 이번엔 <code>TypeError</code>(자료 종류가 안 맞는다는 에러)가 나요. <code>len()</code>(개수를 세는 함수)에 넘길 값이니 빈 리스트를 줘야 해요. 이렇게 바꿔서 돌려 봤어요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 순서를 뒤집은 채 .get()으로만 바꿨을 때 제 화면에 찍힌 출력이에요</span></p>
     <pre><code>{'order': ' 김치찌개,  계란말이 ,공기밥 ', 'dishes': ['김치찌개', '계란말이', '공기밥'], 'count': 0, 'log': '시작 &gt; 집계 &gt; 접수'}</code></pre>
-    <p>에러는 사라졌어요. 그런데 출력이 앞뒤가 안 맞아 보여요. 같은 전표에 <strong>메뉴는 셋</strong>(<code>dishes</code>)인데 <strong>접시 수는 0</strong>(<code>count</code>)이라고 적혀 있거든요. 엣지가 뒤집혀 있으니 <code>count_dishes</code>가 <strong>먼저</strong> 돈다는 걸 시간 순서로 따라가면 풀려요.</p>
+    <p>에러는 사라졌어요. 그런데 출력이 앞뒤가 안 맞아 보여요. 같은 전표에 <strong>메뉴는 셋</strong>(<code>dishes</code>)인데 <strong>접시 수는 0</strong>(<code>count</code>)이라고 적혀 있거든요. 엣지가 뒤집혀 있으니 <code>count_dishes</code>가 <strong>먼저</strong> 돌아요. 시간 순서로 따라가면 풀려요.</p>
     <table>
       <thead><tr><th>실행 시점</th><th><code>dishes</code> 칸</th><th><code>count</code> 칸</th><th><code>log</code> 칸</th></tr></thead>
       <tbody>
@@ -269,17 +232,21 @@ def count_dishes(state: Ticket):
         <tr><td><code>take_order</code></td><td>메뉴 셋이 <strong>이제야</strong> 생겨요</td><td>0 그대로</td><td><code>'시작 &gt; 집계 &gt; 접수'</code></td></tr>
       </tbody>
     </table>
-    <p><strong><code>count_dishes</code>는 딱 한 번만 돌아요.</strong> 셀 때는 아무것도 없어서 0을 적었고, 그 뒤에 메뉴가 생겼다고 누가 다시 세어 주지 않아요. 그래서 마지막 전표에 "메뉴 셋 + 접시 수 0"이 나란히 남아요.</p>
-    <p>그리고 순서가 뒤집혔다는 단서는 <code>log</code>에만 남아요. <code>'시작 &gt; 집계 &gt; 접수'</code> — 집계가 접수보다 앞에 찍혀 있죠. <code>count: 0</code>만 봐서는 "주문이 비어 있었나?" 싶지, 순서 문제인 줄은 몰라요.</p>
-    <p>여기가 이 확인 문제의 핵심이에요. 바꾸기 전에는 <code>KeyError</code>가 나면서 <strong>프로그램이 멈췄어요.</strong> 멈추면 당장은 성가시지만, 덕분에 "<code>count_dishes</code>가 <code>dishes</code>를 못 찾았다 = 순서가 틀렸다"를 그 자리에서 알았어요. <code>.get</code>은 그 멈춤만 없애요. 순서는 여전히 틀린 채로 프로그램이 끝까지 돌고, <strong>답만 조용히 틀려요.</strong> 시끄럽다고 화재경보기 배터리를 뺀 것과 같아요 — 소리는 멎었지만 불은 그대로예요. 고칠 자리는 엣지 세 줄이에요.</p>
+    <p><strong><code>count_dishes</code>는 딱 한 번만 돌아요.</strong> 셀 때는 아무것도 없어서 0을 적었어요. 그 뒤에 메뉴가 생겼다고 누가 다시 세어 주지 않아요. 그래서 마지막 전표에 "메뉴 셋 + 접시 수 0"이 나란히 남아요.</p>
+    <p>그리고 순서가 뒤집혔다는 단서는 <code>log</code>에만 남아요. <code>'시작 &gt; 집계 &gt; 접수'</code>를 보면 집계가 접수보다 앞에 찍혀 있죠. <code>count: 0</code>만 봐서는 "주문이 비어 있었나?" 싶어요. 순서 문제인 줄은 몰라요.</p>
+    <p>여기가 이 확인 문제의 핵심이에요. 바꾸기 전에는 <code>KeyError</code>가 나면서 <strong>프로그램이 멈췄어요.</strong> 멈추면 당장은 귀찮아요. 하지만 덕분에 "<code>count_dishes</code>가 <code>dishes</code>를 못 찾았다 = 순서가 틀렸다"를 그 자리에서 알았어요. <code>.get</code>은 그 멈춤만 없애요. 순서는 여전히 틀린 채로 프로그램이 끝까지 돌고, <strong>답만 조용히 틀려요.</strong> 시끄럽다고 화재경보기 배터리를 뺀 것과 같아요. 소리는 멎었지만 불은 그대로예요. 고칠 자리는 엣지 세 줄이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 328" role="img" aria-label="두 쪽 모두 불이 나 있다. 왼쪽은 경보기가 울려 KeyError로 멈추고 순서가 틀렸다는 걸 안다. 오른쪽은 배터리를 빼서 조용하고, 끝까지 돌지만 메뉴는 셋인데 접시 수가 0이다."><rect x="8" y="8" width="186" height="312" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="101" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">경보기가 울려요</text><rect x="206" y="8" width="186" height="312" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="299" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">배터리를 뺐어요</text><g transform="translate(101 84)"><g class="kid-shake"><path d="M-26 16q6-6 6-20a20 20 0 0 1 40 0q0 14 6 20z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="22" r="6" fill="#3b3630"/><g transform="translate(0 -4) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g></g><path d="M58 66q-8 14 0 30M144 66q8 14 0 30" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(299 84)"><path d="M-26 16q6-6 6-20a20 20 0 0 1 40 0q0 14 6 20z" fill="#d8d3ca" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="22" r="6" fill="#3b3630"/><g transform="translate(0 -4) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="347" y="70" text-anchor="middle" font-family="var(--font-body)" font-size="20" fill="#3b3630">…</text><g transform="translate(101 156)"><g class="kid-bob"><path d="M0-26q20 20 18 36a18 18 0 0 1-36 0q0-12 8-18q2 8 6 8q4-10 4-26z" fill="#ff8a5c" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 10) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(299 156)"><g class="kid-bob"><path d="M0-26q20 20 18 36a18 18 0 0 1-36 0q0-12 8-18q2 8 6 8q4-10 4-26z" fill="#ff8a5c" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 10) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="26.0" y="194.0" width="150" height="32" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="101" y="215" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">KeyError</text><text x="101" y="252" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">그 자리에서 멈춰요</text><text x="101" y="275" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">순서가 틀렸다는 걸</text><text x="101" y="298" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">바로 알아요</text><rect x="224.0" y="194.0" width="150" height="32" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="299" y="215" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">.get(칸, [])</text><text x="299" y="252" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">끝까지 돌아요</text><text x="299" y="275" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">메뉴는 셋인데</text><text x="299" y="298" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">접시 수는 0이에요</text></svg>
+      <figcaption><code>.get</code>은 소리만 꺼요. 불(뒤집힌 순서)은 그대로예요.</figcaption>
+    </figure>
     <ul>
       <li><strong>확인 ①의 정리</strong> — 노드가 돌려주지 않은 칸에는 앞의 값이 그대로 남아요.</li>
-      <li><strong>확인 ②의 정리</strong> — 한 번도 누가 쓴 적 없는 칸은 남아 있을 앞의 값 자체가 없어요. State에 선언된 칸이 곧 지금 존재하는 칸은 아니에요.</li>
+      <li><strong>확인 ②의 정리</strong> — 한 번도 누가 쓴 적 없는 칸에는 남아 있을 앞의 값 자체가 없어요. State에 선언된 칸이라고 해서 지금 있는 칸은 아니에요.</li>
     </ul>
 
     <h2 id="build-branch"><span class="hl">직접 만들기 ②</span> — 갈림길과 되돌아가는 선</h2>
-    <p>실제 시스템은 일직선으로 끝나지 않아요. "간이 맞으면 내보내고, 싱거우면 소금을 넣고 다시 맛본다" 같은 갈림길이 필요하죠. 1편의 while문 코드와 하는 일이 똑같은 예제인데, 이번에는 값(State)·일(Node)·길(Edge)을 따로 떼어 적어요. 위 흐름 그림을 그대로 코드로 옮기면 이래요.</p>
-    <p>맨 끝에 <code>print</code>가 두 줄인 게 눈에 띌 거예요. 첫 줄은 <strong>결과</strong>를, 둘째 줄의 <code>draw_mermaid()</code>는 <strong>다 만든 그래프의 모양</strong>을 글자로 돌려받는 거예요. 바로 위 문장이 "흐름 그림을 코드로 옮긴다"였는데, 이건 <strong>그 반대 방향</strong>이에요 — 코드로 그린 길이 원래 그리려던 그림과 같은지 되돌려 받아 맞춰 보는 거죠.</p>
+    <p>실제 시스템은 일직선으로 끝나지 않아요. "간이 맞으면 내보내고, 싱거우면 소금을 넣고 다시 맛본다" 같은 갈림길이 필요하죠. 1편의 while문 코드와 하는 일이 똑같은 예제예요. 이번에는 값(State)·일(Node)·길(Edge)을 따로 떼어 적어요. 위 흐름 그림을 그대로 코드로 옮기면 이래요.</p>
+    <p>맨 끝에 <code>print</code>가 두 줄인 게 눈에 띌 거예요. 첫 줄은 <strong>결과</strong>를, 둘째 줄의 <code>draw_mermaid()</code>는 <strong>다 만든 그래프의 모양</strong>을 글자로 돌려받는 거예요. 바로 위에서는 흐름 그림을 코드로 옮긴다고 했어요. 이건 <strong>그 반대 방향</strong>이에요. 코드로 그린 길이 원래 그리려던 그림과 같은지, 되돌려 받아 맞춰 보는 거죠.</p>
     <p class="run-tag">실행: 로컬 파이썬 <span class="run-tag-why">— langgraph 설치 후, API 키 없이 돌아가요</span></p>
     <pre><code>from typing_extensions import TypedDict
 from langgraph.graph import StateGraph, START, END
@@ -324,13 +291,13 @@ taste -.-&gt; call_chef;
 taste -.-&gt; serve;
 call_chef --&gt; __end__;
 serve --&gt; __end__;</code></pre>
-    <p><code>add_conditional_edges(출발 노드, 라우터 함수, 목적지 목록)</code>이 핵심이에요. <code>taste</code>가 끝나면 <code>judge()</code>를 부르고, 돌려받은 문자열을 노드 이름으로 보고 그리로 가요. 간을 네 번 보고 소금을 세 번 넣은 뒤 <code>serve</code>로 빠졌네요.</p>
+    <p><code>add_conditional_edges(출발 노드, 라우터 함수, 목적지 목록)</code>이 핵심이에요. <code>taste</code>가 끝나면 <code>judge()</code>를 불러요. 돌려받은 글자를 노드 이름으로 보고 그리로 가요. 간을 네 번 보고 소금을 세 번 넣은 뒤 <code>serve</code>로 빠졌네요.</p>
     <ul>
-      <li><strong>목적지를 딕셔너리로도 줄 수 있어요.</strong> <code>{"통과": "serve", "보류": "add_salt"}</code>처럼 주면 라우터가 한국어 라벨을 돌려주고 LangGraph가 노드 이름으로 번역해 줘요. 노드 이름은 영문으로, 라벨만 한국어로 두는 절충이에요.</li>
+      <li><strong>목적지를 딕셔너리로도 줄 수 있어요.</strong> <code>{"통과": "serve", "보류": "add_salt"}</code>처럼 주면 라우터가 한국어 라벨(이름표)을 돌려주고, LangGraph가 노드 이름으로 바꿔 줘요. 노드 이름은 영문으로 두고 라벨만 한국어로 쓰는 방법이에요.</li>
       <li><strong>조건부 엣지 하나로 분기와 반복을 다 만들어요.</strong> 이미 지나온 노드로 돌아가는 선을 그으면 그게 반복이에요.</li>
-      <li><strong>그림으로 확인하기.</strong> 엣지를 <code>add_edge</code> 네 줄과 <code>add_conditional_edges</code> 한 줄로 흩어 적고 나면 전체 모양이 한눈에 안 들어와요. 그래서 <code>draw_mermaid()</code>로 되돌려 받아 보는 거예요. 출력의 아랫부분 일곱 줄이 그 결과인데, 실선과 점선만 봐도 어디가 항상 가는 길이고 어디가 갈림길인지 바로 보여요. <code>draw_mermaid()</code>가 돌려주는 건 <strong>Mermaid<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup></strong> 문법 글자예요. <code>--&gt;</code>는 실선(항상 가는 길), <code>-.-&gt;</code>는 점선(조건에 따라 고르는 길)이에요. 목적지를 리스트로 줘서 라벨이 노드 이름과 같으면 화살표 라벨이 생략되고, 딕셔너리로 다른 라벨을 주면 화살표 위에 라벨이 찍혀요. <code>draw_mermaid_png()</code>는 그림 파일로 바로 그려 주지만, 기본 설정은 외부 렌더링 서비스를 부르니 인터넷이 필요해요.</li>
+      <li><strong>그림으로 확인하기.</strong> 엣지를 <code>add_edge</code> 네 줄과 <code>add_conditional_edges</code> 한 줄로 흩어 적고 나면 전체 모양이 한눈에 안 들어와요. 그래서 <code>draw_mermaid()</code>로 되돌려 받아 봐요. 출력의 아랫부분 일곱 줄이 그 결과예요. 실선과 점선만 봐도 어디가 항상 가는 길이고 어디가 갈림길인지 바로 보여요. <code>draw_mermaid()</code>가 돌려주는 건 <strong>Mermaid<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup></strong> 문법 글자예요. <code>--&gt;</code>는 실선(항상 가는 길), <code>-.-&gt;</code>는 점선(조건에 따라 고르는 길)이에요. 목적지를 리스트로 주면 라벨이 노드 이름과 같아서 화살표 라벨이 생략돼요. 딕셔너리로 다른 라벨을 주면 화살표 위에 라벨이 찍혀요. <code>draw_mermaid_png()</code>는 그림 파일로 바로 그려 줘요. 다만 기본 설정은 그림을 그려 주는 바깥 서비스를 부르니 인터넷이 필요해요.</li>
     </ul>
-    <p>반복에는 늘 따라오는 위험이 있어요. <strong>끝나지 않을 수 있다</strong>는 거예요. <code>judge</code>가 항상 <code>"add_salt"</code>만 돌려주게 바꾸고 <code>graph.invoke(입력, {"recursion_limit": 6})</code>으로 돌려 보니, 여섯 스텝에서 <code>GraphRecursionError</code>가 나며 멈췄어요. 그럼 상한을 안 주면 어디서 멈출까요? 예전 자료에는 기본 25스텝이라고 나오는데, 제가 설치한 langgraph 1.2.11의 소스 코드를 열어 보니 기본값이 <strong>10007</strong>이었어요. 버전별로 받아 보니 1.0.0은 25, 1.1.0은 10000, 1.2.0은 10007이었어요. 기본 상한이 알아서 일찍 끊어 줄 거라고 기대하면 안 된다는 뜻이에요(3편의 무한 반복 실험에서 직접 봐요). 게다가 상한에 걸려 멈추는 건 예외라서 그때까지 만든 중간 결과를 못 받아요. 그래서 위 코드처럼 <strong><code>tries</code>를 세다가 <code>call_chef</code>로 빠지는 정상 출구</strong>를 그래프 안에 두는 게 기본이고, <code>recursion_limit</code>은 그 설계가 실패했을 때를 대비한 두 번째 안전망이에요. 그 두 번째 안전망도 기본값에 맡기지 말고 직접 적어 두는 게 좋아요. 끝날 때까지 따라가기 — 실행 흐름·상태·승인과 종료 조건에서 "중단을 완료로 표시하지 말라"고 했던 것과 같은 이야기예요.</p>
+    <p>반복에는 늘 따라오는 위험이 있어요. <strong>끝나지 않을 수 있다</strong>는 거예요. <code>judge</code>가 항상 <code>"add_salt"</code>만 돌려주게 바꿨어요. 그리고 <code>graph.invoke(입력, {"recursion_limit": 6})</code>으로 돌려 봤어요. 그랬더니 여섯 스텝(그래프가 한 걸음 나아가는 단위)에서 <code>GraphRecursionError</code>가 나며 멈췄어요. 그럼 상한을 안 주면 어디서 멈출까요? 예전 자료에는 기본 25스텝이라고 나와요. 그런데 제가 설치한 langgraph 1.2.11의 소스 코드를 열어 보니 기본값이 <strong>10007</strong>이었어요. 버전별로 받아 보니 1.0.0은 25, 1.1.0은 10000, 1.2.0은 10007이었어요. 기본 상한이 알아서 일찍 끊어 줄 거라고 기대하면 안 된다는 뜻이에요(3편의 무한 반복 실험에서 직접 봐요). 게다가 상한에 걸려 멈추는 건 예외(에러로 멈추는 일)라서, 그때까지 만든 중간 결과를 못 받아요. 그래서 기본은 위 코드처럼 하는 거예요. <strong><code>tries</code>를 세다가 <code>call_chef</code>로 빠지는 정상 출구</strong>를 그래프 안에 둬요. <code>recursion_limit</code>은 그 설계가 실패했을 때를 대비한 두 번째 안전망이에요. 그 두 번째 안전망도 기본값에 맡기지 말고 직접 적어 두는 게 좋아요. '끝날 때까지 따라가기 — 실행 흐름·상태·승인과 종료 조건'에서 "중단을 완료로 표시하지 말라"고 했던 것과 같은 이야기예요.</p>
 
     <h2 id="loop-choice"><span class="hl">나쁜 선택 vs 좋은 선택</span> — 간 맞추기 반복을 설계할 때</h2>
     <p>같은 주방에서, 검수대가 싱거운 요리를 화구로 되돌리는 반복을 만든다고 해 볼게요.</p>
@@ -338,19 +305,19 @@ serve --&gt; __end__;</code></pre>
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad"><strong>무엇을 했나:</strong> 검수대에서 화구로 돌아가는 선만 긋고, 끝나는 조건은 "간이 맞으면" 하나만 뒀어요. 멈추는 건 LangGraph의 기본 상한에 맡겼고요.<br><br><strong>무슨 일이 생기나:</strong> 소금통이 빈 날엔 간이 영원히 안 맞아요. 지금 langgraph(1.2 이후)의 기본 상한은 10007스텝이라, 간 보기와 소금 넣기를 5천 번씩 되풀이한 뒤에야 <code>GraphRecursionError</code>로 끊겨요. 간 보기가 LLM 호출이었다면 그 요금은 다 나갔고, 중간 결과는 예외와 함께 사라져요. 왜 멈췄는지도 결과에 안 남아요.</td>
-          <td class="choice-good"><strong>무엇을 했나:</strong> 전표에 <code>tries</code> 칸을 두고, 다섯 번을 넘기면 <code>call_chef</code> 노드로 빠지는 <strong>정상 출구</strong>를 그래프에 그렸어요. <code>recursion_limit</code>은 두 번째 안전망으로만 남겼어요.<br><br><strong>무슨 일이 생기나:</strong> 몇 번 만에 끝나든 결과가 정상적으로 돌아오고, <code>result</code> 칸에 "셰프 호출"이 남아서 <strong>덜 끝났다</strong>는 사실이 드러나요. 상한을 올릴지, 재료를 바꿀지 판단할 재료가 생겨요.</td>
+          <td class="choice-bad"><strong>무엇을 했나:</strong> 검수대에서 화구로 돌아가는 선만 그었어요. 끝나는 조건은 "간이 맞으면" 하나만 뒀어요. 멈추는 건 LangGraph의 기본 상한에 맡겼어요.<br><br><strong>무슨 일이 생기나:</strong> 소금통이 빈 날엔 간이 영원히 안 맞아요. 지금 langgraph(1.2 이후)의 기본 상한은 10007스텝이에요. 간 보기와 소금 넣기를 5천 번씩 되풀이한 뒤에야 <code>GraphRecursionError</code>로 끊겨요. 간 보기가 LLM을 부르는 일이었다면 그 요금은 다 나갔어요. 중간 결과는 예외와 함께 사라져요. 왜 멈췄는지도 결과에 안 남아요.</td>
+          <td class="choice-good"><strong>무엇을 했나:</strong> 전표에 <code>tries</code> 칸을 뒀어요. 그리고 다섯 번을 채우면 <code>call_chef</code> 노드로 빠지는 <strong>정상 출구</strong>를 그래프에 그렸어요. <code>recursion_limit</code>은 두 번째 안전망으로만 남겼어요.<br><br><strong>무슨 일이 생기나:</strong> 몇 번 만에 끝나든 결과가 정상적으로 돌아와요. <code>result</code> 칸에 "셰프 호출"이 남아서 <strong>덜 끝났다</strong>는 사실이 드러나요. 상한을 올릴지, 재료를 바꿀지 판단할 근거가 생겨요.</td>
         </tr>
       </tbody>
     </table>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 글을 덮은 뒤에도 쓸 것</h2>
-    <p>이 편에서 <strong>다른 코드를 짤 때도 그대로 쓰이는 숫자</strong>만 모아 뒀어요. 예제가 몇 바퀴 돌았는지 같은 실행 기록은 본문에 있는 그대로가 전부라 여기 옮기지 않았어요. 둘 다 <strong>버전을 타는 숫자</strong>라, 코드가 설명대로 안 움직이면 여기부터 보면 돼요.</p>
+    <p>이 편에서 <strong>다른 코드를 짤 때도 그대로 쓰이는 숫자</strong>만 모아 뒀어요. 예제가 몇 바퀴 돌았는지 같은 실행 기록은 본문에 다 있어서 여기 옮기지 않았어요. 둘 다 <strong>버전에 따라 달라지는 숫자</strong>예요. 코드가 설명대로 안 움직이면 여기부터 보면 돼요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>이 시리즈의 코드가 도는 라이브러리 버전</td><td><code>langgraph</code> 1.2<br><code>langchain</code> 1.4<br><code>langchain-core</code> 1.6<br><code>langchain-openai</code> 1.6</td><td>제가 2026.09.11에 새로 설치한 최신판도 같은 줄기(1.2.11 · 1.4.0 · 1.6.2 · 1.6.2)였어요. 남의 예제가 <code>import</code>부터 실패하면 코드보다 버전을 먼저 의심하면 돼요 (1편에서 이어져요)</td></tr>
-        <tr><td>반복을 강제로 끊는 기본 상한<br><code>recursion_limit</code></td><td>10007스텝<br>(langgraph 1.2 기준)</td><td>노드가 한 줄로 이어서 돌 때는 <strong>노드 한 번 실행이 1스텝</strong>이고(여러 노드가 한 스텝에 동시에 도는 경우는 8편 병렬화의 슈퍼스텝에서 봐요), 상한에 닿으면 <code>GraphRecursionError</code>로 멈춰요. 버전마다 값이 달라서 1.0.0은 25, 1.1.0은 10000이었어요. 말이 상한이지 만 번이라 <strong>안 멈추는 그래프를 대신 막아 주지 않아요</strong>. 되돌아가는 선을 그렸으면 <code>invoke()</code>의 두 번째 인자로 직접 낮추고, 끝나는 출구도 따로 그려 두는 게 맞아요 (위의 나쁜 선택 vs 좋은 선택)</td></tr>
+        <tr><td>이 시리즈의 코드가 도는 라이브러리(남이 만들어 둔 코드 모음) 버전</td><td><code>langgraph</code> 1.2<br><code>langchain</code> 1.4<br><code>langchain-core</code> 1.6<br><code>langchain-openai</code> 1.6</td><td>제가 2026.09.11에 새로 설치한 최신판도 같은 줄기(1.2.11 · 1.4.0 · 1.6.2 · 1.6.2)였어요. 남의 예제가 <code>import</code>부터 실패하면 코드보다 버전을 먼저 의심하면 돼요 (1편에서 이어져요)</td></tr>
+        <tr><td>반복을 강제로 끊는 기본 상한<br><code>recursion_limit</code></td><td>10007스텝<br>(langgraph 1.2 기준)</td><td>노드가 한 줄로 이어서 돌 때는 <strong>노드 한 번 실행이 1스텝</strong>이에요. (여러 노드가 한 스텝에 동시에 도는 경우는 8편 병렬화의 슈퍼스텝에서 봐요.) 상한에 닿으면 <code>GraphRecursionError</code>로 멈춰요. 버전마다 값이 달라서 1.0.0은 25, 1.1.0은 10000이었어요. 말이 상한이지 만 번이라 <strong>안 멈추는 그래프를 대신 막아 주지 않아요</strong>. 되돌아가는 선을 그렸으면 <code>invoke()</code>의 두 번째 인자(괄호 안에 둘째로 넣는 값)로 직접 낮춰요. 끝나는 출구도 따로 그려 두는 게 맞아요 (위의 나쁜 선택 vs 좋은 선택)</td></tr>
       </tbody>
     </table>
 
@@ -365,7 +332,7 @@ serve --&gt; __end__;</code></pre>
           <tr><td>Edge<br>(다음 행선지)</td><td>그 다섯을 잇는 순서, 그리고 검사에 걸리면 본문 쓰기로 되돌아가는 선 하나</td></tr>
         </tbody>
       </table>
-      <p>이 편의 부분 업데이트가 실제로 발목을 잡는 자리도 여기예요. 되돌아가서 본문을 다시 쓰는 노드가 본문 칸만 돌려주면, <strong>검사에서 걸린 것 목록 칸에는 지난번 결과가 그대로 남아 있어요.</strong> 다시 검사하기 전까지는 이미 고친 문제도 목록에 남아 있는 셈이라, 그 목록을 그대로 읽고 또 고치게 돼요. 되돌아가는 선을 그릴 때는 <strong>되돌아간 노드가 어느 칸을 비우고 시작하는지</strong>까지 같이 정해야 하는 이유예요.</p>
+      <p>이 편의 부분 업데이트 때문에 실제로 곤란해지는 자리도 여기예요. 되돌아가서 본문을 다시 쓰는 노드가 본문 칸만 돌려주면, <strong>검사에서 걸린 것 목록 칸에는 지난번 결과가 그대로 남아 있어요.</strong> 다시 검사하기 전까지는 이미 고친 문제도 목록에 남아 있는 셈이에요. 그 목록을 그대로 읽고 또 고치게 돼요. 그래서 되돌아가는 선을 그릴 때는 <strong>되돌아간 노드가 어느 칸을 비우고 시작하는지</strong>까지 같이 정해야 해요.</p>
     </section>
     <section class="apply-box apply-box--repo" id="apply-repo">
       <p class="apply-box-title">실제 코드에 대입하면 — 교정기의 전표와, 손으로 하는 부분 업데이트</p>
@@ -375,10 +342,10 @@ serve --&gt; __end__;</code></pre>
         <tbody>
           <tr><td>State<br>(주문 전표)</td><td>자막 한 줄을 담은 <code>SubtitleEntry</code>, 그리고 그 줄에서 나온 <code>FlagItem</code>(사람이 볼 제안) 목록과 <code>AppliedNote</code>(자동으로 고친 기록) 목록</td></tr>
           <tr><td>Node<br>(일하는 함수)</td><td>파일 읽기 · 줄마다 규칙 스물네 개 적용하기 · 검사해서 제안 만들기 · 문서 전체 용어 통일하기 · 파일과 보고서 쓰기</td></tr>
-          <tr><td>Edge<br>(다음 행선지)</td><td>그 순서, 그리고 화자가 사투리로 지정돼 있으면 교정 단계를 통째로 건너뛰는 선</td></tr>
+          <tr><td>Edge<br>(다음 행선지)</td><td>그 순서예요. 그리고 말하는 사람(화자)이 사투리로 지정돼 있으면 교정 단계를 통째로 건너뛰는 선이에요</td></tr>
         </tbody>
       </table>
-      <p>State 칸을 적는 방법이 이 편의 <code>TypedDict</code>와 달라요. 이 코드는 <code>@dataclass</code>를 써요 — <strong>둘 다 "이 전표에는 이런 칸이 있다"를 적는 방법</strong>이고, <code>TypedDict</code>는 딕셔너리에 이름표를 붙이는 쪽, <code>@dataclass</code>는 클래스에 칸을 선언하는 쪽이에요. 여기서는 어느 쪽인지가 중요하지 않고, <strong>칸 목록이 한자리에 적혀 있다</strong>는 것만 보면 돼요.</p>
+      <p>State 칸을 적는 방법이 이 편의 <code>TypedDict</code>와 달라요. 이 코드는 <code>@dataclass</code>를 써요. <strong>둘 다 "이 전표에는 이런 칸이 있다"를 적는 방법</strong>이에요. <code>TypedDict</code>는 딕셔너리에 이름표를 붙이는 쪽이에요. <code>@dataclass</code>는 클래스(값과 기능을 묶는 틀)에 칸을 선언하는 쪽이에요. 여기서는 어느 쪽인지가 중요하지 않아요. <strong>칸 목록이 한자리에 적혀 있다</strong>는 것만 보면 돼요.</p>
       <p class="run-tag run-tag--concept">제 저장소 코드 <span class="run-tag-why">— <code>subtitle_corrector/parsers.py</code>에서 전표에 해당하는 부분이에요</span></p>
       <pre><code>@dataclass
 class SubtitleEntry:
@@ -390,14 +357,14 @@ class SubtitleEntry:
     raw_prefix: str | None = field(default=None, repr=False)    # 형식마다 붙는 조각
     raw_suffix: str | None = field(default=None, repr=False)
     original_text: str | None = field(default=None, repr=False) # 교정 전 원문</code></pre>
-      <p>여기서 이 편의 부분 업데이트가 아주 선명하게 나와요. LangGraph는 노드가 바뀐 칸만 돌려주면 나머지를 알아서 들고 가 주지만, <strong>이 코드에는 그걸 해 주는 프레임워크가 없어요.</strong> 그래서 손으로 해요.</p>
+      <p>여기서 이 편의 부분 업데이트가 아주 선명하게 나와요. LangGraph에서는 노드가 바뀐 칸만 돌려주면 나머지를 알아서 들고 가 줘요. 하지만 <strong>이 코드에는 그걸 해 주는 프레임워크(미리 만들어 둔 뼈대 도구)가 없어요.</strong> 그래서 손으로 해요.</p>
       <p class="run-tag run-tag--concept">제 저장소 코드 <span class="run-tag-why">— <code>subtitle_corrector/engine/pipeline.py</code>의 줄 단위 처리가 끝나는 자리예요</span></p>
       <pre><code>corrected_entries.append(replace(e, text=corrected_text))</code></pre>
-      <p><code>replace</code>는 원래 전표를 복사하면서 <strong><code>text</code> 칸만 갈아 끼워요.</strong> <code>start</code>·<code>end</code>·<code>speaker</code>·<code>raw_prefix</code>는 손대지 않고 따라와요. 저 줄에 제가 붙여 둔 주석이 그대로 이 편 이야기예요 — <em>"필드를 하나 늘릴 때마다 여기를 고치는 실수를 막는다."</em> 칸을 새로 만들 때마다 옮겨 담는 코드를 따라 고쳐야 하는 게, LangGraph가 대신 해 주는 바로 그 일이에요.</p>
+      <p><code>replace</code>는 원래 전표를 복사하면서 <strong><code>text</code> 칸만 갈아 끼워요.</strong> <code>start</code>·<code>end</code>·<code>speaker</code>·<code>raw_prefix</code>는 손대지 않고 따라와요. 저 줄에 제가 붙여 둔 주석이 그대로 이 편 이야기예요. <em>"필드를 하나 늘릴 때마다 여기를 고치는 실수를 막는다."</em> 필드는 칸이라는 뜻이에요. 칸을 새로 만들 때마다 옮겨 담는 코드도 따라 고쳐야 해요. LangGraph가 대신 해 주는 게 바로 그 일이에요.</p>
     </section>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 그래프 결과의 칸이 비거나 어긋날 때</h2>
-    <p>그래프 코드를 AI에게 맡기면 이 편의 규칙은 코드 줄보다 <strong>결과 칸의 모양</strong>으로 먼저 만나요. 칸이 없어서 멈추거나, 칸끼리 앞뒤가 안 맞거나, 지난 바퀴 값이 남아 있거나요. 갈림길 자체가 말썽일 때(목적지 이름 에러, 라우터가 전표에 쓰기)는 3편의 표에 있어요.</p>
+    <p>그래프 코드를 AI에게 맡기면, 이 편의 규칙은 코드 줄보다 <strong>결과 칸의 모양</strong>으로 먼저 만나요. 칸이 없어서 멈추기도 하고, 칸끼리 앞뒤가 안 맞기도 해요. 지난 바퀴 값이 남아 있기도 해요. 갈림길 자체가 말썽일 때(목적지 이름 에러, 라우터가 전표에 쓰기)는 3편의 표에 있어요.</p>
     <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
       <li>"이 KeyError 좀 없애 줘" — 순서를 고친 게 아니라 <code>state["칸"]</code>을 <code>.get("칸", 기본값)</code>으로 바꾸기만 했는지</li>
@@ -409,32 +376,32 @@ class SubtitleEntry:
       <tbody>
         <tr id="suspect-missing-key">
           <td>그래프를 돌리자마자 <code>KeyError: 'dishes'</code>처럼 <strong>State 칸 이름</strong>이 찍힌 에러로 멈춰요. State 선언에 분명 적어 둔 칸인데도요</td>
-          <td>트레이스백 아래쪽에 찍힌 <strong>내 노드의 줄</strong>(<code>line 15, in count_dishes</code> 같은)과 그 줄의 <code>state["..."]</code>예요. 찍힌 이름이 칸 이름이 아니라 노드 이름이면 원인이 달라서 3편의 목적지 이름 줄로 가요</td>
-          <td>그 칸을 <strong>만드는 노드</strong>가 읽는 노드보다 앞에 이어져 있는지 엣지 줄을 봐요. <code>invoke()</code>에 넣은 칸이 아니면 누군가 돌려줘야 생겨요. 노드마다 읽는 칸과 만드는 칸을 적어 보면 순서가 정해져요 (확인 ②)</td>
+          <td>트레이스백 아래쪽에 찍힌 <strong>내 노드의 줄</strong>(<code>line 15, in count_dishes</code> 같은)과 그 줄의 <code>state["..."]</code>예요. 찍힌 이름이 칸 이름이 아니라 노드 이름이면 원인이 달라요. 그때는 3편의 목적지 이름 줄로 가요</td>
+          <td>엣지 줄을 봐요. 그 칸을 <strong>만드는 노드</strong>가 읽는 노드보다 앞에 이어져 있는지 확인해요. <code>invoke()</code>에 넣은 칸이 아니면 누군가 돌려줘야 생겨요. 노드마다 읽는 칸과 만드는 칸을 적어 보면 순서가 정해져요 (확인 ②)</td>
         </tr>
         <tr id="suspect-silent-get">
           <td>에러는 없는데 결과 칸끼리 <strong>앞뒤가 안 맞아요</strong>. 메뉴는 셋인데 접시 수는 <code>0</code>인 식이에요. AI가 <code>KeyError</code>를 고쳤다고 한 직후라면 더 의심해요</td>
           <td>노드 안의 <code>state.get("칸", 기본값)</code> 줄과, 거쳐 간 순서가 찍히는 <code>log</code> 같은 칸이에요. 입력 데이터는 대개 범인이 아니에요</td>
-          <td><code>log</code>에 <code>'시작 &gt; 집계 &gt; 접수'</code>처럼 읽는 노드가 만드는 노드보다 앞에 찍혔으면 순서 문제예요. <code>.get</code>을 대괄호로 되돌려 <code>KeyError</code>가 다시 나는지 보고, 엣지 줄을 고쳐요 (확인 ②)</td>
+          <td><code>log</code>에 <code>'시작 &gt; 집계 &gt; 접수'</code>처럼 읽는 노드가 만드는 노드보다 앞에 찍혔으면 순서 문제예요. <code>.get</code>을 대괄호로 되돌려 <code>KeyError</code>가 다시 나는지 봐요. 그리고 엣지 줄을 고쳐요 (확인 ②)</td>
         </tr>
         <tr id="suspect-stale-field">
           <td>되돌아가는 반복에서 <strong>이미 고친 문제가 다음 바퀴에도</strong> 목록에 남아 있거나, 한 바퀴 전 값이 칸에 그대로 보여요</td>
           <td>다시 도는 노드의 <code>return</code> 딕셔너리예요. 거기 <strong>없는 칸</strong>은 지워지지 않고 지난 바퀴 값 그대로 남아요</td>
-          <td><code>graph.stream(입력, stream_mode="updates")</code>로 돌리면 노드마다 돌려준 칸만 찍혀서, 이번 바퀴에 그 칸을 아무도 안 건드렸는지 보여요. 비워야 하는 칸이면 그 노드가 빈 값을 직접 돌려주게 해요 (부분 업데이트)</td>
+          <td><code>graph.stream(입력, stream_mode="updates")</code>로 돌리면 노드마다 돌려준 칸만 찍혀요. 이번 바퀴에 그 칸을 아무도 안 건드렸는지 볼 수 있어요. 비워야 하는 칸이면 그 노드가 빈 값을 직접 돌려주게 해요 (부분 업데이트)</td>
         </tr>
         <tr id="suspect-leftover-edge">
-          <td>노드 사이에 단계를 하나 끼운 뒤, 그 뒤 노드가 <code>log</code>에 <strong>두 번</strong> 찍히거나, 병렬로 만든 적도 없는데 <code>InvalidUpdateError</code>가 나요</td>
+          <td>노드 사이에 단계를 하나 끼운 뒤, 그 뒤 노드가 <code>log</code>에 <strong>두 번</strong> 찍혀요. 또는 병렬(여러 일을 동시에 하기)로 만든 적도 없는데 <code>InvalidUpdateError</code>가 나요</td>
           <td><code>draw_mermaid()</code> 출력이에요. 병렬로 만들려던 게 아닌데 한 노드에서 <strong>실선(<code>--&gt;</code>)이 두 갈래</strong>로 나가면, 새 선을 긋고 옛 <code>add_edge</code> 줄을 안 지운 거예요</td>
-          <td>출력의 화살표를 원래 그리려던 그림과 한 줄씩 맞춰 봐요. 실선이 두 갈래면 두 노드가 같은 스텝에 함께 돌아서, 같은 칸을 쓰면 에러가 나요. 옛 줄을 지우고 다시 찍어 봐요. 에러 자체는 8편의 동시 쓰기 줄에 있어요</td>
+          <td>출력의 화살표를 원래 그리려던 그림과 한 줄씩 맞춰 봐요. 실선이 두 갈래면 두 노드가 같은 스텝에 함께 돌아요. 그때 같은 칸을 쓰면 에러가 나요. 옛 줄을 지우고 다시 찍어 봐요. 에러 자체는 8편의 동시 쓰기 줄에 있어요</td>
         </tr>
         <tr id="suspect-default-limit">
-          <td>되돌아가는 선이 있는 그래프가 <strong>한참 안 끝나다가</strong> <code>GraphRecursionError</code>로 멈추고, 그때까지의 결과는 하나도 안 돌아와요. 예전 자료대로 25스텝쯤에서 끊길 줄 알았는데요</td>
+          <td>되돌아가는 선이 있는 그래프가 <strong>한참 안 끝나다가</strong> <code>GraphRecursionError</code>로 멈춰요. 그때까지의 결과는 하나도 안 돌아와요. 예전 자료대로 25스텝쯤에서 끊길 줄 알았는데 아니에요</td>
           <td><code>invoke()</code> 줄에 <code>recursion_limit</code>를 적었는지와, <code>pip show langgraph</code>로 본 버전이에요. 1.2 이후라면 기본 상한이 10007이라 한참 뒤에야 끊겨요</td>
-          <td><code>invoke(입력, {"recursion_limit": 6})</code>처럼 상한을 작게 직접 적고, <code>tries</code> 같은 칸을 세다 빠지는 <strong>정상 출구</strong>를 그래프 안에 둬요. 왜 안 끝나는지 찾는 법은 3편의 끝나지 않는 반복 줄에 있어요 (나쁜 선택 vs 좋은 선택)</td>
+          <td><code>invoke(입력, {"recursion_limit": 6})</code>처럼 상한을 작게 직접 적어요. 그리고 <code>tries</code> 같은 칸을 세다 빠지는 <strong>정상 출구</strong>를 그래프 안에 둬요. 왜 안 끝나는지 찾는 법은 3편의 끝나지 않는 반복 줄에 있어요 (나쁜 선택 vs 좋은 선택)</td>
         </tr>
       </tbody>
     </table>
-    <p>두 번째 줄이 제일 놓치기 쉬워요. AI가 에러를 없앴다고 하면 고친 것처럼 보이는데, 멈춤만 사라지고 답은 조용히 틀려 있거든요. 그래서 <code>KeyError</code>를 고쳤다는 말을 들으면 결과 칸끼리 한 번 맞춰 보고 넘어가요.</p>
+    <p>두 번째 줄이 제일 놓치기 쉬워요. AI가 에러를 없앴다고 하면 고친 것처럼 보여요. 그런데 멈춤만 사라지고 답은 조용히 틀려 있거든요. 그래서 <code>KeyError</code>를 고쳤다는 말을 들으면 결과 칸끼리 한 번 맞춰 보고 넘어가요.</p>
     <p>이 편의 문제는 State 선언, 노드의 <code>return</code>, 엣지 줄이 서로 떨어져 있어서 생겨요. 에이전트에게 맡길 때는 고치기 전에 <strong>칸마다 누가 만들고 누가 읽는지 한 표로</strong> 보여 달라고 해요.</p>
     <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 — Claude Code 등 <span class="run-tag-why">— LangGraph 코드가 있는 프로젝트 폴더에서</span></p>
     <pre><code>이 프로젝트에서 StateGraph를 만드는 곳마다 아래를 표로 보여 줘. 아직 코드는 고치지 마.
@@ -451,21 +418,21 @@ class SubtitleEntry:
     </ul>
 
     <h2><span class="hl">다음은</span></h2>
-    <p>이 편의 코드는 전부 규칙이 길을 골랐어요. <a href="langgraph-branch-drills.html">다음 편</a>에서는 방금 만든 갈림길을 '더 해보기' 세 문제로 밀어붙여요. 갈래를 셋으로 늘리고, 화살표에 라벨을 달고, 일부러 끝나지 않는 반복을 만들어서 상한이 어디서 끊는지 봐요. 라우터 자리에 모델을 앉히는 건 그다음 <a href="langgraph-branches-and-tool-loop.html">4편</a>이에요.</p>
+    <p>이 편의 코드는 전부 규칙이 길을 골랐어요. <a href="langgraph-branch-drills.html">다음 편</a>에서는 방금 만든 갈림길을 '더 해보기' 세 문제로 밀어붙여요. 갈래를 셋으로 늘려요. 화살표에 라벨을 달아요. 일부러 끝나지 않는 반복을 만들어서 상한이 어디서 끊는지도 봐요. 라우터 자리에 모델을 앉히는 건 그다음 <a href="langgraph-branches-and-tool-loop.html">4편</a>이에요.</p>
 
     <h2>함께 읽으면 좋은 글</h2>
     <ul>
       <li><a href="langgraph-what-and-why.html">다음에 어느 코드가 실행될까 — LangGraph와 워크플로·에이전트</a> — 이 편의 세 낱말이 어디서 나왔는지, 왜 이 도구인지를 다룬 앞 편이에요.</li>
       <li><a href="reading-python-code-basics.html">파이썬 코드 눈으로 읽기</a> — 이 편의 코드가 낯설 때 먼저 보면 좋은 글이에요.</li>
-      <li><a href="n8n-agent-delegation-and-if-node.html">코딩 에이전트에게 흐름을 맡기고, IF 노드로 갈림길 만들기</a> — 규칙으로 가르는 갈림길을 n8n 화면에서 만든 글이라, 이 편의 조건부 엣지와 나란히 보면 좋아요.</li>
-      <li><a href="my-harness-flow-and-state.html">끝날 때까지 따라가기 — 실행 흐름·상태·승인과 종료 조건</a> — "중단을 완료로 표시하지 말라", 즉 반복의 정상 출구를 설계하는 이야기를 먼저 다룬 글이에요.</li>
-      <li><a href="langgraph-hitl-interrupt-resume.html">멈췄다가 사람 답을 받아 잇는다 — interrupt·resume·체크포인터 (1)</a> — 이 편의 State를 사람이 멈췄다 이어서 볼 수 있게 저장하는 체크포인터를 다룬 뒤 편이에요.</li>
+      <li><a href="n8n-agent-delegation-and-if-node.html">코딩 에이전트에게 흐름을 맡기고, IF 노드로 갈림길 만들기</a> — 규칙으로 가르는 갈림길을 n8n 화면에서 만든 글이에요. 이 편의 조건부 엣지와 나란히 보면 좋아요.</li>
+      <li><a href="my-harness-flow-and-state.html">끝날 때까지 따라가기 — 실행 흐름·상태·승인과 종료 조건</a> — "중단을 완료로 표시하지 말라"는 이야기, 그러니까 반복의 정상 출구를 설계하는 이야기를 먼저 다룬 글이에요.</li>
+      <li><a href="langgraph-hitl-interrupt-resume.html">멈췄다가 사람 답을 받아 잇는다 — interrupt·resume·체크포인터 (1)</a> — 이 편의 State를 저장해 두는 체크포인터를 다룬 뒤 편이에요. 저장해 두면 사람이 멈췄다가 이어서 볼 수 있어요.</li>
     </ul>
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">TypedDict — 딕셔너리에 어떤 이름의 칸이 어떤 자료형으로 들어가는지 미리 적어 두는 파이썬 타입 힌트 문법으로, 칸을 실제로 만들거나 기본값을 채워 주지는 않아요(<a href="#merge-rules">합치기 규칙 확인하기</a>에서 직접 확인해요). <a href="#fnref1">↩</a></li>
-        <li id="fn2">Mermaid — 글자로 적은 도형 설명을 다이어그램으로 그려 주는 문법으로, GitHub나 Notion에 붙여 넣으면 바로 그림이 돼요. <a href="#fnref2">↩</a></li>
+        <li id="fn1">TypedDict — 딕셔너리에 어떤 이름의 칸이 어떤 자료형(글자·숫자 같은 값의 종류)으로 들어가는지 미리 적어 두는 파이썬 문법(타입 힌트)이에요. 칸을 실제로 만들거나 기본값을 채워 주지는 않아요(<a href="#merge-rules">합치기 규칙 확인하기</a>에서 직접 확인해요). <a href="#fnref1">↩</a></li>
+        <li id="fn2">Mermaid — 글자로 적은 도형 설명을 그림(다이어그램)으로 그려 주는 문법이에요. GitHub나 Notion에 붙여 넣으면 바로 그림이 돼요. <a href="#fnref2">↩</a></li>
       </ol>
     </section>
 

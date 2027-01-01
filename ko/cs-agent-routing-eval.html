@@ -46,28 +46,28 @@
     <div class="key-point" id="prep">
       <p class="key-point-label"><span class="key-point-badge">준비물</span>17~19편을 따라 하려면</p>
       <ul>
-        <li><strong>패키지</strong> — <code>pip install langgraph langchain-openai pydantic scikit-learn</code>. 마지막 것은 지표 계산용이에요.</li>
+        <li><strong>패키지</strong> — <code>pip install langgraph langchain-openai pydantic scikit-learn</code>. 마지막 것은 지표(잘하는지 재는 숫자) 계산용이에요.</li>
         <li><strong>API 키</strong>(모델 서비스를 쓸 때 내는 비밀 문자열) — 모델은 <a href="langgraph-branches-and-tool-loop.html">4편</a>부터 써 온 <code>gpt-4o-mini</code>를 그대로 쓰면 돼요. 키가 안 읽히면 <a href="langgraph-env-troubleshooting.html">5편</a>에 원인 네 가지가 있어요.</li>
-        <li><strong>문의 데이터</strong> — 저는 따로 받은 193건을 썼지만 없어도 돼요. <a href="#evalset">아래 모양</a>대로 <strong>스무 줄만 직접 적어도</strong> 이 글의 절차가 그대로 돌아갑니다.</li>
-        <li><strong>업무 문서</strong> — 갈래를 가져올 곳이요. 회사 매뉴얼이 없으면 자주 쓰는 쇼핑몰의 고객센터 FAQ 목차로 대신해도 됩니다.</li>
+        <li><strong>문의 데이터</strong> — 저는 따로 받은 193건을 썼어요. 하지만 없어도 돼요. <a href="#evalset">아래 모양</a>대로 <strong>스무 줄만 직접 적어도</strong> 이 글의 절차가 그대로 돌아가요.</li>
+        <li><strong>업무 문서</strong> — 갈래(문의를 나눈 종류)를 가져올 곳이에요. 회사 매뉴얼이 없으면 자주 쓰는 쇼핑몰의 고객센터 FAQ(자주 묻는 질문) 목차로 대신해도 돼요.</li>
       </ul>
-      <p>제가 받은 매뉴얼과 데이터셋은 제3자 자료라 여기 싣지 못해요. 그래서 이 글에 나오는 자료는 전부 <strong>구조만 같게 줄여 놓은 샘플</strong>로 보여 드립니다. 마지막 <a href="#try-it">직접 해 보기</a>는 그 샘플만으로 끝까지 갈 수 있게 짜 뒀어요.</p>
+      <p>제가 받은 매뉴얼과 데이터셋은 다른 곳의 자료라 여기 싣지 못해요. 그래서 이 글에 나오는 자료는 전부 <strong>구조만 같게 줄여 놓은 샘플</strong>로 보여 드려요. 마지막 <a href="#try-it">직접 해 보기</a>는 그 샘플만으로 끝까지 갈 수 있게 짜 뒀어요.</p>
     </div>
 
     <h2><span class="hl">상담은 한 가지 일이 아니에요</span></h2>
-    <p>쇼핑몰에 들어오는 문의는 겉보기엔 다 비슷한 한 줄짜리 질문이에요. "배송비 얼마예요?", "반품하고 싶어요", "이 세트에서 하나만 살 수 있나요?" 그런데 상담원이 실제로 하는 일은 문의마다 전혀 달라요. 상담은 성격이 완전히 다른 세 가지를 순서대로 하는 일이에요.</p>
+    <p>쇼핑몰에 들어오는 문의는 겉보기엔 다 비슷해요. 한 줄짜리 질문이에요. "배송비 얼마예요?", "반품하고 싶어요", "이 세트에서 하나만 살 수 있나요?" 그런데 상담원이 실제로 하는 일은 문의마다 전혀 달라요. 상담은 성격이 완전히 다른 세 가지를 순서대로 하는 일이에요.</p>
     <table>
       <thead><tr><th>순서</th><th>하는 일</th><th>문의에 따라 달라지는 모습</th><th>성격</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>무슨 문의인지 가려낸다</td><td>매장 위치를 묻는다면, 온라인 전용 쇼핑몰에는 답할 것이 아예 없는 문의로 가려낸다</td><td>판단 — <strong>이 글</strong></td></tr>
-        <tr><td>2</td><td>답에 필요한 값을 시스템에서 찾아온다</td><td>배송비 문의는 상품 카테고리를 확인해 무료배송 기준을 관리자 화면에서 찾고, 반품 문의는 주문번호로 진행 상태를 연다</td><td>조회 — <a href="cs-agent-grounding.html">다음 편</a></td></tr>
-        <tr><td>3</td><td>회사가 정한 기준대로 안내한다</td><td>찾아온 값을 회사 규정에 맞춰 전한다</td><td>규정 준수 — <a href="cs-agent-grounding.html">다음 편</a></td></tr>
+        <tr><td>1</td><td>무슨 문의인지 가려내요</td><td>매장 위치를 묻는다면, 답할 것이 아예 없는 문의로 가려내요. 온라인 전용 쇼핑몰이니까요</td><td>판단 — <strong>이 글</strong></td></tr>
+        <tr><td>2</td><td>답에 필요한 값을 시스템에서 찾아와요</td><td>배송비 문의는 상품 카테고리(종류)를 확인해서 무료배송 기준을 관리자 화면에서 찾아요. 반품 문의는 주문번호로 진행 상태를 열어요</td><td>조회 — <a href="cs-agent-grounding.html">다음 편</a></td></tr>
+        <tr><td>3</td><td>회사가 정한 기준대로 안내해요</td><td>찾아온 값을 회사 규정에 맞춰 전해요</td><td>규정 준수 — <a href="cs-agent-grounding.html">다음 편</a></td></tr>
       </tbody>
     </table>
 
     <h2 id="analogy"><span class="hl">비유</span> — 주문서를 읽고, 애매하면 셰프를 부른다</h2>
-    <p><a href="langgraph-what-and-why.html#analogy">이 시리즈가 쭉 써 온 그 주방</a>이에요. 주문이 몰리면 매니저가 주문서를 읽고 한식·양식·디저트 담당 중 한 명에게 넘기죠. <a href="langgraph-pattern-routing.html#routing">7편에서 본 라우팅</a>이 딱 그 장면이었고요.</p>
-    <p>이번엔 두 가지가 더 붙어요. 첫째, 매니저가 담당 목록을 자기 마음대로 정하지 않아요 — 주방에 이미 붙어 있는 <strong>업무 분장표</strong>를 그대로 따릅니다. 둘째, 주문서가 애매하면(글씨가 뭉개졌거나 "그거 하나요"라고만 적혀 있으면) 아무 담당에게나 밀어 넣지 않고 <strong>셰프에게 들고 갑니다.</strong></p>
+    <p><a href="langgraph-what-and-why.html#analogy">이 시리즈가 쭉 써 온 그 주방</a>이에요. 주문이 몰리면 매니저가 주문서를 읽고 한식·양식·디저트 담당 중 한 명에게 넘겨요. <a href="langgraph-pattern-routing.html#routing">7편에서 본 라우팅</a>(읽고 알맞은 곳으로 보내기)이 딱 그 장면이었어요.</p>
+    <p>이번엔 두 가지가 더 붙어요. 첫째, 매니저가 담당 목록을 자기 마음대로 정하지 않아요. 주방에 이미 붙어 있는 <strong>업무 분장표</strong>(누가 무슨 일을 맡는지 적은 표)를 그대로 따라요. 둘째, 주문서가 애매하면 아무 담당에게나 밀어 넣지 않아요. 글씨가 뭉개졌거나 "그거 하나요"라고만 적혀 있을 때예요. 그럴 땐 <strong>셰프에게 들고 가요.</strong> 얼마나 확실한지 알 수 있게, 매니저는 "이건 확실히 한식"처럼 확신 정도도 적어 둬요. 주방에서 안 만드는 메뉴라면 손님에게 그렇다고 알려요.</p>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
@@ -78,40 +78,18 @@
         <tr><td>매니저가 "우리 주방에서 안 만드는 메뉴입니다"라고 손님에게 알리기</td><td><code>OTHER</code> — 응대 범위 밖이라는 판정</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 라우터가 하는 일은 응답 생성이 아니라 <strong>분류와 판정</strong>이고, 둘은 성격이 다르기 때문에 따로 떼어 둡니다.</p>
+    <p><strong>핵심 한 줄:</strong> 라우터가 하는 일은 답을 쓰는 일이 아니라 <strong>분류와 판정</strong>이에요. 둘은 성격이 달라서 따로 떼어 둬요.</p>
 
     <h2 id="flow"><span class="hl">전체 흐름</span></h2>
-    <svg viewBox="0 0 700 170" role="img" aria-label="문의 한 줄이 분류 노드로 들어가 라우트와 확신도를 받고, 판정 노드에서 세 갈래로 갈린다. 확신도가 기준 미만이면 이관, 라우트가 OTHER면 범위 밖 안내, 나머지는 처리로 넘어간다">
-      <defs>
-        <marker id="csr1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
-      <rect x="8" y="58" width="96" height="36" rx="18" fill="none" stroke="var(--border)"/>
-      <text x="56" y="81" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">문의 한 줄</text>
-      <rect x="132" y="58" width="104" height="36" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="184" y="81" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--accent)">분류(LLM)</text>
-      <text x="184" y="112" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">라우트·확신도·근거</text>
-      <rect x="272" y="58" width="96" height="36" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="320" y="81" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--accent)">판정(정책)</text>
-      <rect x="430" y="8" width="180" height="30" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="520" y="28" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">이관 — 확신도 0.5 미만</text>
-      <rect x="430" y="59" width="180" height="30" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="520" y="79" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">범위 밖 안내 — OTHER</text>
-      <rect x="430" y="110" width="180" height="30" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="520" y="130" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">처리 — 네 라우트 중 하나</text>
-      <line x1="104" y1="76" x2="128" y2="76" stroke="var(--muted)" stroke-width="2" marker-end="url(#csr1)"/>
-      <line x1="236" y1="76" x2="268" y2="76" stroke="var(--muted)" stroke-width="2" marker-end="url(#csr1)"/>
-      <line x1="368" y1="68" x2="426" y2="26" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#csr1)"/>
-      <line x1="368" y1="76" x2="426" y2="76" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#csr1)"/>
-      <line x1="368" y1="84" x2="426" y2="126" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#csr1)"/>
-      <text x="320" y="158" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">점선 = 셋 중 하나만 — 분류는 모델이, 판정은 정책이 한다</text>
-    </svg>
-    <p><strong>읽는 법:</strong> 그림에서 <strong>LLM</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>이라고 쓴 것은 ChatGPT 같은 것들의 알맹이예요. <a href="pretraining-and-scaling-laws.html">앞 문맥을 보고 다음에 올 법한 낱말을 이어 붙이도록 훈련된 프로그램</a>인데, 이 성질이 이 글과 <a href="cs-agent-grounding.html">다음 편</a> 내내 문제의 원인이 돼요 — 모르는 값도 그럴듯하게 이어 붙이거든요.</p>
-    <p>위 그림에서 빨간 테두리를 두른 상자 둘 — <strong>분류(LLM)</strong>과 <strong>판정(정책)</strong> — 로 나눠 둔 것이 핵심이에요. 분류는 모델이 하는 일이고, 판정은 회사 정책이 정하는 일이에요. 한 덩어리로 묶어 두면 나중에 모델만 바꾸고 싶을 때 정책까지 건드리게 되거든요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 476" role="img" aria-label="문의 한 줄이 분류 로봇으로 들어가 라우트와 확신도와 근거를 받는다. 이어 판정 로봇이 셋 중 하나로 보낸다. 확신도가 0.5 미만이면 이관, 라우트가 OTHER면 범위 밖 안내, 네 라우트 중 하나면 처리다."><rect x="75.0" y="11.0" width="250" height="34" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="200" y="33" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">"캔버스화 배송비 얼마예요?"</text><path d="M200 52V62" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 68) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="80" width="320" height="92" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><g transform="translate(88 146)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="228" y="110" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">분류(LLM)</text><text x="228" y="136" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">라우트·확신도·근거를</text><text x="228" y="157" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">적어요</text><path d="M200 178V188" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 194) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="206" width="320" height="92" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><g transform="translate(88 272)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><text x="228" y="240" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">판정(정책)</text><text x="228" y="266" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">셋 중 하나로 보내요</text><path d="M200 304V318M70 330V318H330V330M200 318V330" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(70 334) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 334) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(330 334) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="346" width="124" height="122" rx="14" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="70" y="370" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">이관</text><text x="70" y="392" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">확신도</text><text x="70" y="412" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">0.5 미만</text><rect x="138" y="346" width="124" height="122" rx="14" fill="#ece7de" stroke="#3b3630" stroke-width="3"/><text x="200" y="370" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">범위 밖 안내</text><text x="200" y="392" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">라우트가</text><text x="200" y="412" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">OTHER</text><rect x="268" y="346" width="124" height="122" rx="14" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="330" y="370" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">처리</text><text x="330" y="392" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">네 라우트</text><text x="330" y="412" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">중 하나</text><g transform="translate(70 450)"><g transform="scale(0.62)"><path d="M-19 26q19-32 38 0z" fill="#a479f2" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="20" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -12)"><circle cx="-7" cy="-2" r="2.6" fill="#3b3630"/><circle cx="7" cy="-2" r="2.6" fill="#3b3630"/><path d="M-6 6q6 6 12 0" transform="translate(0 0)" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path d="M189 431l22 22M211 431l-22 22" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><path d="M321 442l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <figcaption>분류는 모델이 하고, 판정은 회사 정책이 정해요.</figcaption>
+    </figure>
+    <p><strong>읽는 법:</strong> 그림에서 <strong>LLM</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>이라고 쓴 것은 ChatGPT 같은 것들의 알맹이예요. <a href="pretraining-and-scaling-laws.html">앞 문맥을 보고 다음에 올 법한 낱말을 이어 붙이도록 훈련된 프로그램</a>이에요. 이 성질이 이 글과 <a href="cs-agent-grounding.html">다음 편</a> 내내 문제의 원인이 돼요. 모르는 값도 그럴듯하게 이어 붙이거든요.</p>
+    <p>위 그림에서 로봇이 있는 상자 둘을 보세요. <strong>분류(LLM)</strong>과 <strong>판정(정책)</strong>이에요. 이렇게 나눠 둔 것이 핵심이에요. 분류는 모델이 하는 일이에요. 판정은 회사 정책(회사가 정한 규칙)이 정하는 일이에요. 한 덩어리로 묶어 두면, 나중에 모델만 바꾸고 싶을 때 정책까지 건드리게 돼요.</p>
 
     <h3>부품은 <a href="langgraph-state-node-edge.html">2편의 그래프</a>와 같아요</h3>
-    <p>이 글의 <a href="#flow">전체 흐름 그림</a>에서 <code>분류(LLM)</code>·<code>판정(정책)</code>이라고 적힌 상자 둘이 <strong>노드</strong>이고, 둘을 잇는 화살표가 <strong>엣지</strong>예요. 2편 그림은 노드가 <code>taste</code>·<code>add_salt</code>·<code>serve</code>·<code>call_chef</code>로 더 많지만, 세우는 방법은 똑같습니다. 코드로 옮기면 이렇게 짧아요.</p>
+    <p>이 글의 <a href="#flow">전체 흐름 그림</a>에서 <code>분류(LLM)</code>·<code>판정(정책)</code>이라고 적힌 상자 둘이 <strong>노드</strong>(할 일을 담은 함수)예요. 둘을 잇는 화살표가 <strong>엣지</strong>(선)예요. 2편 그림은 노드가 <code>taste</code>·<code>add_salt</code>·<code>serve</code>·<code>call_chef</code>로 더 많아요. 하지만 세우는 방법은 똑같아요. 코드로 옮기면 이렇게 짧아요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 그래프를 세우는 부분만 떼어 왔어요</span></p>
     <pre><code>g = StateGraph(RouterState)
 g.add_node("classify", classify)     # 분류 — 모델이 하는 일
@@ -119,18 +97,18 @@ g.add_node("gate", gate)             # 판정 — 정책이 하는 일
 g.add_edge(START, "classify")
 g.add_edge("classify", "gate")
 g.add_edge("gate", END)</code></pre>
-    <p>둘로 나눠 둔 값이 이 글에서 바로 나와요. 저는 분류하는 부분을 <strong>규칙 → LLM</strong>으로 갈아 끼우는데, 그때 <strong>그래프를 다시 그리지 않습니다.</strong> 같은 이름의 함수를 다시 정의하고 그래프를 한 번 더 세우면 그 노드만 바뀌거든요.</p>
-    <p>이게 왜 중요하냐면, 바뀐 것이 노드 하나뿐이고 평가셋(정답이 붙은 시험 문제 모음)도 지표도 그대로이기 때문에 <strong>점수가 올랐을 때 그 원인이 무엇인지 헷갈릴 일이 없어요.</strong> 만약 분류와 판정이 함수 하나에 섞여 있었다면 "모델을 바꾼 효과인가, 이관 기준을 건드린 효과인가"를 가릴 수 없었을 거예요.</p>
-    <p>그리고 이관 기준값(0.5)만 바꿔 보고 싶을 때는 <code>gate</code>만 고치면 됩니다. <strong>모델을 다시 부를 필요가 없어요</strong> — 분류 결과는 이미 <a href="langgraph-state-node-edge.html">State</a>에 들어 있으니까요.</p>
+    <p>둘로 나눠 둔 보람이 이 글에서 바로 나와요. 저는 분류하는 부분을 <strong>규칙 → LLM</strong>으로 갈아 끼워요. 그때 <strong>그래프를 다시 그리지 않아요.</strong> 같은 이름의 함수를 다시 정의하고 그래프를 한 번 더 세우면, 그 노드만 바뀌거든요.</p>
+    <p>이게 왜 중요할까요? 바뀐 것이 노드 하나뿐이에요. 평가셋(정답이 붙은 시험 문제 모음)도 지표도 그대로예요. 그래서 <strong>점수가 올랐을 때 그 원인이 무엇인지 헷갈릴 일이 없어요.</strong> 만약 분류와 판정이 함수 하나에 섞여 있었다면 어땠을까요? "모델을 바꾼 효과인가, 이관(사람에게 넘기기) 기준을 건드린 효과인가"를 가릴 수 없었을 거예요.</p>
+    <p>그리고 이관 기준값(0.5)만 바꿔 보고 싶을 때는 <code>gate</code>만 고치면 돼요. <strong>모델을 다시 부를 필요가 없어요.</strong> 분류 결과는 이미 <a href="langgraph-state-node-edge.html">State</a>(모든 노드가 함께 읽고 쓰는 값)에 들어 있으니까요.</p>
 
     <h2 id="routes"><span class="hl">갈래는 몇 개여야 하나</span></h2>
-    <p>제가 받은 데이터는 실제 의류 쇼핑몰 상담 기록의 구조를 본뜬 문의 193건이었어요. 각 문의에는 <code>배송_비용_질문</code> 같은 <strong>인텐트</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup> 라벨이 붙어 있었고, 종류를 세어 보니 18가지였습니다.</p>
-    <p>그럼 갈래도 18개로 만들면 될까요? 안 됩니다. 이유가 둘이에요.</p>
+    <p>제가 받은 데이터는 실제 의류 쇼핑몰 상담 기록의 구조를 본뜬 문의 193건이었어요. 각 문의에는 <code>배송_비용_질문</code> 같은 <strong>인텐트</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup> 라벨(이름표)이 붙어 있었어요. 인텐트는 고객이 무엇을 하려는지 나타내는 이름이에요. 종류를 세어 보니 18가지였어요.</p>
+    <p>그럼 갈래도 18개로 만들면 될까요? 안 돼요. 까닭이 둘이에요.</p>
     <ul>
       <li>갈래가 늘수록 갈래마다 정책·조회 도구·평가셋을 따로 관리해야 해요. 18개를 유지하는 비용은 감당하기 어려워요.</li>
-      <li>가장 많은 인텐트가 22건인데 가장 적은 것은 4건이었어요. <strong>4건짜리 갈래는 잘 되는지 못 되는지 판단할 근거 자체가 부족합니다.</strong></li>
+      <li>가장 많은 인텐트가 22건인데 가장 적은 것은 4건이었어요. <strong>4건짜리 갈래는 잘 되는지 못 되는지 판단할 근거가 모자라요.</strong></li>
     </ul>
-    <p>그렇다고 개발자가 감으로 묶으면 안 돼요. 우리가 만드는 것은 회사의 상담 업무를 대신하는 시스템이니, 분류 체계도 <strong>회사가 이미 쓰는 체계</strong>를 따라야 하거든요. 그리고 그건 상담원 업무 매뉴얼에 이미 적혀 있었습니다.</p>
+    <p>그렇다고 개발자가 감으로 묶으면 안 돼요. 우리가 만드는 것은 회사의 상담 업무를 대신하는 시스템이에요. 그러니 나누는 방법도 <strong>회사가 이미 쓰는 방법</strong>을 따라야 해요. 그리고 그건 상담원 업무 매뉴얼에 이미 적혀 있었어요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 <span class="run-tag-why">— 매뉴얼의 문의 유형 장을 같은 구조로 줄여 본 것이에요</span></p>
     <pre><code>2장. 문의 유형 분류
 
@@ -141,7 +119,7 @@ g.add_edge("gate", END)</code></pre>
 
 ※ 고객이 쓴 단어가 아니라 고객이 원하는 결과로 판단한다.
    "반품 배송비 얼마예요?"는 배송이 아니라 교환·반품·환불이다.</code></pre>
-    <p>장 번호가 곧 갈래 목록이고, 마지막 ※ 한 줄이 곧 판단 기준이에요. <strong>둘 다 우리가 지어낸 것이 아닙니다.</strong></p>
+    <p>장 번호가 곧 갈래 목록이에요. 마지막 ※ 한 줄이 곧 판단 기준이에요. <strong>둘 다 우리가 지어낸 것이 아니에요.</strong></p>
     <table>
       <thead><tr><th>매뉴얼의 유형</th><th>코드에서 쓸 이름</th></tr></thead>
       <tbody>
@@ -151,31 +129,35 @@ g.add_edge("gate", END)</code></pre>
         <tr><td>교환·반품·환불</td><td><code>RETURN_REFUND</code></td></tr>
       </tbody>
     </table>
-    <p>네 개로는 부족했어요. 문의 193건 가운데 매장·행사·웹사이트처럼 온라인 전용 쇼핑몰이 답할 수 없는 것이 33건, <strong>여섯 건에 한 건꼴</strong>이었거든요. 그래서 다섯 번째 갈래 <code>OTHER</code>를 뒀습니다.</p>
-    <p><code>OTHER</code>는 "분류 실패"를 담는 쓰레기통이 아니에요. <strong>"네 유형 중 어느 것도 아님이 확인된 상태"</strong>라는 분명한 판정입니다. 쓰레기통으로 쓰면 애매한 문의를 전부 거기 밀어 넣게 되고, 그러면 답할 수 있었던 문의까지 사람에게 넘어가요.</p>
-    <p><code>OTHER</code>가 없으면 억지로 답하게 되는데, 실제로 어떤 모습인지 볼게요. 프롬프트에는 들어간 갈래의 규정만 들어 있으니, 모델은 그 규정을 근거로 답을 만들기 쉬워요.</p>
+    <p>네 개로는 부족했어요. 문의 193건 가운데 매장·행사·웹사이트처럼 온라인 전용 쇼핑몰이 답할 수 없는 것이 33건, <strong>여섯 건에 한 건꼴</strong>이었어요. 그래서 다섯 번째 갈래 <code>OTHER</code>를 뒀어요.</p>
+    <p><code>OTHER</code>는 "분류 실패"를 담는 쓰레기통이 아니에요. <strong>"네 유형 중 어느 것도 아님이 확인된 상태"</strong>라는 분명한 판정이에요. 쓰레기통으로 쓰면 애매한 문의를 전부 거기 밀어 넣게 돼요. 그러면 답할 수 있었던 문의까지 사람에게 넘어가요.</p>
+    <p><code>OTHER</code>가 없으면 억지로 답하게 돼요. 어떤 모습인지 볼게요. 프롬프트(AI에게 줄 부탁 글)에는 들어간 갈래의 규정만 들어 있어요. 그래서 모델은 그 규정을 근거로 답을 만들기 쉬워요.</p>
     <table>
       <thead><tr><th>문의</th><th>억지로 들어간 갈래</th><th>모델이 하기 쉬운 답</th></tr></thead>
       <tbody>
-        <tr><td>"매장 가서 교환해도 되나요?"</td><td><code>RETURN_REFUND</code></td><td>교환·반품 규정만 보고 "교환 가능합니다" — 온라인 전용 쇼핑몰에는 갈 매장이 없는데요</td></tr>
-        <tr><td>"이번 주말 행사 있나요?"</td><td><code>ORDER_PLACE</code></td><td>주문 규정을 들고 할인 조건을 지어낸다</td></tr>
+        <tr><td>"매장 가서 교환해도 되나요?"</td><td><code>RETURN_REFUND</code></td><td>교환·반품 규정만 보고 "교환 가능합니다"라고 해요. 온라인 전용 쇼핑몰에는 갈 매장이 없는데요</td></tr>
+        <tr><td>"이번 주말 행사 있나요?"</td><td><code>ORDER_PLACE</code></td><td>주문 규정을 들고 할인 조건을 지어내요</td></tr>
       </tbody>
     </table>
-    <p><strong>문장은 멀쩡한데, 회사가 한 적 없는 약속이 고객에게 나갑니다.</strong></p>
-    <p>제가 받은 매뉴얼은 맨 앞에 <strong>온라인 전용이고 오프라인 매장이 없다</strong>고 못 박아 뒀어요. 다른 오픈마켓에서 산 주문이나 제조사 A/S처럼 이 쇼핑몰에서 확인할 수 없는 문의는 <strong>추측하지 말고 해당 사이트·제조사 고객센터로 안내하라</strong>는 장도 따로 있고, 분류 우선순위에서도 <strong>범위 밖인지를 네 유형보다 먼저</strong> 보게 돼 있어요. <code>OTHER</code>는 이런 규정이 코드 안에 들어갈 자리예요.</p>
+    <p><strong>문장은 멀쩡한데, 회사가 한 적 없는 약속이 고객에게 나가요.</strong></p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 272" role="img" aria-label="매장에 가서 교환해도 되느냐는 문의가 들어온다. OTHER 갈래가 없으면 로봇이 교환 가능하다고 답하지만 온라인 전용이라 갈 매장이 없다. OTHER 갈래가 있으면 답할 수 없는 일로 판정한다."><rect x="55.0" y="11.0" width="290" height="34" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="200" y="33" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">"매장 가서 교환해도 되나요?"</text><rect x="8" y="58" width="186" height="206" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="101" y="86" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">OTHER가 없으면</text><g transform="translate(101 160)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/></g></g><rect x="26.0" y="197.0" width="150" height="34" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="101" y="219" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">"교환 가능합니다"</text><text x="101" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#c5352a">갈 매장이 없는데요</text><rect x="206" y="58" width="186" height="206" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="299" y="86" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">OTHER가 있으면</text><g transform="translate(299 160)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><rect x="244.0" y="197.0" width="110" height="34" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="299" y="219" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">OTHER</text><text x="299" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#2f7d57">답할 수 없는 일이에요</text></svg>
+      <figcaption>받아 낼 갈래가 없으면 회사가 한 적 없는 약속이 나가요.</figcaption>
+    </figure>
+    <p>제가 받은 매뉴얼은 맨 앞에 <strong>온라인 전용이고 오프라인 매장이 없다</strong>고 못 박아 뒀어요. 이 쇼핑몰에서 확인할 수 없는 문의를 다루는 장도 따로 있어요. 다른 오픈마켓에서 산 주문이나 제조사 A/S 같은 문의예요. 그런 문의는 <strong>추측하지 말고 해당 사이트·제조사 고객센터로 안내하라</strong>고 해요. 분류하는 순서에서도 <strong>범위 밖인지를 네 유형보다 먼저</strong> 보게 돼 있어요. <code>OTHER</code>는 이런 규정이 코드 안에 들어갈 자리예요.</p>
     <div class="key-point" id="key-other-is-a-verdict">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p><code>OTHER</code>는 "모르겠다"가 아니라 <strong>"우리가 답할 수 없는 일이다"라는 판정</strong>이에요. 이 갈래가 없으면 범위 밖 문의가 네 갈래 중 한 곳의 규정을 빌려 답을 받고, 고객은 그 답을 회사의 약속으로 받아들입니다.</p>
+      <p><code>OTHER</code>는 "모르겠다"가 아니라 <strong>"우리가 답할 수 없는 일이다"라는 판정</strong>이에요. 이 갈래가 없으면 범위 밖 문의가 네 갈래 중 한 곳의 규정을 빌려 답을 받아요. 고객은 그 답을 회사의 약속으로 받아들여요.</p>
     </div>
 
     <h2 id="evalset"><span class="hl">모델보다 평가셋이 먼저예요</span></h2>
-    <p>많은 사람이 프롬프트부터 씁니다. 그리고 질문 몇 개 던져 보고 "잘 되는 것 같다"고 판단해요. 이 방식의 문제는 <strong>좋아졌는지 나빠졌는지 말할 수 없다</strong>는 거예요. 고친 뒤에 다시 몇 개 던져 보고 "이제 더 낫다"고 느끼지만, 그건 방금 던진 그 몇 개에 대한 이야기일 뿐이거든요.</p>
-    <p>그래서 만들기 전에 <strong>평가셋</strong><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>을 확정합니다. 자를 먼저 만들고 물건을 만드는 것과 같아요. 제가 쓴 정답표 193건은 세 갈래로 나뉘어 있었어요.</p>
+    <p>많은 사람이 프롬프트부터 써요. 그리고 질문 몇 개를 던져 보고 "잘 되는 것 같다"고 판단해요. 이 방식의 문제는 <strong>좋아졌는지 나빠졌는지 말할 수 없다</strong>는 거예요. 고친 뒤에 다시 몇 개 던져 보고 "이제 더 낫다"고 느껴요. 하지만 그건 방금 던진 그 몇 개에 대한 이야기일 뿐이에요.</p>
+    <p>그래서 만들기 전에 <strong>평가셋</strong><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>을 정해 둬요. 자를 먼저 만들고 물건을 만드는 것과 같아요. 제가 쓴 정답표 193건은 세 갈래로 나뉘어 있었어요.</p>
     <table>
       <thead><tr><th>구분</th><th>건수</th><th>쓰임</th></tr></thead>
       <tbody>
-        <tr><td><code>eval</code></td><td>120</td><td>성능을 재는 데만 쓴다. 프롬프트에 절대 넣지 않는다</td></tr>
-        <tr><td><code>fewshot</code></td><td>40</td><td>"이런 문장은 이 갈래다"를 프롬프트에 예시로 보여줄 때만 쓴다</td></tr>
+        <tr><td><code>eval</code></td><td>120</td><td>성능을 재는 데만 써요. 프롬프트에 절대 넣지 않아요</td></tr>
+        <tr><td><code>fewshot</code></td><td>40</td><td>"이런 문장은 이 갈래다"를 프롬프트에 예시로 보여줄 때만 써요</td></tr>
         <tr><td><code>outscope</code></td><td>33</td><td>응대 범위 밖 문의. 정답이 전부 <code>OTHER</code></td></tr>
       </tbody>
     </table>
@@ -183,62 +165,66 @@ g.add_edge("gate", END)</code></pre>
     <pre><code>{"id": "q017", "text": "캔버스화 배송비 얼마예요?", "label": "SHIPPING", "split": "eval"}
 {"id": "q018", "text": "매장 주소 알려주세요", "label": "OTHER", "split": "outscope"}
 {"id": "q019", "text": "낱개 구매 되나요?", "label": "PRODUCT_INFO", "split": "fewshot"}</code></pre>
-    <p>칸은 넷이면 충분해요 — <strong>문장·정답 갈래·어디에 쓸지</strong>, 그리고 나중에 실패한 건을 다시 찾아갈 <strong>번호</strong>. 번호가 없으면 "3번이 또 틀렸다"를 말할 수 없어서 실패 분석이 안 돼요.</p>
-    <p>왜 떼어 놓느냐면, <strong>모델에게 보여준 문제로 시험을 치르면 점수가 실제 실력보다 높게 나오기 때문</strong>이에요. 이걸 <strong>데이터 누수</strong><sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>라고 부릅니다. 부풀려진 숫자를 믿고 서비스에 내보내면 현장에서 무너지죠.</p>
+    <p>칸은 넷이면 충분해요. <strong>문장·정답 갈래·어디에 쓸지</strong>, 그리고 나중에 실패한 건을 다시 찾아갈 <strong>번호</strong>예요. 번호가 없으면 "3번이 또 틀렸다"를 말할 수 없어요. 그러면 왜 실패했는지 살펴볼 수 없어요.</p>
+    <p>왜 떼어 놓을까요? <strong>모델에게 보여준 문제로 시험을 치르면 점수가 실제 실력보다 높게 나오기 때문</strong>이에요. 이걸 <strong>데이터 누수</strong><sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>라고 불러요. 시험 문제를 미리 보고 시험을 치는 것과 같아요. 부풀려진 숫자를 믿고 서비스에 내보내면 실제로 쓸 때 무너져요.</p>
     <div class="key-point" id="key-no-leak">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>예시 40건과 평가 120건은 같은 기준으로 뽑은 문항이에요. 그런데도 나눠 두는 이유는 하나 — <strong>모델에게 답을 보여 준 문항으로는 실력을 잴 수 없기 때문</strong>이에요.</p>
+      <p>예시 40건과 평가 120건은 같은 기준으로 뽑은 문항이에요. 그런데도 나눠 두는 까닭은 하나예요. <strong>모델에게 답을 보여 준 문항으로는 실력을 잴 수 없기 때문</strong>이에요.</p>
     </div>
-    <p><code>eval</code> 120건은 네 갈래가 각각 30건씩 되도록 일부러 균형을 맞춰 골랐어요. 실제 분포는 다섯 배씩 차이가 나는데도요. 치우친 평가셋으로 재면 건수가 많은 갈래의 성적이 전체 점수를 지배해서, 작은 갈래가 무너져도 숫자에 안 드러나거든요.</p>
-    <p>이 평가셋은 개발하는 동안의 자예요. 서비스에 내놓은 뒤 들어오는 문의에는 정답이 미리 적혀 있지 않아서, 그때는 단계 기록과 사용자 반응으로 살펴요. <a href="langfuse-trace-find-agent-problems.html#dev-vs-prod">개발 중에는 정답지, 운영 중에는?</a>에서 이어 가요.</p>
+    <p><code>eval</code> 120건은 네 갈래가 각각 30건씩 되도록 일부러 균형을 맞춰 골랐어요. 실제 분포는 다섯 배씩 차이가 나는데도요. 치우친 평가셋으로 재면 건수가 많은 갈래의 성적이 전체 점수를 좌우해요. 그러면 작은 갈래가 무너져도 숫자에 안 드러나요.</p>
+    <p>이 평가셋은 개발하는 동안의 자예요. 서비스에 내놓은 뒤 들어오는 문의에는 정답이 미리 적혀 있지 않아요. 그래서 그때는 단계 기록과 사용자 반응으로 살펴요. <a href="langfuse-trace-find-agent-problems.html#dev-vs-prod">개발 중에는 정답지, 운영 중에는?</a>에서 이어 가요.</p>
 
     <h2 id="metrics"><span class="hl">정확도 하나로는 부족해요</span></h2>
-    <p>가장 단순한 방법부터 만들어 기준선을 잡습니다. "환불"이 있으면 반품, "배송비"가 있으면 배송 — 이런 <strong>키워드 규칙</strong>이에요. 이걸 왜 만드느냐면, LLM 없이 얼마나 되는지를 알아야 <strong>LLM이 정말 필요한지 판단</strong>할 수 있기 때문이에요. 규칙만으로 95%가 나온다면 API 요금을 낼 이유가 없죠.</p>
-    <p>제 경우 규칙 기반은 macro F1(갈래마다 F1 점수를 구해 같은 무게로 평균 낸 값) 0.677이 나왔어요. 그런데 이 숫자 하나로는 무엇을 고쳐야 할지 알 수 없습니다. 그래서 세 가지를 나눠 봐요.</p>
-    <p>이 셋이 헷갈리는 건 <strong>분자가 같고 분모만 다르기</strong> 때문이에요. <a href="confusion-matrix-and-metrics.html">맞혔다는 말로는 부족하다 — 혼동 행렬과 정확도·정밀도·재현율</a>에서 네 칸 그림으로 갈라 뒀으니, 표가 안 잡히면 거기를 먼저 보시면 편합니다. 여기서는 <strong>이 표의 세 줄만 알면 뒤를 읽는 데 지장이 없어요.</strong></p>
+    <p>가장 단순한 방법부터 만들어 기준선(견줄 출발점)을 잡아요. "환불"이 있으면 반품, "배송비"가 있으면 배송으로 보내는 <strong>키워드 규칙</strong>이에요. 이걸 왜 만들까요? LLM 없이 얼마나 되는지를 알아야 <strong>LLM이 정말 필요한지 판단</strong>할 수 있기 때문이에요. 규칙만으로 95%가 나온다면 API 요금을 낼 까닭이 없어요.</p>
+    <p>제 경우 규칙 기반은 macro F1(갈래마다 F1 점수를 구해 같은 무게로 평균 낸 값) 0.677이 나왔어요. 그런데 이 숫자 하나로는 무엇을 고쳐야 할지 알 수 없어요. 그래서 세 가지를 나눠 봐요.</p>
+    <p>이 셋이 헷갈리는 건 <strong>분자가 같고 분모만 다르기</strong> 때문이에요. <a href="confusion-matrix-and-metrics.html">맞혔다는 말로는 부족하다 — 혼동 행렬과 정확도·정밀도·재현율</a>에서 네 칸 그림으로 갈라 뒀어요. 표가 잘 안 들어오면 거기를 먼저 보면 편해요. 여기서는 <strong>이 표의 세 줄만 알면 뒤를 읽는 데 지장이 없어요.</strong></p>
     <table>
       <thead><tr><th>지표</th><th>뜻</th><th>낮으면</th></tr></thead>
       <tbody>
-        <tr><td>정밀도(precision)</td><td>이 갈래라고 예측한 것 중 실제로 맞은 비율</td><td>그 갈래를 남발하고 있다 — 엉뚱한 담당에게 배정</td></tr>
-        <tr><td>재현율(recall)</td><td>실제 그 갈래인 것 중 맞힌 비율</td><td>그 갈래인 문의를 놓치고 있다</td></tr>
-        <tr><td>F1</td><td>둘의 조화평균</td><td>한쪽만 높은 상태를 좋은 점수로 쳐 주지 않는다</td></tr>
+        <tr><td>정밀도(precision)</td><td>이 갈래라고 예측한 것 중 실제로 맞은 비율</td><td>그 갈래를 너무 자주 고르고 있어요. 엉뚱한 담당에게 배정돼요</td></tr>
+        <tr><td>재현율(recall)</td><td>실제 그 갈래인 것 중 맞힌 비율</td><td>그 갈래인 문의를 놓치고 있어요</td></tr>
+        <tr><td>F1</td><td>둘의 조화평균(낮은 쪽으로 끌려가는 평균)</td><td>한쪽만 높은 상태를 좋은 점수로 쳐 주지 않아요</td></tr>
       </tbody>
     </table>
     <p>숫자 한 쌍으로 읽는 연습을 해 볼게요. 어떤 라우터의 <code>SHIPPING</code>이 <strong>정밀도 0.95, 재현율 0.40</strong>이라면 이런 뜻이에요.</p>
     <ul>
-      <li><strong>배송이라고 보낸 건은 거의 다 진짜 배송 문의예요.</strong> 정밀도 0.95.</li>
-      <li><strong>그런데 실제 배송 문의의 60%는 다른 갈래로 새고 있어요.</strong> 재현율 0.40. 새어 나간 문의는 엉뚱한 갈래의 규정으로 답을 받습니다.</li>
-      <li>F1은 두 값의 평균 0.675가 아니라 <strong>조화평균 0.56</strong>이에요. 조화평균은 낮은 쪽으로 끌려가서, 한쪽만 좋은 상태를 좋은 점수로 쳐 주지 않거든요.</li>
+      <li><strong>배송이라고 보낸 건은 거의 다 진짜 배송 문의예요.</strong> 정밀도가 0.95예요.</li>
+      <li><strong>그런데 실제 배송 문의의 60%는 다른 갈래로 새고 있어요.</strong> 재현율이 0.40이에요. 새어 나간 문의는 엉뚱한 갈래의 규정으로 답을 받아요.</li>
+      <li>F1은 두 값의 평균 0.675가 아니라 <strong>조화평균 0.56</strong>이에요. 조화평균은 낮은 쪽으로 끌려가요. 그래서 한쪽만 좋은 상태를 좋은 점수로 쳐 주지 않아요.</li>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 276" role="img" aria-label="실제 배송 문의가 열 건일 때 네 건만 SHIPPING으로 가고 여섯 건은 다른 갈래로 샌다. 재현율 0.40이라는 뜻이다."><text x="200" y="30" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">실제 배송 문의가 열 건이라면</text><rect x="8" y="46" width="168" height="164" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="92" y="72" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">SHIPPING으로 간 4건</text><g transform="translate(36 84)"><path d="M0 0h30l14 14v36h-44z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(98 84)"><path d="M0 0h30l14 14v36h-44z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(36 144)"><path d="M0 0h30l14 14v36h-44z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(98 144)"><path d="M0 0h30l14 14v36h-44z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="188" y="46" width="204" height="164" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="290" y="72" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">다른 갈래로 샌 6건</text><g transform="translate(202 84)"><path d="M0 0h30l14 14v36h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(264 84)"><path d="M0 0h30l14 14v36h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(326 84)"><path d="M0 0h30l14 14v36h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(202 144)"><path d="M0 0h30l14 14v36h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(264 144)"><path d="M0 0h30l14 14v36h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(326 144)"><path d="M0 0h30l14 14v36h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 22.5) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="8" y="222" width="384" height="46" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="200" y="250" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">재현율 0.40 = 10건 중 4건만 찾았어요</text></svg>
+      <figcaption>보낸 것이 거의 다 맞아도, 놓친 것이 많을 수 있어요.</figcaption>
+    </figure>
     </ul>
-    <p>정밀도가 0.9를 넘었다고 손댈 필요가 없는 게 아니에요. 이 라우터는 <strong>조심스럽게 고르다가 많이 놓치는</strong> 모양이고, 고칠 곳은 놓친 60% 쪽입니다.</p>
-    <p>갈래가 여럿일 때 <a href="output-format-and-metrics.html#macro">종합하는 방식이 둘</a>인데, <strong>macro 평균</strong>은 갈래마다 동등한 무게를 주고 <strong>weighted 평균</strong>은 건수가 많은 갈래가 점수를 지배해요. 작은 갈래의 실패도 그대로 보고 싶으니 macro F1을 주 지표로 씁니다.</p>
+    <p>정밀도가 0.9를 넘었어도 손댈 곳이 있어요. 이 라우터는 <strong>조심스럽게 고르다가 많이 놓치는</strong> 모양이에요. 고칠 곳은 놓친 60% 쪽이에요.</p>
+    <p>갈래가 여럿일 때 <a href="output-format-and-metrics.html#macro">종합하는 방식이 둘</a>이에요. <strong>macro 평균</strong>은 갈래마다 똑같은 무게를 줘요. <strong>weighted 평균</strong>은 건수가 많은 갈래가 점수를 좌우해요. 저는 작은 갈래의 실패도 그대로 보고 싶어서 macro F1을 주 지표로 써요.</p>
     <div class="key-point" id="key-accuracy-imbalance">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p><strong>정확도</strong>(전체 중 맞힌 비율)는 건수가 한쪽으로 쏠려 있을 때 속여요. 가령 문의 100건 중 80건이 반품이라면, 무엇이 들어오든 전부 반품으로 보내는 라우터도 정확도 80%를 받습니다. 나머지 네 갈래는 한 건도 못 맞히는데요.</p>
-      <p>정확도가 틀리게 계산되는 게 아니라, <strong>많은 갈래의 성적이 점수를 대신 채워 줄 뿐</strong>이에요. 그래서 갈래마다 같은 무게를 주는 macro F1을 보고, 어느 갈래가 어느 갈래로 새는지는 아래 혼동 행렬로 따로 봅니다. 정확도가 높아도 그 정보는 혼동 행렬에만 있어요.</p>
+      <p><strong>정확도</strong>(전체 중 맞힌 비율)는 건수가 한쪽으로 쏠려 있을 때 속여요. 문의 100건 중 80건이 반품이라고 해 봐요. 무엇이 들어오든 전부 반품으로 보내는 라우터도 정확도 80%를 받아요. 나머지 네 갈래는 한 건도 못 맞히는데요.</p>
+      <p>정확도가 틀리게 계산되는 게 아니에요. <strong>많은 갈래의 성적이 점수를 대신 채워 줄 뿐</strong>이에요. 그래서 갈래마다 같은 무게를 주는 macro F1을 봐요. 어느 갈래가 어느 갈래로 새는지는 아래 혼동 행렬로 따로 봐요. 정확도가 높아도 그 정보는 혼동 행렬에만 있어요.</p>
     </div>
-    <p>그리고 <a href="confusion-matrix-and-metrics.html#matrix"><strong>혼동 행렬</strong></a><sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>을 봅니다. 행이 정답, 열이 예측인 표예요. 대각선을 벗어난 숫자가 틀린 것인데, 중요한 건 <strong>어디로 벗어났는지</strong>예요.</p>
-    <p>"정확도 60%"만으로는 무엇을 해야 할지 알 수 없지만, "주문·구매의 절반이 상품 문의로 흘러간다"를 알면 <strong>프롬프트에 그 둘의 구분 기준을 명시하면 된다</strong>는 결론이 바로 나옵니다.</p>
+    <p>그리고 <a href="confusion-matrix-and-metrics.html#matrix"><strong>혼동 행렬</strong></a><sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>을 봐요. 행(가로줄)이 정답, 열(세로줄)이 예측인 표예요. 대각선을 벗어난 숫자가 틀린 거예요. 그중 중요한 건 <strong>어디로 벗어났는지</strong>예요.</p>
+    <p>"정확도 60%"만으로는 무엇을 해야 할지 알 수 없어요. "주문·구매의 절반이 상품 문의로 흘러간다"를 알면 달라져요. <strong>프롬프트에 그 둘을 가르는 기준을 적으면 된다</strong>는 결론이 바로 나와요.</p>
 
     <h2 id="llm-router"><span class="hl">LLM으로 갈아 끼우고, 같은 자로 잰다</span></h2>
-    <p>규칙이 실패하는 지점이 문제의 본질을 드러냈어요. "낱개로도 구매 가능한가요?"와 "이 반지 남성용만 따로 구매 가능한지 알려주세요"는 어휘가 거의 같은데 정답 갈래가 다릅니다. <strong>키워드는 표면이고, 분류는 의도에 관한 판단</strong>이라 어휘 규칙으로는 원리적으로 못 가려요.</p>
-    <p>키워드를 더 넣으면 되지 않을까요? 안 돼요. 제가 받은 매뉴얼이 든 한 쌍을 보면 분명해요. "이 목걸이에 달린 펜던트만 따로 살 순 없어요?"는 <strong>지금 사려는 것</strong>이라 주문이고, "이 스킨이랑 로션은 꼭 세트로만 살 수 있나요?"는 <strong>구성을 알고 싶은 것</strong>이라 상품 문의예요. 두 문장 모두 <code>살 수</code>를 품고 있어서, 이 낱말을 주문 쪽 규칙에 두면 뒤 문장이 틀리고 상품 문의 쪽으로 옮기면 앞 문장이 틀려요. 갈리는 지점은 낱말이 아니라 <strong>지금 사려는 건지, 살지 말지 정하려고 묻는 건지</strong>예요.</p>
-    <p>규칙에는 순서 문제도 따라와요. 규칙은 위에서부터 검사하니 "반품 배송비 얼마예요?"는 반품 규칙이 위에 있으면 반품, 배송 규칙이 위에 있으면 배송이 됩니다. 어느 쪽이 맞는지는 <a href="#routes">위 매뉴얼 발췌</a>의 ※ 줄이 정해 뒀죠 — 교환·반품·환불이에요. <strong>규칙의 순서조차 회사 문서에 근거가 있어야 한다</strong>는 뜻이에요.</p>
+    <p>규칙이 실패하는 곳을 보니 진짜 문제가 드러났어요. "낱개로도 구매 가능한가요?"와 "이 반지 남성용만 따로 구매 가능한지 알려주세요"는 낱말이 거의 같은데 정답 갈래가 달라요. <strong>키워드는 겉모습이고, 분류는 무엇을 원하는지에 대한 판단</strong>이에요. 그래서 낱말 규칙으로는 원리부터 못 가려요.</p>
+    <p>키워드를 더 넣으면 되지 않을까요? 안 돼요. 제가 받은 매뉴얼이 든 한 쌍을 보면 분명해요. "이 목걸이에 달린 펜던트만 따로 살 순 없어요?"는 <strong>지금 사려는 것</strong>이라 주문이고, "이 스킨이랑 로션은 꼭 세트로만 살 수 있나요?"는 <strong>구성을 알고 싶은 것</strong>이라 상품 문의예요. 두 문장 모두 <code>살 수</code>를 품고 있어요. 이 낱말을 주문 쪽 규칙에 두면 뒤 문장이 틀려요. 상품 문의 쪽으로 옮기면 앞 문장이 틀려요. 갈리는 곳은 낱말이 아니에요. <strong>지금 사려는 건지, 살지 말지 정하려고 묻는 건지</strong>예요.</p>
+    <p>규칙에는 순서 문제도 따라와요. 규칙은 위에서부터 검사해요. 그래서 "반품 배송비 얼마예요?"는 반품 규칙이 위에 있으면 반품, 배송 규칙이 위에 있으면 배송이 돼요. 어느 쪽이 맞는지는 <a href="#routes">위 매뉴얼 발췌</a>의 ※ 줄이 정해 뒀어요. 교환·반품·환불이에요. <strong>규칙의 순서조차 회사 문서에 근거가 있어야 한다</strong>는 뜻이에요.</p>
     <div class="key-point" id="key-keyword-surface">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>키워드 규칙이 주문과 상품 문의를 못 가르는 건 키워드가 모자라서가 아니에요. <strong>규칙은 글자를 보고, 두 갈래를 가르는 건 고객이 원하는 결과</strong>이기 때문이에요. 같은 낱말을 쓰는 두 갈래는 낱말을 더해서는 못 가릅니다.</p>
+      <p>키워드 규칙이 주문과 상품 문의를 못 가르는 건 키워드가 모자라서가 아니에요. <strong>규칙은 글자를 보고, 두 갈래를 가르는 건 고객이 원하는 결과</strong>이기 때문이에요. 같은 낱말을 쓰는 두 갈래는 낱말을 더해서는 못 갈라요.</p>
     </div>
-    <p>그래서 분류하는 부분만 LLM으로 바꿉니다. 이때 그냥 물어보면 이런 답이 와요.</p>
+    <p>그래서 분류하는 부분만 LLM으로 바꿔요. 이때 그냥 물어보면 이런 답이 와요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 직접 실행하는 코드 아니에요</span></p>
     <pre><code>"이 문의는 배송에 관한 질문으로 보입니다. 따라서 SHIPPING 라우트가 적절하겠습니다."</code></pre>
-    <p>사람이 읽기엔 좋지만 프로그램이 쓰기엔 곤란해요. 갈래 이름을 뽑아내려면 문자열을 잘라 내야 하고, 다음번에 <em>"배송 문의네요!"</em>라고 답하면 그 코드가 깨집니다.</p>
-    <p>그래서 <strong>구조화된 출력</strong><sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup>을 씁니다. 원하는 출력의 형태를 미리 정의해 넘기면 모델이 그 형태에 맞는 값만 내놓게 강제돼요. 세 칸을 받았습니다.</p>
+    <p>사람이 읽기엔 좋지만 프로그램이 쓰기엔 곤란해요. 갈래 이름을 뽑아내려면 문장에서 잘라 내야 해요. 다음번에 <em>"배송 문의네요!"</em>라고 답하면 그 코드가 깨져요.</p>
+    <p>그래서 <strong>구조화된 출력</strong><sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup>을 써요. 원하는 답의 모양을 미리 정해 넘기면, 모델이 그 모양에 맞는 값만 내놓게 돼요. 저는 세 칸을 받았어요.</p>
     <table>
       <thead><tr><th>칸</th><th>무엇을 받나</th><th>왜 필요한가</th></tr></thead>
       <tbody>
-        <tr><td><code>route</code></td><td>다섯 갈래 이름 중 하나</td><td>목록 밖의 값(<code>배송문의</code>, <code>Shipping</code>)이 아예 못 들어오게 막는다</td></tr>
-        <tr><td><code>confidence</code></td><td>0~1 사이 숫자</td><td>다음 단계에서 이관 판단의 근거가 된다</td></tr>
-        <tr><td><code>reason</code></td><td>판단 근거 한 문장</td><td>사람이 오류를 분석할 때 결정적으로 유용하다</td></tr>
+        <tr><td><code>route</code></td><td>다섯 갈래 이름 중 하나</td><td>목록 밖의 값(<code>배송문의</code>, <code>Shipping</code>)이 아예 못 들어오게 막아요</td></tr>
+        <tr><td><code>confidence</code></td><td>0~1 사이 숫자</td><td>다음 단계에서 이관할지 판단하는 근거가 돼요</td></tr>
+        <tr><td><code>reason</code></td><td>판단 근거 한 문장</td><td>사람이 왜 틀렸는지 살펴볼 때 아주 쓸모 있어요</td></tr>
       </tbody>
     </table>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 세 칸을 정의해 모델에 묶는 부분이에요</span></p>
@@ -257,30 +243,30 @@ def classify(state):                       # 그래프의 첫 노드
     out = router.invoke(PROMPT.format(text=state["text"]))
     return {"route": out.route, "confidence": out.confidence,
             "reason": out.reason}</code></pre>
-    <p><code>Literal</code>에 다섯 이름을 박아 두면 <code>배송문의</code>나 <code>Shipping</code> 같은 값이 <strong>애초에 들어올 수 없어요.</strong> 갈래를 하나 늘리는 일도 이 줄 하나를 고치는 일이고요.</p>
-    <p>여기서 하는 일 — 문장을 넣고 다섯 갈래 중 하나와 확신도(<code>confidence</code>)를 받는 것 — 을 아예 전담으로 하도록 좁혀서 학습시킨 모델도 있어요. <a href="jev-rlhf-rlvr-rlcd.html">Jev</a>가 그 예인데, <code>Literal</code>과 프롬프트로 흉내 낸 구조화된 출력을 처음부터 타입으로 강제해요.</p>
+    <p><code>Literal</code>에 다섯 이름을 박아 두면 <code>배송문의</code>나 <code>Shipping</code> 같은 값이 <strong>애초에 들어올 수 없어요.</strong> 갈래를 하나 늘리는 일도 이 줄 하나를 고치면 돼요.</p>
+    <p>여기서 하는 일은 문장을 넣고 다섯 갈래 중 하나와 확신도(<code>confidence</code>, 모델이 스스로 매기는 0~1 숫자)를 받는 거예요. 이 일만 맡도록 좁혀서 학습시킨 모델도 있어요. <a href="jev-rlhf-rlvr-rlcd.html">Jev</a>가 그 예예요. 우리는 <code>Literal</code>과 프롬프트로 구조화된 출력을 흉내 냈어요. Jev는 그걸 처음부터 타입(값의 종류)으로 강제해요.</p>
     <p>나머지 두 칸은 실무에서 하는 일이 달라요.</p>
     <ul>
-      <li><strong><code>confidence</code>는 <a href="#threshold">아래 판정 노드</a>가 읽는 입력이에요.</strong> 이 칸이 없으면 "애매하니 사람에게 넘긴다"는 갈림길을 만들 수 없어요. 갈래 이름만으로는 확실한 판단과 찍은 판단이 똑같아 보이니까요.</li>
-      <li><strong><code>reason</code>은 틀린 건을 열어 볼 때 쓰여요.</strong> <a href="#metrics">혼동 행렬</a>은 "주문이 상품 문의로 갔다"까지만 말해 줘요. 거기에 모델이 적은 근거가 붙어 있으면, 모델이 문장의 어느 부분을 보고 그렇게 읽었는지, 그러니 프롬프트에 어떤 구분 기준이 빠졌는지까지 보입니다.</li>
-      <li><strong><code>reason</code>은 사람에게 넘길 때도 쓰여요.</strong> 이관하는 건에 이 한 문장을 붙여 넘기면 상담원이 문의를 처음부터 다시 판단하지 않아도 돼요. 제가 받은 매뉴얼도 이관할 때 사유를 남기라고 적어 뒀어요.</li>
+      <li><strong><code>confidence</code>는 <a href="#threshold">아래 판정 노드</a>가 읽는 값이에요.</strong> 이 칸이 없으면 "애매하니 사람에게 넘긴다"는 갈림길을 만들 수 없어요. 갈래 이름만으로는 확실한 판단과 찍은 판단이 똑같아 보이니까요.</li>
+      <li><strong><code>reason</code>은 틀린 문의를 열어 볼 때 쓰여요.</strong> <a href="#metrics">혼동 행렬</a>은 "주문이 상품 문의로 갔다"까지만 말해 줘요. 거기에 모델이 적은 근거가 붙어 있으면 더 많이 보여요. 모델이 문장의 어느 부분을 보고 그렇게 읽었는지 보여요. 프롬프트에 어떤 기준이 빠졌는지도 보여요.</li>
+      <li><strong><code>reason</code>은 사람에게 넘길 때도 쓰여요.</strong> 이관하는 문의에 이 한 문장을 붙여 넘기면 상담원이 문의를 처음부터 다시 판단하지 않아도 돼요. 제가 받은 매뉴얼도 이관할 때 까닭을 남기라고 적어 뒀어요.</li>
     </ul>
-    <p>프롬프트에 넣을 판단 기준도 발명하지 않았어요. 매뉴얼에 <strong>"고객이 쓴 단어가 아니라, 고객이 원하는 결과로 판단한다"</strong>는 문장이 이미 있었고, 그걸 그대로 옮겼습니다. 정책이 바뀌면 매뉴얼이 개정되고, 우리는 프롬프트를 다시 조립하면 되니까요.</p>
+    <p>프롬프트에 넣을 판단 기준도 새로 지어내지 않았어요. 매뉴얼에 <strong>"고객이 쓴 단어가 아니라, 고객이 원하는 결과로 판단한다"</strong>는 문장이 이미 있었어요. 그걸 그대로 옮겼어요. 정책이 바뀌면 매뉴얼이 고쳐지고, 우리는 프롬프트를 다시 묶으면 되니까요.</p>
 
     <h2 id="threshold"><span class="hl">모르면 모른다고 말할 자리를 만든다</span></h2>
-    <p>지금까지의 라우터는 어떤 문의가 들어와도 다섯 중 하나를 <strong>반드시</strong> 골랐어요. 그런데 현실에는 어느 쪽인지 정말 알 수 없는 문의가 있습니다. "낱개로도 구매 가능한가요?"는 정보 요청일 수도, 구매 의사일 수도 있어요.</p>
-    <p>억지로 한쪽을 고르면 잘못 고른 갈래의 정책이 작동하면서 엉뚱한 근거로 답변이 만들어져요. 고객은 틀린 안내를 받고, 그 안내는 회사가 약속한 것이 되어 버립니다.</p>
-    <p>그래서 <strong>확신도가 기준값 미만이면 분류를 확정하지 않고 상담원에게 넘깁니다.</strong> 저는 0.5를 썼어요. 이때 교환 관계를 이해해야 합니다.</p>
+    <p>지금까지의 라우터는 어떤 문의가 들어와도 다섯 중 하나를 <strong>반드시</strong> 골랐어요. 그런데 실제로는 어느 쪽인지 정말 알 수 없는 문의가 있어요. "낱개로도 구매 가능한가요?"는 정보를 묻는 말일 수도, 사고 싶다는 말일 수도 있어요.</p>
+    <p>억지로 한쪽을 고르면 잘못 고른 갈래의 정책이 작동해요. 그러면 엉뚱한 근거로 답이 만들어져요. 고객은 틀린 안내를 받아요. 그 안내는 회사가 약속한 것이 되어 버려요.</p>
+    <p>그래서 <strong>확신도가 기준값 미만이면 분류를 확정하지 않고 상담원에게 넘겨요.</strong> 저는 0.5를 썼어요. 이때 하나를 얻으면 하나를 내주는 관계(교환 관계)를 알아야 해요.</p>
     <table class="choice-table">
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">주방 매니저에게 "무조건 셋 중 하나로 넘겨라, 셰프를 부르지 마라"고 시킨다 → 뭉개진 주문서도 일단 한식으로 밀어 넣고, 손님은 시키지 않은 음식을 받는다. 주방은 빨리 돌지만 잘못 나간 접시가 쌓인다</td>
-          <td class="choice-good">"확실하지 않으면 셰프에게 들고 가라"고 시킨다 → 셰프의 손이 가는 만큼 처리 속도는 떨어지지만, 잘못 나가는 접시가 없다. 잘못된 환불 안내가 금전 분쟁으로 이어지는 도메인이라면 이쪽이 맞다</td>
+          <td class="choice-bad">주방 매니저에게 "무조건 셋 중 하나로 넘겨라, 셰프를 부르지 마라"고 시켜요 → 뭉개진 주문서도 일단 한식으로 밀어 넣어요. 손님은 시키지 않은 음식을 받아요. 주방은 빨리 돌지만 잘못 나간 접시가 쌓여요</td>
+          <td class="choice-good">"확실하지 않으면 셰프에게 들고 가라"고 시켜요 → 셰프의 손이 가는 만큼 처리 속도는 떨어져요. 하지만 잘못 나가는 접시가 없어요. 잘못된 환불 안내가 돈 다툼(금전 분쟁)으로 이어지는 분야라면 이쪽이 맞아요</td>
         </tr>
       </tbody>
     </table>
-    <p>기준값을 올리면 이관이 늘어요. 오답은 줄지만 사람이 처리할 일이 늘어 자동화율(사람 손 없이 처리되는 비율)이 떨어집니다. 내리면 반대고요. <strong>어느 쪽이 옳은지는 도메인이 정합니다.</strong></p>
+    <p>기준값을 올리면 이관이 늘어요. 오답은 줄어요. 대신 사람이 처리할 일이 늘어 자동화율(사람 손 없이 처리되는 비율)이 떨어져요. 내리면 반대예요. <strong>어느 쪽이 옳은지는 도메인(쓰는 분야)이 정해요.</strong></p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 판정 노드 전체예요. 여기서는 모델을 부르지 않아요</span></p>
     <pre><code>THRESHOLD = 0.5                            # 정책이 정하는 값
 
@@ -290,66 +276,70 @@ def gate(state):                           # 그래프의 둘째 노드
     if state["route"] == "OTHER":
         return {"action": "OUT_OF_SCOPE"}  # 범위 밖이라고 알린다
     return {"action": "HANDLE"}            # 네 갈래 중 하나로 처리한다</code></pre>
-    <p><code>if</code> 세 줄이지만 <strong>회사 정책이 사는 자리가 여기예요.</strong> 기준값을 0.5에서 0.7로 올리자는 논의는 전부 이 파일 안에서 끝나고, 모델 쪽 코드는 한 줄도 안 바뀝니다.</p>
+    <p>몇 줄 안 되지만 <strong>회사 정책이 들어가는 자리가 여기예요.</strong> 기준값을 0.5에서 0.7로 올리자는 논의는 전부 이 파일 안에서 끝나요. 모델 쪽 코드는 한 줄도 안 바뀌어요.</p>
     <h3 id="why-half">왜 0.3이 아니라 0.5인가</h3>
-    <p>기준을 0.3으로 낮추면 자동화율은 오르겠죠. 그래도 이 쇼핑몰에서는 0.5 이상이 맞다고 봤어요. 이유가 둘이에요.</p>
+    <p>기준을 0.3으로 낮추면 자동화율은 오를 거예요. 그래도 이 쇼핑몰에서는 0.5 이상이 맞다고 봤어요. 까닭이 둘이에요.</p>
     <ul>
-      <li><strong>기준값은 프롬프트와 짝이 맞아야 해요.</strong> 분류 프롬프트에 "두 갈래 사이에서 결정하기 어려우면 확신도를 0.5 미만으로 낮춰라"라고 적어 뒀거든요. 기준이 0.3이면, 모델이 지시대로 0.4를 적어 "애매하다"고 밝힌 문의가 그대로 처리로 넘어가요. <strong>모델은 물러섰는데 코드가 다시 밀어 넣는 셈</strong>이에요.</li>
-      <li><strong>두 실수의 값이 달라요.</strong> 잘못 넘긴 문의는 상담원이 한 번 더 읽으면 끝나요. 잘못 처리한 문의는 틀린 환불·배송비 안내가 되고, 회사가 차액을 물거나 고객에게 정정 연락을 해야 합니다.</li>
+      <li><strong>기준값은 프롬프트와 짝이 맞아야 해요.</strong> 분류 프롬프트에 "두 갈래 사이에서 결정하기 어려우면 확신도를 0.5 미만으로 낮춰라"라고 적어 뒀어요. 모델이 이 말대로 0.4를 적어 "애매하다"고 밝혔다고 해 봐요. 기준이 0.3이면 그 문의가 그대로 처리로 넘어가요. <strong>모델은 물러섰는데 코드가 다시 밀어 넣는 셈</strong>이에요.</li>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 316" role="img" aria-label="모델이 애매하다며 확신도 0.4를 적는다. 기준이 0.5면 0.5 미만이라 상담원에게 넘기지만, 기준이 0.3이면 그대로 처리해 버린다."><g transform="translate(52 64)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g></g><rect x="89.0" y="29.0" width="286" height="34" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="232" y="51" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">"애매해요. 확신도 0.4로 적을게요."</text><rect x="8" y="96" width="384" height="100" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="128" y="128" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">기준이 0.5면</text><text x="128" y="156" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">0.4는 0.5 미만</text><path d="M-9-8L4 0L-9 8" transform="translate(228 146) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="312" y="180" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#2f7d57">상담원에게 넘겨요</text><g transform="translate(312 140)"><g class="kid-bob"><g transform="scale(0.8)"><path d="M-19 26q19-32 38 0z" fill="#a479f2" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="20" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -12)"><circle cx="-7" cy="-2" r="2.6" fill="#3b3630"/><circle cx="7" cy="-2" r="2.6" fill="#3b3630"/><path d="M-6 6q6 6 12 0" transform="translate(0 0)" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><rect x="8" y="208" width="384" height="100" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="128" y="240" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">기준이 0.3이면</text><text x="128" y="268" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">0.4는 0.3 이상</text><path d="M-9-8L4 0L-9 8" transform="translate(228 258) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="312" y="292" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">그대로 처리해 버려요</text><g transform="translate(312 248)"><circle r="20" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.0) scale(1.0)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></svg>
+      <figcaption>프롬프트의 숫자와 코드의 기준값은 짝이 맞아야 해요.</figcaption>
+    </figure>
+      <li><strong>두 실수의 값이 달라요.</strong> 잘못 넘긴 문의는 상담원이 한 번 더 읽으면 끝나요. 잘못 처리한 문의는 틀린 환불·배송비 안내가 돼요. 회사가 차액을 물거나, 고객에게 고쳐 알리는 연락을 해야 해요.</li>
     </ul>
-    <p>제가 받은 매뉴얼도 같은 쪽이었어요. 근거가 없으면 만들어 내지 말고 넘기라고, 확실하지 않은 답이 "확인 후 연락드리겠습니다"보다 나은 경우는 없다고 적혀 있었죠. 이관 기준 장에는 <strong>"이관은 실패가 아니고, 늦게 이관된 건이 가장 크게 번진다"</strong>는 말도 있었고요.</p>
+    <p>제가 받은 매뉴얼도 같은 쪽이었어요. 근거가 없으면 만들어 내지 말고 넘기라고 적혀 있었어요. 확실하지 않은 답이 "확인 후 연락드리겠습니다"보다 나은 경우는 없다고도 했어요. 이관 기준 장에는 <strong>"이관은 실패가 아니고, 늦게 이관된 건이 가장 크게 번진다"</strong>는 말도 있었어요.</p>
     <div class="key-point" id="key-threshold-pair">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>이관 기준값은 <strong>프롬프트가 모델에게 "애매하면 이 아래로 적어라"고 알려 준 숫자와 같아야</strong> 해요. 둘이 어긋나면 모델이 애매하다고 밝힌 문의가 코드에서 다시 처리로 넘어갑니다. 그리고 틀린 안내가 금전 분쟁이 되는 곳이라면 기준은 높은 쪽으로 잡아요.</p>
+      <p>이관 기준값은 <strong>프롬프트가 모델에게 "애매하면 이 아래로 적어라"고 알려 준 숫자와 같아야</strong> 해요. 둘이 어긋나면 모델이 애매하다고 밝힌 문의가 코드에서 다시 처리로 넘어가요. 그리고 틀린 안내가 돈 다툼이 되는 곳이라면 기준은 높은 쪽으로 잡아요.</p>
     </div>
-    <p>판정 노드를 붙이면 이때부터 숫자를 둘 봐야 해요. <strong>자동화율</strong>(이관 없이 처리된 비율)과 <strong>처리된 건의 정확도</strong>(이관하지 않고 처리한 건만 대상으로 한 정확도). 좋은 라우터는 둘이 동시에 높아요.</p>
+    <p>판정 노드를 붙이면 이때부터 숫자를 둘 봐야 해요. <strong>자동화율</strong>(이관 없이 처리된 비율)과 <strong>처리된 건의 정확도</strong>(이관하지 않고 처리한 문의만 놓고 잰 정확도)예요. 좋은 라우터는 둘이 동시에 높아요.</p>
 
     <h2 id="overconfident"><span class="hl">헷갈려야 할 자리에서 안 헷갈리는 것</span></h2>
     <p>일부러 어렵게 고른 문의 72건을 넣어 봤더니 결과가 세 덩어리로 갈렸어요.</p>
     <ul>
-      <li><strong>모델이 제대로 물러선 곳.</strong> "그거 언제 와요?"처럼 앞 대화를 모르면 판단할 수 없는 문의는 확신도가 평균 0.3까지 떨어져 거의 전부 이관됐어요. 설계가 의도대로 작동한 자리예요.</li>
-      <li><strong>모델이 강했던 곳.</strong> 오타와 자음 축약이 심한 문장은 전부 확신도 0.9 이상으로 처리됐어요. 키워드 규칙이 가장 취약했던 바로 그 유형이고, 표면 문자열이 아니라 의미를 읽는다는 게 숫자로 확인된 자리죠.</li>
+      <li><strong>모델이 제대로 물러선 곳.</strong> "그거 언제 와요?"처럼 앞 대화를 모르면 판단할 수 없는 문의는 확신도가 평균 0.3까지 떨어졌어요. 그래서 거의 전부 이관됐어요. 설계가 뜻대로 작동한 자리예요.</li>
+      <li><strong>모델이 강했던 곳.</strong> 오타와 자음 줄임말이 심한 문장은 전부 확신도 0.9 이상으로 처리됐어요. 키워드 규칙이 가장 약했던 바로 그 유형이에요. 겉 글자가 아니라 뜻을 읽는다는 게 숫자로 확인된 자리예요.</li>
       <li><strong>모델이 틀린 곳.</strong> 사람 상담사조차 판단이 갈렸던 경계 문의 15건은 거의 전부 확신도 0.8대로 <strong>자신 있게</strong> 처리됐어요. 정답은 "확신도를 낮춰 이관"인데요.</li>
     </ul>
-    <p>세 번째가 제일 무서워요. 모델은 헷갈리지 않았습니다 — <strong>헷갈려야 할 자리에서 헷갈리지 않은 것</strong>이고, 그래서 더 위험해요. 확신도는 모델이 스스로 보고하는 값이라 <strong>틀린 확신</strong>도 있을 수 있다는 뜻이고, 확신도를 넣었다고 안전장치가 완성된 게 아니라 <strong>확신도 자체를 평가셋으로 검증해야 한다</strong>는 숙제가 새로 생긴 겁니다.</p>
+    <p>세 번째가 제일 무서워요. 모델은 헷갈리지 않았어요. <strong>헷갈려야 할 자리에서 헷갈리지 않은 것</strong>이에요. 그래서 더 위험해요. 확신도는 모델이 스스로 적어 내는 값이에요. <strong>틀린 확신</strong>도 있을 수 있다는 뜻이에요. 확신도를 넣었다고 안전장치가 다 된 게 아니에요. <strong>확신도 자체를 평가셋으로 확인해야 한다</strong>는 숙제가 새로 생겼어요.</p>
     <h3 id="hard-types">챗봇이 "내 말을 잘못 알아들었다" 싶은 순간들</h3>
-    <p>어려운 문의 72건은 여섯 유형으로 나뉘어 있었어요. 쇼핑몰 챗봇이 엉뚱하게 알아들었다고 느꼈던 순간을 떠올려 보면 대개 이 중 하나고, <strong>유형마다 막는 장치가 달라요.</strong></p>
+    <p>어려운 문의 72건은 여섯 유형으로 나뉘어 있었어요. 쇼핑몰 챗봇이 엉뚱하게 알아들었다고 느꼈던 순간을 떠올려 보세요. 대개 이 중 하나예요. <strong>유형마다 막는 장치가 달라요.</strong></p>
     <table>
       <thead><tr><th>유형 (건수)</th><th>예</th><th>막는 장치</th></tr></thead>
       <tbody>
-        <tr><td>경계 모호 (15)</td><td>주문인지 상품 문의인지 사람 상담사도 판단이 갈리는 "낱개로도 구매 가능한가요?"</td><td>확신도 기준값 — 다만 위에서 본 것처럼 모델이 자신 있게 틀려서 <strong>아직 못 막아요</strong></td></tr>
+        <tr><td>경계 모호 (15)</td><td>주문인지 상품 문의인지 사람 상담사도 판단이 갈리는 "낱개로도 구매 가능한가요?"</td><td>확신도 기준값이에요. 다만 위에서 본 것처럼 모델이 자신 있게 틀려서 <strong>아직 못 막아요</strong></td></tr>
         <tr><td>한 문장에 두 요청 (12)</td><td>"반품하고 싶은데 배송비는 누가 내요?"</td><td>갈래를 하나만 고르는 이 라우터로는 <strong>못 막아요.</strong> 요청을 쪼개 각각 처리하는 단계가 따로 있어야 해요</td></tr>
         <tr><td>범위 밖 (12)</td><td>매장 위치, 제조사 A/S</td><td><a href="#key-other-is-a-verdict"><code>OTHER</code></a></td></tr>
         <tr><td>극단적 단답 (12)</td><td>"ㅇㅇ", "네"</td><td>문장만으로는 분류할 수 없어요. 되묻는 갈림길이 없는 이 라우터에서는 확신도를 낮춰 이관하는 게 최선이에요</td></tr>
-        <tr><td>텍스트 손상 (12)</td><td>오타·자음 축약·띄어쓰기 붕괴</td><td>LLM 분류 — 키워드 규칙이 가장 약했던 유형</td></tr>
+        <tr><td>텍스트 손상 (12)</td><td>오타·자음 줄임말·무너진 띄어쓰기</td><td>LLM 분류예요. 키워드 규칙이 가장 약했던 유형이에요</td></tr>
         <tr><td>앞 대화 의존 (9)</td><td>"그거 언제 와요?"</td><td>한 줄만 보는 라우터는 이관이 최선이에요. 앞 대화를 기억하게 하는 방법은 <a href="cs-agent-grounding.html#assemble">다음 편</a>에 있어요</td></tr>
       </tbody>
     </table>
-    <p>표를 거꾸로 읽으면 이래요. 챗봇이 내 말을 잘못 알아들었을 때, <strong>그게 갈래가 없어서인지(범위 밖), 문장에 정보가 없어서인지(단답·앞 대화), 모델이 틀린 확신을 해서인지(경계 모호)</strong>에 따라 고칠 곳이 전혀 달라요. 앞의 둘은 이 글의 장치로 막고, 마지막은 확신도를 따로 검증하는 평가셋이 더 있어야 막힙니다. 한 문장에 두 요청이 든 경우처럼 <strong>갈래 하나를 고르는 구조 자체가 못 받는 문의</strong>도 있다는 것까지 알아 두면, 챗봇이 엉뚱한 답을 할 때 어디를 고칠지 헷갈리지 않아요.</p>
+    <p>표를 거꾸로 읽으면 이래요. 챗봇이 내 말을 잘못 알아들었을 때, <strong>그게 갈래가 없어서인지(범위 밖), 문장에 정보가 없어서인지(단답·앞 대화), 모델이 틀린 확신을 해서인지(경계 모호)</strong>에 따라 고칠 곳이 전혀 달라요. 앞의 둘은 이 글의 장치로 막아요. 마지막은 확신도를 따로 확인하는 평가셋이 더 있어야 막혀요. 한 문장에 두 요청이 든 경우처럼 <strong>갈래 하나를 고르는 구조 자체가 못 받는 문의</strong>도 있어요. 여기까지 알아 두면, 챗봇이 엉뚱한 답을 할 때 어디를 고칠지 헷갈리지 않아요.</p>
 
     <div class="apply-box apply-box--try" id="try-it">
       <p class="apply-box-title">직접 해 보기 — 스무 줄로 줄인 판</p>
       <ol>
         <li>자주 쓰는 쇼핑몰의 <strong>고객센터 FAQ 목차</strong>를 열어 갈래 셋을 그대로 베껴 적고, 답할 수 없는 문의를 받아 낼 <code>OTHER</code>를 더해요. 갈래를 지어내지 않는 연습이에요.</li>
-        <li>갈래마다 문의 문장 다섯 개씩 <strong>스무 줄</strong>을 <a href="#evalset">위 모양</a>대로 적어요. 열다섯 줄은 <code>eval</code>, 다섯 줄은 <code>fewshot</code>으로 나눠 두고요.</li>
-        <li>키워드 규칙부터 만들어 macro F1을 재요. <strong>이 숫자가 기준선</strong>이고, 이게 없으면 뒤의 비교가 전부 무의미해요.</li>
-        <li><code>classify</code>만 위 코드로 갈아 끼우고 <strong>같은 자로</strong> 다시 재요. 그래프도 평가셋도 건드리지 않습니다.</li>
-        <li>혼동 행렬을 찍어 <strong>어느 갈래가 어느 갈래로</strong> 흘렀는지 보고, 그 두 갈래의 구분 기준만 프롬프트에 한 줄 더해 다시 재요.</li>
-        <li>마지막으로 <code>THRESHOLD</code>를 0.5에서 0.8로 올려 한 번 더 재요. 자동화율이 떨어지고 처리된 건의 정확도가 오르는 <a href="#threshold">그 교환 관계</a>가 숫자로 보입니다.</li>
+        <li>갈래마다 문의 문장 다섯 개씩 <strong>스무 줄</strong>을 <a href="#evalset">위 모양</a>대로 적어요. 열다섯 줄은 <code>eval</code>, 다섯 줄은 <code>fewshot</code>으로 나눠 둬요.</li>
+        <li>키워드 규칙부터 만들어 macro F1을 재요. <strong>이 숫자가 기준선</strong>이에요. 이게 없으면 뒤의 비교가 전부 뜻이 없어요.</li>
+        <li><code>classify</code>만 위 코드로 갈아 끼우고 <strong>같은 자로</strong> 다시 재요. 그래프도 평가셋도 건드리지 않아요.</li>
+        <li>혼동 행렬을 찍어 <strong>어느 갈래가 어느 갈래로</strong> 흘렀는지 봐요. 그 두 갈래를 가르는 기준만 프롬프트에 한 줄 더해 다시 재요.</li>
+        <li>마지막으로 <code>THRESHOLD</code>를 0.5에서 0.8로 올려 한 번 더 재요. 자동화율이 떨어지고 처리된 건의 정확도가 오르는 <a href="#threshold">그 교환 관계</a>가 숫자로 보여요.</li>
       </ol>
-      <p>평가에 쓰는 열다섯 건은 한 건이 약 7%p를 움직여요. 그래서 이 축소판에서는 <strong>작은 차이를 성과로 읽지 않는 연습</strong>도 같이 하게 됩니다 — <a href="cs-agent-improve.html#noise">19편</a>에서 다시 만날 문제예요.</p>
+      <p>평가에 쓰는 열다섯 건은 한 건이 약 7%p를 움직여요. 그래서 이 축소판에서는 <strong>작은 차이를 성과로 읽지 않는 연습</strong>도 같이 하게 돼요. <a href="cs-agent-improve.html#noise">19편</a>에서 다시 만날 문제예요.</p>
     </div>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 분류기를 세울 때 정해야 하는 값들</h2>
-    <p>제가 이 실습에서 쓴 설정값과 데이터 규모예요. 비슷한 분류기를 만들 때 "이건 얼마로 잡지?"에서 참고할 수 있는 값만 모았습니다.</p>
+    <p>제가 이 실습에서 쓴 설정값과 데이터 규모예요. 비슷한 분류기를 만들 때 "이건 얼마로 잡지?"에서 참고할 수 있는 값만 모았어요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>확신도 이관 기준값</td><td>0.5</td><td>올리면 오답↓·자동화율↓, 내리면 반대. 금전 분쟁이 걸린 도메인은 높게 잡는다. 프롬프트의 "애매하면 이 아래로" 숫자와 같게 맞춘다</td></tr>
-        <tr><td>평가셋 크기 / 갈래당</td><td>120건 / 30건</td><td>갈래마다 같은 건수로 맞춰야 작은 갈래의 실패가 점수에 드러난다</td></tr>
-        <tr><td>예시용으로 떼어 둔 건수</td><td>40건</td><td>프롬프트에 넣을 예시는 여기서만 뽑는다. 평가셋에서 뽑으면 점수가 거짓말이 된다</td></tr>
-        <tr><td>갈래 수</td><td>5 (4 + <code>OTHER</code>)</td><td>원본 인텐트 18종을 그대로 쓰지 않는다. 갈래마다 정책·도구·평가셋 관리 비용이 붙는다</td></tr>
-        <tr><td>주 지표</td><td>macro F1</td><td>weighted가 아니라 macro. 건수 많은 갈래가 점수를 대신 올려 주면 안 된다</td></tr>
+        <tr><td>확신도 이관 기준값</td><td>0.5</td><td>올리면 오답↓·자동화율↓, 내리면 반대예요. 돈 다툼이 걸린 분야는 높게 잡아요. 프롬프트의 "애매하면 이 아래로" 숫자와 같게 맞춰요</td></tr>
+        <tr><td>평가셋 크기 / 갈래당</td><td>120건 / 30건</td><td>갈래마다 같은 건수로 맞춰야 작은 갈래의 실패가 점수에 드러나요</td></tr>
+        <tr><td>예시용으로 떼어 둔 건수</td><td>40건</td><td>프롬프트에 넣을 예시는 여기서만 뽑아요. 평가셋에서 뽑으면 점수가 거짓말이 돼요</td></tr>
+        <tr><td>갈래 수</td><td>5 (4 + <code>OTHER</code>)</td><td>원본 인텐트 18종을 그대로 쓰지 않아요. 갈래마다 정책·도구·평가셋 관리 비용이 붙어요</td></tr>
+        <tr><td>주 지표</td><td>macro F1</td><td>weighted가 아니라 macro예요. 건수 많은 갈래가 점수를 대신 올려 주면 안 돼요</td></tr>
       </tbody>
     </table>
 
@@ -357,36 +347,36 @@ def gate(state):                           # 그래프의 둘째 노드
     <p>분류기는 에러 없이 잘 도는데 결과만 이상한 경우가 많아요. 아래 증상이 보이면 확인해 보세요.</p>
     <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
-      <li>"분류 프롬프트에 예시 몇 개 넣어서 정확도 올려 줘" — 그 예시를 어디서 뽑았는지</li>
-      <li>"갈래를 좀 더 세분화해 줘" — 새로 생긴 갈래에 평가 문항이 몇 건인지</li>
+      <li>"분류 프롬프트에 예시 몇 개 넣어서 정확도 올려 줘" — 그 예시를 어디서 뽑았는지 봐요</li>
+      <li>"갈래를 좀 더 세분화해 줘" — 새로 생긴 갈래에 평가 문항이 몇 건인지 봐요</li>
     </ul>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-no-ruler">
-          <td>프롬프트를 고칠 때마다 "좋아진 것 같다"는 말밖에 못 하고, 숫자를 대라면 못 댄다</td>
-          <td>평가셋 파일이 있는지부터. 없으면 그게 원인이고, 있으면 고치기 전 점수를 기록해 둔 곳</td>
-          <td>고치기 전 점수를 먼저 재서 어딘가에 적어 둔다. 그 숫자 없이 고친 것은 전부 비교 불가예요 — <a href="#evalset">평가셋 절</a></td>
+          <td>프롬프트를 고칠 때마다 "좋아진 것 같다"는 말밖에 못 해요. 숫자를 대라면 못 대요</td>
+          <td>평가셋 파일이 있는지부터 봐요. 없으면 그게 원인이에요. 있으면 고치기 전 점수를 기록해 둔 곳을 봐요</td>
+          <td>고치기 전 점수를 먼저 재서 어딘가에 적어 둬요. 그 숫자 없이 고친 것은 전부 비교할 수 없어요 — <a href="#evalset">평가셋 절</a></td>
         </tr>
         <tr id="suspect-leak">
-          <td>평가 점수가 유난히 높은데 실제로 써 보면 엉뚱하게 분류한다</td>
-          <td>프롬프트에 넣은 예시 목록과 평가셋 파일. 둘에 같은 문항이 있는지</td>
-          <td>예시로 쓴 문장을 평가셋에서 검색해 본다. 하나라도 겹치면 그 점수는 부풀려진 값이에요 — <a href="#evalset">데이터 누수</a></td>
+          <td>평가 점수가 유난히 높은데 실제로 써 보면 엉뚱하게 분류해요</td>
+          <td>프롬프트에 넣은 예시 목록과 평가셋 파일이에요. 둘에 같은 문항이 있는지 봐요</td>
+          <td>예시로 쓴 문장을 평가셋에서 검색해 봐요. 하나라도 겹치면 그 점수는 부풀려진 값이에요 — <a href="#evalset">데이터 누수</a></td>
         </tr>
         <tr id="suspect-forced">
-          <td>서비스가 제공하지 않는 것(없는 매장 주소·없는 기능)을 그럴듯하게 안내한다</td>
-          <td>갈래 목록. "해당 없음"을 받아 낼 갈래가 있는지</td>
-          <td>범위 밖 문의를 일부러 넣어 본다. 네 갈래 중 하나가 나오면 받아 낼 갈래가 없는 것 — <a href="#routes">OTHER 절</a></td>
+          <td>서비스가 제공하지 않는 것(없는 매장 주소·없는 기능)을 그럴듯하게 안내해요</td>
+          <td>갈래 목록이에요. "해당 없음"을 받아 낼 갈래가 있는지 봐요</td>
+          <td>범위 밖 문의를 일부러 넣어 봐요. 네 갈래 중 하나가 나오면 받아 낼 갈래가 없는 거예요 — <a href="#routes">OTHER 절</a></td>
         </tr>
         <tr id="suspect-overconfident">
-          <td>사람도 헷갈릴 문의인데 모델이 확신도 0.9로 답한다</td>
-          <td>프롬프트의 확신도 지침 문단</td>
-          <td>"애매하면 0.5 미만으로 낮춰라"가 프롬프트에 명시돼 있는지 본다. 없으면 모델은 대개 0.9 이상을 남발해요 — <a href="#overconfident">헷갈려야 할 자리 절</a></td>
+          <td>사람도 헷갈릴 문의인데 모델이 확신도 0.9로 답해요</td>
+          <td>프롬프트의 확신도 지침(이렇게 적으라고 정한 말) 문단</td>
+          <td>"애매하면 0.5 미만으로 낮춰라"가 프롬프트에 적혀 있는지 봐요. 없으면 모델은 대개 0.9 이상을 마구 적어요 — <a href="#overconfident">헷갈려야 할 자리 절</a></td>
         </tr>
         <tr id="suspect-threshold-mismatch">
-          <td>분류 결과의 <code>reason</code>에는 "판단이 애매함"이라고 적혀 있는데, 그 문의가 이관되지 않고 처리됐다</td>
+          <td>분류 결과의 <code>reason</code>에는 "판단이 애매함"이라고 적혀 있는데, 그 문의가 이관되지 않고 처리됐어요</td>
           <td>판정 노드의 기준값 한 줄과, 분류 프롬프트의 확신도 지침 문단</td>
-          <td>두 숫자를 나란히 놓고 본다. 프롬프트는 "0.5 미만으로 낮춰라"인데 기준이 0.3이면, 0.3~0.5로 적힌 문의가 전부 새어 나가요 — <a href="#why-half">0.3이 아니라 0.5인 이유</a></td>
+          <td>두 숫자를 나란히 놓고 봐요. 프롬프트는 "0.5 미만으로 낮춰라"인데 기준이 0.3이면, 0.3~0.5로 적힌 문의가 전부 새어 나가요 — <a href="#why-half">0.3이 아니라 0.5인 이유</a></td>
         </tr>
       </tbody>
     </table>
@@ -402,16 +392,16 @@ def gate(state):                           # 그래프의 둘째 노드
     </ul>
 
     <h2><span class="hl">다음은</span></h2>
-    <p>여기까지 하면 문의 한 줄을 넣었을 때 <code>{route: 'SHIPPING', confidence: 0.97, action: 'HANDLE'}</code> 이 나와요. 그런데 <strong>고객이 받는 것은 갈래 이름이 아니에요.</strong> 고객은 "배송비가 얼마인지"를 물었고, 우리는 아직 그 숫자를 한 번도 꺼내 본 적이 없습니다. <a href="cs-agent-grounding.html">다음 편</a>에서 실제로 답하게 만들어요.</p>
+    <p>여기까지 하면 문의 한 줄을 넣었을 때 <code>{route: 'SHIPPING', confidence: 0.97, action: 'HANDLE'}</code> 이 나와요. 그런데 <strong>고객이 받는 것은 갈래 이름이 아니에요.</strong> 고객은 "배송비가 얼마인지"를 물었고, 우리는 아직 그 숫자를 한 번도 꺼내 본 적이 없어요. <a href="cs-agent-grounding.html">다음 편</a>에서 실제로 답하게 만들어요.</p>
 
     <section class="footnotes">
       <ol>
         <li id="fn1">LLM(대규모 언어 모델) — 아주 많은 글로 훈련해 <a href="pretraining-and-scaling-laws.html">앞 문맥을 보고 다음에 올 법한 낱말을 확률로 골라 잇는</a> 프로그램이에요. <a href="#fnref1">↩</a></li>
-        <li id="fn2">인텐트(intent) — 고객 발화가 무엇을 하려는 것인지를 미리 정해 둔 이름표로 분류한 값이에요. <a href="#fnref2">↩</a></li>
-        <li id="fn3">평가셋(evaluation set) — 정답이 붙어 있는 입력들의 모음으로, 언제나 같은 방식으로 성능을 계산할 수 있게 해 주는 기준자예요. <a href="#fnref3">↩</a></li>
-        <li id="fn4">데이터 누수(data leakage) — 학습이나 예시에 쓴 데이터가 평가에도 섞여 들어가 점수가 실제 실력보다 높게 나오는 현상이에요. <a href="#fnref4">↩</a></li>
+        <li id="fn2">인텐트(intent) — 고객의 말이 무엇을 하려는 것인지를, 미리 정해 둔 이름표로 분류한 값이에요. <a href="#fnref2">↩</a></li>
+        <li id="fn3">평가셋(evaluation set) — 정답이 붙어 있는 입력들의 모음이에요. 언제나 같은 방식으로 성능을 계산할 수 있게 해 주는 기준자예요. <a href="#fnref3">↩</a></li>
+        <li id="fn4">데이터 누수(data leakage) — 학습이나 예시에 쓴 데이터가 평가에도 섞여 들어가 점수가 실제 실력보다 높게 나오는 일이에요. <a href="#fnref4">↩</a></li>
         <li id="fn5">혼동 행렬(confusion matrix) — 행에 정답, 열에 예측을 놓아 어느 갈래를 어느 갈래로 착각했는지 건수로 보여 주는 표예요. <a href="#fnref5">↩</a></li>
-        <li id="fn6">구조화된 출력(structured output) — 원하는 출력의 형태를 미리 정의해 모델이 그 형태에 맞는 값만 내놓도록 강제하는 기능이에요. <a href="#fnref6">↩</a></li>
+        <li id="fn6">구조화된 출력(structured output) — 원하는 답의 모양을 미리 정해서, 모델이 그 모양에 맞는 값만 내놓도록 강제하는 기능이에요. <a href="#fnref6">↩</a></li>
       </ol>
     </section>
 

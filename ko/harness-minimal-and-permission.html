@@ -27,7 +27,7 @@
     <p class="post-date">2026. 9. 2.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">미니멀 하네스(AI 모델을 감싸서 일을 시키는 도구 묶음)는 <strong>과업을 끝낼 수 있는 가장 작은 루프</strong>만 남긴 하네스이고, 권한은 그 루프가 실행할 수 있는 범위의 경계예요.</p>
+    <p class="one-liner">미니멀 하네스는 <strong>과업을 끝낼 수 있는 가장 작은 루프</strong>만 남긴 하네스(모델이 쓴 요청 문장을 검사하고 실행해 주는 프로그램)예요. 권한은 그 루프가 실행할 수 있는 범위의 경계예요.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -43,29 +43,33 @@
       <span class="post-nav-title">성공은 자산으로, 실패는 설명으로 — 경험·스킬 축적과 반성</span>
     </a>
 
-    <p><a href="harness-action-format-and-context.html">2편</a>과 <a href="harness-experience-and-reflection.html">3편</a>이 계속 "무언가를 더하는" 이야기였다면, 이번 편은 방향이 반대예요. 하네스(AI 모델을 감싸서 일을 시키는 도구 묶음)에 기능이 많을수록 좋다면, 작은 루프(시키고, 해 보고, 결과를 보고 다시 하는 반복)가 살아남을 이유가 없겠죠. 그래서 두 가지를 함께 봐요. 얼마나 <strong>덜어내도</strong> 되는지, 그리고 무엇을 실행해도 되는지 <strong>경계를 어떻게 그어야</strong> 하는지예요.</p>
+    <p><a href="harness-action-format-and-context.html">2편</a>과 <a href="harness-experience-and-reflection.html">3편</a>은 계속 "무언가를 더하는" 이야기였어요. 이번 편은 방향이 반대예요. 하네스(모델이 쓴 요청 문장을 검사하고 실행해 주는 프로그램)에 기능이 많을수록 좋다고 해 봐요. 그렇다면 작은 루프(시키고, 해 보고, 결과를 보고 다시 하는 반복)가 살아남을 이유가 없겠죠. 그래서 두 가지를 함께 봐요. 얼마나 <strong>덜어내도</strong> 되는지, 그리고 무엇을 실행해도 되는지 <strong>경계를 어떻게 그어야</strong> 하는지예요.</p>
 
     <h2><span class="hl">미니멀</span> — 작은 루프도 조건 아래에서는 작동한다</h2>
-    <p>미니멀 기능은 "적게 넣는 것"을 목표로 삼지 않아요. 과업을 끝낼 수 있는 <strong>가장 작은 루프의 조건</strong>을 찾는 거예요. 기능 하나를 덜면 문맥 비용과 설정 부담은 줄지만, 필요한 행동이나 안전 경계까지 함께 빠질 수 있거든요.</p>
-    <p><strong>mini-swe-agent</strong>는 SWE-agent 팀이 만든 실험용 최소 에이전트예요. 스스로 "100줄 에이전트"라 소개해요. Bash<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>만 쓰고, 셸 상태와 선형 이력(시간 순서대로 한 줄로 쌓은 기록)만 간단하게 다뤄요. README는 SWE-bench Verified<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>에서 74% 초과를 보고해요(<a href="harness-evaluation-and-comparison.html">5편</a>에서 자세히 봐요). 다만 이건 자체 보고이고, 모델과 측정 시점이 고정돼 있지 않아요.</p>
-    <p><strong>pi</strong>는 개발자 한 명(Mario Zechner)이 만든 미니멀 코딩 에이전트로, <code>read</code>·<code>write</code>·<code>edit</code>·<code>bash</code> 네 도구와 1,000토큰(모델이 글을 세는 작은 단위) 미만의 <a href="agent-tool-design-and-harness.html">시스템 프롬프트</a>(모델이 매 요청마다 가장 먼저 읽는 전역 안내문)만으로 설계됐어요. 저자 스스로도 "모델이 좋아질수록 복잡한 하네스가 덜 필요할 수 있다"는 가설이라고 밝혀요. 즉 <strong>둘 다 아직 독립 학술 검증을 거치지 않은 설계 가설</strong>이에요.</p>
+    <p>미니멀 기능은 "적게 넣는 것"을 목표로 삼지 않아요. 과업을 끝낼 수 있는 <strong>가장 작은 루프의 조건</strong>을 찾는 거예요. 기능 하나를 덜면 문맥 비용과 설정 부담은 줄어요. 하지만 필요한 행동이나 안전 경계까지 함께 빠질 수 있거든요.</p>
+    <p><strong>mini-swe-agent</strong>는 SWE-agent 팀이 만든 실험용 최소 에이전트예요. 스스로 "100줄 에이전트"라 소개해요. Bash<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>만 써요. 셸 상태와 선형 이력(시간 순서대로 한 줄로 쌓은 기록)만 간단하게 다뤄요. README(프로젝트 소개 글)는 SWE-bench Verified<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>에서 74% 초과를 보고해요(<a href="harness-evaluation-and-comparison.html">5편</a>에서 자세히 봐요). 다만 이건 자체 보고예요. 모델과 측정 시점이 고정돼 있지 않아요.</p>
+    <p><strong>pi</strong>는 개발자 한 명(Mario Zechner)이 만든 미니멀 코딩 에이전트예요. 설계에 들어간 건 두 가지뿐이에요. 하나는 <code>read</code>·<code>write</code>·<code>edit</code>·<code>bash</code> 네 도구예요. 다른 하나는 1,000토큰(AI가 글을 읽고 쓸 때 세는 글자 조각 단위) 미만의 <a href="agent-tool-design-and-harness.html">시스템 프롬프트</a>(모델이 매 요청마다 가장 먼저 읽는 전역 안내문)예요. 저자 스스로도 "모델이 좋아질수록 복잡한 하네스가 덜 필요할 수 있다"는 가설이라고 밝혀요. 즉 <strong>둘 다 아직 독립 학술 검증을 거치지 않은 설계 가설</strong>이에요.</p>
     <table>
       <thead><tr><th>카드 칸</th><th>pi에서 확인할 내용</th></tr></thead>
       <tbody>
         <tr><td>입구</td><td>터미널에서 여는 대화형 코딩 CLI(글자 명령으로 쓰는 프로그램)</td></tr>
-        <tr><td>대표 행동</td><td>read, write, edit, bash 네 도구로 파일을 읽고 바꾸고 명령을 실행</td></tr>
-        <tr><td>권한 경계</td><td>내장 permission system이 없어 컨테이너<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup> 같은 외부 격리에 맡김</td></tr>
-        <tr><td>한계</td><td>Terminal-Bench 2.0을 과업당 5회 실행했다는 언급은 있으나 측정 수치는 미확인</td></tr>
+        <tr><td>대표 행동</td><td>read, write, edit, bash 네 도구로 파일을 읽고 바꾸고 명령을 실행해요</td></tr>
+        <tr><td>권한 경계</td><td>안에 든 권한 장치(내장 permission system)가 없어요. 그래서 컨테이너<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup> 같은 외부 격리에 맡겨요</td></tr>
+        <tr><td>한계</td><td>Terminal-Bench 2.0을 과업당 5회 실행했다는 언급은 있어요. 하지만 측정 수치는 확인하지 못했어요(미확인)</td></tr>
       </tbody>
     </table>
-    <p>SWE-agent의 풍성한 ACI(에이전트가 컴퓨터를 쓰도록 만든 전용 조작 화면)와 mini-swe-agent의 100줄 Bash 루프는 기능 수만 다른 비교가 아니에요. 전자는 모델이 쓸 행동과 관측을 인터페이스(주고받는 창구)로 정교하게 만들었어요. 후자는 그 가운데 지금 모델에서는 줄여도 되는 부분이 있는지 물어요. 같은 모델·과업으로 맞추지 않으면 이 차이를 "하네스 효과"라고 말할 수 없어요.</p>
-    <p>이 둘의 관계는 공구함에 빗대면 더 잘 잡혀요.</p>
+    <p>SWE-agent에는 풍성한 ACI(모델이 파일을 찾고 고칠 때 쓰는 전용 명령 모음과 그 결과 화면)가 있어요. mini-swe-agent에는 100줄 Bash 루프가 있어요. 이 둘은 기능 수만 다른 비교가 아니에요. 앞의 것은 모델이 쓸 행동과 관측(도구가 돌려준 결과)을 인터페이스(주고받는 창구)로 정교하게 만들었어요. 뒤의 것은 그 가운데 지금 모델에서는 줄여도 되는 부분이 있는지 물어요. 같은 모델·과업으로 맞추지 않으면 이 차이를 "하네스 효과"라고 말할 수 없어요.</p>
+    <p>이 둘의 관계는 공구함에 빗대면 더 잘 잡혀요. 공구함에는 날이 다 붙은 스위스 나이프도 있고, 일자 드라이버 하나도 있어요. 그리고 작은 배낭 하나로 눈 쌓인 산에 오르는 날도 생각해 봐요. 아래 표에서 왼쪽은 이 세 장면이고, 오른쪽은 하네스예요.</p>
     <table>
-      <thead><tr><th>공구함에서는</th><th>하네스에서는</th></tr></thead>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 432" role="img" aria-label="스위스 나이프는 다 붙어 있지만 무겁다. SWE-agent의 풍부한 ACI와 같다. 나사 하나 박는 날엔 일자 드라이버 하나로 충분할 때가 많다. pi의 네 도구, mini-swe-agent의 Bash 하나와 같다. 눈 쌓인 산을 작은 배낭 하나로 오르면 실패한다. 안전이나 정확성이 더 중요한 과업에는 최소 루프가 부족하다."><rect x="8" y="8" width="384" height="128" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(84 92)"><g class="kid-shake"><path d="M-36-12L-52-50L-40-52L-26-14z" fill="#dfe9f2" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-10-14L-14-54L-2-54L2-14z" fill="#dfe9f2" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M14-14L24-50L34-46L28-12z" fill="#dfe9f2" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M34-10L62-32L66-22L42-4z" fill="#dfe9f2" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><rect x="-48" y="-16" width="96" height="36" rx="18" fill="#ff9f9f" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="262" y="46" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">스위스 나이프</text><text x="262" y="72" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">다 붙어 있지만 무거워요</text><text x="262" y="104" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3d6fb0">SWE-agent의 풍부한 ACI</text><rect x="8" y="146" width="384" height="128" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><rect x="56" y="160" width="26" height="50" rx="9" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(69 182) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="64" y="210" width="10" height="36" rx="2" fill="#dfe9f2" stroke="#3b3630" stroke-width="2.5"/><path d="M69 258v5M62 258h14" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="262" y="184" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">일자 드라이버 하나</text><text x="262" y="210" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">나사 하나엔 충분할 때가 많아요</text><text x="262" y="242" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#2f7d57">pi의 네 도구 · Bash 하나</text><rect x="8" y="284" width="384" height="140" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><path d="M20 410L78 312L102 348L122 326L170 410z" fill="#bcd3ea" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M78 312L60 343L72 338L82 348L94 336z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(132 372) scale(.7)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="-34" y="0" width="18" height="26" rx="5" fill="#ff9f9f" stroke="#3b3630" stroke-width="3"/></g><text x="278" y="322" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">눈 쌓인 산, 작은 배낭</text><text x="278" y="348" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">배낭 하나로는 실패해요</text><text x="278" y="380" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#c5352a">안전·정확성이 더 중요한 일엔</text><text x="278" y="402" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#c5352a">최소 루프가 부족해요</text></svg>
+      <figcaption>오늘 할 일에 무엇이 필요한지 보고 도구를 골라요.</figcaption>
+    </figure>
+      <thead><tr><th>공구함(끝줄은 배낭)에서는</th><th>하네스에서는</th></tr></thead>
       <tbody>
         <tr><td>칼·가위·드라이버가 다 붙은 <strong>스위스 나이프</strong>는 만능처럼 보여요. 무겁고, 원하는 날을 펼치는 데 시간이 걸려요</td><td>SWE-agent의 풍부한 ACI예요. 그 무게가 <a href="context-window-budget.html">토큰</a>·설정·충돌 규칙으로 나타나요</td></tr>
         <tr><td>나사 하나 박는 날엔 <strong>일자 드라이버 하나</strong>만 있어도 충분한 경우가 많아요</td><td>pi의 네 도구, mini-swe-agent의 Bash 하나예요</td></tr>
-        <tr><td>눈 쌓인 산을 작은 배낭 하나로 오르면 실패해요</td><td>컨텍스트 관리가 병목인 긴 이력, 외부 격리로 안 풀리는 권한 요구, 복잡한 다단계 리팩터링(동작은 그대로 두고 코드 구조를 고치는 일)처럼 <strong>가벼움보다 안전이나 정확성이 더 중요한 과업</strong>에는 최소 루프가 부족해요</td></tr>
+        <tr><td>눈 쌓인 산을 작은 배낭 하나로 오르면 실패해요</td><td><strong>가벼움보다 안전이나 정확성이 더 중요한 과업</strong>에는 최소 루프가 부족해요. 컨텍스트 관리에서 막히는 긴 이력, 외부 격리로 안 풀리는 권한 요구, 복잡한 다단계 리팩터링(동작은 그대로 두고 코드 구조를 고치는 일) 같은 과업이에요</td></tr>
       </tbody>
     </table>
     <p><strong>핵심 한 줄:</strong> 하네스를 고르는 일은 <strong>오늘 이 과업에 필요한 도구가 무엇인지 고르는 판단</strong>이에요.</p>
@@ -73,10 +77,10 @@
     <table>
       <thead><tr><th>풍부한 ACI</th><th>pi식 최소 루프</th></tr></thead>
       <tbody>
-        <tr><td>파일 뷰어로 100줄씩 넘겨보고 검색 도구로 찾고 lint(코드 오류를 자동으로 검사하는 도구) 피드백까지 받아가며 정교하게 접근해요</td><td><code>read</code>로 읽고 <code>write</code>로 스크립트를 쓰고 <code>bash</code>로 실행해본 뒤, 실패하면 <code>edit</code>으로 한 줄 고쳐 재실행하는 것만으로 끝까지 가요</td></tr>
+        <tr><td>파일 뷰어로 100줄씩 넘겨보고 검색 도구로 찾아요. lint(코드 오류를 자동으로 검사하는 도구) 피드백까지 받아가며 정교하게 접근해요</td><td><code>read</code>로 읽고 <code>write</code>로 스크립트를 쓰고 <code>bash</code>로 실행해봐요. 실패하면 <code>edit</code>으로 한 줄 고쳐 다시 실행해요. 이것만으로 끝까지 가요</td></tr>
       </tbody>
     </table>
-    <p>흥미롭게도 상용 도구에서도 같은 방향이 관찰돼요. Anthropic 소속 개발자 Thariq Shihipar는 Claude 블로그에서 이렇게 밝혔어요. Claude Code의 시스템 프롬프트에서 80% 이상을 제거하는 스트레스 테스트(일부러 크게 덜어내 보는 시험)를 했는데도, 코딩 평가에서 측정 가능한 손실이 없었다는 거예요. 과거 최악의 시나리오를 막으려던 규칙이 모델이 좋아진 뒤엔 필요 없어졌고, 서로 부딪히는 지시가 오히려 과잉 제약이 됐다고 해요. 다른 사례에서는 멀티에이전트(AI 여럿이 나눠 일하는 방식) 하네스의 sprint 구조를 없애고 평가를 실행 끝 한 번으로 줄이기도 했어요. 이건 "미니멀이 항상 정답"이라는 뜻이 아니라, <strong>현재 모델이 스스로 해내는 일을 스트레스 테스트해서 불필요한 장치를 덜어낸</strong> 관찰이에요.</p>
+    <p>흥미롭게도 상용 도구에서도 같은 방향이 관찰돼요. Anthropic 소속 개발자 Thariq Shihipar는 Claude 블로그에서 이렇게 밝혔어요. Claude Code의 시스템 프롬프트에서 80% 이상을 제거하는 스트레스 테스트(일부러 크게 덜어내 보는 시험)를 했대요. 그런데도 코딩 평가에서 측정 가능한 손실이 없었다는 거예요. 과거 최악의 시나리오를 막으려던 규칙이 모델이 좋아진 뒤엔 필요 없어졌다고 해요. 서로 부딪히는 지시가 오히려 과잉 제약(지나치게 묶는 규칙)이 됐다고도 해요. 다른 사례에서는 멀티에이전트(AI 여럿이 나눠 일하는 방식) 하네스의 sprint 구조(일을 짧은 구간으로 끊어 하는 방식)를 없앴어요. 평가를 실행 끝 한 번으로 줄이기도 했어요. 이건 "미니멀이 항상 정답"이라는 뜻이 아니에요. <strong>현재 모델이 스스로 해내는 일을 스트레스 테스트해서 불필요한 장치를 덜어낸</strong> 관찰이에요.</p>
 
     <h2><span class="hl">권한·보안</span> — 무엇을 실행할 수 있는지 먼저 경계 짓기</h2>
     <p>파일을 읽는 능력, 명령을 실행하는 능력, 외부 메시지를 받는 능력은 서로 다른 위험을 만들어요. (<a href="ai-permissions-local-models-and-token-cost.html">이전에 다룬</a> "매번 확인 / 자동 승인" 같은 승인 방식의 기본 감각이 여기서 더 깊어져요.) 이 셋을 같은 "권한"으로 뭉뚱그리면 안 돼요. <strong>실패하는 방식이 전혀 다르거든요.</strong></p>
@@ -85,58 +89,70 @@
       <li>명령 실행이 잘못되면 시스템이 망가져요. <strong>파괴</strong> 위험이에요.</li>
       <li>외부 메시지를 그대로 믿으면 에이전트의 의도가 뒤틀려요. <strong>조종</strong> 위험이에요.</li>
     </ul>
-    <p>경계를 안 나누면 "읽기만 허용했는데 어느새 쓰기까지 되는" 식으로, 입력 하나가 도구 전체 권한으로 곧장 이어져요. 권한·보안 기능은 이 세 입구를 각각 다른 문으로 나누는 일이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 382" role="img" aria-label="세 가지 위험. 파일 읽기가 잘못되면 정보가 새어나가는 유출, 명령 실행이 잘못되면 시스템이 망가지는 파괴, 외부 메시지를 그대로 믿으면 에이전트의 의도가 뒤틀리는 조종이다."><rect x="8" y="8" width="384" height="114" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 38)"><g transform="translate(36 0)"><path d="M0 0h32l14 14v40h-46z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M32 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(23.0 24.3) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g><g class="kid-blink"><path d="M96 18q7 10 0 14q-7-4 0-14z" fill="#5aa9f5" stroke="#3b3630" stroke-width="2"/><path d="M109 28q7 10 0 14q-7-4 0-14z" fill="#5aa9f5" stroke="#3b3630" stroke-width="2"/><path d="M122 18q7 10 0 14q-7-4 0-14z" fill="#5aa9f5" stroke="#3b3630" stroke-width="2"/></g></g><text x="258" y="40" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">파일 읽기가 잘못되면</text><text x="258" y="66" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">정보가 새어나가요</text><rect x="216" y="78" width="84" height="32" rx="16" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="258" y="100" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#c5352a">유출</text><rect x="8" y="132" width="384" height="114" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 162)"><rect x="34" y="2" width="76" height="46" rx="8" fill="#bfe0ff" stroke="#3b3630" stroke-width="3"/><g transform="translate(72 20) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><path d="M72 48v10M52 58h40" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="kid-blink"><path d="M94 2l-8 14l10 6l-8 16" fill="none" stroke="#e0483c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><text x="258" y="164" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">명령 실행이 잘못되면</text><text x="258" y="190" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">시스템이 망가져요</text><rect x="216" y="202" width="84" height="32" rx="16" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="258" y="224" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#c5352a">파괴</text><rect x="8" y="256" width="384" height="114" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 300)"><g transform="translate(72 34)"><g class="kid-shake"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><path d="M52-20L60 2M92-20L84 2" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M44-20H100" fill="none" stroke="#3b3630" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="258" y="288" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">외부 메시지를 그대로 믿으면</text><text x="258" y="314" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">에이전트의 의도가 뒤틀려요</text><rect x="216" y="326" width="84" height="32" rx="16" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="258" y="348" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#c5352a">조종</text></svg>
+      <figcaption>셋은 잘못되는 방식이 전혀 달라요.</figcaption>
+    </figure>
+    <p>경계를 안 나누면 입력 하나가 도구 전체 권한으로 곧장 이어져요. "읽기만 허용했는데 어느새 쓰기까지 되는" 식이에요. 권한·보안 기능은 이 세 입구를 각각 다른 문으로 나누는 일이에요.</p>
     <ul>
-      <li><strong>Spotlighting</strong> 연구는 외부에서 온 글에 "이건 바깥에서 온 글"이라는 표시를 달아 구분하게 했더니, 공격 성공률이 50% 초과에서 2% 미만으로 내려갔다고 보고했어요. 다만 이건 저자 실험 조건의 수치라, 모든 문서·모든 공격에 같은 방어가 보장되진 않아요.</li>
-      <li><strong>ToolEmu</strong> 연구는 36개 고위험 도구·144개 사례를 만들어 안전성을 에뮬레이션으로 평가했는데, <strong>최고 성능의 에이전트도 23.9% 실패</strong>했다고 보고했어요. 안전 장치가 있어도 도구 사용의 위험이 완전히 사라지진 않는다는 뜻이에요.</li>
-      <li><strong>CaMeL</strong>(DeepMind)은 권한·데이터 흐름·제어 흐름을 따로 떼어 놓아서, 외부 입력이 민감한 도구를 직접 움직이지 못하게 하는 설계예요. <strong>AgentDojo</strong>는 공격 성공률과 과업 완수율을 함께 재는 벤치마크(성능 시험)예요. 많이 막을수록 안전해 보이지만 과업 자체를 못 끝낼 수도 있다는 걸 짚어 줘요.</li>
+      <li><strong>Spotlighting</strong> 연구는 외부에서 온 글에 "이건 바깥에서 온 글"이라는 표시를 달아 구분하게 했어요. 그랬더니 공격 성공률이 50% 초과에서 2% 미만으로 내려갔다고 보고했어요. 다만 이건 저자 실험 조건의 수치예요. 모든 문서·모든 공격에 같은 방어가 보장되진 않아요.</li>
+      <li><strong>ToolEmu</strong> 연구는 36개 고위험 도구·144개 사례를 만들었어요. 그리고 안전성을 에뮬레이션(진짜 도구 대신 흉내 낸 환경에서 돌려 보는 것)으로 평가했어요. <strong>가장 안전한 에이전트도 23.9%는 위험한 실패</strong>를 했다고 보고했어요. 안전 장치가 있어도 도구 사용의 위험이 완전히 사라지진 않는다는 뜻이에요.</li>
+      <li><strong>CaMeL</strong>(DeepMind)은 권한·데이터 흐름·제어 흐름(무엇을 어떤 순서로 할지)을 따로 떼어 놓는 설계예요. 외부 입력이 민감한 도구를 직접 움직이지 못하게 해요. <strong>AgentDojo</strong>는 공격 성공률과 과업 완수율을 함께 재는 벤치마크(같은 문제로 점수를 매기는 시험)예요. 많이 막을수록 안전해 보이지만 과업 자체를 못 끝낼 수도 있다는 걸 짚어 줘요.</li>
     </ul>
-    <p>여러 채널에서 상시 대기하는 오픈소스 에이전트 <strong>OpenClaw</strong>는 이 경계를 실제 설정으로 보여줘요. Discord·Slack·Telegram 같은 채널 메시지를 Gateway(들어오는 메시지를 먼저 받는 관문)가 받고, 세 가지 설정으로 범위를 좁혀요.</p>
+    <p>여러 채널에서 상시 대기하는 오픈소스 에이전트 <strong>OpenClaw</strong>는 이 경계를 실제 설정으로 보여줘요. Discord·Slack·Telegram 같은 채널 메시지를 Gateway(들어오는 메시지를 먼저 받는 관문)가 받아요. 그리고 세 가지 설정으로 범위를 좁혀요.</p>
     <table>
       <thead><tr><th>설정</th><th>정하지 않으면</th><th>정하면</th></tr></thead>
       <tbody>
-        <tr><td>pairing</td><td>처음 보는 발신자의 메시지가 신뢰된 입구인지 확인할 수 없음</td><td>짝이 맞은 발신자의 메시지만 정해진 세션으로 라우팅</td></tr>
-        <tr><td>allowFrom</td><td>채널 접근 규칙만으로는 허용 발신자가 명시적으로 좁혀지지 않음</td><td>목록 밖 발신자의 메시지는 에이전트 실행으로 이어지지 않음</td></tr>
-        <tr><td>그룹 멘션 요구</td><td>일반 대화도 처리 대상과 섞일 수 있음</td><td>에이전트를 부른 메시지만 처리, 나머지는 무시</td></tr>
+        <tr><td>pairing</td><td>처음 보는 발신자의 메시지가 믿어도 되는 입구에서 왔는지 확인할 수 없어요</td><td>짝이 맞은 발신자의 메시지만 정해진 세션(도구를 켜서 끝낼 때까지의 대화 한 덩어리)으로 보내요(라우팅)</td></tr>
+        <tr><td>allowFrom</td><td>채널 접근 규칙만으로는 허용할 발신자가 분명하게 좁혀지지 않아요</td><td>목록 밖 발신자의 메시지는 에이전트 실행으로 이어지지 않아요</td></tr>
+        <tr><td>그룹 멘션(이름 부르기) 요구</td><td>일반 대화도 처리할 메시지와 섞일 수 있어요</td><td>에이전트를 부른 메시지만 처리하고, 나머지는 무시해요</td></tr>
       </tbody>
     </table>
-    <p>이 세 문이 실제로 어떻게 겹쳐 작동하는지, Slack 채널에서 "배포 스크립트 실행해줘"라는 같은 요청을 두 가지 설정으로 비교해보면 감이 와요.</p>
+    <p>이 세 문이 실제로 어떻게 겹쳐 작동하는지 비교해 봐요. Slack 채널에서 "배포 스크립트 실행해줘"라는 같은 요청을 두 가지 설정으로 보내 볼게요(배포는 만든 프로그램을 실제로 쓰이게 내보내는 일이에요).</p>
     <table class="choice-table">
       <thead><tr><th>나쁜 선택 — 경계가 없는 경우</th><th>좋은 선택 — 세 경계를 적용한 경우</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">누구든 채널에 메시지를 보내면 Gateway가 그대로 받아, 에이전트가 곧장 <code>bash deploy.sh</code>를 실행해요. 그룹 대화의 잡담도 호출로 섞여 들어가고, 채널에 올라온 외부 문서 안에 숨은 지시가 있다면 그것도 그대로 실행될 수 있어요.</td>
-          <td class="choice-good"><code>pairing</code>된 발신자의 메시지만 Gateway를 통과하고, 그중에서도 <code>allowFrom</code>에 등록된 사람만 처리돼요. 그룹 대화에서는 "<code>@에이전트 배포해줘</code>"처럼 멘션된 메시지만 라우팅돼요. 통과해도 <code>bash deploy.sh</code>는 도구 권한 규칙에서 "승인 대기"로 걸려 실행 전에 사람이 화면에서 한 번 확인해야 하고, 승인된 뒤에도 격리 환경(Docker 컨테이너) 안에서만 파일·네트워크에 닿아요.</td>
+          <td class="choice-bad">누구든 채널에 메시지를 보내면 Gateway가 그대로 받아요. 에이전트가 곧장 <code>bash deploy.sh</code>를 실행해요. 그룹 대화의 잡담도 호출로 섞여 들어가요. 채널에 올라온 외부 문서 안에 숨은 지시가 있다면 그것도 그대로 실행될 수 있어요.</td>
+          <td class="choice-good"><code>pairing</code>된 발신자의 메시지만 Gateway를 통과해요. 그중에서도 <code>allowFrom</code>에 등록된 사람만 처리돼요. 그룹 대화에서는 "<code>@에이전트 배포해줘</code>"처럼 멘션된 메시지만 전달돼요(라우팅). 통과해도 <code>bash deploy.sh</code>는 도구 권한 규칙에서 "승인 대기"로 걸려요. 실행 전에 사람이 화면에서 한 번 확인해야 해요. 승인된 뒤에도 격리 환경(Docker 컨테이너) 안에서만 파일·네트워크에 닿아요.</td>
         </tr>
       </tbody>
     </table>
-    <p>같은 한 줄 요청인데, 경계 다섯 개(발신자 확인 셋 + 실행 전 승인 + 실행 후 격리)를 통과해야 실제로 배포가 이뤄지는 거예요.</p>
+    <p>같은 한 줄 요청인데, 경계 다섯 개를 통과해야 실제로 배포가 이뤄지는 거예요. 발신자 확인 셋, 실행 전 승인, 실행 후 격리예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 574" role="img" aria-label="배포 스크립트 실행해줘라는 요청이 경계 다섯 개를 차례로 지난다. 1 pairing, 2 allowFrom, 3 멘션, 4 실행 전 승인, 5 실행 후 격리."><g transform="translate(54 46)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="97.0" y="15.0" width="262" height="38" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="228" y="39" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">«배포 스크립트 실행해줘»</text><path class="kid-march" d="M54 76V462" fill="none" stroke="#d9b67a" stroke-width="5" stroke-dasharray="12 12"/><rect x="28" y="92" width="52" height="62" rx="8" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><circle cx="68" cy="126" r="3.5" fill="#3b3630"/><text x="50" y="132" text-anchor="middle" font-family="var(--font-subhead)" font-size="20" fill="#3b3630">1</text><rect x="94" y="92" width="298" height="62" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="112" y="119" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">pairing</text><text x="112" y="142" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">짝이 맞은 발신자인가요?</text><g transform="translate(364 120) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="28" y="166" width="52" height="62" rx="8" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><circle cx="68" cy="200" r="3.5" fill="#3b3630"/><text x="50" y="206" text-anchor="middle" font-family="var(--font-subhead)" font-size="20" fill="#3b3630">2</text><rect x="94" y="166" width="298" height="62" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="112" y="193" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">allowFrom</text><text x="112" y="216" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">목록에 있는 사람인가요?</text><g transform="translate(364 194) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="28" y="240" width="52" height="62" rx="8" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><circle cx="68" cy="274" r="3.5" fill="#3b3630"/><text x="50" y="280" text-anchor="middle" font-family="var(--font-subhead)" font-size="20" fill="#3b3630">3</text><rect x="94" y="240" width="298" height="62" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="112" y="267" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">멘션</text><text x="112" y="290" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">@에이전트를 불렀나요?</text><g transform="translate(364 268) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="28" y="314" width="52" height="62" rx="8" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><circle cx="68" cy="348" r="3.5" fill="#3b3630"/><text x="50" y="354" text-anchor="middle" font-family="var(--font-subhead)" font-size="20" fill="#3b3630">4</text><rect x="94" y="314" width="298" height="62" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="112" y="341" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">실행 전 승인</text><text x="112" y="364" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">사람이 화면에서 확인했나요?</text><g transform="translate(364 342) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="28" y="388" width="52" height="62" rx="8" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><circle cx="68" cy="422" r="3.5" fill="#3b3630"/><text x="50" y="428" text-anchor="middle" font-family="var(--font-subhead)" font-size="20" fill="#3b3630">5</text><rect x="94" y="388" width="298" height="62" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="112" y="415" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">실행 후 격리</text><text x="112" y="438" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">컨테이너 안에서만 닿아요</text><g transform="translate(364 416) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><path d="M-9-8L4 0L-9 8" transform="translate(54 472) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(54 542)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><rect x="94" y="496" width="298" height="62" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="243" y="533" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">다섯을 지나야 배포가 이뤄져요</text></svg>
+      <figcaption>파란 셋은 보낸 사람과 부름을 확인하고, 노란색은 실행 전 승인, 초록색은 실행 후 격리예요.</figcaption>
+    </figure>
 
     <h2><span class="hl">더 깊이 — 권한과 격리는 서로 다른 층</span></h2>
-    <p>이 셋은 <strong>발신자와 호출을 가르는 경계</strong>예요. 도구가 허용된 뒤 실행 피해를 가두는 격리 환경과는 다른 층이에요. 격리 층은 도구별 설정에서 따로 확인해야 해요.</p>
-    <p>Claude Code의 권한 모드는 어떤 도구 행동을 자동으로 허용하고 어떤 행동을 승인 대상으로 둘지 정하고, opencode의 <code>allow</code>·<code>ask</code>·<code>deny</code> 규칙은 도구·행동별로 허용·확인·거부를 정해요(같은 행동에 여러 규칙이 맞으면 마지막 매치가 적용되고, 에이전트별 규칙이 전역 규칙보다 우선해요).</p>
-    <p>여기서 꼭 구분해야 할 게 있어요. <strong>권한은 누가 무엇을 허용할지를 묻고, 격리는 허용된 실행의 피해를 어디에 가둘지를 물어요.</strong> 도구 안의 권한 규칙은 실행 전 판단을 다뤄요. Docker 컨테이너 같은 외부 격리 환경은 실행된 프로세스가 닿는 파일·네트워크 범위를 제한해요. 하나가 다른 하나를 대신하지 않아요. 실제로 pi는 내장 권한 체계가 없어요. 실행하는 사람의 권한으로 도구를 돌리고, 격리는 Docker 같은 외부 환경에 맡겨요. 반대로 Claude Code는 권한 규칙을 도구 안에 둬서 허용·승인을 먼저 다뤄요. 같은 위험을 없애는 단일 해법이 아니라, <strong>권한 판단과 실행 환경을 서로 다르게 배치한 답</strong>인 거예요.</p>
-    <p>권한 설정은 "안전하다"는 선언으로 끝나지 않아요. 같은 과업에서 허용 규칙을 하나 바꾸고, 처리된 요청 수·승인 횟수·막힌 정상 작업·의도하지 않은 도구 호출을 함께 기록해야 다음 설정을 바꿀 근거가 생겨요. 권한을 촘촘히 할수록 공격을 덜 받는다고 바로 결론 내리지 말고, 정상 작업을 막은 비율도 함께 봐야 해요.</p>
+    <p>앞의 세 설정(pairing·allowFrom·그룹 멘션 요구)은 <strong>발신자와 호출을 가르는 경계</strong>예요. 도구가 허용된 뒤 실행 피해를 가두는 격리 환경과는 다른 층이에요. 격리 층은 도구별 설정에서 따로 확인해야 해요.</p>
+    <p>Claude Code의 권한 모드는 어떤 도구 행동을 자동으로 허용하고 어떤 행동을 승인 대상으로 둘지 정해요. opencode의 <code>allow</code>·<code>ask</code>·<code>deny</code> 규칙은 도구·행동별로 허용·확인·거부를 정해요. 같은 행동에 여러 규칙이 맞으면 마지막에 맞은 규칙이 적용돼요. 에이전트별 규칙이 전역 규칙(전체에 걸리는 규칙)보다 우선해요.</p>
+    <p>여기서 꼭 구분해야 할 게 있어요. <strong>권한은 누가 무엇을 허용할지를 묻고, 격리는 허용된 실행의 피해를 어디에 가둘지를 물어요.</strong> 도구 안의 권한 규칙은 실행 전 판단을 다뤄요. Docker 컨테이너 같은 외부 격리 환경은 실행된 프로세스(돌아가고 있는 프로그램)가 닿는 파일·네트워크 범위를 제한해요. 하나가 다른 하나를 대신하지 않아요. 실제로 pi는 내장 권한 체계가 없어요. 실행하는 사람의 권한으로 도구를 돌리고, 격리는 Docker 같은 외부 환경에 맡겨요. 반대로 Claude Code는 권한 규칙을 도구 안에 둬서 허용·승인을 먼저 다뤄요. 같은 위험을 없애는 단 하나의 해법이 아니에요. <strong>권한 판단과 실행 환경을 서로 다르게 배치한 답</strong>인 거예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 324" role="img" aria-label="권한은 실행 전에 누가 무엇을 허용할지 판단하고, 격리는 허용된 실행의 피해를 어디에 가둘지 정한다. 하나가 다른 하나를 대신하지 않는다."><rect x="8" y="8" width="186" height="252" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="101" y="38" text-anchor="middle" font-family="var(--font-subhead)" font-size="19" fill="#3b3630">권한</text><text x="101" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">실행 전에 판단해요</text><g transform="translate(56 126)"><g transform="scale(1)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="20" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -12)"><circle cx="-7" cy="-2" r="2.6" fill="#3b3630"/><circle cx="7" cy="-2" r="2.6" fill="#3b3630"/><path d="M-6 6q6 6 12 0" transform="translate(0 0)" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><path d="M-20-22a20 19 0 0 1 40 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M-25-21h50" stroke="#3b3630" stroke-width="4" stroke-linecap="round"/></g></g><rect x="96" y="90" width="84" height="72" rx="10" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="138" y="114" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#2f7d57">허용</text><text x="138" y="134" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">확인</text><text x="138" y="154" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#c5352a">거부</text><text x="101" y="196" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">누가 무엇을</text><text x="101" y="220" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">허용할까?</text><rect x="206" y="8" width="186" height="252" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="299" y="38" text-anchor="middle" font-family="var(--font-subhead)" font-size="19" fill="#3b3630">격리</text><text x="299" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">실행된 뒤를 가둬요</text><rect x="232" y="78" width="134" height="92" rx="10" fill="#dfe9f2" stroke="#3b3630" stroke-width="4"/><g transform="translate(299 142)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><path d="M246 78v92" fill="none" stroke="#8a8378" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 78v92" fill="none" stroke="#8a8378" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M336 78v92" fill="none" stroke="#8a8378" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M352 78v92" fill="none" stroke="#8a8378" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="299" y="196" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">피해를 어디에</text><text x="299" y="220" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">가둘까?</text><rect x="8" y="272" width="384" height="44" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="200" y="300" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">하나가 다른 하나를 대신하지 않아요</text></svg>
+      <figcaption>권한은 문 앞의 판단이고, 격리는 실행이 닿는 범위예요.</figcaption>
+    </figure>
+    <p>권한 설정은 "안전하다"는 선언으로 끝나지 않아요. 같은 과업에서 허용 규칙을 하나 바꿔 봐요. 그리고 처리된 요청 수·승인 횟수·막힌 정상 작업·의도하지 않은 도구 호출을 함께 기록해요. 그래야 다음 설정을 바꿀 근거가 생겨요. 권한을 촘촘히 할수록 공격을 덜 받는다고 바로 결론 내리지 마세요. 정상 작업을 막은 비율도 함께 봐야 해요.</p>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 작게 만들기와 안전 평가를 읽을 때</h2>
-    <p>위 두 절에서 나온 수치를 모았어요. 대부분 저자 자체 보고이거나 특정 실험 조건의 값이라, 오른쪽 칸의 단서를 같이 읽어요.</p>
+    <p>위 두 절에서 나온 수치를 모았어요. 대부분 저자 자체 보고이거나 특정 실험 조건의 값이에요. 오른쪽 칸의 단서를 같이 읽어요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>mini-swe-agent의 SWE-bench Verified 결과</td><td>74% 초과</td><td>README의 자체 보고예요. 모델과 측정 시점이 고정돼 있지 않아서, 독립 검증 전에는 설계 가설로만 읽어요.</td></tr>
+        <tr><td>mini-swe-agent의 SWE-bench Verified 결과</td><td>74% 초과</td><td>README의 자체 보고예요. 모델과 측정 시점이 고정돼 있지 않아요. 그래서 독립 검증 전에는 설계 가설로만 읽어요.</td></tr>
         <tr><td>pi의 도구 수와 시스템 프롬프트 길이</td><td>도구 4개·1,000토큰 미만</td><td>"이만큼만 있어도 끝나는 일이 많다"는 설계 기준이에요. 내 과업에 필요한 도구가 이보다 많은지 확인해요.</td></tr>
         <tr><td>Claude Code 시스템 프롬프트에서 제거한 분량</td><td>80% 이상</td><td>개발자가 밝힌 스트레스 테스트에서 코딩 평가의 측정 가능한 손실이 없었다고 해요. "미니멀이 항상 정답"이라는 뜻은 아니에요.</td></tr>
         <tr><td>Spotlighting의 공격 성공률 변화</td><td>50% 초과 → 2% 미만</td><td>저자 실험 조건의 수치예요. 모든 문서·모든 공격에 같은 방어가 된다는 보장은 아니에요.</td></tr>
-        <tr><td>ToolEmu의 평가 규모와 최고 에이전트 실패율</td><td>도구 36개·사례 144개·실패 23.9%</td><td>안전 장치가 있어도 도구 사용 위험이 완전히 사라지진 않는다는 근거예요.</td></tr>
+        <tr><td>ToolEmu의 평가 규모와 가장 안전한 에이전트의 실패율</td><td>도구 36개·사례 144개·실패 23.9%</td><td>안전 장치가 있어도 도구 사용 위험이 완전히 사라지진 않는다는 근거예요.</td></tr>
       </tbody>
     </table>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 에이전트가 허락한 것보다 많이 하거나, 너무 자주 멈출 때</h2>
-    <p>권한 문제는 두 방향으로 와요. 하나는 <strong>막은 줄 알았는데 일이 벌어진 뒤</strong>에 알게 되고, 다른 하나는 <strong>승인 창에 지쳐 전부 풀고 싶어질 때</strong> 느껴져요. 둘 다 "권한"이라는 한 단어로 보면 안 풀려요. 읽기·쓰기·명령 실행·외부 입력 중 어느 문이었는지, 권한 층인지 격리 층인지부터 갈라요.</p>
+    <p>권한 문제는 두 방향으로 와요. 하나는 <strong>막은 줄 알았는데 일이 벌어진 뒤</strong>에 알게 돼요. 다른 하나는 <strong>승인 창에 지쳐 전부 풀고 싶어질 때</strong> 느껴져요. 둘 다 "권한"이라는 한 단어로 보면 안 풀려요. 먼저 읽기·쓰기·명령 실행·외부 입력 중 어느 문이었는지 갈라요. 권한 층인지 격리 층인지도 갈라요.</p>
     <p>증상이 아직 없어도, <strong>이런 순간 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
-      <li>승인 창에서 같은 종류는 다음부터 묻지 않게 하는 선택지를 고른 직후 — 허용 목록에 들어간 게 그 명령 하나인지, 비슷한 명령 전체인지</li>
-      <li>AI에게 "승인 너무 자주 뜨니까 권한 설정 좀 편하게 바꿔 줘"라고 부탁한 직후 — 설정 파일에 어떤 허용 규칙이 새로 들어갔는지</li>
+      <li>승인 창에서 같은 종류는 다음부터 묻지 않게 하는 선택지를 고른 직후 — 허용 목록에 들어간 게 그 명령 하나인지, 비슷한 명령 전체인지 봐요</li>
+      <li>AI에게 "승인 너무 자주 뜨니까 권한 설정 좀 편하게 바꿔 줘"라고 부탁한 직후 — 설정 파일에 어떤 허용 규칙이 새로 들어갔는지 봐요</li>
     </ul>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
@@ -144,22 +160,22 @@
         <tr id="suspect-read-became-write">
           <td>읽고 정리만 시킨 줄 알았는데 <strong>작업 뒤 파일이 바뀌어 있어요</strong>. 파일 편집 승인 창은 한 번도 안 떴어요</td>
           <td>권한 설정 중 <strong>명령 실행 허용 규칙</strong>이에요. Claude Code라면 대화창에 <code>/permissions</code>를 넣어 규칙 목록을 봐요. 명령 실행을 넓게 허용해 뒀다면, 편집 도구를 막아도 명령 한 줄로 파일을 쓸 수 있어요</td>
-          <td><code>git status</code>로 바뀐 파일을 찾고, 대화 기록에서 그 파일을 건드린 호출을 찾아요. 편집 도구가 아니라 명령 실행이었다면, 그 명령을 허용한 규칙을 좁히거나 승인 대상으로 돌려요</td>
+          <td><code>git status</code>(바뀐 파일을 보여 주는 명령)로 바뀐 파일을 찾아요. 대화 기록에서 그 파일을 건드린 호출도 찾아요. 편집 도구가 아니라 명령 실행이었다면, 그 명령을 허용한 규칙을 좁히거나 승인 대상으로 돌려요</td>
         </tr>
         <tr id="suspect-guard-gap">
           <td>승인 창도 있고 권한도 설정했는데 <strong>에이전트가 의도하지 않은 일을 해 버렸어요</strong>. 승인 창에서 허용을 누른 기억은 있어요</td>
           <td>대화 기록 속 <strong>그 호출의 전체 명령</strong>과, 그 명령이 어디서 실행됐는지예요. 내 컴퓨터에서 바로 돌았다면 승인 뒤의 피해를 가둘 격리 층이 없었던 거예요</td>
-          <td>사고를 두 층으로 나눠 적어요. 권한 층(규칙이 너무 넓었나, 명령을 끝까지 안 읽고 승인했나)과 격리 층(실행이 내 파일 전체에 닿았나)이요. 승인은 실행 전 판단일 뿐이라, 위험할 수 있는 실행은 컨테이너 같은 격리 환경에서 돌려요. 제품별 권한 모드는 <a href="openclaw-security-boundaries.html">권한 모드·입구·인젝션 글</a>에서 볼 수 있어요</td>
+          <td>사고를 두 층으로 나눠 적어요. 권한 층(규칙이 너무 넓었나, 명령을 끝까지 안 읽고 승인했나)과 격리 층(실행이 내 파일 전체에 닿았나)이요. 승인은 실행 전 판단일 뿐이에요. 위험할 수 있는 실행은 컨테이너 같은 격리 환경에서 돌려요. 제품별 권한 모드는 <a href="openclaw-security-boundaries.html">권한 모드·입구·인젝션 글</a>에서 볼 수 있어요</td>
         </tr>
         <tr id="suspect-over-blocked">
-          <td>권한을 촘촘히 막았더니 <strong>승인 창이 몇 분마다 떠서 작업이 자꾸 멈추거나</strong>, 필요한 명령을 못 써서 에이전트가 "완료하지 못했다"로 끝내요</td>
+          <td>권한을 촘촘히 막았더니 <strong>승인 창이 몇 분마다 떠서 작업이 자꾸 멈춰요.</strong> 또는 필요한 명령을 못 써서 에이전트가 "완료하지 못했다"로 끝내요</td>
           <td>한 작업 동안 <strong>뜬 승인 창의 수와 막힌 호출 목록</strong>이에요. 막힌 것 중 테스트 실행·파일 읽기처럼 원래 해야 할 일이 몇 개인지 봐요</td>
-          <td>같은 작업을 기준으로 규칙을 <strong>하나씩만</strong> 풀고, 승인 횟수·막힌 정상 작업·의도하지 않은 호출을 함께 적어요. 귀찮다고 전부 자동 허용으로 넘어가면 첫째 줄의 구멍으로 돌아가요</td>
+          <td>같은 작업을 기준으로 규칙을 <strong>하나씩만</strong> 풀어요. 승인 횟수·막힌 정상 작업·의도하지 않은 호출을 함께 적어요. 귀찮다고 전부 자동 허용으로 넘어가면 첫째 줄의 구멍으로 돌아가요</td>
         </tr>
         <tr id="suspect-injected-instruction">
           <td>외부 문서·이슈·웹페이지를 읽힌 직후, 에이전트가 <strong>부탁한 적 없는 배포·전송·삭제 명령</strong>을 하겠다고 해요</td>
           <td>방금 읽힌 <strong>외부 내용의 원문</strong>이에요. 주석, 문서 끝, 눈에 잘 안 띄는 글씨 같은 곳에 에이전트에게 명령하는 문장이 섞여 있는지 봐요</td>
-          <td>그 요청은 거절하고 원문에서 지시문을 찾아요. 찾았다면 외부 내용을 다루는 작업에서는 명령 실행을 승인 대상으로 두고, 채널로 메시지를 받는 에이전트라면 발신자 허용 목록부터 좁혀요. 지시문을 못 찾았다고 안전이 확인된 건 아니라서, 승인 창의 명령은 끝까지 읽어요</td>
+          <td>그 요청은 거절하고 원문에서 지시문을 찾아요. 찾았다면 외부 내용을 다루는 작업에서는 명령 실행을 승인 대상으로 둬요. 채널로 메시지를 받는 에이전트라면 발신자 허용 목록부터 좁혀요. 지시문을 못 찾았다고 안전이 확인된 건 아니에요. 그래서 승인 창의 명령은 끝까지 읽어요</td>
         </tr>
       </tbody>
     </table>
@@ -173,7 +189,7 @@
 3. 명령 실행 허용 규칙 중에서 파일을 쓰거나 지울 수 있는 명령까지 포함하는 넓은 규칙
 4. 지금 에이전트가 컨테이너 같은 격리 환경에서 도는지, 내 컴퓨터에서 바로 도는지 판단할 근거</code></pre>
 
-    <p>여기까지 일곱 기능 중 다섯을 봤어요. 다음 편에서는 나머지 하나 — <strong>평가 루프</strong> — 를 보고, 지금까지 나온 일곱 개 실제 하네스(Claude Code, opencode, Aider, pi, OpenClaw, Hermes, SWE-agent)를 기능 지도 위에 한 번에 올려 비교해요.</p>
+    <p>여기까지 일곱 기능 중 여섯을 봤어요. 다음 편에서는 나머지 하나인 <strong>평가 루프</strong>를 봐요. 그리고 지금까지 나온 일곱 개 실제 하네스(Claude Code, opencode, Aider, pi, OpenClaw, Hermes, SWE-agent)를 기능 지도 위에 한 번에 올려 비교해요.</p>
 
     <a class="post-nav" href="harness-evaluation-and-comparison.html">
       <span class="post-nav-label">다음 편 →</span>
@@ -181,12 +197,12 @@
     </a>
 
     <h2><span class="hl">이어서 읽기</span> — 실제 제품의 권한 모드로 보기</h2>
-    <p>"도구 목록이 곧 권한이다"는 원칙을 실제 제품이 어떻게 네 단계 권한 모드와 공개 취약점 권고로 구현했는지는 <a href="openclaw-security-boundaries.html">어디까지 해도 되는가 — 권한 모드·입구·인젝션·공개 권고</a>에서 볼 수 있어요.</p>
+    <p>"도구 목록이 곧 권한이다"는 원칙이 있어요. 실제 제품은 이 원칙을 네 단계 권한 모드와 공개 취약점 권고(고친 약점을 알리는 글)로 구현했어요. 어떻게 했는지는 <a href="openclaw-security-boundaries.html">어디까지 해도 되는가 — 권한 모드·입구·인젝션·공개 권고</a>에서 볼 수 있어요.</p>
 
     <section class="footnotes">
       <ol>
         <li id="fn1">Bash — 글자로 입력한 명령을 받아 컴퓨터에 일을 시켜 주는 프로그램(셸)의 한 종류예요. <a href="#fnref1">↩</a></li>
-        <li id="fn2">SWE-bench Verified — 실제 프로그램의 고장 사례로 AI의 코딩 실력을 재는 시험 문제 모음에서, 사람이 직접 검증한 문제만 추린 공식 묶음이에요. <a href="#fnref2">↩</a></li>
+        <li id="fn2">SWE-bench Verified — 실제 프로그램의 고장 사례로 AI의 코딩 실력을 재는 시험 문제 모음이 있어요. 그중 사람이 직접 검증한 문제만 추린 공식 묶음이에요. <a href="#fnref2">↩</a></li>
         <li id="fn3">컨테이너 — 프로그램을 내 컴퓨터의 나머지와 떨어진 작은 공간 안에서 돌리게 해 주는 기술(Docker가 대표적)이에요. <a href="#fnref3">↩</a></li>
       </ol>
     </section>

@@ -32,7 +32,7 @@
       <span class="post-nav-title">같은 15문항으로 채점한다 — 세 층 평가와 심판의 한계 (23)</span>
     </a>
 
-    <p class="one-liner">딥리서치 에이전트는 코디네이터 한 명이 보고서의 목차를 짜서 절마다 서브에이전트를 동시에 내보내고, 서브에이전트들이 각자 문서를 읽고 써 온 절을 이어 붙여 장문 보고서를 만드는 프로그램이에요.</p>
+    <p class="one-liner">딥리서치 에이전트는 코디네이터 한 명이 보고서의 목차를 짜서 절마다 서브에이전트를 동시에 내보내고, 서브에이전트들이 각자 문서를 읽고 써 온 절을 이어 붙여 긴 보고서를 만드는 프로그램이에요.</p>
 
     <div class="why-read why-read--short" id="why-read">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -49,125 +49,89 @@
         <li><strong>파이썬 3.10 이상과 LangGraph</strong> — 터미널에서 <code>pip install langgraph</code> 한 줄이면 돼요. 이 글의 코드는 LangGraph 1.2.22에서 직접 돌려 확인했어요.</li>
         <li><strong>이 편의 실습은 API 키(AI 서비스 이용 권한을 확인하는 비밀 문자열) 없이 돌아가요.</strong> 모델을 한 번도 부르지 않거든요. 다음 편부터는 OpenAI API 키가 필요해요.</li>
         <li><strong>실습 데이터</strong> — 한국어 위키백과의 한국 근대사(1876~1910) 문서 34건과, 설정을 바꿔 돌린 실행 기록 12회분이 <a href="https://github.com/88chacha/deepresearch-agent-data" target="_blank" rel="noopener">공개 저장소</a>에 zip(약 400KB)으로 있어요. 라이선스는 위키백과와 같은 CC BY-SA 4.0(출처를 밝히고 같은 조건으로 공유하면 쓸 수 있는 사용 허가)이에요.</li>
-        <li><strong>앞에서 본 LangGraph</strong> — 노드·엣지·State는 <a href="langgraph-state-node-edge.html">State·노드·엣지 편</a>에서, 여러 갈래로 동시에 보내는 방식은 <a href="langgraph-pattern-orchestrator-worker.html">오케스트레이터-워커 편</a>에서 처음 다뤘어요. 몰라도 이 편에서 한 줄씩 다시 풀어요.</li>
+        <li><strong>앞에서 본 LangGraph</strong> — 노드·엣지·State는 <a href="langgraph-state-node-edge.html">State·노드·엣지 편</a>에서, 여러 갈래로 동시에 보내는 방식은 <a href="langgraph-pattern-orchestrator-worker.html">오케스트레이터-워커 편</a>에서 처음 다뤘어요. 몰라도 괜찮아요. 이 편에서 한 줄씩 다시 풀어요.</li>
       </ul>
     </div>
 
     <h2 id="mission"><span class="hl">오늘 만들 것</span> — 질문 하나로 2천 자 넘는 근거 달린 보고서</h2>
-    <p>24편부터 27편까지 네 편에 걸쳐 리서치 보고서를 써 오는 에이전트를 만들어요. 주제는 한국 근대사예요. 이렇게 물으면:</p>
+    <p>24편부터 27편까지 네 편에 걸쳐 리서치 보고서를 써 오는 에이전트를 만들어요. 주제는 한국 근대사예요. 이렇게 물어요.</p>
     <ul>
       <li>"1894년에 일어난 주요 사건들은 무엇이고 각각의 원인은 무엇인가?"</li>
     </ul>
-    <p>제목이 붙고, 절이 넷으로 나뉘고, 문장마다 근거가 된 문서 이름이 <code>«동학 농민 혁명»</code>처럼 붙은 2천 자 후반의 보고서가 나와요. 실제 실행 기록의 보고서 첫 절은 이렇게 시작해요.</p>
+    <p>그러면 2천 자 후반의 보고서가 나와요. 제목이 붙고, 절이 넷으로 나뉘어요. 문장마다 근거가 된 문서 이름이 <code>«동학 농민 혁명»</code>처럼 붙어요. 실제 실행 기록의 보고서 첫 절은 이렇게 시작해요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 실행 기록에 저장된 보고서의 앞부분이에요</span></p>
     <pre><code>## 1. 동학 농민 혁명  _(원인 담당)_
 
 동학 농민 혁명은 1894년에 발생한 무장 봉기로, 조선의 부패한 양반 관리와 사회 혼란에 대한
 농민들의 불만이 원인이었다. «동학 농민 혁명» 특히 고부군수 조병갑의 탐학과 비리가 도화선이 되어
 농민들이 봉기를 결심하게 되었다. «동학 농민 혁명» …</code></pre>
-    <p>이 시리즈에서 배울 것은 역사도 글쓰기도 아니에요. <strong>일을 어떻게 나눠 맡기는가</strong>예요. 지금까지 이 사다리에서 만든 에이전트는 대부분 한 명이 순서대로 읽고 순서대로 썼어요. 이번에는 <strong>코디네이터</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup> 한 명이 <strong>서브에이전트</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup> 여러 명을 부려요. 코디네이터가 목차를 짜서 절을 나눠 맡기면, 서브에이전트들은 각자 자기 절만 조사해서 원고를 올리고, 코디네이터가 빈 곳을 보고 다시 보내요. 이 시리즈에서는 서브에이전트를 <strong>조사관</strong>이라고도 불러요.</p>
+    <p>이 시리즈에서 배울 것은 역사도 글쓰기도 아니에요. <strong>일을 어떻게 나눠 맡기는가</strong>예요. 지금까지 이 시리즈에서 만든 에이전트는 대부분 한 명이 순서대로 읽고 순서대로 썼어요. 이번에는 <strong>코디네이터</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>(일을 나눠 맡기고 모으는 역할) 한 명이 <strong>서브에이전트</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>(한 조각을 맡아 하는 역할) 여러 명을 부려요. 학교 모둠 과제와 비슷해요. 코디네이터가 목차를 짜서 절을 나눠 맡겨요. 서브에이전트들은 각자 자기 절만 조사해서 원고를 올려요. 코디네이터는 빈 곳을 보고 다시 보내요. 이 시리즈에서는 서브에이전트를 <strong>조사관</strong>이라고도 불러요.</p>
 
     <h2 id="why-not-one"><span class="hl">왜 한 명으로는 안 되나</span> — 입력 한도와 절로 나뉜 산출물</h2>
-    <p>이유는 두 가지예요. 하나는 물리적인 한계고, 하나는 만들 글의 모양에서 와요.</p>
-    <p><strong>첫째, 자료가 모델 한 번에 다 안 들어가요.</strong> 모델이 한 번에 읽을 수 있는 글의 양을 <strong>컨텍스트 창</strong><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>이라고 하고, 토큰<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup> 수로 재요. 이 실습의 문서 34건은 447,487자이고, 대략 22만 토큰이에요. 이 시리즈에서 쓰는 <code>gpt-4o-mini</code>의 컨텍스트 창은 12만 8천 토큰이에요. 자료를 전부 넣는 길은 아예 없어요. 누군가는 원문을 읽고 필요한 내용만 올려 줘야 하고, 그 누군가가 서브에이전트예요.</p>
+    <p>이유는 두 가지예요. 하나는 물리적인 한계예요. 다른 하나는 만들 글의 모양에서 와요.</p>
+    <p><strong>첫째, 자료가 모델 한 번에 다 안 들어가요.</strong> 모델이 한 번에 읽을 수 있는 글의 양을 <strong>컨텍스트 창</strong><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>이라고 해요. 이 크기는 토큰<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>(AI가 읽는 글자 조각) 수로 재요. 이 실습의 문서 34건은 447,487자이고, 대략 22만 토큰이에요. 이 시리즈에서 쓰는 <code>gpt-4o-mini</code>의 컨텍스트 창은 12만 8천 토큰이에요. 자료를 전부 넣는 길은 아예 없어요. 누군가는 원문을 읽고 필요한 내용만 올려 줘야 해요. 그 누군가가 서브에이전트예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 276" role="img" aria-label="문서 34건은 약 22만 토큰이라 산더미처럼 높은데, 로봇이 한 번에 읽는 양은 12만 8천 토큰이라 다 들어가지 않는다."><rect x="8" y="8" width="384" height="258" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="108" y="38" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">자료 34건</text><text x="108" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">약 22만 토큰</text><rect x="62" y="74" width="84" height="18" rx="4" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><rect x="70" y="92" width="84" height="18" rx="4" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><rect x="62" y="110" width="84" height="18" rx="4" fill="#9fe3c4" stroke="#3b3630" stroke-width="2.5"/><rect x="70" y="128" width="84" height="18" rx="4" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><rect x="62" y="146" width="84" height="18" rx="4" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><rect x="70" y="164" width="84" height="18" rx="4" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><rect x="62" y="182" width="84" height="18" rx="4" fill="#9fe3c4" stroke="#3b3630" stroke-width="2.5"/><rect x="70" y="200" width="84" height="18" rx="4" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><rect x="62" y="218" width="84" height="18" rx="4" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><path d="M40 236H180" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="108" y="256" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">문서가 산더미예요</text><path class="kid-march" d="M186 150L222 150" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(222 150) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(290 112)"><g class="kid-shake"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g></g><rect x="240" y="150" width="104" height="68" rx="12" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="292" y="178" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">한 번에 읽는 양</text><text x="292" y="202" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">12만 8천</text><text x="292" y="248" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">다 안 들어가요</text></svg>
+      <figcaption>한 명이 한 번에 다 읽을 수 없으니, 여럿이 나눠 읽고 줄여서 올려요.</figcaption>
+    </figure>
     <p><strong>둘째, 만들 글이 절로 나뉘어 있어요.</strong> 여덟 문장짜리 답이면 한 명이 문서 여섯 건쯤 읽고 쓰면 돼요. 그런데 절이 넷인 보고서는 <strong>절마다 필요한 자료가 달라요.</strong> 한 명이 그 자료를 전부 들고 쓰면 앞 절은 근거가 촘촘하고 뒤로 갈수록 헐거워져요.</p>
     <div class="key-point" id="key-split-rule">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p><strong>나눌 것이 실제로 나뉘어 있을 때만 나눠요.</strong> 이 시리즈가 나누는 대상은 보고서의 <strong>절</strong>이에요. 절은 처음부터 나뉘어 있는 단위라서, 절마다 사람을 붙이면 각자 자기 자료만 들고 쓸 수 있어요.</p>
+      <p><strong>나눌 것이 실제로 나뉘어 있을 때만 나눠요.</strong> 이 시리즈가 나누는 대상은 보고서의 <strong>절</strong>이에요. 절은 처음부터 나뉘어 있는 단위예요. 그래서 절마다 사람을 붙이면 각자 자기 자료만 들고 쓸 수 있어요.</p>
     </div>
 
     <h2 id="analogy"><span class="hl">비유</span> — 연회 코스를 조리사 넷에게 한 접시씩</h2>
-    <p><a href="langgraph-what-and-why.html#analogy">이 시리즈의 주방</a>에 연회 주문이 들어왔어요. "1894년을 주제로 코스 요리를 내 달라"는 주문이에요. 주방장은 먼저 <strong>코스 메뉴판</strong>을 짜요. 네 접시로 나누고, 접시마다 조리사 한 명을 붙이고, 조리사마다 "이 재료 상자부터 열어 봐"라고 첫 상자를 정해 줘요.</p>
-    <p>조리사 넷은 <strong>동시에</strong> 각자 자기 조리대에서 일해요. 서로의 조리대는 보이지 않아요. 재료 상자를 열어 손질하고, 손질하다 보면 상자 안에 "같이 쓰면 좋은 재료" 쪽지가 붙어 있어서 다음 상자를 골라요. 손질한 재료는 조리대에서 끝나고, 주방장에게는 <strong>완성된 접시만</strong> 올라가요.</p>
-    <p>접시와 함께 조리사가 쪽지를 하나 올려요. "충분해요" 또는 "이 부분 재료가 모자라요." 주방장은 모자라다는 접시만 그 조리사에게 다시 맡겨요. 무한정 다시 맡길 수는 없어서, 다시 맡기는 횟수에 한도가 있어요. 마지막으로 서빙 담당이 코스 소개말과 마무리 인사를 붙여 손님 상에 내요. 영업이 끝나면 주방장이 오늘 코스를 점검표로 채점해요.</p>
+    <p><a href="langgraph-what-and-why.html#analogy">이 시리즈의 주방</a>에 연회 주문이 들어왔어요. "1894년을 주제로 코스 요리를 내 달라"는 주문이에요. 주방장은 먼저 <strong>코스 메뉴판</strong>을 짜요. 네 접시로 나누고, 접시마다 조리사 한 명을 붙여요. 조리사마다 "이 재료 상자부터 열어 봐"라고 첫 상자도 정해 줘요.</p>
+    <p>조리사 넷은 <strong>동시에</strong> 각자 자기 조리대에서 일해요. 서로의 조리대는 보이지 않아요. 재료 상자를 열어 손질해요. 손질하다 보면 상자 안에 "같이 쓰면 좋은 재료" 쪽지가 붙어 있어요. 그 쪽지를 보고 다음 상자를 골라요. 재료 손질은 조리대에서 끝나요. 주방장에게는 <strong>완성된 접시만</strong> 올라가요.</p>
+    <p>접시와 함께 조리사가 쪽지를 하나 올려요. "충분해요" 또는 "이 부분 재료가 모자라요."라고 적어요. 주방장은 모자라다는 접시만 그 조리사에게 다시 맡겨요. 무한정 다시 맡길 수는 없어요. 그래서 다시 맡기는 횟수에 한도가 있어요. 마지막으로 서빙 담당이 코스 소개말과 마무리 인사를 붙여 손님 상에 내요. 영업이 끝나면 주방장이 오늘 코스를 점검표로 채점해요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 404" role="img" aria-label="주방장이 코스 메뉴판을 짜서 네 접시로 나누고 조리사 넷에게 한 접시씩 맡긴다. 조리사들은 칸막이 사이에서 동시에 일하고, 주방장에게는 완성된 접시만 올라간다."><rect x="8" y="8" width="384" height="128" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(62 102)"><g class="kid-bob"><g transform="translate(0 -33) scale(1)"><path d="M-14 0v-12a11 11 0 0 1 4-20a12 12 0 0 1 20 0a11 11 0 0 1 4 20v12z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/></g><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="21" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="116" y="70" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">주방장</text><rect x="190" y="24" width="186" height="96" rx="10" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="283" y="48" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">코스 메뉴판</text><text x="283" y="74" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">네 접시로 나누고</text><text x="283" y="98" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">한 명씩 맡겨요</text><rect x="8" y="238" width="384" height="158" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><path d="M56 178L56 144" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(56 144) rotate(-90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(56 204)"><g class="kid-bob kid-d0"><ellipse cx="0" cy="8" rx="25" ry="9" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-17 6a17 18 0 0 1 34 0z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -3) scale(0.65)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="22" y="304" width="68" height="34" rx="6" fill="#e8c690" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(56 290)"><g transform="scale(1)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="20" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -12)"><circle cx="-7" cy="-2" r="2.6" fill="#3b3630"/><circle cx="7" cy="-2" r="2.6" fill="#3b3630"/><path d="M-6 6q6 6 12 0" transform="translate(0 0)" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(56 263) scale(0.7)"><path d="M-14 0v-12a11 11 0 0 1 4-20a12 12 0 0 1 20 0a11 11 0 0 1 4 20v12z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/></g><path d="M104 250V344" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="56" y="364" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">조리사 1</text><path d="M152 178L152 144" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(152 144) rotate(-90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(152 204)"><g class="kid-bob kid-d1"><ellipse cx="0" cy="8" rx="25" ry="9" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-17 6a17 18 0 0 1 34 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -3) scale(0.65)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="118" y="304" width="68" height="34" rx="6" fill="#e8c690" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(152 290)"><g transform="scale(1)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="20" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -12)"><circle cx="-7" cy="-2" r="2.6" fill="#3b3630"/><circle cx="7" cy="-2" r="2.6" fill="#3b3630"/><path d="M-6 6q6 6 12 0" transform="translate(0 0)" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(152 263) scale(0.7)"><path d="M-14 0v-12a11 11 0 0 1 4-20a12 12 0 0 1 20 0a11 11 0 0 1 4 20v12z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/></g><path d="M200 250V344" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="152" y="364" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">조리사 2</text><path d="M248 178L248 144" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(248 144) rotate(-90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(248 204)"><g class="kid-bob kid-d2"><ellipse cx="0" cy="8" rx="25" ry="9" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-17 6a17 18 0 0 1 34 0z" fill="#9fe3c4" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -3) scale(0.65)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="214" y="304" width="68" height="34" rx="6" fill="#e8c690" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(248 290)"><g transform="scale(1)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="20" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -12)"><circle cx="-7" cy="-2" r="2.6" fill="#3b3630"/><circle cx="7" cy="-2" r="2.6" fill="#3b3630"/><path d="M-6 6q6 6 12 0" transform="translate(0 0)" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(248 263) scale(0.7)"><path d="M-14 0v-12a11 11 0 0 1 4-20a12 12 0 0 1 20 0a11 11 0 0 1 4 20v12z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/></g><path d="M296 250V344" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="248" y="364" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">조리사 3</text><path d="M344 178L344 144" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(344 144) rotate(-90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(344 204)"><g class="kid-bob kid-d0"><ellipse cx="0" cy="8" rx="25" ry="9" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-17 6a17 18 0 0 1 34 0z" fill="#ffb8a8" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -3) scale(0.65)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="310" y="304" width="68" height="34" rx="6" fill="#e8c690" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(344 290)"><g transform="scale(1)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="20" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -12)"><circle cx="-7" cy="-2" r="2.6" fill="#3b3630"/><circle cx="7" cy="-2" r="2.6" fill="#3b3630"/><path d="M-6 6q6 6 12 0" transform="translate(0 0)" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(344 263) scale(0.7)"><path d="M-14 0v-12a11 11 0 0 1 4-20a12 12 0 0 1 20 0a11 11 0 0 1 4 20v12z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/></g><text x="344" y="364" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">조리사 4</text><text x="200" y="387" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">칸막이 너머는 서로 안 보여요</text></svg>
+      <figcaption>재료 손질은 조리대에서 끝나고, 주방장에게는 완성된 접시만 올라가요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
         <tr><td>연회 주문 "1894년을 주제로 코스 요리"</td><td>사용자의 질문</td></tr>
-        <tr><td>주방장이 짜는 코스 메뉴판</td><td>① 기획 — 코디네이터가 보고서 목차를 짜고 절마다 조사관과 첫 문서를 정한다</td></tr>
-        <tr><td>조리사 넷이 동시에 각자 조리대에서 일하기</td><td>② 배치 — 절 수만큼 서브에이전트를 동시에 띄운다</td></tr>
-        <tr><td>재료 상자를 열어 손질하고, 쪽지를 보고 다음 상자를 고르기</td><td>③ 조사 — 서브에이전트가 문서를 읽고, 그 문서의 링크에서 다음 문서를 고른다</td></tr>
-        <tr><td>조리대에서 끝나는 손질, 위로 올라가는 완성 접시</td><td>원문은 서브에이전트 안에서만 읽히고, 코디네이터에게는 써 온 절만 올라간다</td></tr>
-        <tr><td>"충분해요 / 재료가 모자라요" 쪽지와 다시 맡기기, 횟수 한도</td><td>④ 점검 — 서브에이전트의 자기신고를 보고 부족한 절만 다시 보낸다, 바퀴 상한이 있다</td></tr>
-        <tr><td>서빙 담당이 붙이는 소개말과 마무리 인사</td><td>⑤ 종합 — 절을 이어 붙이고 머리말·맺음말을 쓴다</td></tr>
-        <tr><td>영업 뒤 점검표로 채점</td><td>⑥ 평가 — 정답표 없이 보고서와 읽은 문서만으로 지표를 낸다</td></tr>
+        <tr><td>주방장이 짜는 코스 메뉴판</td><td>① 기획 — 코디네이터가 보고서 목차를 짜고 절마다 조사관과 첫 문서를 정해요</td></tr>
+        <tr><td>조리사 넷이 동시에 각자 조리대에서 일하기</td><td>② 배치 — 절 수만큼 서브에이전트를 동시에 띄워요</td></tr>
+        <tr><td>재료 상자를 열어 손질하고, 쪽지를 보고 다음 상자를 고르기</td><td>③ 조사 — 서브에이전트가 문서를 읽고, 그 문서의 링크에서 다음 문서를 골라요</td></tr>
+        <tr><td>조리대에서 끝나는 손질, 위로 올라가는 완성 접시</td><td>원문은 서브에이전트 안에서만 읽혀요. 코디네이터에게는 써 온 절만 올라가요</td></tr>
+        <tr><td>"충분해요 / 재료가 모자라요" 쪽지와 다시 맡기기, 횟수 한도</td><td>④ 점검 — 서브에이전트의 자기신고(충분한지 스스로 적은 말)를 보고 부족한 절만 다시 보내요. 바퀴 상한(다시 보내는 횟수의 한도)이 있어요</td></tr>
+        <tr><td>서빙 담당이 붙이는 소개말과 마무리 인사</td><td>⑤ 종합 — 절을 이어 붙이고 머리말·맺음말을 써요</td></tr>
+        <tr><td>영업 뒤 점검표로 채점</td><td>⑥ 평가 — 정답표 없이 보고서와 읽은 문서만으로 지표를 내요</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 코디네이터는 문서를 직접 읽지 않고 목차를 짜고 절을 모으는 일만 해서, 모델 한 번에 다 안 들어가는 자료를 서브에이전트 넷이 나눠 읽어요.</p>
-    <p>다만 여기서 비유가 끊기는 점이 있어요. 실제 주방장은 조리대를 돌아다니며 들여다볼 수 있지만, 코디네이터는 서브에이전트가 일하는 동안 <strong>아무것도 볼 수 없어요.</strong> 동시에 실행되는 동안에는 서로의 상태를 공유하지 않기 때문이에요. 이 한계를 어떻게 다루는지가 <a href="deep-research-plan-and-dispatch.html">다음 편</a>의 주제예요.</p>
+    <p><strong>핵심 한 줄:</strong> 코디네이터는 문서를 직접 읽지 않아요. 목차를 짜고 절을 모으는 일만 해요. 모델 한 번에 다 안 들어가는 자료는 서브에이전트 넷이 나눠 읽어요.</p>
+    <p>다만 비유와 다른 점이 있어요. 실제 주방장은 조리대를 돌아다니며 들여다볼 수 있어요. 하지만 코디네이터는 서브에이전트가 일하는 동안 <strong>아무것도 볼 수 없어요.</strong> 동시에 실행되는 동안에는 서로의 상태를 공유하지 않기 때문이에요. 이 한계를 어떻게 다루는지가 <a href="deep-research-plan-and-dispatch.html">다음 편</a>의 주제예요.</p>
 
     <h2 id="flow"><span class="hl">전체 흐름</span> — ②에서 갈라지고 ④에서 돌아온다</h2>
-    <svg viewBox="0 0 720 300" role="img" aria-label="질문이 ① 기획으로 들어가 목차가 만들어지고, ② 배치에서 절 수만큼 ③ 조사관으로 갈라진다. 조사관 넷이 동시에 일한 뒤 결과가 ④ 점검으로 모인다. 부족한 절이 있고 바퀴 상한 전이면 ②로 돌아가 그 절만 다시 보내고, 아니면 ⑤ 종합과 ⑥ 평가를 거쳐 보고서가 나온다">
-      <defs>
-        <marker id="dra1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--muted)"/>
-        </marker>
-        <marker id="dra2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--accent)"/>
-        </marker>
-      </defs>
-      <rect x="8" y="128" width="72" height="40" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="44" y="152" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">질문</text>
-      <rect x="104" y="128" width="88" height="40" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="148" y="146" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">① 기획</text>
-      <text x="148" y="161" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">목차·배정</text>
-      <rect x="216" y="128" width="88" height="40" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="260" y="146" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--accent)">② 배치</text>
-      <text x="260" y="161" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">Send × 절 수</text>
-      <rect x="340" y="34" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="395" y="56" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">③ 조사관 1</text>
-      <rect x="340" y="94" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="395" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">③ 조사관 2</text>
-      <rect x="340" y="154" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="395" y="176" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">③ 조사관 3</text>
-      <rect x="340" y="214" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="395" y="236" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">③ 조사관 4</text>
-      <text x="395" y="272" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">동시에 실행 · 서로 못 봄</text>
-      <rect x="486" y="128" width="88" height="40" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="530" y="146" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--accent)">④ 점검</text>
-      <text x="530" y="161" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">빈 칸 찾기</text>
-      <rect x="610" y="100" width="100" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="660" y="122" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">⑤ 종합</text>
-      <rect x="610" y="164" width="100" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="660" y="186" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">⑥ 평가 → 보고서</text>
-      <line x1="80" y1="148" x2="100" y2="148" stroke="var(--muted)" stroke-width="2" marker-end="url(#dra1)"/>
-      <line x1="192" y1="148" x2="212" y2="148" stroke="var(--muted)" stroke-width="2" marker-end="url(#dra1)"/>
-      <line x1="304" y1="140" x2="336" y2="54" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dra1)"/>
-      <line x1="304" y1="144" x2="336" y2="112" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dra1)"/>
-      <line x1="304" y1="152" x2="336" y2="170" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dra1)"/>
-      <line x1="304" y1="158" x2="336" y2="228" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dra1)"/>
-      <line x1="450" y1="54" x2="484" y2="138" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dra1)"/>
-      <line x1="450" y1="112" x2="484" y2="144" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dra1)"/>
-      <line x1="450" y1="170" x2="484" y2="152" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dra1)"/>
-      <line x1="450" y1="228" x2="484" y2="158" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dra1)"/>
-      <line x1="574" y1="142" x2="606" y2="122" stroke="var(--muted)" stroke-width="2" marker-end="url(#dra1)"/>
-      <line x1="660" y1="134" x2="660" y2="160" stroke="var(--muted)" stroke-width="2" marker-end="url(#dra1)"/>
-      <path d="M530,128 C530,10 260,10 260,124" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#dra2)"/>
-      <text x="395" y="20" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--accent)">부족한 절만 다시 · 바퀴 상한까지</text>
-    </svg>
-    <p><strong>그림 읽는 법:</strong> 왼쪽에서 오른쪽으로 한 번 흐르는 것이 기본이에요. ②에서 화살표가 절 수만큼 갈라지고, 그 수는 그래프를 그릴 때는 모르고 ① 기획이 목차를 짠 뒤에야 정해져요. 위쪽 점선은 ④ 점검이 "부족한 절이 있다"고 판단했을 때만 타는 길이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 568" role="img" aria-label="질문이 ① 기획으로 들어가 목차가 만들어지고, ② 배치에서 절 수만큼 ③ 조사관으로 갈라진다. 조사관 넷이 동시에 일한 뒤 결과가 ④ 점검으로 모인다. 부족한 절이 있고 바퀴 상한 전이면 점선을 따라 ②로 돌아가 그 절만 다시 보내고, 아니면 ⑤ 종합과 ⑥ 평가를 거쳐 보고서가 나온다."><g transform="translate(70 44)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="70" y="88" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">질문</text><path class="kid-march" d="M98 46L128 46" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(128 46) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="138" y="18" width="248" height="58" rx="14" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><text x="262" y="43" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">① 기획</text><text x="262" y="65" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">목차를 짜고 절을 맡겨요</text><path d="M262 78L262 98" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(262 98) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="138" y="104" width="248" height="58" rx="14" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="262" y="129" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">② 배치</text><text x="262" y="151" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">Send × 절 수</text><rect x="70" y="206" width="322" height="128" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><path d="M232 164L116 196" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(116 196) rotate(165)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(114 264)"><g class="kid-bob kid-d0"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g></g><text x="114" y="308" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">조사관 1</text><path d="M252 164L196 196" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(196 196) rotate(150)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(192 264)"><g class="kid-bob kid-d1"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/></g></g></g><text x="192" y="308" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">조사관 2</text><path d="M272 164L268 196" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(268 196) rotate(97)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(270 264)"><g class="kid-bob kid-d2"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g><text x="270" y="308" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">조사관 3</text><path d="M292 164L348 196" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(348 196) rotate(30)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(348 264)"><g class="kid-bob kid-d0"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/></g></g></g><text x="348" y="308" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">조사관 4</text><text x="231" y="328" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">③ 동시에 조사 · 서로 못 봐요</text><path d="M262 336L262 356" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(262 356) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="138" y="362" width="248" height="58" rx="14" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="262" y="387" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">④ 점검</text><text x="262" y="409" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">빈 칸을 찾아요</text><path class="kid-march" d="M134 392H40V134H126" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(132 134) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="62" y="432" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">부족한 절만</text><text x="62" y="450" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">상한까지 다시</text><path d="M262 422L262 442" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(262 442) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="138" y="448" width="248" height="40" rx="14" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="262" y="474" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">⑤ 종합</text><path d="M262 490L262 510" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(262 510) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="138" y="516" width="248" height="40" rx="14" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="262" y="542" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">⑥ 평가 → 보고서</text><g transform="translate(44 490)"><g class="kid-bob"><path d="M0 0h42l14 14v50h-56z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M42 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(28.0 28.8) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></svg>
+      <figcaption>②에서 절 수만큼 갈라졌다가 ④에서 다시 모여요.</figcaption>
+    </figure>
+    <p><strong>그림 읽는 법:</strong> 위에서 아래로 한 번 흐르는 것이 기본이에요. ②에서 화살표가 절 수만큼 갈라져요. 그 수는 그래프를 그릴 때는 몰라요. ① 기획이 목차를 짠 뒤에야 정해져요. 왼쪽 점선은 ④ 점검이 "부족한 절이 있다"고 판단했을 때만 타는 길이에요.</p>
 
     <h3 id="six-nodes">여섯 노드가 각각 정할 것</h3>
     <p>여섯 노드는 앞 노드의 결과가 다음 노드의 재료가 되는 순서예요. 네 편에 걸쳐 노드마다 "무엇을 정해야 하는가"를 하나씩 따지고 채워요.</p>
     <table>
       <thead><tr><th>노드</th><th>하는 일</th><th>정해야 할 것</th><th>다루는 편</th></tr></thead>
       <tbody>
-        <tr><td>① 기획</td><td>질문을 받아 목차를 짜고, 절마다 조사관과 첫 문서를 붙인다</td><td>코디네이터에게 자료를 얼마나 보여 줄까</td><td><a href="deep-research-plan-and-dispatch.html">25편</a></td></tr>
-        <tr><td>② 배치</td><td>절마다 조사관을 동시에 띄운다</td><td>몇 절로 나누고 절마다 몇 건 읽힐까, 겹치지 않게 어떻게 나눌까</td><td><a href="deep-research-plan-and-dispatch.html">25편</a></td></tr>
-        <tr><td>③ 조사</td><td>조사관이 문서를 고르고 읽고 자기 절을 쓴다</td><td>무엇을 돌려받을까</td><td><a href="deep-research-researcher-review-synthesize.html">26편</a></td></tr>
-        <tr><td>④ 점검</td><td>부족한 절을 찾아 다시 보낸다</td><td>누가 "부족하다"고 말할까, 언제 멈출까</td><td><a href="deep-research-researcher-review-synthesize.html">26편</a></td></tr>
-        <tr><td>⑤ 종합</td><td>절을 이어 붙여 보고서를 완성한다</td><td>편집자가 절을 다시 쓸까</td><td><a href="deep-research-researcher-review-synthesize.html">26편</a></td></tr>
-        <tr><td>⑥ 평가</td><td>잘했는지를 잰다</td><td>정답표 없이 무엇을 잴까</td><td><a href="deep-research-eval-and-ablation.html">27편</a></td></tr>
+        <tr><td>① 기획</td><td>질문을 받아 목차를 짜고, 절마다 조사관과 첫 문서를 붙여요</td><td>코디네이터에게 자료를 얼마나 보여 줄까</td><td><a href="deep-research-plan-and-dispatch.html">25편</a></td></tr>
+        <tr><td>② 배치</td><td>절마다 조사관을 동시에 띄워요</td><td>몇 절로 나누고 절마다 몇 건 읽힐까, 겹치지 않게 어떻게 나눌까</td><td><a href="deep-research-plan-and-dispatch.html">25편</a></td></tr>
+        <tr><td>③ 조사</td><td>조사관이 문서를 고르고 읽고 자기 절을 써요</td><td>무엇을 돌려받을까</td><td><a href="deep-research-researcher-review-synthesize.html">26편</a></td></tr>
+        <tr><td>④ 점검</td><td>부족한 절을 찾아 다시 보내요</td><td>누가 "부족하다"고 말할까, 언제 멈출까</td><td><a href="deep-research-researcher-review-synthesize.html">26편</a></td></tr>
+        <tr><td>⑤ 종합</td><td>절을 이어 붙여 보고서를 완성해요</td><td>편집자가 절을 다시 쓸까</td><td><a href="deep-research-researcher-review-synthesize.html">26편</a></td></tr>
+        <tr><td>⑥ 평가</td><td>잘했는지를 재요</td><td>정답표 없이 무엇을 잴까</td><td><a href="deep-research-eval-and-ablation.html">27편</a></td></tr>
       </tbody>
     </table>
 
     <h2 id="skeleton"><span class="hl">따라 하기</span> — 빈 노드 여섯 개로 먼저 한 바퀴</h2>
-    <p>에이전트를 만들 때 흔한 실수가 첫 노드부터 완성도 높게 만드는 거예요. 그러면 두 번째 노드를 붙일 때 첫 노드를 다시 뜯게 돼요. 그래서 <strong>여섯 노드를 전부 비워 둔 채 먼저 연결하고, 한 바퀴 돌려 봐요.</strong> 하는 일은 없지만 질문이 들어가서 보고서 자리까지 지나가는 길은 완성된 상태예요. 이런 상태를 <strong>걸어 다니는 뼈대</strong><sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>라고 불러요. <a href="newsletter-agent-skeleton.html">뉴스레터 에이전트 11편</a>에서도 같은 순서로 만들었어요.</p>
+    <p>에이전트를 만들 때 흔한 실수가 첫 노드부터 완성도 높게 만드는 거예요. 그러면 두 번째 노드를 붙일 때 첫 노드를 다시 뜯게 돼요. 그래서 <strong>여섯 노드를 전부 비워 둔 채 먼저 연결하고, 한 바퀴 돌려 봐요.</strong> 하는 일은 없어요. 하지만 질문이 들어가서 보고서 자리까지 지나가는 길은 완성된 상태예요. 이런 상태를 <strong>걸어 다니는 뼈대</strong><sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>라고 불러요. <a href="newsletter-agent-skeleton.html">뉴스레터 에이전트 11편</a>에서도 같은 순서로 만들었어요.</p>
 
     <h3 id="step1">1단계 — 설치와 데이터</h3>
     <p class="run-tag">실행: 로컬 터미널</p>
     <pre><code>pip install langgraph</code></pre>
-    <p>데이터는 이 편에서는 쓰지 않지만, 다음 편부터 쓰니 지금 받아 두세요. 파이썬 파일 하나로 저장해 돌리면 같은 폴더에 <code>corpus.json</code>과 <code>결과자료.json</code>이 생겨요.</p>
+    <p>데이터는 이 편에서는 쓰지 않아요. 다음 편부터 쓰니 지금 받아 두세요. 파이썬 파일 하나로 저장해 돌리면 같은 폴더에 <code>corpus.json</code>과 <code>결과자료.json</code>이 생겨요.</p>
     <p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK <span class="run-tag-why">— 인터넷 연결 필요, 키 불필요</span></p>
     <pre><code>import io, json, urllib.request, zipfile
 from pathlib import Path
@@ -292,24 +256,28 @@ for line in out["log"]:
     <p>모든 줄이 0이나 "없음"이에요. 그래도 <strong>질문이 들어가서 보고서 자리까지 한 바퀴 돌았어요.</strong> 다음 세 편에 걸쳐 이 줄들을 하나씩 채워요.</p>
 
     <h3 id="code-points">코드에서 볼 곳 네 군데</h3>
-    <p><strong>① <code>Annotated[list, operator.add]</code> — 리듀서</strong><sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup>예요. <code>sections</code>에 이게 붙은 이유는 <strong>조사관 여럿이 같은 칸에 동시에 쓰기 때문</strong>이에요. 리듀서가 있으면 각자 돌려준 목록이 하나로 이어 붙고, 없으면 LangGraph가 어느 값을 남길지 몰라 오류를 내요. 아래 <a href="#try-it">직접 해 보기</a>에서 일부러 떼어 봐요.</p>
-    <p><strong>② <code>fanout()</code>이 돌려주는 <code>Send</code> 목록</strong> — <code>Send("researcher", {...})</code> 하나가 조사관 한 명이에요. 하나의 노드에서 같은 노드를 여러 벌 동시에 띄우는 것을 <strong>팬아웃</strong><sup class="fn-ref"><a href="#fn7" id="fnref7">7</a></sup>이라고 해요. 목록의 길이가 곧 인원이고, 그 길이는 <code>plan</code>이 짠 목차가 정해요. <code>Send</code>의 둘째 인자가 그 조사관이 받는 입력 전부예요.</p>
-    <p><strong>③ <code>add_conditional_edges("dispatch", fanout, ["researcher", "review"])</code></strong> — 갈림길의 셋째 인자에는 <strong>갈 수 있는 곳의 이름</strong>을 목록으로 적어요. 몇 명이 갈지는 여기에 적지 않아요. 보낼 절이 없으면 <code>fanout</code>이 <code>Send</code> 목록 대신 <code>"review"</code>라는 이름 하나를 돌려줘서 그냥 지나가요.</p>
-    <p><strong>④ <code>g.add_node(name, globals()[name])</code></strong> — 노드를 <strong>이름으로</strong> 찾아 붙여요. 그래서 다음 편에서 같은 이름으로 <code>plan</code> 함수를 다시 정의하고 <code>build()</code>를 다시 부르면, 그래프 코드는 그대로 두고 노드만 갈아 끼워져요.</p>
+    <p><strong>① <code>Annotated[list, operator.add]</code> — 리듀서</strong><sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup>(여러 값을 합치는 규칙)예요. <code>sections</code>에 이게 붙은 이유는 <strong>조사관 여럿이 같은 칸에 동시에 쓰기 때문</strong>이에요. 리듀서가 있으면 각자 돌려준 목록이 하나로 이어 붙어요. 없으면 LangGraph가 어느 값을 남길지 몰라 오류를 내요. 아래 <a href="#try-it">직접 해 보기</a>에서 일부러 떼어 봐요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 254" role="img" aria-label="왼쪽은 리듀서가 없어서 조사관 셋이 한 칸에 동시에 값을 보내자 어느 것을 남길지 몰라 오류로 멈춘다. 오른쪽은 리듀서가 있어서 세 사람이 보낸 절이 한 목록으로 이어 붙는다."><rect x="8" y="8" width="188" height="236" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="102" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">리듀서가 없으면</text><g transform="translate(46 70)"><circle r="17" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g><path d="M46 92L84 124" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(84 124) rotate(40)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(102 70)"><circle r="17" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g><path d="M102 92L102 124" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(102 124) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(158 70)"><circle r="17" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g><path d="M158 92L120 124" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(120 124) rotate(140)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="72" y="132" width="60" height="58" rx="10" fill="#fff" stroke="#3b3630" stroke-width="3"/><g class="kid-shake"><text x="102" y="172" text-anchor="middle" font-family="var(--font-subhead)" font-size="32" fill="#c5352a">?</text></g><text x="102" y="214" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">어느 걸 남기지?</text><text x="102" y="235" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">오류로 멈춰요</text><rect x="204" y="8" width="188" height="236" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="298" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">리듀서가 있으면</text><g transform="translate(242 70)"><circle r="17" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M242 92L242 124" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(242 124) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(298 70)"><circle r="17" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M298 92L298 124" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(298 124) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(354 70)"><circle r="17" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M354 92L354 124" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(354 124) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="214" y="132" width="168" height="58" rx="10" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(226 140)"><g class="kid-bob kid-d0"><path d="M0 0h28l14 14v28h-42z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M28 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(21.0 18.900000000000002) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(276 140)"><g class="kid-bob kid-d1"><path d="M0 0h28l14 14v28h-42z" fill="#ffb56b" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M28 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(21.0 18.900000000000002) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(326 140)"><g class="kid-bob kid-d2"><path d="M0 0h28l14 14v28h-42z" fill="#9fe3c4" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M28 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(21.0 18.900000000000002) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="298" y="214" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">셋이 이어 붙어요</text><text x="298" y="235" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">한 목록이 돼요</text></svg>
+      <figcaption>여럿이 같은 칸에 쓸 때는 합치는 규칙이 있어야 해요.</figcaption>
+    </figure>
+    <p><strong>② <code>fanout()</code>이 돌려주는 <code>Send</code> 목록</strong> — <code>Send("researcher", {...})</code> 하나가 조사관 한 명이에요. 하나의 노드에서 같은 노드를 여러 벌 동시에 띄우는 것을 <strong>팬아웃</strong><sup class="fn-ref"><a href="#fn7" id="fnref7">7</a></sup>이라고 해요. 목록의 길이가 곧 인원이에요. 그 길이는 <code>plan</code>이 짠 목차가 정해요. <code>Send</code>의 둘째 인자(괄호 안에 넘기는 값)가 그 조사관이 받는 입력 전부예요.</p>
+    <p><strong>③ <code>add_conditional_edges("dispatch", fanout, ["researcher", "review"])</code></strong> — 갈림길의 셋째 인자에는 <strong>갈 수 있는 곳의 이름</strong>을 목록으로 적어요. 몇 명이 갈지는 여기에 적지 않아요. 보낼 절이 없을 때도 있어요. 그러면 <code>fanout</code>이 <code>Send</code> 목록 대신 <code>"review"</code>라는 이름 하나를 돌려줘서 그냥 지나가요.</p>
+    <p><strong>④ <code>g.add_node(name, globals()[name])</code></strong> — 노드를 <strong>이름으로</strong> 찾아 붙여요. 그래서 다음 편에서 같은 이름으로 <code>plan</code> 함수를 다시 정의하고 <code>build()</code>를 다시 부를 거예요. 그러면 그래프 코드는 그대로 두고 노드만 갈아 끼워져요.</p>
     <div class="key-point" id="key-send">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p><strong>인원은 그래프를 그릴 때가 아니라 실행 중에 정해져요.</strong> 질문이 "운요호 사건이 뭐야?"면 한 명이면 되고, "한일병합까지의 조약을 순서대로"면 셋이 필요해요. 노드를 세 개 그려 두고 안 쓰는 것을 놀리는 방법도 있지만, 그러면 인원의 상한이 그래프에 박혀요. <code>Send</code> 목록으로 보내면 노드는 하나, 인원은 질문마다 달라요.</p>
+      <p><strong>인원은 그래프를 그릴 때가 아니라 실행 중에 정해져요.</strong> 질문이 "운요호 사건이 뭐야?"면 한 명이면 돼요. "한일병합까지의 조약을 순서대로"면 셋이 필요해요. 노드를 세 개 그려 두고 안 쓰는 것을 놀리는 방법도 있어요. 하지만 그러면 인원의 상한이 그래프에 박혀요. <code>Send</code> 목록으로 보내면 노드는 하나, 인원은 질문마다 달라요.</p>
     </div>
-    <p>동시에 뛰는 조사관들은 <strong>서로를 볼 수 없어요.</strong> 조사관 1이 무엇을 읽는지 조사관 2는 모르고, 알 방법도 없어요. 같은 문서를 둘이 읽는 낭비가 여기서 생겨요. 이 낭비를 어떻게 막는지는 <a href="deep-research-plan-and-dispatch.html#zones">25편의 구역 나누기</a>에서 다뤄요.</p>
+    <p>동시에 뛰는 조사관들은 <strong>서로를 볼 수 없어요.</strong> 조사관 1이 무엇을 읽는지 조사관 2는 몰라요. 알 방법도 없어요. 같은 문서를 둘이 읽는 낭비가 여기서 생겨요. 이 낭비를 어떻게 막는지는 <a href="deep-research-plan-and-dispatch.html#zones">25편의 구역 나누기</a>에서 다뤄요.</p>
 
     <section class="quiz-box" id="quiz-rebuild">
       <p class="quiz-box-title">그래프도 고쳐야 할까?</p>
       <p class="quiz-question">다음 편에서 <code>researcher</code> 함수를 문서를 실제로 읽는 진짜 조사관으로 다시 정의할 거예요. 그때 <code>build()</code> 함수도 고쳐야 할까요?</p>
       <ol class="quiz-options">
-        <li>고쳐야 한다. 노드 내용이 바뀌면 그래프도 다시 만들어야 하므로</li>
-        <li>고칠 필요가 없다. <code>globals()[name]</code>이 이름으로 찾으므로 같은 이름으로 다시 정의하면 교체된다</li>
-        <li>고쳐야 한다. 조사관이 여러 명이 되므로 <code>add_node</code>를 여러 번 불러야 한다</li>
-        <li>고칠 필요가 없다. LangGraph가 함수가 바뀐 것을 자동으로 알아채므로</li>
+        <li>고쳐야 해요. 노드 내용이 바뀌면 그래프도 다시 만들어야 하니까요</li>
+        <li>고칠 필요가 없어요. <code>globals()[name]</code>이 이름으로 찾으니, 같은 이름으로 다시 정의하면 교체돼요</li>
+        <li>고쳐야 해요. 조사관이 여러 명이 되니 <code>add_node</code>를 여러 번 불러야 해요</li>
+        <li>고칠 필요가 없어요. LangGraph가 함수가 바뀐 것을 자동으로 알아채니까요</li>
       </ol>
       <details class="quiz-reveal">
         <summary>정답과 풀이 보기</summary>
@@ -321,44 +289,48 @@ for line in out["log"]:
             <li><strong>4번:</strong> LangGraph에는 그런 기능이 없어요. <code>globals()</code>로 찾는 건 이 코드가 직접 만든 장치예요.</li>
           </ul>
         </div>
-        <p class="quiz-takeaway">한 줄로: 조사관 수는 <code>Send</code> 목록의 길이, 노드 수는 <code>add_node</code> 호출 수 — 둘은 따로 움직여요.</p>
+        <p class="quiz-takeaway">한 줄로: 조사관 수는 <code>Send</code> 목록의 길이, 노드 수는 <code>add_node</code> 호출 수예요. 둘은 따로 움직여요.</p>
       </details>
     </section>
 
     <h2 id="timing"><span class="hl">구조가 정해지는 시점</span> — 라우팅·GraphRAG와 무엇이 다른가</h2>
-    <p>이 사다리에서 이미 질문을 받아 자료에서 답을 찾는 구조를 두 번 만들었어요. 문의를 갈래로 나누는 <a href="cs-agent-routing-eval.html">CS 상담 에이전트의 라우팅</a><sup class="fn-ref"><a href="#fn8" id="fnref8">8</a></sup>과, 문서 사이 관계를 미리 엮어 두는 <a href="graphrag-why-multihop.html">GraphRAG</a>예요. 세 구조는 "무엇을 어떤 순서로 할지"가 <strong>언제 확정되느냐</strong>로 갈려요.</p>
+    <p>이 시리즈에서 이미 질문을 받아 자료에서 답을 찾는 구조를 두 번 만들었어요. 하나는 문의를 갈래로 나누는 <a href="cs-agent-routing-eval.html">CS 상담 에이전트의 라우팅</a><sup class="fn-ref"><a href="#fn8" id="fnref8">8</a></sup>이에요. 다른 하나는 문서 사이 관계를 미리 엮어 두는 <a href="graphrag-why-multihop.html">GraphRAG</a>예요. 세 구조는 "무엇을 어떤 순서로 할지"가 <strong>언제 확정되느냐</strong>로 갈려요.</p>
     <ul>
       <li><strong>라우팅은 코드를 짤 때 정해져요.</strong> <code>if 유형 == "환불": ...</code>이라고 쓰는 순간 갈래 목록이 확정돼요. 그래서 예측할 수 있고 싸고 고치기 쉬워요.</li>
-      <li><strong>GraphRAG는 문서를 넣을 때(색인 시점) 정해져요.</strong> 문서에서 대상 사이의 관계를 뽑고, 서로 많이 이어진 대상끼리 묶은 무리마다 요약을 미리 만들어 두면, 질문은 이미 굳은 구조 위를 걸어 다녀요. 한 번 만든 색인은 질문 천 개가 나눠 써요.</li>
-      <li><strong>오늘 구조는 질문이 도착한 뒤에 정해져요.</strong> 목차가 몇 절인지, 조사관이 몇 명인지, 누가 무엇을 맡는지가 질문마다 달라요. 늦게 정할수록 질문에 잘 맞고, 그만큼 비싸요.</li>
+      <li><strong>GraphRAG는 문서를 넣을 때(색인 시점) 정해져요.</strong> 문서에서 대상 사이의 관계를 뽑아요. 서로 많이 이어진 대상끼리 묶은 무리마다 요약도 미리 만들어 둬요. 그러면 질문은 이미 굳은 구조 위를 걸어 다녀요. 한 번 만든 색인은 질문 천 개가 나눠 써요.</li>
+      <li><strong>오늘 구조는 질문이 도착한 뒤에 정해져요.</strong> 목차가 몇 절인지, 조사관이 몇 명인지, 누가 무엇을 맡는지가 질문마다 달라요. 늦게 정할수록 질문에 잘 맞아요. 그만큼 비싸요.</li>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 276" role="img" aria-label="세 구조가 언제 정해지는지를 시간 순서로 놓은 그림. 라우팅은 코드를 짤 때 갈림길이 정해지고, GraphRAG는 문서를 넣을 때 지도를 그려 두고, 오늘 구조는 질문이 온 뒤에 길을 낸다."><path d="M26 60H374" fill="none" stroke="#3b3630" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(376 60) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="72" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">코드를 짤 때</text><circle cx="72" cy="60" r="9" fill="#fff" stroke="#3b3630" stroke-width="4"/><rect x="10" y="80" width="124" height="186" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="72" y="108" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">라우팅</text><path d="M72 190V164L40 134M72 164V134M72 164L104 134" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(72 188)"><circle r="13" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.65) scale(0.65)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="72" y="228" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">갈림길이</text><text x="72" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">미리 정해져요</text><text x="200" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">문서를 넣을 때</text><circle cx="200" cy="60" r="9" fill="#fff" stroke="#3b3630" stroke-width="4"/><rect x="138" y="80" width="124" height="186" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="108" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">GraphRAG</text><rect x="154" y="126" width="92" height="74" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M172 146L224 142L230 180L184 182ZM172 146L230 180" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(172 146)"><circle r="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.4) scale(0.4)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(224 142)"><circle r="8" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.4) scale(0.4)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(230 180)"><circle r="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.4) scale(0.4)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(184 182)"><circle r="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.4) scale(0.4)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="200" y="228" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">지도를 미리</text><text x="200" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">그려 둬요</text><text x="328" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">질문이 온 뒤</text><circle cx="328" cy="60" r="9" fill="#fff" stroke="#3b3630" stroke-width="4"/><rect x="266" y="80" width="124" height="186" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="328" y="108" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">오늘 구조</text><g transform="translate(328 158)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path class="kid-march" d="M284 196H364" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(368 196) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="328" y="228" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">그때그때</text><text x="328" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">길을 내요</text></svg>
+      <figcaption>늦게 정할수록 질문에 잘 맞고, 그만큼 비싸요.</figcaption>
+    </figure>
     </ul>
     <table>
       <thead><tr><th></th><th>라우팅</th><th>GraphRAG</th><th>코디네이터 + 서브에이전트</th></tr></thead>
       <tbody>
         <tr><td>구조가 굳는 시점</td><td>코드 작성 때</td><td>색인 때</td><td>질문 도착 뒤</td></tr>
-        <tr><td>갈래의 목록</td><td><code>if/elif</code>에 적힌 것</td><td>그래프의 이웃과 무리</td><td>코퍼스 문서 전체</td></tr>
-        <tr><td>질문 사이에 다시 쓰는 것</td><td>갈래 전부</td><td>색인 전부</td><td>없음 — 질문마다 새로 짠다</td></tr>
+        <tr><td>갈래의 목록</td><td><code>if/elif</code>에 적힌 것</td><td>그래프의 이웃과 무리</td><td>코퍼스(모아 둔 문서 묶음) 문서 전체</td></tr>
+        <tr><td>질문 사이에 다시 쓰는 것</td><td>갈래 전부</td><td>색인 전부</td><td>없음 — 질문마다 새로 짜요</td></tr>
         <tr><td>근거가 모이는 곳</td><td>창 하나</td><td>창 하나</td><td>조사관마다 따로</td></tr>
         <tr><td>결과물</td><td>한 덩어리 답</td><td>한 덩어리 답</td><td>절 단위 보고서</td></tr>
-        <tr><td>틀렸을 때</td><td>잘못 고른 갈래로 끝난다</td><td>색인에 없는 관계는 못 찾는다</td><td>읽은 뒤 판단을 바꿔 다시 보낼 수 있다</td></tr>
+        <tr><td>틀렸을 때</td><td>잘못 고른 갈래로 끝나요</td><td>색인에 없는 관계는 못 찾아요</td><td>읽은 뒤 판단을 바꿔 다시 보낼 수 있어요</td></tr>
       </tbody>
     </table>
     <p>마지막 줄이 이 구조의 쓸모예요. 오늘 구조는 <strong>읽어 본 뒤에 판단을 바꿔요.</strong> 그 일을 ④ 점검이 해요.</p>
     <div class="key-point" id="key-when">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>세 구조 중 하나를 고를 때 물을 것은 두 가지예요. <strong>하나, 코드를 짜는 지금 갈래를 전부 적을 수 있는가</strong> — 적을 수 있으면 라우팅이에요. <strong>둘, 같은 자료에 질문이 몇 번 들어오는가</strong> — 수천 번이면 색인을 만들어 나눠 쓰는 쪽이 이겨요. 둘 다 아닐 때만 코디네이터 + 서브에이전트를 꺼내요.</p>
+      <p>세 구조 중 하나를 고를 때 물을 것은 두 가지예요. <strong>하나, 코드를 짜는 지금 갈래를 전부 적을 수 있는가.</strong> 적을 수 있으면 라우팅이에요. <strong>둘, 같은 자료에 질문이 몇 번 들어오는가.</strong> 수천 번이면 색인을 만들어 나눠 쓰는 쪽이 이겨요. 둘 다 아닐 때만 코디네이터 + 서브에이전트를 꺼내요.</p>
     </div>
-    <p>비용 감각도 숫자로 잡아 둘게요. 이 구조가 질문 하나를 풀 때 모델에게 읽히는 글은 약 20만 자로, 코퍼스 전체(447,487자)의 0.45배예요. 질문 2.2개만 물어도 코퍼스를 통째로 한 번 훑는 값을 쓰는 셈이에요. 이 값은 이 실습을 처음부터 끝까지 돌린 측정에서 온 것이고, 제가 직접 잰 값은 아니에요.</p>
-    <p>바깥 근거도 같은 이야기를 해요. Anthropic은 자사 리서치 기능의 구조를 공개하며, Claude Opus 4가 이끌고 Claude Sonnet 4 서브에이전트들이 조사하는 구조가 <strong>Claude Opus 4 혼자보다 내부 리서치 평가에서 90.2% 앞섰지만</strong>, 이런 구조는 <strong>일반 채팅보다 토큰을 약 15배 쓴다</strong>고 밝혔어요<sup class="fn-ref"><a href="#fn9" id="fnref9">9</a></sup>. 그리고 모든 에이전트가 같은 맥락을 공유해야 하거나 에이전트끼리 서로 기대는 일이 많은 분야는 지금은 맞지 않는다고 적고, 대부분의 코딩 작업을 예로 들었어요.</p>
+    <p>비용 감각도 숫자로 잡아 둘게요. 이 구조가 질문 하나를 풀 때 모델에게 읽히는 글은 약 20만 자예요. 코퍼스 전체(447,487자)의 0.45배예요. 질문 2.2개만 물어도 코퍼스를 통째로 한 번 훑는 값을 쓰는 셈이에요. 이 값은 이 실습을 처음부터 끝까지 돌린 측정에서 온 거예요. 제가 직접 잰 값은 아니에요.</p>
+    <p>바깥 근거도 같은 이야기를 해요. Anthropic은 자사 리서치 기능의 구조를 공개했어요. Claude Opus 4가 이끌고 Claude Sonnet 4 서브에이전트들이 조사하는 구조예요. 이 구조가 <strong>Claude Opus 4 혼자보다 내부 리서치 평가에서 90.2% 앞섰지만</strong>, 이런 구조는 <strong>일반 채팅보다 토큰을 약 15배 쓴다</strong>고 밝혔어요<sup class="fn-ref"><a href="#fn9" id="fnref9">9</a></sup>. 지금은 맞지 않는 분야도 적었어요. 모든 에이전트가 같은 맥락을 공유해야 하거나, 에이전트끼리 서로 기대는 일이 많은 분야예요. 대부분의 코딩 작업을 예로 들었어요.</p>
 
     <h2 id="choice"><span class="hl">나쁜 선택 vs 좋은 선택</span> — 하루 3천 건이 들어오는 사내 검색</h2>
-    <p>사내 문서 50만 자에 하루 3천 건의 질문이 들어오는 검색 시스템을 만든다고 해 봐요. 질문 유형은 제각각이고 대부분 한두 문단이면 답이 돼요.</p>
+    <p>사내 문서 50만 자에 하루 3천 건의 질문이 들어오는 검색 시스템을 만든다고 해 봐요. 질문 유형은 제각각이에요. 대부분 한두 문단이면 답이 돼요.</p>
     <table class="choice-table">
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">"질문 유형이 제각각이니 질문마다 목차를 짜는 구조가 맞다"며 코디네이터 + 서브에이전트를 붙인다 → 질문마다 조사관 넷이 문서를 새로 읽어 하루 3천 번 그 값을 내고, 한두 문단이면 될 답이 네 절짜리 보고서로 나와요.</td>
-          <td class="choice-good">자료가 고정이고 질문이 많으니 색인을 한 번 만들어 3천 건이 나눠 쓰게 한다(GraphRAG, 또는 질문과 비슷한 문서 조각을 찾아 근거로 붙이는 <a href="rag-chatbot-project-overview.html">검색 기반 RAG</a>) → 질문당 비용이 낮고, 같은 질문에 같은 답이 나와 고치기도 쉬워요.</td>
+          <td class="choice-bad">"질문 유형이 제각각이니 질문마다 목차를 짜는 구조가 맞다"며 코디네이터 + 서브에이전트를 붙여요 → 질문마다 조사관 넷이 문서를 새로 읽어 하루 3천 번 그 값을 내요. 한두 문단이면 될 답이 네 절짜리 보고서로 나와요.</td>
+          <td class="choice-good">자료가 고정이고 질문이 많으니 색인을 한 번 만들어 3천 건이 나눠 쓰게 해요(GraphRAG, 또는 질문과 비슷한 문서 조각을 찾아 근거로 붙이는 <a href="rag-chatbot-project-overview.html">검색 기반 RAG</a>) → 질문당 비용이 낮아요. 같은 질문에 같은 답이 나와 고치기도 쉬워요.</td>
         </tr>
       </tbody>
     </table>
@@ -366,24 +338,24 @@ for line in out["log"]:
 
     <section class="quiz-box" id="quiz-structure">
       <p class="quiz-box-title">이 상황엔 어떤 구조?</p>
-      <p class="quiz-question">학회 발표 자료 200건이 있어요. 연구 책임자가 일 년에 대여섯 번, 매번 다른 각도로 "최근 3년간 ○○ 연구의 흐름과 쟁점"을 묻고, 답은 쟁점별로 절이 나뉜 3~4천 자 보고서여야 해요. 어떤 구조가 맞을까요?</p>
+      <p class="quiz-question">학회 발표 자료 200건이 있어요. 연구 책임자가 일 년에 대여섯 번, 매번 다른 각도로 "최근 3년간 ○○ 연구의 흐름과 쟁점"을 물어요. 답은 쟁점별로 절이 나뉜 3~4천 자 보고서여야 해요. 어떤 구조가 맞을까요?</p>
       <ol class="quiz-options">
-        <li>라우팅 — 질문을 쟁점 종류로 분류해 담당 처리로 보낸다</li>
-        <li>GraphRAG — 자료가 고정이므로 색인을 미리 만들어 둔다</li>
-        <li>코디네이터 + 서브에이전트 — 질문마다 쟁점을 나눠 절별로 조사한다</li>
-        <li>200건을 모두 한 번에 모델에 넣는다</li>
+        <li>라우팅 — 질문을 쟁점 종류로 분류해 담당 처리로 보내요</li>
+        <li>GraphRAG — 자료가 고정이므로 색인을 미리 만들어 둬요</li>
+        <li>코디네이터 + 서브에이전트 — 질문마다 쟁점을 나눠 절별로 조사해요</li>
+        <li>200건을 모두 한 번에 모델에 넣어요</li>
       </ol>
       <details class="quiz-reveal">
         <summary>정답과 풀이 보기</summary>
         <div class="quiz-breakdown">
-          <p><span class="quiz-correct">정답: 3번.</span> 판단 질문 두 개를 대 보면 나와요. 갈래(쟁점)는 질문마다 달라서 코드에 미리 적을 수 없고, 질문은 일 년에 대여섯 번뿐이라 색인을 만들어도 나눠 쓸 질문이 적어요. 게다가 결과물이 절로 나뉘는 보고서예요.</p>
+          <p><span class="quiz-correct">정답: 3번.</span> 판단 질문 두 개를 대 보면 나와요. 갈래(쟁점)는 질문마다 달라서 코드에 미리 적을 수 없어요. 질문은 일 년에 대여섯 번뿐이라 색인을 만들어도 나눠 쓸 질문이 적어요. 게다가 결과물이 절로 나뉘는 보고서예요.</p>
           <ul>
-            <li><strong>1번:</strong> 쟁점 목록을 코드를 짤 때 다 적을 수 없어요. 라우팅은 어디로 보낼지만 정하고, 절별 보고서를 쓰는 일은 하지 않아요.</li>
-            <li><strong>2번:</strong> 자료가 고정이라는 점은 맞지만, 색인 값을 나눠 쓸 질문이 일 년에 대여섯 개뿐이에요. 질문이 수천 개일 때 이기는 구조예요.</li>
-            <li><strong>4번:</strong> 200건이면 대부분의 모델 컨텍스트 창을 넘기고, 들어간다 해도 뒤쪽 자료일수록 덜 반영돼요.</li>
+            <li><strong>1번:</strong> 쟁점 목록을 코드를 짤 때 다 적을 수 없어요. 라우팅은 어디로 보낼지만 정해요. 절별 보고서를 쓰는 일은 하지 않아요.</li>
+            <li><strong>2번:</strong> 자료가 고정이라는 점은 맞아요. 하지만 색인 값을 나눠 쓸 질문이 일 년에 대여섯 개뿐이에요. 질문이 수천 개일 때 이기는 구조예요.</li>
+            <li><strong>4번:</strong> 200건이면 대부분의 모델 컨텍스트 창을 넘겨요. 들어간다 해도 가운데에 놓인 자료는 덜 반영되기 쉬워요.</li>
           </ul>
         </div>
-        <p class="quiz-takeaway">한 줄로: 갈래를 미리 못 적고, 질문이 드물고, 결과가 절로 나뉠 때 — 그때 코디네이터 + 서브에이전트.</p>
+        <p class="quiz-takeaway">한 줄로: 갈래를 미리 못 적고, 질문이 드물고, 결과가 절로 나뉠 때가 있어요. 그때 코디네이터 + 서브에이전트를 써요.</p>
       </details>
     </section>
 
@@ -391,10 +363,10 @@ for line in out["log"]:
       <p class="apply-box-title">직접 해 보기 — 뼈대를 흔들어 보기</p>
       <ol>
         <li><strong>인원 바꾸기.</strong> <code>N_SECTIONS</code>를 1로 바꿔 돌려 보세요. ③ 줄이 한 번만 찍혀요. 노드는 그대로인데 인원만 줄었다는 걸 눈으로 확인하는 단계예요.</li>
-        <li><strong>리듀서 떼기.</strong> <code>N_SECTIONS = 3</code>인 채로 State의 <code>sections: Annotated[list, operator.add]</code>를 <code>sections: list</code>로 바꿔 돌려요. 제 실행에서는 이 오류로 멈췄어요.
+        <li><strong>리듀서 떼기.</strong> <code>N_SECTIONS = 3</code>은 그대로 둬요. State의 <code>sections: Annotated[list, operator.add]</code>를 <code>sections: list</code>로 바꿔 돌려요. 제 실행에서는 이 오류로 멈췄어요.
           <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 실행했을 때의 오류 출력이에요</span></p>
           <pre><code>langgraph.errors.InvalidUpdateError: At key 'sections': Can receive only one value per step. Use an Annotated key to handle multiple values.</code></pre>
-          조사관 셋이 한 단계 안에서 같은 칸에 값을 셋 보냈는데, 합칠 규칙이 없다는 뜻이에요.</li>
+          조사관 셋이 한 단계 안에서 같은 칸에 값을 셋 보냈어요. 그런데 합칠 규칙이 없다는 뜻이에요.</li>
         <li><strong>"부족" 신고를 흉내 내기.</strong> <code>researcher</code>에서 <code>t["no"] == 0 and p["round"] == 1</code>일 때만 <code>enough</code>를 <code>False</code>로 돌려주게 고쳐요. 제 실행에서는 이렇게 바뀌었어요.
           <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 고친 뒤의 출력이에요</span></p>
           <pre><code>④ 점검: 빈 칸 1개 → 다시 보냄
@@ -402,12 +374,12 @@ for line in out["log"]:
 ③ 조사: 빈 절 0 · 2바퀴 · 0건 읽음 · 충분
 ④ 점검: 빈 칸 0개 → 멈춤(바퀴 상한)</code></pre>
           2바퀴에는 부족했던 절 하나만 다시 나가요. 다시 보내는 길이 처음으로 켜진 거예요.</li>
-        <li><strong>멈출 조건 없애기.</strong> <code>route</code>가 항상 <code>"more"</code>를 돌려주고 <code>review</code>가 항상 <code>{"todo": [0]}</code>를 돌려주게 바꿔요. 제 실행(LangGraph 1.2.22)에서는 한참 돈 뒤 <code>GraphRecursionError: Recursion limit of 10007 reached without hitting a stop condition.</code>으로 끝났어요. <a href="deep-research-researcher-review-synthesize.html#stop">26편</a>에서 멈출 조건을 왜 두 겹으로 두는지가 여기서 나와요.</li>
+        <li><strong>멈출 조건 없애기.</strong> <code>route</code>가 항상 <code>"more"</code>를 돌려주게 바꿔요. <code>review</code>는 항상 <code>{"todo": [0]}</code>를 돌려주게 바꿔요. 제 실행(LangGraph 1.2.22)에서는 한참 돈 뒤 <code>GraphRecursionError: Recursion limit of 10007 reached without hitting a stop condition.</code>으로 끝났어요. <a href="deep-research-researcher-review-synthesize.html#stop">26편</a>에서 멈출 조건을 왜 두 겹으로 두는지가 여기서 나와요.</li>
       </ol>
     </div>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 나눠 맡길지 판단할 때 볼 것</h2>
-    <p>자료가 한 번에 들어가는지, 나눠 맡기는 값이 얼마인지를 가늠할 때 쓰는 값만 모았어요. 실습 데이터의 크기는 직접 확인했고, 비용 측정값은 출처를 함께 적었어요.</p>
+    <p>자료가 한 번에 들어가는지, 나눠 맡기는 값이 얼마인지를 가늠할 때 쓰는 값만 모았어요. 실습 데이터의 크기는 직접 확인했어요. 비용 측정값은 출처를 함께 적었어요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
@@ -418,7 +390,7 @@ for line in out["log"]:
         <tr><td>LangGraph 1.2.22의 기본 재귀 한도</td><td>10,007단계</td><td>멈출 조건이 없는 루프는 이만큼 돈 뒤에야 오류로 멈춰요. 그 사이에 모델 호출이 쌓이면 요금도 쌓여요.</td></tr>
       </tbody>
     </table>
-    <p class="post-date">* "질문 하나에 약 20만 자"는 이 실습을 처음부터 끝까지 돌린 측정값을 옮긴 것이고, 제가 직접 재지는 않았어요. 모델·설정·질문에 따라 달라져요.</p>
+    <p class="post-date">* "질문 하나에 약 20만 자"는 이 실습을 처음부터 끝까지 돌린 측정값을 옮긴 거예요. 제가 직접 재지는 않았어요. 모델·설정·질문에 따라 달라져요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 여러 명이 같은 칸에 쓰는 그래프</h2>
     <p>나눠 맡기는 그래프의 문제는 대개 "오류가 나서 멈춘다"보다 <strong>멀쩡히 끝났는데 결과가 이상하다</strong>로 먼저 보여요.</p>
@@ -426,24 +398,24 @@ for line in out["log"]:
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-reducer">
-          <td>동시에 여러 벌을 띄우자마자 <code>InvalidUpdateError ... Can receive only one value per step</code>로 멈추거나, 결과에 절이 하나만 남아 있다</td>
+          <td>동시에 여러 벌을 띄우자마자 <code>InvalidUpdateError ... Can receive only one value per step</code>로 멈추거나, 결과에 절이 하나만 남아 있어요</td>
           <td>State 선언에서 여러 벌이 함께 쓰는 칸(<code>sections</code>, <code>visited</code> 같은). 노드 함수 본문은 범인이 아니에요</td>
           <td>그 칸이 <code>Annotated[list, operator.add]</code>처럼 합치는 규칙을 달고 있는지 봐요. 없으면 달아요 — <a href="#code-points">코드에서 볼 곳 ①</a></td>
         </tr>
         <tr id="suspect-overkill">
-          <td>짧은 질문인데 답이 네 절짜리 긴 글로 오고, 호출 수가 수십 번 찍힌다</td>
+          <td>짧은 질문인데 답이 네 절짜리 긴 글로 오고, 호출 수가 수십 번 찍혀요</td>
           <td>① 기획이 짠 목차의 절 수, 그리고 그 질문의 정답이 문서 몇 건에 들어 있는지</td>
           <td>정답이 한 건에 다 있다면 나눌 이유가 없는 질문이에요. 앞에서 "한 명이면 되는 질문"을 걸러 내는 단계(라우팅)를 붙여요 — <a href="#key-when">구조 고르는 질문 두 개</a></td>
         </tr>
         <tr id="suspect-loop">
-          <td>실행이 끝나지 않고 오래 돌다가 <code>GraphRecursionError</code>로 끝난다. 그 사이 요금이 계속 오른다</td>
+          <td>실행이 끝나지 않고 오래 돌다가 <code>GraphRecursionError</code>로 끝나요. 그 사이 요금이 계속 올라요</td>
           <td>되돌아가는 갈림길 함수(<code>route</code>)와, 그 함수가 보는 값을 정하는 노드(<code>review</code>)</td>
           <td>멈출 조건이 "빈 칸 없음" 하나뿐인지 봐요. 바퀴 상한을 함께 두면 최악에도 멈춰요 — <a href="#try-it">직접 해 보기 4</a></td>
         </tr>
         <tr id="suspect-headcount">
-          <td>로그의 조사관 수가 목차의 절 수와 다르다</td>
+          <td>로그의 조사관 수가 목차의 절 수와 달라요</td>
           <td><code>fanout</code>이 <code>Send</code> 목록을 만들 때 도는 목록(<code>todo</code>)</td>
-          <td><code>todo</code>와 <code>outline</code>의 길이를 함께 출력해 봐요. 1바퀴에는 둘이 같아야 하고, 2바퀴에는 부족한 절 수와 같아야 해요</td>
+          <td><code>todo</code>와 <code>outline</code>의 길이를 함께 출력해 봐요. 1바퀴에는 둘이 같아야 해요. 2바퀴에는 부족한 절 수와 같아야 해요</td>
         </tr>
       </tbody>
     </table>
@@ -455,24 +427,24 @@ State 칸 중 여러 노드가 같은 단계에 함께 쓰는 칸이 있다면, 
     <h2 id="key-recap"><span class="hl">이 편에서 꼭 기억할 것</span></h2>
     <p>본문에 <span class="key-point-badge">중요</span> 표시를 단 곳만 모았어요.</p>
     <ul class="key-recap">
-      <li><a href="#key-split-rule">나눌 것이 실제로 나뉘어 있을 때만 나눈다 — 이 시리즈가 나누는 것은 보고서의 절</a></li>
-      <li><a href="#key-send">인원은 실행 중에 정해진다 — 노드는 하나, <code>Send</code> 목록의 길이가 인원</a></li>
+      <li><a href="#key-split-rule">나눌 것이 실제로 나뉘어 있을 때만 나눠요 — 이 시리즈가 나누는 것은 보고서의 절</a></li>
+      <li><a href="#key-send">인원은 실행 중에 정해져요 — 노드는 하나, <code>Send</code> 목록의 길이가 인원</a></li>
       <li><a href="#key-when">갈래를 미리 적을 수 있나, 질문이 몇 번 오나 — 둘 다 아닐 때만 이 구조</a></li>
     </ul>
 
-    <p><a href="deep-research-plan-and-dispatch.html">다음 편</a>에서는 ① 기획과 ② 배치를 채워요. 코디네이터가 아직 아무것도 읽지 않은 채로 어떻게 절을 나누고 첫 문서를 정하는지, 절을 몇 개로 나누고 절마다 몇 건을 읽힐지, 조사관들이 같은 문서에 몰리지 않게 어떻게 나누는지를 따져요.</p>
+    <p><a href="deep-research-plan-and-dispatch.html">다음 편</a>에서는 ① 기획과 ② 배치를 채워요. 세 가지를 따져요. 코디네이터가 아직 아무것도 읽지 않은 채로 어떻게 절을 나누고 첫 문서를 정하는지, 절을 몇 개로 나누고 절마다 몇 건을 읽힐지, 조사관들이 같은 문서에 몰리지 않게 어떻게 나누는지예요.</p>
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">코디네이터(coordinator) — 일을 직접 하지 않고 나눠 맡기고 결과를 모으는 역할의 에이전트로, 이 시리즈에서는 목차를 짜고 조사관을 보내고 빈 칸을 찾는 노드들을 묶어 부르는 말이에요. <a href="#fnref1">↩</a></li>
+        <li id="fn1">코디네이터(coordinator) — 일을 직접 하지 않고 나눠 맡기고 결과를 모으는 역할의 에이전트예요. 이 시리즈에서는 목차를 짜고 조사관을 보내고 빈 칸을 찾는 노드들을 묶어 부르는 말이에요. <a href="#fnref1">↩</a></li>
         <li id="fn2">서브에이전트(subagent) — 코디네이터에게 일 한 조각을 받아 자기 컨텍스트 창 안에서 처리하고 결과만 돌려주는 하위 에이전트예요. <a href="#fnref2">↩</a></li>
-        <li id="fn3">컨텍스트 창(context window) — 모델이 한 번 호출될 때 읽을 수 있는 입력과 출력의 최대 길이로, 토큰 수로 재요. <a href="#fnref3">↩</a></li>
-        <li id="fn4">토큰(token) — 모델이 글을 잘게 나눠 처리하는 단위로, 요금과 컨텍스트 창 크기가 모두 이 단위로 정해져요(<a href="tokens-and-context-window-cost.html">토큰과 컨텍스트 창 편</a>에서 처음 다뤘어요). <a href="#fnref4">↩</a></li>
-        <li id="fn5">걸어 다니는 뼈대(walking skeleton) — 각 부분은 비어 있지만 처음부터 끝까지 한 번 이어 돌아가는 최소한의 시스템으로, 부분을 하나씩 채워도 전체가 계속 돌아가게 만드는 개발 방식이에요. <a href="#fnref5">↩</a></li>
-        <li id="fn6">리듀서(reducer) — 여러 노드가 같은 State 칸에 값을 보낼 때 그 값들을 어떻게 합칠지 정한 함수로, <code>operator.add</code>는 목록을 이어 붙여요(<a href="langgraph-state-node-edge.html">State·노드·엣지 편</a>에서 처음 다뤘어요). <a href="#fnref6">↩</a></li>
-        <li id="fn7">팬아웃(fan-out) — 한 노드에서 같은 일을 하는 작업 여러 벌을 동시에 띄우는 것으로, LangGraph에서는 갈림길 함수가 <code>Send</code> 목록을 돌려주면 그 수만큼 병렬로 실행돼요. <a href="#fnref7">↩</a></li>
+        <li id="fn3">컨텍스트 창(context window) — 모델이 한 번 호출될 때 읽을 수 있는 입력과 출력의 최대 길이예요. 토큰 수로 재요. <a href="#fnref3">↩</a></li>
+        <li id="fn4">토큰(token) — 모델이 글을 잘게 나눠 처리하는 단위예요. 요금과 컨텍스트 창 크기가 모두 이 단위로 정해져요(<a href="tokens-and-context-window-cost.html">토큰과 컨텍스트 창 편</a>에서 처음 다뤘어요). <a href="#fnref4">↩</a></li>
+        <li id="fn5">걸어 다니는 뼈대(walking skeleton) — 각 부분은 비어 있지만 처음부터 끝까지 한 번 이어 돌아가는 최소한의 시스템이에요. 부분을 하나씩 채워도 전체가 계속 돌아가게 만드는 개발 방식이에요. <a href="#fnref5">↩</a></li>
+        <li id="fn6">리듀서(reducer) — 여러 노드가 같은 State 칸에 값을 보낼 때 그 값들을 어떻게 합칠지 정한 함수예요. <code>operator.add</code>는 목록을 이어 붙여요(<a href="langgraph-state-node-edge.html">State·노드·엣지 편</a>에서 처음 다뤘어요). <a href="#fnref6">↩</a></li>
+        <li id="fn7">팬아웃(fan-out) — 한 노드에서 같은 일을 하는 작업 여러 벌을 동시에 띄우는 거예요. LangGraph에서는 갈림길 함수가 <code>Send</code> 목록을 돌려주면 그 수만큼 병렬(동시에 나란히)로 실행돼요. <a href="#fnref7">↩</a></li>
         <li id="fn8">라우팅(routing) — 들어온 입력을 분류해 미리 정해 둔 갈래 중 하나로 보내는 구조예요(<a href="cs-agent-routing-eval.html">CS 상담 에이전트 17편</a>에서 처음 다뤘어요). <a href="#fnref8">↩</a></li>
-        <li id="fn9">Anthropic, 2025.06.13, "How we built our multi-agent research system" (<a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">원문</a>) — 리드 에이전트가 서브에이전트를 병렬로 띄워 조사하는 구조와, 그 구조의 성능 향상(내부 리서치 평가 90.2%)과 토큰 사용량(일반 채팅의 약 15배)을 함께 밝힌 글이에요. <a href="#fnref9">↩</a></li>
+        <li id="fn9">Anthropic, 2025.06.13, "How we built our multi-agent research system" (<a href="https://www.anthropic.com/engineering/multi-agent-research-system">원문</a>) — 리드 에이전트가 서브에이전트를 병렬로 띄워 조사하는 구조를 밝힌 글이에요. 그 구조의 성능 향상(내부 리서치 평가 90.2%)과 토큰 사용량(일반 채팅의 약 15배)도 함께 적었어요. <a href="#fnref9">↩</a></li>
       </ol>
     </section>
 

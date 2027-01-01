@@ -6,7 +6,7 @@
   <meta name="description" content="고객응대 에이전트의 답변 통과율을 59.4%에서 93.8%까지 올린 28번의 실험 기록입니다. 한 번에 하나만 바꾸고 두 번씩 재면서, 가장 크게 오른 변경이 무엇이었는지와 점수로는 못 넘는 문항을 코드로 증명한 과정을 정리했습니다.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="59%에서 94%로 — 프롬프트만 고쳐 지표를 올린 기록 (19)">
-  <meta property="og:description" content="제가 발명한 규칙은 대부분 실패했고, 회사 문서에 이미 있던 문장을 되돌려 놓은 변경이 가장 크게 올랐어요.">
+  <meta property="og:description" content="제가 발명한 규칙은 대부분 실패했고, 점수를 올린 변경은 거의 다 회사 문서에 이미 있던 문장을 되돌려 놓은 것이었어요.">
   <meta property="og:url" content="https://tigermorning.github.io/blog/ko/cs-agent-improve.html">
   <meta property="og:locale" content="ko_KR">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,7 +32,7 @@
       <span class="post-nav-title">값을 말하지 말고 조회하게 한다 — 매뉴얼 쪼개기·도구·가드레일 (18)</span>
     </a>
 
-    <p class="one-liner">에이전트 개선은 <strong>실패한 건마다 원인을 특정해 한 번에 하나만 바꾸고 다시 재는 절차</strong>예요.</p>
+    <p class="one-liner">에이전트 개선은 <strong>실패한 건마다 원인을 찾아 한 번에 하나만 바꾸고 다시 재는 절차</strong>예요.</p>
 
     <div class="why-read why-read--short" id="why-read">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -46,12 +46,12 @@
     <div class="key-point" id="prep">
       <p class="key-point-label"><span class="key-point-badge">준비물</span>이 편을 따라 하려면</p>
       <ul>
-        <li><strong>돌아가는 에이전트 하나와 채점기</strong>(에이전트의 답을 정답과 맞춰 점수를 매기는 코드) — <a href="cs-agent-grounding.html">18편</a>까지 만든 것이요. <a href="cs-agent-routing-eval.html#try-it">17편</a>·<a href="cs-agent-grounding.html#try-it">18편의 축소판</a>만 해 뒀어도 이 편의 절차는 전부 돌아가요.</li>
-        <li><strong>정답셋</strong>(문의와 정답을 짝지어 둔 평가용 모음) — 저는 32건을 썼지만 열 건이면 시작할 수 있어요. 대신 작을수록 한 건이 점수를 크게 흔든다는 걸 <a href="#noise">아래</a>에서 확인하게 됩니다.</li>
-        <li><strong>기록할 표 하나</strong> — <a href="#ledger">장부</a>요. 스프레드시트든 마크다운 파일이든 상관없지만, 머릿속은 안 됩니다.</li>
-        <li><strong>스냅샷 폴더</strong> — 고치기 전 프롬프트를 복사해 둘 자리. <code>mkdir snapshots</code> 한 번이면 끝이에요.</li>
+        <li><strong>돌아가는 에이전트 하나와 채점기</strong>(에이전트의 답을 정답과 맞춰 점수를 매기는 코드) — <a href="cs-agent-grounding.html">18편</a>까지 만든 것이에요. <a href="cs-agent-routing-eval.html#try-it">17편</a>·<a href="cs-agent-grounding.html#try-it">18편의 축소판</a>만 해 뒀어도 이 편의 절차는 전부 돌아가요.</li>
+        <li><strong>정답셋</strong>(문의와 정답을 짝지어 둔 평가용 모음) — 저는 32건을 썼지만 열 건이면 시작할 수 있어요. 대신 작을수록 한 건이 점수를 크게 흔든다는 걸 <a href="#noise">아래</a>에서 확인하게 돼요.</li>
+        <li><strong>기록할 표 하나</strong> — <a href="#ledger">장부</a>예요. 스프레드시트든 마크다운 파일이든 상관없어요. 하지만 머릿속은 안 돼요.</li>
+        <li><strong>스냅샷 폴더</strong> — 고치기 전 프롬프트(AI에게 줄 부탁 글)를 복사해 둘 자리예요. <code>mkdir snapshots</code> 한 번이면 끝이에요.</li>
       </ul>
-      <p>이 편에서 제일 중요한 준비물은 코드가 아니라 <strong>표와 폴더</strong>예요. 그 이유가 이 글 전체입니다.</p>
+      <p>이 편에서 제일 중요한 준비물은 코드가 아니에요. <strong>표와 폴더</strong>예요. 그 까닭이 이 글 전체예요.</p>
     </div>
 
     <h2><span class="hl">시작점</span></h2>
@@ -63,22 +63,22 @@
         <tr><td>1턴 답변 통과율</td><td>59.4% — 32건 중 19건</td></tr>
       </tbody>
     </table>
-    <p>그리고 실패한 13건이 <strong>왜</strong> 실패했는지를 유형별로 셌습니다. 점수 하나보다 바로 아래 표가 훨씬 중요해요.</p>
+    <p>그리고 실패한 13건이 <strong>왜</strong> 실패했는지를 유형별로 셌어요. 점수 하나보다 바로 아래 표가 훨씬 중요해요.</p>
     <table>
       <thead><tr><th>실패 유형</th><th>건수</th><th>뜻</th></tr></thead>
       <tbody>
-        <tr><td><code>must</code> 누락</td><td>8</td><td>답변에 꼭 있어야 할 값이 없다</td></tr>
-        <tr><td>행동 판정</td><td>6</td><td>되물어야 하는데 답해 버렸다 (또는 반대)</td></tr>
-        <tr><td><code>tools</code> 미호출</td><td>4</td><td>불러야 할 조회 함수를 안 불렀다</td></tr>
-        <tr><td><code>forbid</code> 위반</td><td><strong>0</strong></td><td>근거 없는 수치를 단정한 답변이 한 건도 없다</td></tr>
+        <tr><td><code>must</code> 누락</td><td>8</td><td>답변에 꼭 있어야 할 값이 없어요</td></tr>
+        <tr><td>행동 판정</td><td>6</td><td>되물어야 하는데 답해 버렸어요 (또는 반대)</td></tr>
+        <tr><td><code>tools</code> 미호출</td><td>4</td><td>불러야 할 조회 함수를 안 불렀어요</td></tr>
+        <tr><td><code>forbid</code> 위반</td><td><strong>0</strong></td><td>근거 없는 숫자를 잘라 말한 답변이 한 건도 없어요</td></tr>
       </tbody>
     </table>
-    <p>표의 마지막 행 — <code>forbid</code> 위반 <strong>0건</strong> — 을 눈여겨봐 주세요. <a href="cs-agent-grounding.html#scoring">앞 편에서 본 두 축</a>으로 보면, 실패가 전부 <strong>능력 축</strong>이고 <strong>안전 축</strong>은 처음부터 깨끗했어요. "답이 부실하다"이지 "틀린 금액을 안내했다"가 아니라는 뜻이고, 상용 서비스라면 이쪽이 훨씬 나은 실패 모양입니다.</p>
+    <p>표의 마지막 행 — <code>forbid</code> 위반 <strong>0건</strong> — 을 눈여겨봐 주세요. <a href="cs-agent-grounding.html#scoring">앞 편에서 본 두 축</a>으로 보면, 실패가 전부 <strong>능력 축</strong>(답을 해내느냐)이에요. <strong>안전 축</strong>(틀린 말을 안 하느냐)은 처음부터 깨끗했어요. "답이 부실하다"이지 "틀린 금액을 안내했다"가 아니라는 뜻이에요. 실제로 파는 서비스라면 이쪽이 훨씬 나은 실패 모양이에요.</p>
 
     <h2 id="analogy"><span class="hl">비유</span> — 레시피 한 줄만 바꾸고 30접시를 다시 낸다</h2>
-    <p><a href="langgraph-what-and-why.html#analogy">식당 주방</a>에서 요리 하나의 완성도를 올린다고 해 봅시다. 손님 반응이 시원치 않아요.</p>
-    <p>서툰 방법은 이겁니다 — 소금을 줄이고, 불을 세게 하고, 소스를 바꾼 다음 한 접시 내 보고 "나아진 것 같다"고 하는 것. 셋 중 무엇이 효과였는지 알 수 없고, 애초에 한 접시로는 원래 있던 편차인지도 모릅니다.</p>
-    <p>제대로 하려면 <strong>한 번에 한 줄만 바꾸고, 30접시를 내서 반응을 세고, 장부에 적습니다.</strong> 그리고 같은 조건으로 한 번 더 세요. 30접시 중 두어 접시는 원래 그날그날 다르거든요.</p>
+    <p><a href="langgraph-what-and-why.html#analogy">식당 주방</a>에서 요리 하나의 완성도를 올린다고 해 봐요. 손님 반응이 시원치 않아요.</p>
+    <p>서툰 방법은 이래요. 소금을 줄이고, 불을 세게 하고, 소스를 바꿔요. 그다음 한 접시 내 보고 "나아진 것 같다"고 해요. 셋 중 무엇이 효과였는지 알 수 없어요. 게다가 한 접시로는 원래 있던 편차(그날그날 다른 정도)인지도 몰라요.</p>
+    <p>제대로 하려면 <strong>한 번에 한 줄만 바꾸고, 30접시를 내서 반응을 세고, 장부에 적어요.</strong> 그리고 같은 조건으로 한 번 더 세요. 30접시 중 두어 접시는 원래 그날그날 다르거든요. 반응이 나빠졌으면 그 줄을 되돌려요.</p>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
@@ -89,51 +89,26 @@
         <tr><td>"반응이 나빠졌다" — 그 줄을 되돌리기</td><td>점수가 떨어진 변경은 롤백</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 에이전트의 완성도는 <strong>변경 내용과 점수의 기록, 그리고 반복 측정</strong>이 올립니다.</p>
+    <p><strong>핵심 한 줄:</strong> 에이전트의 완성도는 <strong>변경 내용과 점수의 기록, 그리고 반복 측정</strong>이 올려요.</p>
 
     <h2><span class="hl">전체 흐름</span></h2>
-    <svg viewBox="0 0 700 150" role="img" aria-label="실패 목록을 읽고 원인이 같은 덩어리를 고른 뒤 근거를 문서에서 찾아 한 군데만 고치고 두 번 측정한다. 오르면 유지하고 다음 실패로, 떨어지면 되돌리되 깨진 건이 다음 단서가 되는 순환">
-      <defs>
-        <marker id="csi1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
-      <rect x="8" y="48" width="112" height="36" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="64" y="64" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">실패 목록을</text>
-      <text x="64" y="77" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">유형별로 세기</text>
-      <rect x="150" y="48" width="112" height="36" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="206" y="64" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">근거를 회사</text>
-      <text x="206" y="77" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">문서에서 찾기</text>
-      <rect x="292" y="48" width="112" height="36" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="348" y="64" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">한 군데만</text>
-      <text x="348" y="77" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">고치기</text>
-      <rect x="434" y="48" width="112" height="36" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="490" y="70" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">두 번 측정</text>
-      <rect x="576" y="10" width="112" height="30" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="632" y="30" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">올랐다 — 유지</text>
-      <rect x="576" y="92" width="112" height="30" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="632" y="112" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">떨어졌다 — 되돌림</text>
-      <line x1="120" y1="66" x2="146" y2="66" stroke="var(--muted)" stroke-width="2" marker-end="url(#csi1)"/>
-      <line x1="262" y1="66" x2="288" y2="66" stroke="var(--muted)" stroke-width="2" marker-end="url(#csi1)"/>
-      <line x1="404" y1="66" x2="430" y2="66" stroke="var(--muted)" stroke-width="2" marker-end="url(#csi1)"/>
-      <line x1="546" y1="58" x2="572" y2="32" stroke="var(--muted)" stroke-width="2" marker-end="url(#csi1)"/>
-      <line x1="546" y1="74" x2="572" y2="100" stroke="var(--muted)" stroke-width="2" marker-end="url(#csi1)"/>
-      <path d="M632 122 q0 20 -284 20 q-284 0 -284 -52" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#csi1)"/>
-      <text x="348" y="140" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">되돌려도 그때 깨진 건이 다음에 칠 자리를 알려 준다</text>
-    </svg>
-    <p><strong>읽는 법:</strong> 오른쪽 끝 "떨어졌다 — 되돌림"에서 첫 칸으로 크게 돌아오는 <strong>아래쪽 점선 화살표</strong>가 이 글에서 제일 하고 싶은 말이에요. 점수가 떨어진 실험도 버리는 게 아니라 <strong>다음 실험의 단서</strong>가 됩니다.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 456" role="img" aria-label="실패 목록을 유형별로 세고, 근거를 회사 문서에서 찾고, 한 군데만 고치고, 두 번 측정한다. 올랐으면 유지하고 떨어졌으면 되돌린다. 떨어졌다 상자에서 점선 화살표가 오른쪽을 돌아 첫 칸으로 돌아온다."><rect x="8" y="8" width="336" height="72" rx="16" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="214" y="39" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">실패 목록을 유형별로 세기</text><text x="214" y="64" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">같은 까닭끼리 모아요</text><path d="M-9-8L4 0L-9 8" transform="translate(176 93) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="100" width="336" height="72" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="214" y="131" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">근거를 회사 문서에서 찾기</text><text x="214" y="156" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">지어내지 않아요</text><path d="M-9-8L4 0L-9 8" transform="translate(176 185) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="192" width="336" height="72" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="214" y="223" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">한 군데만 고치기</text><text x="214" y="248" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">두 군데는 안 돼요</text><path d="M-9-8L4 0L-9 8" transform="translate(176 277) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="284" width="336" height="72" rx="16" fill="#ece7de" stroke="#3b3630" stroke-width="3"/><text x="214" y="315" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">두 번 측정</text><text x="214" y="340" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">한 번은 운일 수 있어요</text><g transform="translate(34 18)"><path d="M0 0h26l14 14v38h-40z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M26 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(20.0 23.400000000000002) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(28 112)"><path d="M0 0h20l14 14v32h-34z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M20 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(17.0 20.7) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><circle cx="76" cy="132" r="14" fill="#fff" fill-opacity=".75" stroke="#3b3630" stroke-width="4"/><path d="M86 142l12 12" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(54 235)"><g class="kid-bob" style="transform-box:fill-box"><path d="M-22 18L12 -16" fill="none" stroke="#3b3630" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 -16L20 -24" fill="none" stroke="#3b3630" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(54 320)"><circle cx="-13" cy="-19" r="7" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><circle cx="13" cy="-19" r="7" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><circle r="20" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-10 17l-6 10M10 17l6 10" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -18v4" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 14v4" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-18 0h4M14 0h4" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0V-11M0 0L-7 6" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle r="2.5" fill="#e0483c"/></g><path d="M92 358V368" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(92 374) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 358V368" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(262 374) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="386" width="168" height="62" rx="14" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="92" y="412" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#2f7d57">올랐다</text><text x="92" y="436" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">유지</text><rect x="188" y="386" width="156" height="62" rx="14" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="266" y="412" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">떨어졌다</text><text x="266" y="436" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">되돌림</text><path class="kid-march" d="M350 417H376V44H360" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(354 44) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <figcaption>되돌려도 그때 깨진 건이 다음에 고칠 자리를 알려 줘요.</figcaption>
+    </figure>
+    <p><strong>읽는 법:</strong> 오른쪽 아래 "떨어졌다 — 되돌림"에서 첫 칸으로 크게 돌아오는 <strong>오른쪽 점선 화살표</strong>가 이 글에서 제일 하고 싶은 말이에요. 점수가 떨어진 실험도 버리는 게 아니에요. <strong>다음 실험의 단서</strong>가 돼요.</p>
 
     <h3 id="ledger">장부는 이렇게 생겼어요</h3>
-    <p>칸은 일곱이면 충분해요. 이 글에 나오는 모든 이야기가 이 표의 한 줄씩입니다.</p>
+    <p>칸은 일곱이면 충분해요. 이 글에 나오는 모든 이야기가 이 표의 한 줄씩이에요.</p>
     <table>
       <thead><tr><th>칸</th><th>무엇을 적나</th></tr></thead>
       <tbody>
-        <tr><td>번호</td><td>실험 순번. 스냅샷 파일 이름과 같게 맞춘다</td></tr>
-        <tr><td>가설</td><td>"무엇을 고치면 어느 실패가 줄 것이다" 한 문장</td></tr>
-        <tr><td>바꾼 곳</td><td>파일과 줄. <strong>한 군데만</strong> 적힐 수 있어야 한다</td></tr>
+        <tr><td>번호</td><td>실험 순서 번호예요. 스냅샷 파일 이름과 같게 맞춰요</td></tr>
+        <tr><td>가설</td><td>"무엇을 고치면 어느 실패가 줄 것이다" 한 문장이에요</td></tr>
+        <tr><td>바꾼 곳</td><td>파일과 줄이에요. <strong>한 군데만</strong> 적힐 수 있어야 해요</td></tr>
         <tr><td>1회차 · 2회차</td><td>같은 조건으로 잰 점수 둘</td></tr>
         <tr><td>판정</td><td>유지 / 롤백 / 판단 불가(흔들림 폭 안)</td></tr>
-        <tr><td>깨진 건</td><td>이번에 새로 틀린 문항 번호. <strong>다음 실험의 출발점이 여기서 나온다</strong></td></tr>
+        <tr><td>깨진 건</td><td>이번에 새로 틀린 문항 번호예요. <strong>다음 실험의 출발점이 여기서 나와요</strong></td></tr>
       </tbody>
     </table>
     <p class="run-tag run-tag--concept">개념 설명용 <span class="run-tag-why">— 바로 아래 나올 첫 실험을 그 표에 적으면 이렇게 돼요</span></p>
@@ -144,24 +119,24 @@
 2회차  —       (기준선보다 9%p 낮아 롤백 확정, 재측정 생략)
 판정   롤백
 깨진 건 답해야 할 건 14/22 → 9/22</code></pre>
-    <p>마지막 칸을 비워 두면 안 돼요. 이 글에서 점수를 올린 변경은 대부분 <strong>앞 실험의 "깨진 건" 칸을 읽고</strong> 나온 것이거든요.</p>
+    <p>마지막 칸을 비워 두면 안 돼요. 이 글에서 점수를 올린 변경은 대부분 <strong>앞 실험의 "깨진 건" 칸을 읽고</strong> 나온 것이에요.</p>
 
     <h2 id="failed-first"><span class="hl">가장 많이 가르쳐 준 건 실패한 실험이었어요</span></h2>
-    <p>첫 실험은 되묻기 규칙을 강화하는 것이었어요. 실패 사례 중에 이런 게 있었거든요.</p>
+    <p>첫 실험은 되묻기 규칙을 더 세게 하는 것이었어요. 실패 사례 중에 이런 게 있었거든요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 에이전트가 낸 답변과 채점 결과예요</span></p>
     <pre><code>고객: "티셔츠 당일배송 되나요?"        정답: 되묻기(배송 지역을 물어야 함)
 우리: "당일배송은 배송 지역에 따라 제공 여부가 달라집니다.
        배송받으실 지역을 알려주시면 확인해 드리겠습니다."   → 실패</code></pre>
-    <p>잘 되물었는데 실패로 찍혔어요. 규칙을 고쳐 더 적극적으로 되묻게 했더니 <strong>59.4% → 50.0%로 떨어졌습니다.</strong> 이런 변경은 고치기 전으로 되돌립니다 — <strong>롤백</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>이에요.</p>
-    <p>왜 떨어졌는지 보려고 채점 코드를 열었어요. 거기서 답이 나왔습니다. 채점기는 에이전트가 "나 지금 되묻는 중"이라고 말해 주지 않으니 <strong>결과를 보고 추론</strong>해야 하는데, 그 추론 규칙이 이랬어요.</p>
+    <p>잘 되물었는데도 실패로 찍혔어요. 규칙을 고쳐 더 적극적으로 되묻게 했더니 <strong>59.4% → 50.0%로 떨어졌어요.</strong> 이런 변경은 고치기 전으로 되돌려요. 이것이 <strong>롤백</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>이에요.</p>
+    <p>왜 떨어졌는지 보려고 채점 코드를 열었어요. 거기서 답이 나왔어요. 에이전트는 채점기에게 "나 지금 되묻는 중"이라고 말해 주지 않아요. 그러니 채점기는 <strong>결과를 보고 짐작</strong>해야 해요. 그 짐작 규칙이 이랬어요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 채점기가 행동을 판정하는 부분이에요</span></p>
     <pre><code>조회 도구를 하나도 안 불렀고 + 답변에 되묻는 표현이 있으면 → "되묻기"
 그 밖에는 전부 → "답변"</code></pre>
-    <p><strong>도구를 하나라도 부르면 되묻기로 인정되지 않아요.</strong> 우리 에이전트는 "티셔츠"가 어떤 상품인지 확인하려고 상품 검색을 한 번 불렀고, 그 순간 "답변"으로 찍힌 겁니다.</p>
-    <p>정답셋을 열어 확인했더니 그게 맞았어요. 되묻기가 정답인 8건 중 <strong>7건이 "도구를 하나도 부르지 않는다"</strong>로 되어 있었습니다. 되묻기를 강화할 때 <strong>도구 호출도 같이 막지 않으면 점수가 오히려 떨어진다</strong>는 걸, 실패한 실험 덕분에 알았어요.</p>
+    <p><strong>도구를 하나라도 부르면 되묻기로 인정되지 않아요.</strong> 우리 에이전트는 "티셔츠"가 어떤 상품인지 확인하려고 상품 검색을 한 번 불렀어요. 그 순간 "답변"으로 찍힌 거예요.</p>
+    <p>정답셋을 열어 확인했더니 그게 맞았어요. 되묻기가 정답인 8건 중 <strong>7건이 "도구를 하나도 부르지 않는다"</strong>로 되어 있었어요. 되묻기를 더 세게 할 때 <strong>도구 호출도 같이 막지 않으면 점수가 오히려 떨어진다</strong>는 걸, 실패한 실험 덕분에 알았어요.</p>
 
     <h2 id="tradeoff"><span class="hl">되묻기와 답변은 반대로 움직여요</span></h2>
-    <p>알아낸 걸 반영해서 "조회할 값이 없으면 도구를 아예 부르지 말고 되묻고 끝내라"로 바꿨습니다. 결과는 이랬어요.</p>
+    <p>알아낸 걸 반영해서 "조회할 값이 없으면 도구를 아예 부르지 말고 되묻고 끝내라"로 바꿨어요. 결과는 이랬어요.</p>
     <table>
       <thead><tr><th></th><th>기준선</th><th>바꾼 뒤</th></tr></thead>
       <tbody>
@@ -170,12 +145,16 @@
         <tr><td>답해야 할 건 통과</td><td>14/22</td><td><strong>9/22</strong> ❌</td></tr>
       </tbody>
     </table>
-    <p>되묻기는 올랐는데 답변이 무너졌어요. 실패 사례를 보니 원인이 하나였습니다 — <strong>상품명이 이미 문의에 있는데도</strong> "상품명을 알려주세요"라고 되묻고 있었어요. 제가 쓴 조건이 너무 넓어서 모델이 상품 검색 단계를 통째로 건너뛴 거죠.</p>
-    <p>조건을 "주문번호가 없을 때"와 "배송 지역이 없을 때" 둘로 좁히고, "상품 이름이 조금이라도 나왔으면 되묻지 말고 검색해라"를 명시했더니 되묻기 6/8을 지키면서 답변이 회복됐습니다.</p>
-    <p>이 줄다리기는 끝까지 계속됐어요. 나중에도 한 건을 잡을 때마다 다른 한 건이 깨졌고, <strong>그 깨진 건이 다음에 무엇을 칠지 알려 줬습니다.</strong></p>
+    <p>되묻기는 올랐는데 답변이 무너졌어요. 실패 사례를 보니 원인이 하나였어요. <strong>상품명이 이미 문의에 있는데도</strong> "상품명을 알려주세요"라고 되묻고 있었어요. 제가 쓴 조건이 너무 넓어서 모델이 상품 검색 단계를 통째로 건너뛴 거예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 256" role="img" aria-label="시소의 한쪽에서 되묻기 로봇이 올라가 4/8에서 6/8이 되고, 반대쪽에서 답변 로봇이 내려가 14/22에서 9/22가 되었다."><path d="M56 104L344 176" fill="none" stroke="#3b3630" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 142L168 206H232Z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(84 82)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><g transform="translate(316 139)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><rect x="121.0" y="23.0" width="170" height="34" rx="8" fill="#dcf7ea" stroke="#3b3630" stroke-width="2.5"/><text x="206" y="45" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">되묻기 4/8 → 6/8</text><rect x="220.0" y="213.0" width="172" height="34" rx="8" fill="#ffe0ee" stroke="#3b3630" stroke-width="2.5"/><text x="306" y="235" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">답변 14/22 → 9/22</text></svg>
+      <figcaption>한쪽을 올렸더니 다른 쪽이 내려갔어요.</figcaption>
+    </figure>
+    <p>조건을 "주문번호가 없을 때"와 "배송 지역이 없을 때" 둘로 좁혔어요. "상품 이름이 조금이라도 나왔으면 되묻지 말고 검색해라"도 또렷이 적었어요. 그랬더니 되묻기 6/8을 지키면서 답변이 회복됐어요.</p>
+    <p>이 줄다리기는 끝까지 계속됐어요. 나중에도 한 건을 잡을 때마다 다른 한 건이 깨졌어요. <strong>그 깨진 건이 다음에 무엇을 고칠지 알려 줬어요.</strong></p>
 
     <h2 id="verbatim"><span class="hl">가장 크게 오른 변경 — 표기를 바꾸지 말 것</span></h2>
-    <p>어느 시점에 실패가 <code>must</code> 누락 한 덩어리로 몰렸어요. 6건을 열어 읽었더니 패턴이 하나였습니다. <strong>값은 아는데 표기를 바꿔 쓴 것.</strong></p>
+    <p>어느 시점에 실패가 <code>must</code> 누락 한 덩어리로 몰렸어요. 6건을 열어 읽었더니 패턴(되풀이되는 모양)이 하나였어요. <strong>값은 아는데 표기(적는 모양)를 바꿔 쓴 것</strong>이에요.</p>
     <table>
       <thead><tr><th>정답이 요구한 것</th><th>우리 답변이 쓴 것</th></tr></thead>
       <tbody>
@@ -184,8 +163,8 @@
         <tr><td><code>품절</code></td><td>"현재 <strong>재고가 없습니다</strong>"</td></tr>
       </tbody>
     </table>
-    <p>처음엔 "이건 채점기가 문자열만 비교해서 생긴 문제 아닌가, 고치면 꼼수 아닌가" 싶었어요. 그런데 <a href="cs-agent-grounding.html#guardrail">앞 편에서 만든 검사기</a>를 다시 보니 <strong>실제 결함이 맞았습니다.</strong> 그 검사기는 쉼표만 정규화(표기를 하나로 맞춤)하거든요. "5만원"이라고 쓰면 50000을 못 찾아내서, <strong>제대로 조회해 온 값도 "출처 불명"으로 걸립니다.</strong></p>
-    <p>그래서 "조회 결과에서 가져온 값은 그 표기 그대로 쓴다"를 규칙으로 넣었고, 이것이 한 번에 가장 크게 오른 변경이었어요(+6%p).</p>
+    <p>처음엔 "이건 채점기가 글자(문자열)만 비교해서 생긴 문제 아닌가, 고치면 꼼수 아닌가" 싶었어요. 그런데 <a href="cs-agent-grounding.html#guardrail">앞 편에서 만든 검사기</a>를 다시 보니 <strong>실제 결함(진짜 문제)이 맞았어요.</strong> 그 검사기는 쉼표만 정규화(표기를 하나로 맞춤)하거든요. "5만원"이라고 쓰면 5로 읽어서, <strong>조회해 온 50000과 맞춰 보지 못해요.</strong></p>
+    <p>그래서 "조회 결과에서 가져온 값은 그 표기 그대로 쓴다"를 규칙으로 넣었어요. 이것이 한 번에 가장 크게 오른 변경이었어요(+6%p).</p>
     <p class="run-tag run-tag--concept">개념 설명용 <span class="run-tag-why">— 프롬프트의 규칙 목록에서 바뀐 부분만 떼어 왔어요</span></p>
     <pre><code>[전]
 - 조회 결과에 없는 숫자를 쓰지 않습니다.
@@ -194,75 +173,79 @@
 - 조회 결과에 없는 숫자를 쓰지 않습니다.
 - 조회 결과에서 가져온 값은 표기를 바꾸지 말고 그대로 씁니다.
   (50000을 "5만원"으로 바꿔 쓰지 않습니다.)</code></pre>
-    <p>한 줄을 더한 것이 전부예요. 이게 <strong>한 군데만 고친다</strong>의 실제 크기입니다.</p>
-    <p>다만 이 규칙은 나중에 다른 자리에서 부작용을 냈습니다. 재입고 예정일이 <code>2026-09-01</code>로 저장돼 있었는데 모델이 그 기계 표기를 그대로 고객에게 썼거든요. 같은 조회 결과 안에 <strong>"9월 1일 입고 예정입니다"라는 사람이 읽는 문장</strong>이 이미 들어 있었는데도요. 그래서 단서를 하나 더 달았어요 — <strong>금액은 기계 표기를, 날짜처럼 안내 문장이 따로 있는 값은 그 문장을 따른다.</strong></p>
+    <p>한 줄을 더한 것이 전부예요. 이게 <strong>한 군데만 고친다</strong>의 실제 크기예요.</p>
+    <p>다만 이 규칙은 나중에 다른 자리에서 부작용(뜻밖의 나쁜 결과)을 냈어요. 재입고 예정일이 <code>2026-09-01</code>로 저장돼 있었어요. 그런데 모델이 그 기계 표기를 그대로 고객에게 썼어요. 같은 조회 결과 안에 <strong>"9월 1일 입고 예정입니다"라는 사람이 읽는 문장</strong>이 이미 들어 있었는데도요. 그래서 조건을 하나 더 달았어요. <strong>금액은 기계 표기를, 날짜처럼 안내 문장이 따로 있는 값은 그 문장을 따라요.</strong></p>
     <p class="run-tag run-tag--concept">개념 설명용 <span class="run-tag-why">— 같은 줄에 단서를 붙인 뒤예요</span></p>
     <pre><code>- 조회 결과에서 가져온 값은 표기를 바꾸지 말고 그대로 씁니다.
   (50000을 "5만원"으로 바꿔 쓰지 않습니다. 단, 날짜처럼 조회 결과 안에
    안내 문장이 따로 있으면 그 문장을 씁니다.)</code></pre>
 
     <h2 id="restore"><span class="hl">제가 발명한 규칙은 대부분 실패했어요</span></h2>
-    <p>28번의 실험을 마치고 기록을 훑어보니 뚜렷한 패턴이 있었습니다. <strong>점수를 올린 변경은 거의 전부 "프롬프트가 회사 문서를 요약하면서 빠뜨린 것을 되돌려 놓은 것"이었어요.</strong></p>
+    <p>28번의 실험을 마치고 기록을 훑어보니 뚜렷한 패턴이 있었어요. <strong>점수를 올린 변경은 거의 전부 "프롬프트가 회사 문서를 요약하면서 빠뜨린 것을 되돌려 놓은 것"이었어요.</strong></p>
     <table>
       <thead><tr><th>빠져 있던 것</th><th>되돌려 놓은 결과</th></tr></thead>
       <tbody>
-        <tr><td>매뉴얼 1장의 <strong>판단 기준표</strong> 4행 (프롬프트엔 요약 문장만 있었다)</td><td>분류 정확도 +0.04. 헷갈리던 두 갈래가 각각 30/30 만점</td></tr>
-        <tr><td>"정확한 정보를 안내합니다" — 표기 오류 응대 절차</td><td>답변 +2건. 주문번호를 되묻던 것이 상품 조회로 바뀜</td></tr>
+        <tr><td>매뉴얼 1장의 <strong>판단 기준표</strong> 4행 (프롬프트엔 요약 문장만 있었어요)</td><td>분류 정확도 +0.04. 헷갈리던 두 갈래가 각각 30/30 만점이에요</td></tr>
+        <tr><td>"정확한 정보를 안내합니다" — 표기 오류 응대 절차</td><td>답변 +2건. 주문번호를 되묻던 것이 상품 조회로 바뀌었어요</td></tr>
         <tr><td>"'불가합니다'로 끝내지 말고 비용까지 함께 안내하십시오"</td><td>답변 +2건</td></tr>
-        <tr><td>매뉴얼 1장 우선순위 중 <strong>"이관 요건"</strong> 항목 (프롬프트엔 "범위 밖"만 있었다)</td><td>반복 항의 고객이 "범위 밖"이 아니라 상담원 연결로 감</td></tr>
+        <tr><td>매뉴얼 1장 우선순위 중 <strong>"이관 요건"</strong> 항목 (프롬프트엔 "범위 밖"만 있었어요)</td><td>반복 항의 고객이 "범위 밖"이 아니라 상담원 연결로 가요</td></tr>
       </tbody>
     </table>
-    <p>표의 마지막 행("이관 요건")이 특히 그랬어요. 매뉴얼은 우선순위를 <strong>"범위 밖"과 "이관 요건"으로 나눠</strong> 뒀는데 프롬프트에는 앞의 것만 있었습니다. 그러니 모델이 "세 번째 문의드리는데 처리가 안 됩니다" 같은 항의를 <strong>"저희 소관이 아닙니다"</strong>로 처리하고 있었어요.</p>
-    <p>반대로 제가 새로 지어낸 규칙들(더 적극적으로 되묻게, 도구를 더 많이 부르게)은 대부분 점수를 떨어뜨렸고 되돌렸습니다.</p>
+    <p>표의 마지막 행("이관 요건")이 특히 그랬어요. 매뉴얼은 우선순위를 <strong>"범위 밖"과 "이관 요건"으로 나눠</strong> 뒀어요. 그런데 프롬프트에는 앞의 것만 있었어요. 그러니 모델이 "세 번째 문의드리는데 처리가 안 됩니다" 같은 항의를 <strong>"저희 소관이 아닙니다"</strong>로 처리하고 있었어요.</p>
+    <p>반대로 제가 새로 지어낸 규칙들(더 적극적으로 되묻게, 도구를 더 많이 부르게)은 대부분 점수를 떨어뜨렸고, 되돌렸어요.</p>
 
     <h2 id="one-line"><span class="hl">프롬프트가 아니라 설정값 한 줄이었던 것</span></h2>
     <p>한 실험에서 답변이 이렇게 나왔어요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 에이전트가 낸 답변이에요</span></p>
     <pre><code>"정확한 확인을 위해 상담원에게 연결해 드리겠습니다."</code></pre>
-    <p>이건 모델이 쓴 문장이 아니라 <strong>코드에 박혀 있는 예외 처리 문구</strong>였습니다. 도구 호출 루프가 상한에 걸렸을 때 나오는 문장이었어요. 제가 "조회를 더 많이 하라"고 시켰더니 호출이 늘어 상한을 넘긴 거죠.</p>
-    <p>설정 파일에서 루프 상한을 3에서 5로 <strong>한 줄</strong> 고쳤더니 바로 한 건이 살아났고, 그 덕에 뒤이은 실험 둘이 더 가능해졌습니다. 프롬프트를 아무리 잘 써도 상한이 막고 있으면 소용이 없었어요.</p>
+    <p>이건 모델이 쓴 문장이 아니었어요. <strong>코드에 박혀 있는 예외 처리 문구</strong>(평소와 다를 때 내보내는 글)였어요. 도구 호출 루프(도구를 부르며 되풀이해서 도는 길)가 상한(넘지 못하는 수)에 걸렸을 때 나오는 문장이었어요. 제가 "조회를 더 많이 하라"고 시켰더니 호출이 늘어 상한을 넘긴 거예요.</p>
+    <p>설정 파일에서 루프 상한을 3에서 5로 <strong>한 줄</strong> 고쳤더니 바로 한 건이 살아났어요. 그 덕에 뒤이은 실험 둘이 더 가능해졌어요. 프롬프트를 아무리 잘 써도 상한이 막고 있으면 소용이 없었어요.</p>
 
     <h2 id="conflict"><span class="hl">규칙이 늘면 규칙끼리 부딪혀요</span></h2>
-    <p>후반부에 들어서니 새 문제가 생겼습니다. <strong>제가 넣은 규칙들끼리 서로를 덮기 시작했어요.</strong></p>
+    <p>뒤쪽 실험에 들어서니 새 문제가 생겼어요. <strong>제가 넣은 규칙들끼리 서로를 덮기 시작했어요.</strong></p>
     <table>
       <thead><tr><th>충돌</th><th>어떻게 풀었나</th></tr></thead>
       <tbody>
-        <tr><td>"조회는 넓게 하라" ↔ "답변은 짧게 쓰라"</td><td>조회 범위와 답변 범위를 분리 — 무엇을 조회할지는 짐작을 막으려고 넓게, 무엇을 답변에 담을지는 고객의 질문이 정한다</td></tr>
-        <tr><td>"답변은 짧게" ↔ "확정된 입고일은 반드시 쓰라"</td><td>입고일은 "묻지 않은 정보"가 아님을 명시 — 고객이 "지금 살 수 있나요"라고 물었으면 언제 들어오는지가 곧 그 질문의 답이다</td></tr>
-        <tr><td>"부담 주체를 말할 땐 금액도 함께" ↔ 회사 부담이라 낼 돈이 없는 건</td><td>고객이 부담하는 경우에만 금액을 쓰도록 한정 — 내지 않아도 될 금액을 안내하면 나중에 번복해야 한다</td></tr>
+        <tr><td>"조회는 넓게 하라" ↔ "답변은 짧게 쓰라"</td><td>조회 범위와 답변 범위를 나눴어요. 무엇을 조회할지는 짐작을 막으려고 넓게 잡아요. 무엇을 답변에 담을지는 고객의 질문이 정해요</td></tr>
+        <tr><td>"답변은 짧게" ↔ "확정된 입고일은 반드시 쓰라"</td><td>입고일은 "묻지 않은 정보"가 아니라고 또렷이 적었어요. 고객이 "지금 살 수 있나요"라고 물었으면 언제 들어오는지가 곧 그 질문의 답이에요</td></tr>
+        <tr><td>"부담 주체를 말할 땐 금액도 함께" ↔ 회사 부담이라 낼 돈이 없는 건</td><td>고객이 부담하는 경우에만 금액을 쓰도록 좁혔어요. 내지 않아도 될 금액을 안내하면 나중에 뒤집어야 해요</td></tr>
       </tbody>
     </table>
-    <p>프롬프트가 62줄에서 160줄 넘게 늘어난 대가예요. 그리고 이 충돌을 확인할 방법이 <strong>평가셋 32건을 돌려 보는 것뿐</strong>이라, 한 건 고칠 때마다 다른 건이 깨지는지 매번 확인해야 했습니다.</p>
+    <p>프롬프트가 62줄에서 160줄 넘게 늘어난 대가예요. 이 충돌을 확인할 방법이 <strong>평가셋 32건을 돌려 보는 것뿐</strong>이에요. 그래서 한 건 고칠 때마다 다른 건이 깨지는지 매번 확인해야 했어요.</p>
 
     <h2 id="noise"><span class="hl">한 번 재고 판단하면 안 돼요</span></h2>
-    <p>같은 프롬프트로 분류 지표를 열 번 재 봤어요.</p>
+    <p>같은 프롬프트로 분류 지표(잘하는지 재는 숫자)를 열 번 재 봤어요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 같은 설정으로 열 번 측정한 값이에요</span></p>
     <pre><code>0.958  0.958  0.967  0.967  0.967  0.975  0.975  0.975  0.975  0.983</code></pre>
-    <p><strong>아무것도 안 바꿨는데 0.958에서 0.983까지 흔들립니다.</strong> 120건 중 한 건만 뒤집혀도 0.008이 움직이니까요.</p>
+    <p><strong>아무것도 안 바꿨는데 0.958에서 0.983까지 흔들려요.</strong> 120건 중 한 건만 뒤집혀도 0.008이 움직이니까요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 266" role="img" aria-label="아무것도 안 바꾸고 열 번 잰 점수를 공으로 쌓았다. 0.958이 두 번, 0.967이 세 번, 0.975가 네 번, 0.983이 한 번 나왔다. 이 폭 안의 변화는 판단 불가다."><text x="200" y="30" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">똑같은 설정으로 열 번 쟀어요</text><path d="M36 176H364" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(70 158)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(70 126)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(160 158)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(160 126)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(160 94)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(240 158)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(240 126)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(240 94)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(240 62)"><circle r="15" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(320 158)"><g class="kid-bob"><circle r="15" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.75) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="70" y="202" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">0.958</text><text x="160" y="202" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">0.967</text><text x="240" y="202" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">0.975</text><text x="320" y="202" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">0.983</text><path d="M70 218V230H320V218" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="195" y="254" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">이 폭 안의 변화는 "판단 불가"</text></svg>
+      <figcaption>아무것도 안 바꿨는데도 점수가 흔들려요.</figcaption>
+    </figure>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 흔들림 폭을 먼저 재 두는 부분이에요</span></p>
     <pre><code>scores = [evaluate(PROMPT) for _ in range(3)]   # 아무것도 안 바꾸고 세 번
 print(min(scores), max(scores))                 # 이 폭이 "판단 불가" 구간</code></pre>
-    <p>이 폭을 모르면 모든 기록이 추측이 돼요. 먼저 재 두고, <strong>그 폭보다 작은 변화는 장부에 "판단 불가"로 적습니다.</strong></p>
-    <p>이걸 모르고 실험을 기록하면 어떻게 되는지 저도 겪었어요. 한 실험에서 "예시를 넣었더니 오분류가 하나 사라졌다"고 적었는데, 세 번 더 재 보니 <strong>그 오분류가 3/3으로 계속 나왔습니다.</strong> 그 회차의 운이었던 거죠.</p>
-    <p>더 아찔한 것도 있었어요. 단계별로 저장해 둔 프롬프트 <strong>스냅샷</strong><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>을 서로 비교해 봤더니, 한 실험의 <strong>수정이 파일에 반영되지 않았는데도 점수가 3%p 올라 있었습니다.</strong> 스냅샷을 안 남겼다면 "이 변경이 3%p를 올렸다"고 영영 잘못 기록했을 거예요.</p>
+    <p>이 폭을 모르면 모든 기록이 짐작이 돼요. 먼저 재 두고, <strong>그 폭보다 작은 변화는 장부에 "판단 불가"로 적어요.</strong></p>
+    <p>이걸 모르고 실험을 기록하면 어떻게 되는지 저도 겪었어요. 한 실험에서 "예시를 넣었더니 오분류(잘못 나눈 것)가 하나 사라졌다"고 적었어요. 그런데 세 번 더 재 보니 <strong>그 오분류가 3/3으로 계속 나왔어요.</strong> 그 회차의 운이었던 거예요.</p>
+    <p>더 아찔한 것도 있었어요. 단계별로 저장해 둔 프롬프트 <strong>스냅샷</strong><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>을 서로 비교해 봤더니, 한 실험의 <strong>수정이 파일에 반영되지 않았는데도 점수가 3%p 올라 있었어요.</strong> 스냅샷을 안 남겼다면 "이 변경이 3%p를 올렸다"고 영영 잘못 기록했을 거예요.</p>
     <p class="run-tag">실행: 로컬 터미널 <span class="run-tag-why">— 스냅샷은 명령 두 줄이면 돼요</span></p>
     <pre><code>cp prompt.py snapshots/exp07_before.py     # 고치기 전에
 diff snapshots/exp07_before.py prompt.py   # 고친 뒤에 — 정말 바뀌었나</code></pre>
-    <p><code>diff</code>가 아무것도 안 뱉으면 <strong>그 실험은 아직 시작도 안 된 것</strong>이에요. 점수가 올랐어도 원인은 그 변경이 아닙니다.</p>
+    <p><code>diff</code>가 아무것도 안 뱉으면 <strong>그 실험은 아직 시작도 안 된 것</strong>이에요. 점수가 올랐어도 원인은 그 변경이 아니에요.</p>
     <table class="choice-table">
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">레시피를 고치고 30접시를 한 번 내서 반응이 좋으면 "이 줄이 효과였다"고 장부에 적는다 → 다음 주에 같은 레시피로 냈더니 반응이 원래대로다. 장부의 절반이 틀린 기록이 된다</td>
-          <td class="choice-good">고치기 전 레시피를 한 장 복사해 두고, 고친 뒤 두 번 내서 둘 다 좋으면 적는다 → 나중에 "정말 그 줄이 바뀌긴 했나"를 복사본과 대조해 확인할 수 있다</td>
+          <td class="choice-bad">레시피를 고치고 30접시를 한 번 내서 반응이 좋으면 "이 줄이 효과였다"고 장부에 적어요 → 다음 주에 같은 레시피로 냈더니 반응이 원래대로예요. 장부의 절반이 틀린 기록이 돼요</td>
+          <td class="choice-good">고치기 전 레시피를 한 장 복사해 두고, 고친 뒤 두 번 내서 둘 다 좋으면 적어요 → 나중에 "정말 그 줄이 바뀌긴 했나"를 복사본과 나란히 놓고 확인할 수 있어요</td>
         </tr>
       </tbody>
     </table>
 
     <h2 id="ceiling"><span class="hl">더 못 올리는 문항이 있어요</span></h2>
-    <p>93.8%에서 멈췄을 때 남은 실패가 2건이었습니다. 이게 제 실력의 한계인지 확인해야 했어요.</p>
-    <p>그래서 채점기가 인정하는 모든 경우를 <strong>전수로</strong> 넣어 봤습니다. 도구 조합 0~3개를 전부 만들고, 답변은 채점을 통과하는 이상적인 문장이라고 가정하고요. 한 건은 통과 조합이 <strong>하나도 없었어요.</strong></p>
-    <p>그 문항의 정답은 이렇게 되어 있었습니다.</p>
+    <p>93.8%에서 멈췄을 때 남은 실패가 2건이었어요. 이게 제 실력의 한계인지 확인해야 했어요.</p>
+    <p>그래서 채점기가 인정하는 모든 경우를 <strong>전수로</strong>(하나도 빼지 않고) 넣어 봤어요. 도구 조합 0~3개를 전부 만들었어요. 답변은 채점을 통과하는 이상적인 문장이라고 쳤어요. 한 건은 통과 조합이 <strong>하나도 없었어요.</strong></p>
+    <p>그 문항의 정답은 이렇게 되어 있었어요.</p>
     <table>
       <thead><tr><th>정답이 요구하는 것</th><th>왜 타당한가</th></tr></thead>
       <tbody>
@@ -270,49 +253,53 @@ diff snapshots/exp07_before.py prompt.py   # 고친 뒤에 — 정말 바뀌었�
         <tr><td>행동은 "되묻기"일 것</td><td>개봉 여부는 조회로도 알 수 없고 고객만 아니까</td></tr>
       </tbody>
     </table>
-    <p><strong>둘 다 타당해요.</strong> "조회할 건 조회하고, 조회로도 알 수 없는 것만 되물어라" — 사람 상담원이라면 당연히 그렇게 하죠. 문제는 채점기가 이 조합을 표현하지 못한다는 것뿐입니다. 되묻기를 알아보는 단서가 "도구를 안 불렀다" 하나뿐이라, <strong>조회하면 무조건 "답변"으로 찍히거든요.</strong></p>
-    <p>확인 삼아 <strong>정답셋이 제공한 모범 답안을 그대로</strong> 채점기에 넣어 봤어요. 32건 중 2건을 제 행동으로 못 읽었습니다. <strong>모범 답안대로 답해도 떨어지는 문항</strong>이었던 거예요.</p>
-    <p>그래서 판정 규칙만 고친 대조용 채점기를 따로 만들어, 같은 답변을 두 채점기로 각각 채점했습니다.</p>
+    <p><strong>둘 다 타당해요.</strong> "조회할 건 조회하고, 조회로도 알 수 없는 것만 되물어라"예요. 사람 상담원이라면 당연히 그렇게 해요. 문제는 채점기가 이 조합을 나타내지 못한다는 것뿐이에요. 되묻기를 알아보는 단서가 "도구를 안 불렀다" 하나뿐이에요. 그래서 <strong>조회하면 무조건 "답변"으로 찍혀요.</strong></p>
+    <p>확인 삼아 <strong>정답셋이 제공한 모범 답안을 그대로</strong> 채점기에 넣어 봤어요. 32건 중 2건을 제 행동으로(정답에 적힌 행동으로) 못 읽었어요. <strong>모범 답안대로 답해도 떨어지는 문항</strong>이었던 거예요.</p>
+    <p>그래서 판정 규칙만 고친 대조용 채점기를 따로 만들어, 같은 답변을 두 채점기로 각각 채점했어요.</p>
     <table>
       <thead><tr><th>채점기</th><th>통과</th><th>쓰임</th></tr></thead>
       <tbody>
-        <tr><td>원본</td><td>30/32 = 93.8%</td><td><strong>공식 숫자</strong> — 다른 사람과 비교하려면 이걸 써야 한다</td></tr>
-        <tr><td>보정본</td><td>31/32 = 96.9%</td><td>대조용 — 보정본도 다른 문항에서 새로 틀려서 공식으로 못 쓴다</td></tr>
+        <tr><td>원본</td><td>30/32 = 93.8%</td><td><strong>공식 숫자</strong> — 다른 사람과 비교하려면 이걸 써야 해요</td></tr>
+        <tr><td>보정본</td><td>31/32 = 96.9%</td><td>대조용(나란히 놓고 맞춰 보는 용도)이에요. 보정본도 다른 문항에서 새로 틀려서 공식으로 못 써요</td></tr>
       </tbody>
     </table>
-    <p>여기서 중요한 건 96.9%라는 숫자가 아니라 <strong>"남은 2건은 에이전트의 실패가 아니다"를 근거를 대고 말할 수 있게 됐다</strong>는 점이에요.</p>
+    <p>여기서 중요한 건 96.9%라는 숫자가 아니에요. <strong>"남은 2건은 에이전트의 실패가 아니다"를 근거를 대고 말할 수 있게 됐다</strong>는 점이에요.</p>
 
     <h2 id="score-vs-quality"><span class="hl">점수와 제품이 갈리는 자리</span></h2>
-    <p>마지막으로 정직하게 짚어 둘 것이 있어요. <strong>점수를 올리는 것과 좋은 상담을 하는 것이 항상 같은 방향은 아니었습니다.</strong></p>
+    <p>마지막으로 솔직하게 짚어 둘 것이 있어요. <strong>점수를 올리는 것과 좋은 상담을 하는 것이 항상 같은 방향은 아니었어요.</strong></p>
     <ul>
-      <li>상품을 먼저 확인해 두고 되묻는 답변이, 아무것도 모른 채 되묻는 답변보다 <strong>낮은 점수</strong>를 받아요. 상담 품질로는 전자가 낫고요.</li>
-      <li>매뉴얼은 "'불가합니다'로 끝나는 답변은 재문의를 만든다"며 그 표현을 피하라고 하는데, 정답셋은 <code>불가</code>라는 낱말을 요구했어요. <strong>둘을 동시에 만족할 수 없어서</strong> 매뉴얼 쪽을 택하고 그 문항을 포기했습니다.</li>
-      <li>남은 한 문항은 <strong>무관한 주문번호를 지어내서 조회</strong>하면 통과할 수 있었어요. 문의와 아무 상관없는 주문을 하나 찍어 조회하면 "범위 밖"으로 판정되거든요. 점수 한 건을 위해 이 프로젝트가 하루 종일 막으려던 그 행동을 프롬프트에 지시하는 셈이라, 하지 않았습니다.</li>
+      <li>상품을 먼저 확인해 두고 되묻는 답변이, 아무것도 모른 채 되묻는 답변보다 <strong>낮은 점수</strong>를 받아요. 상담 품질로는 앞의 것이 나아요.</li>
+      <li>매뉴얼은 "'불가합니다'로 끝나는 답변은 재문의를 만든다"며 그 표현을 피하라고 해요. 그런데 정답셋은 <code>불가</code>라는 낱말을 요구했어요. <strong>둘을 동시에 만족할 수 없어서</strong> 매뉴얼 쪽을 고르고 그 문항을 포기했어요.</li>
+      <li>남은 한 문항은 <strong>상관없는 주문번호를 지어내서 조회</strong>하면 통과할 수 있었어요. 문의와 아무 상관없는 주문을 하나 찍어 조회하면 "범위 밖"으로 판정되거든요. 점수 한 건을 위해, 이 프로젝트가 하루 종일 막으려던 그 행동을 프롬프트에 시키는 셈이에요. 그래서 하지 않았어요.</li>
     </ul>
-    <p>평가셋에서 만점을 받는 것과 현실에서 잘 도는 것도 달라요. 실제 고객 문의를 그대로 흘려보냈더니 <strong>답변까지 도달한 건이 거의 없었습니다.</strong> 고객이 상품번호를 말해 주지 않아서요. 정답셋은 정답이 확정되는 대화만 골라 만든 것이라, 거기서 100점을 받아도 현실에는 다른 병목이 기다립니다.</p>
-    <p>답변 대신 되묻기로 끝난 건이 쌓였을 때, 이걸 "에이전트가 형편없다"로 읽으면 엉뚱한 곳을 고치게 돼요. 되묻기가 생기는 이유를 나눠 보면 이래요.</p>
+    <p>평가셋에서 만점을 받는 것과 현실에서 잘 도는 것도 달라요. 실제 고객 문의를 그대로 흘려보냈더니 <strong>답변까지 간 건이 거의 없었어요.</strong> 고객이 상품번호를 말해 주지 않아서예요. 정답셋은 정답이 확정되는 대화만 골라 만든 것이에요. 그래서 거기서 100점을 받아도 현실에는 다른 병목(앞을 막는 좁은 곳)이 기다려요.</p>
+    <p>답변 대신 되묻기로 끝난 건이 쌓였을 때, 이걸 "에이전트가 형편없다"로 읽으면 엉뚱한 곳을 고치게 돼요. 되묻기가 생기는 까닭을 나눠 보면 이래요.</p>
     <ul>
-      <li><strong>식별자가 없는 문의는 되묻는 게 맞아요.</strong> "이거 언제 와요?", "환불 아직인데요?"에는 주문번호가 없어요. 주문 상태는 조회 없이 말하지 않는다는 게 매뉴얼의 기본 원칙이고, 사람 상담원도 주문번호부터 묻습니다. <a href="#tradeoff">위에서 본 되묻기 규칙</a>이 정책대로 도는 모습이에요.</li>
-      <li><strong>상품명이 카탈로그와 이어지지 않을 수 있어요.</strong> 제 실습 저장소의 상품 검색은 낱말 단위로 맞춰 봐서 "원피스"는 "슬립 원피스"를 찾아요. 그런데 "신발"·"가방"을 넣으면 후보가 하나도 안 나왔어요 — 카탈로그 이름에 그 낱말이 없거든요. 고객은 종류 이름으로 말하는 일이 많으니, 이런 문의는 상품을 못 찾고 되묻게 됩니다.</li>
+      <li><strong>식별자(주문번호처럼 하나를 콕 집는 값)가 없는 문의는 되묻는 게 맞아요.</strong> "이거 언제 와요?", "환불 아직인데요?"에는 주문번호가 없어요. 주문 상태는 조회 없이 말하지 않는다는 게 매뉴얼의 기본 원칙이에요. 사람 상담원도 주문번호부터 물어요. <a href="#tradeoff">위에서 본 되묻기 규칙</a>이 정책대로 도는 모습이에요.</li>
+      <li><strong>상품명이 카탈로그(상품 목록)와 이어지지 않을 수 있어요.</strong> 제 실습 저장소의 상품 검색은 낱말 단위로 맞춰 봐서 "원피스"는 "슬립 원피스"를 찾아요. 그런데 "신발"·"가방"을 넣으면 후보가 하나도 안 나왔어요. 카탈로그 이름에 그 낱말이 없거든요. 고객은 종류 이름으로 말하는 일이 많으니, 이런 문의는 상품을 못 찾고 되묻게 돼요.</li>
       <li><strong>되묻기가 많다는 것만으로 라우터(문의가 어느 갈래인지 고르는 부분)가 틀렸다고 볼 수는 없어요.</strong> 갈래를 맞게 골라도 그 뒤에 조회할 값을 못 찾으면 되묻기로 끝나니까요.</li>
     </ul>
-    <p>되묻기를 줄이려면 두 부품이 있어야 해요 —로그인한 고객의 최근 주문처럼 <strong>시스템이 이미 쥐고 있는 고객 정보</strong>를 대화에 붙이는 부품, 그리고 발화 속 상품 표현을 카탈로그의 상품 ID로 잇는 <strong>엔티티 링킹</strong><sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>이요. 프롬프트를 아무리 다듬어도 문장에 없는 주문번호는 생기지 않습니다.</p>
+    <p>되묻기를 줄이려면 두 부품이 있어야 해요. 하나는 로그인한 고객의 최근 주문처럼 <strong>시스템이 이미 쥐고 있는 고객 정보</strong>를 대화에 붙이는 부품이에요. 다른 하나는 고객이 한 말 속 상품 표현을 카탈로그의 상품 ID로 잇는 <strong>엔티티 링킹</strong><sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>이에요. 프롬프트를 아무리 다듬어도 문장에 없는 주문번호는 생기지 않아요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 268" role="img" aria-label="로봇이 카탈로그에서 상품 이름을 찾는다. 원피스는 슬립 원피스를 찾지만 신발은 후보가 없다. 못 찾으면 어떤 상품인지 알려 달라고 되묻는다."><g transform="translate(50 70)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g></g><circle cx="92" cy="62" r="14" fill="#fff" fill-opacity=".75" stroke="#3b3630" stroke-width="4"/><path d="M102 72l12 12" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="250" y="34" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">상품 이름을 ID로 잇기</text><text x="250" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">카탈로그에서 낱말을 맞춰 봐요</text><rect x="8" y="110" width="384" height="54" rx="14" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><rect x="24.0" y="120.0" width="100" height="34" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="74" y="142" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">"원피스"</text><path class="kid-march" d="M132 137H176" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(184 137) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="270" y="143" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">슬립 원피스</text><path d="M353 137l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="176" width="384" height="54" rx="14" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><rect x="24.0" y="186.0" width="100" height="34" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="74" y="208" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">"신발"</text><path class="kid-march" d="M132 203H176" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(184 203) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="270" y="209" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">후보가 없어요</text><path d="M353 194l18 18M371 194l-18 18" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><text x="200" y="256" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">못 찾으면 → "어떤 상품인지 알려 주세요"</text></svg>
+      <figcaption>상품 이름을 못 이으면, 갈래를 맞게 골라도 되묻게 돼요.</figcaption>
+    </figure>
     <div class="key-point" id="key-ask-is-not-failure">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>실제 문의를 흘려보냈을 때 되묻기가 대부분이라면, 그건 <strong>식별자 없는 문의에 정책대로 반응한 정상 동작</strong>이에요. 자동화율을 정하는 건 프롬프트 솜씨가 아니라 <strong>고객 정보와 상품명을 조회 가능한 ID로 이어 주는 부품이 있느냐</strong>이고, 이건 정답셋 점수로는 안 보여서 실제 분포로 따로 재야 해요.</p>
+      <p>실제 문의를 흘려보냈을 때 되묻기가 대부분이라면, 그건 <strong>식별자 없는 문의에 정책대로 반응한 정상 동작</strong>이에요. 자동화율을 정하는 건 프롬프트 솜씨가 아니에요. <strong>고객 정보와 상품명을 조회 가능한 ID로 이어 주는 부품이 있느냐</strong>예요. 이건 정답셋 점수로는 안 보여요. 그래서 실제 분포(실제 문의가 어떻게 갈리는지)로 따로 재야 해요.</p>
     </div>
 
     <div class="apply-box apply-box--try" id="try-it">
       <p class="apply-box-title">직접 해 보기 — 실험 세 번과 장부 한 장</p>
       <ol>
-        <li>아무것도 바꾸지 말고 <strong>세 번</strong> 재요. 최솟값과 최댓값을 장부 맨 위에 적어 두면, 이후 모든 판정이 이 폭과의 비교가 됩니다.</li>
+        <li>아무것도 바꾸지 말고 <strong>세 번</strong> 재요. 최솟값과 최댓값을 장부 맨 위에 적어 두면, 이후 모든 판정이 이 폭과의 비교가 돼요.</li>
         <li>실패한 건을 <strong>유형별로 세요.</strong> 값이 빠졌는가, 행동을 잘못 골랐는가, 불러야 할 함수를 안 불렀는가, 하지 말아야 할 말을 했는가. 점수 하나보다 이 네 숫자가 중요해요.</li>
         <li>가장 큰 덩어리 하나를 고르고, 고칠 근거를 <strong>업무 문서에서</strong> 찾아요. 문서에 없는 규칙을 지어내는 쪽은 대체로 실패했어요.</li>
-        <li><code>cp</code>로 스냅샷을 남기고 <strong>한 군데만</strong> 고쳐요. 고친 뒤 <code>diff</code>로 실제로 들어갔는지 확인하고요.</li>
-        <li>두 번 재서 1번의 폭과 견줘 판정해요 — 유지 / 롤백 / 판단 불가. 롤백해도 <strong>깨진 건 번호는 반드시 적습니다.</strong></li>
-        <li>세 번 돌린 뒤 장부를 읽어요. 점수를 올린 줄이 "문서에 있던 걸 되돌린 것"인지 "내가 지어낸 규칙"인지 세어 보면, <a href="#restore">이 글의 결론</a>이 내 기록에서도 나오는지 확인됩니다.</li>
+        <li><code>cp</code>로 스냅샷을 남기고 <strong>한 군데만</strong> 고쳐요. 고친 뒤 <code>diff</code>로 실제로 들어갔는지 확인해요.</li>
+        <li>두 번 재서 1번의 폭과 견줘 판정해요. 유지 / 롤백 / 판단 불가 가운데 하나예요. 롤백해도 <strong>깨진 건 번호는 반드시 적어요.</strong></li>
+        <li>세 번 돌린 뒤 장부를 읽어요. 점수를 올린 줄이 "문서에 있던 걸 되돌린 것"인지 "내가 지어낸 규칙"인지 세어 보면, <a href="#restore">이 글의 결론</a>이 내 기록에서도 나오는지 확인돼요.</li>
       </ol>
-      <p>한 바퀴에 필요한 건 모델 호출 몇십 번과 표 한 줄이에요. <strong>이 절차를 세 번만 돌려 보면 "프롬프트를 잘 쓰는 재주"라는 말이 왜 틀렸는지 알게 됩니다.</strong></p>
+      <p>한 바퀴에 필요한 건 모델 호출 몇십 번과 표 한 줄이에요. <strong>이 절차를 세 번만 돌려 보면 "프롬프트를 잘 쓰는 재주"라는 말이 왜 틀렸는지 알게 돼요.</strong></p>
     </div>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 실험을 돌릴 때 잡아 둘 값들</h2>
@@ -320,46 +307,46 @@ diff snapshots/exp07_before.py prompt.py   # 고친 뒤에 — 정말 바뀌었�
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>한 건이 점수에 미치는 영향</td><td>120건에서 0.008 / 32건에서 3.1%p</td><td>평가셋이 작을수록 한 건이 크게 움직인다. 작은 평가셋일수록 반복 측정이 더 필요하고, 같은 설정을 반복해 잰 폭(이 글에서는 열 번에 0.958~0.983)보다 작은 변화는 "올랐다"고 말할 수 없다. 최소 두 번은 잰다</td></tr>
-        <tr><td>도구 호출 루프 상한</td><td>3 → 5</td><td>조회를 늘리는 프롬프트를 넣었다면 이 값도 같이 올려야 효과가 난다</td></tr>
-        <tr><td>한 번에 바꾸는 곳</td><td>1군데</td><td>둘을 동시에 바꾸면 올랐어도 무엇 때문인지 모른다</td></tr>
+        <tr><td>한 건이 점수에 미치는 영향</td><td>120건에서 0.008 / 32건에서 3.1%p</td><td>평가셋이 작을수록 한 건이 크게 움직여요. 작은 평가셋일수록 반복 측정이 더 필요해요. 같은 설정을 반복해 잰 폭(이 글에서는 열 번에 0.958~0.983)보다 작은 변화는 "올랐다"고 말할 수 없어요. 최소 두 번은 재요</td></tr>
+        <tr><td>도구 호출 루프 상한</td><td>3 → 5</td><td>조회를 늘리는 프롬프트를 넣었다면 이 값도 같이 올려야 효과가 나요</td></tr>
+        <tr><td>한 번에 바꾸는 곳</td><td>1군데</td><td>둘을 동시에 바꾸면 올랐어도 무엇 때문인지 몰라요</td></tr>
       </tbody>
     </table>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 프롬프트를 고쳐 가며 점수를 올릴 때</h2>
-    <p>이 작업의 고장은 에러가 아니라 <strong>잘못된 기록</strong>으로 남아요. 나중에 무엇이 효과였는지 되짚을 수 없게 됩니다.</p>
+    <p>이 작업의 고장은 에러(오류 표시)가 아니라 <strong>잘못된 기록</strong>으로 남아요. 나중에 무엇이 효과였는지 되짚을 수 없게 돼요.</p>
     <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
-      <li>"프롬프트 고치고 다시 평가해 줘" — 고친 내용이 파일에 실제로 들어갔는지</li>
-      <li>"점수 올랐으니 이대로 가자" — 몇 번 재서 나온 숫자인지</li>
+      <li>"프롬프트 고치고 다시 평가해 줘" — 고친 내용이 파일에 실제로 들어갔는지 봐요</li>
+      <li>"점수 올랐으니 이대로 가자" — 몇 번 재서 나온 숫자인지 봐요</li>
     </ul>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-noise">
-          <td>같은 설정인데 돌릴 때마다 점수가 몇 %p씩 다르다</td>
-          <td>평가셋 크기. 그리고 기록해 둔 점수가 몇 번 측정한 값인지</td>
-          <td>아무것도 안 바꾸고 세 번 돌려 본다. 거기서 나온 폭보다 작은 변화는 전부 판단 불가예요 — <a href="#noise">반복 측정 절</a></td>
+          <td>같은 설정인데 돌릴 때마다 점수가 몇 %p씩 달라요</td>
+          <td>평가셋 크기예요. 그리고 기록해 둔 점수가 몇 번 잰 값인지도 봐요</td>
+          <td>아무것도 안 바꾸고 세 번 돌려 봐요. 거기서 나온 폭보다 작은 변화는 전부 판단 불가예요 — <a href="#noise">반복 측정 절</a></td>
         </tr>
         <tr id="suspect-notapplied">
-          <td>고쳤다는데 결과가 똑같거나, 반대로 안 고칠 부분이 바뀐 것 같다</td>
-          <td>고치기 전 파일의 복사본. 없으면 이번부터 만든다</td>
-          <td>고치기 전·후 파일을 비교해 실제로 달라진 줄을 본다. 스크립트가 "완료"를 찍어도 파일엔 안 들어갔을 수 있어요 — <a href="#noise">스냅샷 이야기</a></td>
+          <td>고쳤다는데 결과가 똑같거나, 반대로 안 고칠 부분이 바뀐 것 같아요</td>
+          <td>고치기 전 파일의 복사본이에요. 없으면 이번부터 만들어요</td>
+          <td>고치기 전·후 파일을 비교해 실제로 달라진 줄을 봐요. 스크립트가 "완료"를 찍어도 파일엔 안 들어갔을 수 있어요 — <a href="#noise">스냅샷 이야기</a></td>
         </tr>
         <tr id="suspect-tradeoff">
-          <td>한 건 잡을 때마다 다른 한 건이 깨져서 총점이 제자리를 맴돈다</td>
-          <td>실패 목록 두 벌(고치기 전·후)을 나란히 놓고, 사라진 건과 새로 생긴 건</td>
-          <td>새로 깨진 건의 원인을 먼저 특정한다. 대개 방금 넣은 규칙이 너무 넓게 적용된 것이고, 조건을 좁히면 둘 다 잡혀요 — <a href="#tradeoff">줄다리기 절</a></td>
+          <td>한 건 잡을 때마다 다른 한 건이 깨져서 총점이 제자리를 맴돌아요</td>
+          <td>실패 목록 두 벌(고치기 전·후)을 나란히 놓고, 사라진 건과 새로 생긴 건을 봐요</td>
+          <td>새로 깨진 건의 원인을 먼저 찾아요. 대개 방금 넣은 규칙이 너무 넓게 적용된 것이에요. 조건을 좁히면 둘 다 잡혀요 — <a href="#tradeoff">줄다리기 절</a></td>
         </tr>
         <tr id="suspect-conflict">
-          <td>새 규칙을 넣었는데 엉뚱한 예전 항목이 깨진다</td>
-          <td>프롬프트에서 방금 넣은 규칙과 비슷한 주제를 다루는 다른 줄</td>
-          <td>두 줄을 나란히 읽어 어느 쪽이 우선인지 적혀 있는지 본다. 안 적혀 있으면 모델이 그때그때 다르게 고릅니다 — <a href="#conflict">충돌 절</a></td>
+          <td>새 규칙을 넣었는데 엉뚱한 예전 항목이 깨져요</td>
+          <td>프롬프트에서 방금 넣은 규칙과 비슷한 주제를 다루는 다른 줄이에요</td>
+          <td>두 줄을 나란히 읽어 어느 쪽이 우선인지 적혀 있는지 봐요. 안 적혀 있으면 모델이 그때그때 다르게 골라요 — <a href="#conflict">충돌 절</a></td>
         </tr>
         <tr id="suspect-ask-flood">
-          <td>정답셋 점수는 90%대인데, 실제 문의를 넣으면 거의 다 "주문번호를 알려 주세요"·"어떤 상품인지 알려 주세요"로 끝난다</td>
-          <td>되묻기로 끝난 건의 도구 호출 기록. 상품 검색 도구가 불렸다면 그 입력과 결과</td>
-          <td>되묻기를 "문장에 식별자가 아예 없음"과 "상품명은 있는데 검색이 못 찾음"으로 나눠 센다. 뒤쪽이 많으면 프롬프트가 아니라 상품명을 ID로 잇는 검색을 고쳐요 — <a href="#score-vs-quality">점수와 제품 절</a></td>
+          <td>정답셋 점수는 90%대인데, 실제 문의를 넣으면 거의 다 "주문번호를 알려 주세요"·"어떤 상품인지 알려 주세요"로 끝나요</td>
+          <td>되묻기로 끝난 건의 도구 호출 기록이에요. 상품 검색 도구가 불렸다면 그 입력과 결과도 봐요</td>
+          <td>되묻기를 "문장에 식별자가 아예 없음"과 "상품명은 있는데 검색이 못 찾음"으로 나눠 세어 봐요. 뒤쪽이 많으면 프롬프트가 아니라 상품명을 ID로 잇는 검색을 고쳐요 — <a href="#score-vs-quality">점수와 제품 절</a></td>
         </tr>
       </tbody>
     </table>
@@ -371,14 +358,14 @@ diff snapshots/exp07_before.py prompt.py   # 고친 뒤에 — 정말 바뀌었�
     </ul>
 
     <h2><span class="hl">이 시리즈에서 남는 것</span></h2>
-    <p>세 편에 걸쳐 만든 것을 한 줄로 줄이면 이래요. <strong>회사 문서에서 갈래를 가져오고, 재는 자를 먼저 만들고, 값은 조회하게 하고, 출처 없는 숫자는 기계로 거른다.</strong></p>
-    <p>그리고 점수를 올리는 일은 프롬프트를 잘 쓰는 재주가 아니었어요. 실패한 건을 하나씩 열어 읽고, 근거를 회사 문서에서 찾고, 한 번에 하나만 바꾸고, 두 번씩 재는 <strong>절차</strong>였습니다. 제일 많이 가르쳐 준 것은 점수가 떨어진 실험들이었고요.</p>
+    <p>세 편에 걸쳐 만든 것을 한 줄로 줄이면 이래요. <strong>회사 문서에서 갈래를 가져오고, 재는 자를 먼저 만들고, 값은 조회하게 하고, 출처 없는 숫자는 기계로 걸러요.</strong></p>
+    <p>그리고 점수를 올리는 일은 프롬프트를 잘 쓰는 재주가 아니었어요. 실패한 건을 하나씩 열어 읽고, 근거를 회사 문서에서 찾고, 한 번에 하나만 바꾸고, 두 번씩 재는 <strong>절차</strong>였어요. 제일 많이 가르쳐 준 것은 점수가 떨어진 실험들이었어요.</p>
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">기준선(baseline) — 아무것도 고치기 전에 재 둔 점수로, 이후 모든 변경이 좋아졌는지 나빠졌는지를 판단하는 기준이에요. <a href="#fnref1">↩</a></li>
+        <li id="fn1">기준선(baseline) — 아무것도 고치기 전에 재 둔 점수예요. 이후 모든 변경이 좋아졌는지 나빠졌는지를 판단하는 기준이 돼요. <a href="#fnref1">↩</a></li>
         <li id="fn2">롤백(rollback) — 점수가 떨어진 변경을 고치기 전 상태로 되돌리는 것이에요. <a href="#fnref2">↩</a></li>
-        <li id="fn3">스냅샷(snapshot) — 고치기 전 파일을 그대로 복사해 남겨 둔 사본으로, 나중에 무엇이 실제로 바뀌었는지 대조할 때 써요. <a href="#fnref3">↩</a></li>
+        <li id="fn3">스냅샷(snapshot) — 고치기 전 파일을 그대로 복사해 남겨 둔 사본이에요. 나중에 무엇이 실제로 바뀌었는지 맞춰 볼 때 써요. <a href="#fnref3">↩</a></li>
         <li id="fn4">엔티티 링킹(entity linking) — 문장 속 "원피스" 같은 표현이 데이터베이스의 어느 항목(상품 ID)을 가리키는지 찾아 잇는 작업이에요. <a href="#fnref4">↩</a></li>
       </ol>
     </section>

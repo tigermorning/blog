@@ -46,88 +46,50 @@
     <div class="key-point" id="prep">
       <p class="key-point-label"><span class="key-point-badge">준비물</span>이 편을 따라 하려면</p>
       <ul>
-        <li><strong>파이썬 3.10 이상</strong> — 이 편의 실습은 전부 <strong>API 키(AI 서비스 이용 권한을 확인하는 비밀 문자열) 없이</strong> 돌아가요. 모델을 한 번도 부르지 않거든요.</li>
-        <li><strong>실습 데이터</strong> — 한국어 위키백과 한국 영화 문서 80건과 평가 문항 15개. <a href="https://github.com/88chacha/cinephile-agent-data" target="_blank" rel="noopener">공개 저장소</a>에 zip(324KB)으로 있고 라이선스는 위키백과와 같은 CC BY-SA(출처를 밝히고 같은 조건으로 공유하면 쓸 수 있는 사용 허가)예요.</li>
+        <li><strong>파이썬 3.10 이상</strong> — 이 편의 실습은 모두 <strong>API 키(AI 서비스 이용 권한을 확인하는 비밀 문자열) 없이</strong> 돌아가요. 모델을 한 번도 부르지 않거든요.</li>
+        <li><strong>실습 데이터</strong> — 한국어 위키백과 한국 영화 문서 80건과 평가 문항 15개. <a href="https://github.com/88chacha/cinephile-agent-data" target="_blank" rel="noopener">공개 저장소</a>에 zip(324KB)으로 있어요. 라이선스는 위키백과와 같은 CC BY-SA(출처를 밝히고 같은 조건으로 공유하면 쓸 수 있는 사용 허가)예요.</li>
         <li><strong>실행 환경</strong> — 이 편의 노트북은 Colab 같은 원격 주피터(웹에서 파이썬 코드를 돌리는 노트북)에서 돌리는 걸 기준으로 썼어요. 내 컴퓨터의 VS Code에서 돌린다면 <a href="#local-setup">로컬 준비</a>부터 보세요. 커널(노트북 코드를 실제로 돌리는 실행기)이 안 잡히는 함정이 하나 있어요.</li>
-        <li><strong>앞에서 본 검색 이야기</strong> — 문서를 잘게 자르는 청크와 BM25 검색은 7단계의 <a href="rag-chatbot-chunk-design.html">청크 설계</a>·<a href="rag-chatbot-hybrid-search.html">하이브리드 검색</a> 편에서 처음 다뤘어요. 몰라도 이 편에서 한 줄씩 다시 풀어요.</li>
+        <li><strong>앞에서 본 검색 이야기</strong> — 문서를 잘게 자르는 청크와 BM25 검색은 7단계의 <a href="rag-chatbot-chunk-design.html">청크 설계</a>·<a href="rag-chatbot-hybrid-search.html">하이브리드 검색</a> 편에서 처음 다뤘어요. 몰라도 괜찮아요. 이 편에서 한 줄씩 다시 풀어요.</li>
       </ul>
     </div>
 
     <h2 id="mission"><span class="hl">오늘 만들 것</span> — 한국 영화를 물으면 답하는 에이전트</h2>
-    <p>20편부터 23편까지 네 편에 걸쳐 영화 추천 에이전트를 만들어요. 한국 영화에 대해 물으면 위키백과 문서를 근거로 답하는 프로그램인데, 평범한 문서 챗봇과 다른 점이 하나 있어요. 아래 같은 질문에 답해야 합니다.</p>
+    <p>20편부터 23편까지 네 편에 걸쳐 영화 추천 에이전트를 만들어요. 한국 영화에 대해 물으면 위키백과 문서를 근거로 답하는 프로그램이에요. 평범한 문서 챗봇과 다른 점이 하나 있어요. 아래 같은 질문에 답해야 해요.</p>
     <ul>
       <li>"영화 《기생충》에 출연한 배우의 다른 작품을 추천해줘."</li>
       <li>"영화 《기생충》이 상을 받은 시상식에서 수상한 다른 영화를 추천해줘."</li>
     </ul>
-    <p>이 답은 어느 문서에도 한 번에 적혀 있지 않아요. 《기생충》 문서에는 "송강호가 출연했다"까지만 있고, 송강호가 나온 다른 영화는 <strong>송강호 문서</strong>에 있어요. 두 문서를 이어 붙여야 답이 나옵니다.</p>
-    <p>이렇게 사실을 여러 번 갈아타야 답에 닿는 질문을 <strong>멀티홉(multi-hop) 질문</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>이라고 해요. 홉(hop)은 한 번 건너뛰기예요. 《기생충》 → 송강호가 한 홉, 송강호 → 《택시운전사》가 또 한 홉이죠.</p>
+    <p>이 답은 어느 문서에도 한 번에 적혀 있지 않아요. 《기생충》 문서에는 "송강호가 출연했다"까지만 있어요. 송강호가 나온 다른 영화는 <strong>송강호 문서</strong>에 있고요. 두 문서를 이어 붙여야 답이 나와요.</p>
+    <p>이렇게 사실을 여러 번 갈아타야 답에 닿는 질문을 <strong>멀티홉(multi-hop) 질문</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>이라고 해요. 지하철을 갈아타는 것과 비슷해요. 홉(hop)은 한 번 건너뛰기예요. 《기생충》 → 송강호가 한 홉, 송강호 → 《택시운전사》가 또 한 홉이에요.</p>
 
     <h2 id="analogy"><span class="hl">비유</span> — 레시피 카드 서랍과 벽에 붙인 연결판</h2>
-    <p><a href="langgraph-what-and-why.html#analogy">이 시리즈의 주방</a>에는 요리마다 레시피 카드가 한 장씩 있어요. 카드에는 들어가는 재료와 담당 조리사 이름이 적혀 있고, 조리사마다 "내가 맡은 요리" 카드도 따로 있어요. 카드는 서랍에 들어 있고, 서랍에서 낱말로 카드를 찾아 주는 직원이 있습니다.</p>
-    <p>손님이 묻습니다. "굴 소스 볶음을 만든 조리사가 하는 다른 요리는 뭐예요?" 직원은 "굴 소스"로 서랍을 뒤져 굴 소스 볶음 카드를 꺼내요. 그 카드에는 조리사 이름까지만 있어요. 그 조리사의 다른 요리 카드에는 "굴 소스"라는 낱말이 없으니, <strong>같은 방식으로는 아무리 뒤져도 나오지 않아요.</strong></p>
-    <p>다른 주방은 영업 전에 벽에 연결판을 붙여 둡니다. 요리·재료·조리사를 핀으로 꽂고, "이 조리사가 이 요리를 맡는다" 같은 사실마다 실을 한 가닥씩 이어 둔 판이에요. 손님이 같은 걸 물으면 굴 소스 볶음 핀에서 실을 따라 조리사 핀으로, 거기서 다시 실을 따라 다른 요리 핀으로 가면 끝이에요.</p>
+    <p><a href="langgraph-what-and-why.html#analogy">이 시리즈의 주방</a>에는 요리마다 레시피 카드가 한 장씩 있어요. 카드에는 들어가는 재료와 담당 조리사 이름이 적혀 있어요. 조리사마다 "내가 맡은 요리" 카드도 따로 있어요. 카드는 서랍에 들어 있어요. 서랍에서 낱말로 카드를 찾아 주는 직원이 있어요.</p>
+    <p>손님이 물어요. "굴 소스 볶음을 만든 조리사가 하는 다른 요리는 뭐예요?" 직원은 "굴 소스"로 서랍을 뒤져 굴 소스 볶음 카드를 꺼내요. 그 카드에는 조리사 이름까지만 있어요. 그 조리사의 다른 요리 카드에는 "굴 소스"라는 낱말이 없어요. 그러니 <strong>같은 방식으로는 아무리 뒤져도 나오지 않아요.</strong></p>
+    <p>다른 주방은 영업 전에 벽에 연결판을 붙여 둬요. 요리·재료·조리사를 핀으로 꽂아요. 그리고 "이 조리사가 이 요리를 맡는다" 같은 사실마다 실을 한 가닥씩 이어 둬요. 손님이 같은 걸 물으면 굴 소스 볶음 핀에서 실을 따라 조리사 핀으로 가요. 거기서 다시 실을 따라 다른 요리 핀으로 가면 끝이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 430" role="img" aria-label="위: 직원이 낱말로 서랍을 뒤져 굴 소스 볶음 카드를 찾지만 조리사 이름까지만 있고, 그 조리사의 다른 요리 카드에는 굴 소스라는 낱말이 없어 못 찾는다. 아래: 벽의 연결판에서는 굴 소스 볶음 핀에서 조리사 핀, 다른 요리 핀으로 실을 따라간다."><rect x="8" y="8" width="384" height="206" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">낱말로 서랍을 뒤지면</text><rect x="22" y="54" width="84" height="128" rx="8" fill="#e8c690" stroke="#3b3630" stroke-width="3"/><rect x="30" y="62.0" width="68" height="32.333333333333336" rx="5" fill="#f7e3bd" stroke="#3b3630" stroke-width="2.5"/><circle cx="64.0" cy="78" r="3.5" fill="#3b3630"/><rect x="30" y="101.33333333333334" width="68" height="32.333333333333336" rx="5" fill="#f7e3bd" stroke="#3b3630" stroke-width="2.5"/><circle cx="64.0" cy="118" r="3.5" fill="#3b3630"/><rect x="30" y="140.66666666666669" width="68" height="32.333333333333336" rx="5" fill="#f7e3bd" stroke="#3b3630" stroke-width="2.5"/><circle cx="64.0" cy="157" r="3.5" fill="#3b3630"/><g transform="translate(140 140)"><g class="kid-shake"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="178" y="48" width="200" height="64" rx="10" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="278" y="74" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">굴 소스 볶음 카드</text><text x="278" y="98" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">조리사 이름까지만 있어요</text><rect x="178" y="124" width="200" height="64" rx="10" fill="#eee9df" stroke="#3b3630" stroke-width="2.5"/><text x="278" y="150" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">그 조리사의 다른 요리</text><text x="278" y="174" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#c5352a">«굴 소스» 낱말이 없어요</text><rect x="8" y="226" width="384" height="196" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="253" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">벽의 연결판에서 실을 따라가면</text><rect x="22" y="264" width="356" height="142" rx="10" fill="#f3d9ae" stroke="#3b3630" stroke-width="3"/><path class="kid-march" d="M84 322Q142 352 200 322" fill="none" stroke="#c5352a" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path class="kid-march" d="M200 322Q258 352 316 322" fill="none" stroke="#c5352a" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><g transform="translate(84 312)"><g class="kid-bob kid-d0"><circle r="22" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.1) scale(1.1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="84" y="378" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">굴 소스 볶음</text><g transform="translate(200 312)"><g class="kid-bob kid-d1"><circle r="22" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.1) scale(1.1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="200" y="378" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">조리사</text><g transform="translate(316 312)"><g class="kid-bob kid-d2"><circle r="22" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.1) scale(1.1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="316" y="378" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">다른 요리</text></svg>
+      <figcaption>낱말로는 다른 요리 카드를 못 찾아요. 미리 이어 둔 실을 따라가면 닿아요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
         <tr><td>요리마다 한 장씩인 레시피 카드</td><td>위키백과 문서 한 건 (잘게 자르면 청크)</td></tr>
-        <tr><td>낱말로 카드를 찾아 주는 직원</td><td>검색기 — 질문과 낱말이 겹치는 문서를 찾는다</td></tr>
+        <tr><td>낱말로 카드를 찾아 주는 직원</td><td>검색기 — 질문과 낱말이 겹치는 문서를 찾아요</td></tr>
         <tr><td>벽의 연결판에 꽂힌 핀</td><td>노드 — 영화·사람·시상식 같은 대상</td></tr>
         <tr><td>핀과 핀을 잇는 실 한 가닥</td><td>엣지 — "출연했다" 같은 관계</td></tr>
         <tr><td>영업 전에 판을 만드는 수고</td><td>문서를 넣을 때(색인 시점, 검색할 수 있게 정리해 두는 때) 관계를 미리 뽑는 비용</td></tr>
         <tr><td>실을 따라 핀에서 핀으로 옮겨 가기</td><td>그래프 탐색 — 멀티홉 질문에 답하는 방법</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 문서 검색 방식은 질문이 온 <strong>뒤에</strong> 연결을 찾으려다 실패하고, GraphRAG는 질문이 오기 <strong>전에</strong> 연결을 만들어 둔 만큼 비용을 색인 시점에 미리 치러요.</p>
-    <p>다만 여기서 비유가 끊기는 점이 있어요. 벽의 판은 사람이 정확하게 꽂지만, 실제 연결판은 LLM(글을 읽고 쓰는 AI)이 문서를 읽고 만들어서 <strong>틀린 실도 섞여요.</strong> 그걸 어떻게 거르는지가 <a href="graphrag-build-knowledge-graph.html">다음 편</a>의 주제예요.</p>
+    <p><strong>핵심 한 줄:</strong> 문서 검색 방식은 질문이 온 <strong>뒤에</strong> 연결을 찾으려다 실패해요. GraphRAG는 질문이 오기 <strong>전에</strong> 연결을 만들어 둬요. 그만큼 비용을 색인 시점에 미리 치러요.</p>
+    <p>다만 비유와 다른 점이 있어요. 벽의 판은 사람이 정확하게 꽂아요. 실제 연결판은 LLM(글을 읽고 쓰는 AI)이 문서를 읽고 만들어요. 그래서 <strong>틀린 실도 섞여요.</strong> 그걸 어떻게 거르는지가 <a href="graphrag-build-knowledge-graph.html">다음 편</a>의 주제예요.</p>
 
     <h2 id="flow"><span class="hl">전체 흐름</span> — 연결을 언제 만드는가</h2>
-    <svg viewBox="0 0 700 250" role="img" aria-label="위쪽은 검색 기반 RAG: 질문이 오면 문서 조각을 검색해 상위 k개를 LLM에 넘긴다. 아래쪽은 GraphRAG: 질문이 오기 전에 문서에서 삼중항을 뽑아 지식 그래프를 만들어 두고, 질문이 오면 시작 노드를 찾아 선을 따라 이동한 경로를 LLM에 넘긴다">
-      <defs>
-        <marker id="gm1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
-      <text x="8" y="20" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">검색 기반 RAG</text>
-      <text x="8" y="36" font-family="var(--font-body)" font-size="10" fill="var(--muted)">연결은 질문이 온 뒤에 찾는다</text>
-      <rect x="170" y="14" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="225" y="35" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">질문</text>
-      <rect x="320" y="14" width="160" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="400" y="35" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">문서 조각 검색 (상위 k개)</text>
-      <rect x="520" y="14" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="575" y="35" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">LLM이 답 작성</text>
-      <line x1="280" y1="31" x2="316" y2="31" stroke="var(--muted)" stroke-width="2" marker-end="url(#gm1)"/>
-      <line x1="480" y1="31" x2="516" y2="31" stroke="var(--muted)" stroke-width="2" marker-end="url(#gm1)"/>
-
-      <line x1="8" y1="70" x2="692" y2="70" stroke="var(--border)" stroke-dasharray="3 3"/>
-
-      <text x="8" y="96" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">GraphRAG</text>
-      <text x="8" y="112" font-family="var(--font-body)" font-size="10" fill="var(--muted)">연결은 문서를 넣을 때 만든다</text>
-      <text x="170" y="96" font-family="var(--font-body)" font-size="10" fill="var(--muted)">① 질문이 오기 전 (색인 시점)</text>
-      <rect x="170" y="104" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="225" y="125" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">문서 80건</text>
-      <rect x="320" y="104" width="160" height="34" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="400" y="125" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">LLM이 삼중항 추출</text>
-      <rect x="520" y="104" width="110" height="34" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="575" y="125" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">지식 그래프</text>
-      <line x1="280" y1="121" x2="316" y2="121" stroke="var(--muted)" stroke-width="2" marker-end="url(#gm1)"/>
-      <line x1="480" y1="121" x2="516" y2="121" stroke="var(--muted)" stroke-width="2" marker-end="url(#gm1)"/>
-
-      <text x="170" y="170" font-family="var(--font-body)" font-size="10" fill="var(--muted)">② 질문이 온 뒤</text>
-      <rect x="170" y="178" width="90" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="215" y="199" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">질문</text>
-      <rect x="290" y="178" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="345" y="199" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">시작 노드 찾기</text>
-      <rect x="430" y="178" width="110" height="34" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="485" y="199" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">선 따라 이동</text>
-      <rect x="570" y="178" width="110" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="625" y="199" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">LLM이 답 작성</text>
-      <line x1="260" y1="195" x2="286" y2="195" stroke="var(--muted)" stroke-width="2" marker-end="url(#gm1)"/>
-      <line x1="400" y1="195" x2="426" y2="195" stroke="var(--muted)" stroke-width="2" marker-end="url(#gm1)"/>
-      <line x1="540" y1="195" x2="566" y2="195" stroke="var(--muted)" stroke-width="2" marker-end="url(#gm1)"/>
-      <line x1="560" y1="138" x2="500" y2="174" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#gm1)"/>
-      <text x="350" y="236" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">LLM 비용이 사라진 게 아니라 ②에서 ①로 옮겨 갔다</text>
-    </svg>
-    <p><strong>읽는 법:</strong> 굵은 테두리가 두 방식이 갈리는 자리예요. 위쪽은 질문이 온 뒤에야 문서 조각을 찾고, 아래쪽은 ①에서 이미 만든 그래프(점선 화살표)를 ②에서 따라 걷기만 해요. 대신 ①에서 문서마다 LLM을 불러야 해서, 비용이 뒤에서 앞으로 옮겨 가요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 544" role="img" aria-label="위쪽은 검색 기반 RAG다. 질문이 오면 문서 조각을 검색해 상위 k개를 LLM에 넘긴다. 아래쪽은 GraphRAG다. 질문이 오기 전에 LLM이 문서 80건에서 삼중항을 뽑아 지식 그래프를 만들어 둔다. 질문이 오면 시작 노드를 찾아 선을 따라 이동하고, 그 경로로 LLM이 답을 쓴다."><rect x="8" y="8" width="384" height="142" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">검색 기반 RAG</text><text x="200" y="56" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">연결은 질문이 온 뒤에 찾아요</text><g transform="translate(54 100)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="54" y="142" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">질문</text><path class="kid-march" d="M84 100L122 100" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(122 100) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(146 68)"><path d="M0 0h20l14 14v26h-34z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M20 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><g transform="translate(166 76)"><path d="M0 0h26l14 14v30h-40z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M26 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(20.0 19.8) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g><text x="176" y="142" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">문서 조각 검색 (상위 k개)</text><path class="kid-march" d="M226 100L264 100" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(264 100) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(330 104)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g><text x="330" y="143" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">LLM이 답 작성</text><rect x="8" y="160" width="384" height="176" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="187" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">GraphRAG ① 질문이 오기 전</text><text x="200" y="208" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">연결은 문서를 넣을 때 만들어요</text><g transform="translate(30 232)"><path d="M0 0h26l14 14v32h-40z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M26 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><g transform="translate(40 240)"><path d="M0 0h30l14 14v34h-44z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 21.6) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="60" y="316" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">문서 80건</text><path class="kid-march" d="M92 264L114 264" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(114 264) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="126" y="222" width="112" height="104" rx="14" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(182 278)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g></g><text x="182" y="318" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">삼중항 추출</text><path class="kid-march" d="M246 264L268 264" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(268 264) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="280" y="222" width="100" height="104" rx="14" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M308 244L352 252L328 280Z" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(308 244)"><circle r="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.55) scale(0.55)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(352 252)"><circle r="11" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.55) scale(0.55)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(328 280)"><circle r="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.55) scale(0.55)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="330" y="318" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">지식 그래프</text><rect x="8" y="346" width="384" height="150" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="373" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">GraphRAG ② 질문이 온 뒤</text><g transform="translate(44 420)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="44" y="466" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">질문</text><path class="kid-march" d="M70 420L94 420" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(94 420) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="122" cy="416" r="14" fill="#fff" fill-opacity=".75" stroke="#3b3630" stroke-width="4"/><path d="M132 426l12 12" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="128" y="466" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">시작 점 찾기</text><path class="kid-march" d="M160 420L182 420" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(182 420) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="190" y="384" width="112" height="92" rx="14" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path class="kid-march" d="M208 424L246 408L284 424" fill="none" stroke="#c5352a" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><g transform="translate(208 424)"><circle r="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.55) scale(0.55)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(246 408)"><circle r="11" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.55) scale(0.55)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(284 424)"><circle r="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.55) scale(0.55)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="246" y="466" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">선 따라 이동</text><path class="kid-march" d="M308 420L324 420" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(324 420) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(358 424)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g><text x="350" y="466" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">답 작성</text><rect x="14.0" y="506.0" width="372" height="28" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="200" y="525" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">LLM 비용이 사라진 게 아니라 ②에서 ①로 옮겨 갔어요</text></svg>
+      <figcaption>노란 칸이 GraphRAG에만 있는 일이에요. 연결을 언제 만드느냐가 달라요.</figcaption>
+    </figure>
+    <p><strong>읽는 법:</strong> 노란 칸이 두 방식이 갈리는 자리예요. 위쪽은 질문이 온 뒤에야 문서 조각을 찾아요. 아래쪽은 ①에서 그래프를 미리 만들어 두고, ②에서 그 선을 따라 걷기만 해요. 대신 ①에서 문서마다 LLM을 불러야 해요. 그래서 비용이 뒤에서 앞으로 옮겨 가요.</p>
 
     <h2 id="knowledge-graph"><span class="hl">지식 그래프</span> — 점과 선과 삼중항</h2>
     <p><strong>지식 그래프</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>는 대상들을 점으로, 대상 사이의 관계를 선으로 저장한 자료예요. 이름이 셋 나와요.</p>
@@ -139,12 +101,12 @@
         <tr><td>삼중항(triple)</td><td>노드 둘과 그 사이 엣지 하나를 묶은 사실 한 개</td><td>(봉준호, DIRECTED, 기생충)</td></tr>
       </tbody>
     </table>
-    <p>삼중항<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>의 힘은 <strong>이어 붙일 수 있다</strong>는 데 있어요. (봉준호, DIRECTED, 기생충)과 (송강호, ACTED_IN, 기생충)은 따로 보면 평범하지만, 가운데 "기생충"으로 이으면 "봉준호 영화에 나온 배우는?"의 답이 돼요. 문서 조각은 이렇게 이어지지 않아요.</p>
+    <p>삼중항<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>의 힘은 <strong>이어 붙일 수 있다</strong>는 데 있어요. (봉준호, DIRECTED, 기생충)과 (송강호, ACTED_IN, 기생충)은 따로 보면 평범해요. 그런데 가운데 "기생충"으로 이으면 "봉준호 영화에 나온 배우는?"의 답이 돼요. 문서 조각은 이렇게 이어지지 않아요.</p>
     <p>파이썬에서는 <strong>NetworkX</strong><sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>라는 라이브러리(남이 만들어 둔 코드 모음)로 그래프를 메모리에 바로 만들 수 있어요. 삼중항 둘로 그래프를 만들어 보면 이래요.</p>
     <p>아래 한 줄은 NetworkX를 내 컴퓨터에 설치해요. 터미널(명령을 글자로 입력하는 창)에 직접 입력해요.</p>
     <p class="run-tag">실행: 로컬 터미널</p>
     <pre><code>pip install networkx</code></pre>
-    <p>아래 코드는 점 세 개와 선 두 개로 그래프를 만들고, 선을 하나씩 글자로 찍어 줘요. 직접 돌려 봐도 되고 읽기만 해도 돼요.</p>
+    <p>아래 코드는 점 세 개와 선 두 개로 그래프를 만들어요. 그리고 선을 하나씩 글자로 찍어 줘요. 직접 돌려 봐도 되고 읽기만 해도 돼요.</p>
     <p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
     <pre><code>import networkx as nx   # networkx를 nx라는 별명으로 부르기로 한다 (pandas를 pd로 줄이는 것과 같은 관례)
 
@@ -166,11 +128,11 @@ for u, v, d in G.edges(data=True):
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 위 코드를 돌리면 찍히는 출력이에요</span></p>
     <pre><code>(봉준호) --[DIRECTED]--> (기생충)
 (송강호) --[ACTED_IN]--> (기생충)</code></pre>
-    <p>노드에 붙인 <code>type</code>(Person·Film)이 나중에 중요해져요. "《기생충》의 감독은?"에 송강호가 후보로 올라와도, 감독 자리에는 Person만 올 수 있고 관계가 DIRECTED여야 한다는 걸 타입과 관계 이름으로 걸러 낼 수 있거든요. (참고로 <code>add_edge</code>만 써도 없던 점은 자동으로 생겨요. 여기서는 <code>type</code>을 붙이고 싶어서 <code>add_node</code>로 미리 만들어 둔 거예요.)</p>
+    <p>노드에 붙인 <code>type</code>(Person·Film)이 나중에 중요해져요. "《기생충》의 감독은?"을 물었는데 송강호가 후보로 올라왔다고 해 봐요. 감독 자리에는 Person만 올 수 있고, 관계는 DIRECTED여야 해요. 이걸 타입과 관계 이름으로 걸러 낼 수 있어요. (참고로 <code>add_edge</code>만 써도 없던 점은 자동으로 생겨요. 여기서는 <code>type</code>을 붙이고 싶어서 <code>add_node</code>로 미리 만들어 둔 거예요.)</p>
 
     <h3 id="digraph">DiGraph — 선에 방향이 있다</h3>
-    <p>위 코드의 <code>nx.DiGraph()</code>는 <strong>방향이 있는 그래프</strong>(directed graph)예요. 선마다 출발점과 도착점이 정해져 있어요. NetworkX에는 방향 없는 <code>nx.Graph()</code>도 있는데, 여기서 DiGraph를 쓰는 이유는 삼중항의 주어와 목적어를 바꾸면 뜻이 달라지기 때문이에요. (봉준호, DIRECTED, 기생충)은 "봉준호가 기생충을 연출했다"지만, 방향을 뒤집으면 "기생충이 봉준호를 연출했다"가 돼요.</p>
-    <p>방향이 있으면 한 노드의 선이 둘로 나뉘어요. 그 노드에서 <strong>나가는 선</strong>과 그 노드로 <strong>들어오는 선</strong>이요. 삼중항 셋으로 확인해 봤어요. 아래 코드는 선의 나가는 쪽과 들어오는 쪽을 따로 찍고, 방향을 지킬 때와 무시할 때 길이 있는지 비교해요. 직접 돌려 봐도 되고 읽기만 해도 돼요.</p>
+    <p>위 코드의 <code>nx.DiGraph()</code>는 <strong>방향이 있는 그래프</strong>(directed graph)예요. 선마다 출발점과 도착점이 정해져 있어요. NetworkX에는 방향 없는 <code>nx.Graph()</code>도 있어요. 여기서 DiGraph를 쓰는 이유는 삼중항의 주어와 목적어를 바꾸면 뜻이 달라지기 때문이에요. (봉준호, DIRECTED, 기생충)은 "봉준호가 기생충을 연출했다"예요. 방향을 뒤집으면 "기생충이 봉준호를 연출했다"가 돼요.</p>
+    <p>방향이 있으면 한 노드의 선이 둘로 나뉘어요. 그 노드에서 <strong>나가는 선</strong>과 그 노드로 <strong>들어오는 선</strong>이에요. 삼중항 셋으로 확인해 봤어요. 아래 코드는 나가는 선과 들어오는 선을 따로 찍어요. 그리고 방향을 지킬 때와 무시할 때 길이 있는지 비교해요. 직접 돌려 봐도 되고 읽기만 해도 돼요.</p>
     <p class="run-tag">실행: 로컬 파이썬 — 아무 환경 OK</p>
     <pre><code>import networkx as nx
 
@@ -192,20 +154,24 @@ print("봉준호→택시운전사 경로(방향 무시):", nx.shortest_path(U, 
 successors(기생충): []
 봉준호→택시운전사 경로(방향 지킴): False
 봉준호→택시운전사 경로(방향 무시): ['봉준호', '기생충', '송강호', '택시운전사']</code></pre>
-    <p>마지막 두 줄이 중요해요. 화살표 방향대로만 걸으면 《기생충》에서 더 나갈 선이 없어서(<code>successors</code>가 빈 목록) 봉준호에서 《택시운전사》까지 <strong>길이 없어요.</strong> 그런데 "봉준호 영화에 나온 배우의 다른 작품"을 찾으려면 봉준호 → 기생충(화살표 방향) → 송강호(화살표 반대 방향) → 택시운전사(다시 화살표 방향)로 걸어야 해요. 멀티홉 추천은 <strong>화살표를 거슬러 가는 단계</strong>이 섞여요.</p>
+    <p>마지막 두 줄이 중요해요. 화살표 방향대로만 걸으면 《기생충》에서 더 나갈 선이 없어요(<code>successors</code>가 빈 목록이에요). 그래서 봉준호에서 《택시운전사》까지 <strong>길이 없어요.</strong> 그런데 "봉준호 영화에 나온 배우의 다른 작품"을 찾으려면 이렇게 걸어야 해요. 봉준호 → 기생충(화살표 방향) → 송강호(화살표 반대 방향) → 택시운전사(다시 화살표 방향). 멀티홉 추천에는 <strong>화살표를 거슬러 가는 단계</strong>가 섞여요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 384" role="img" aria-label="봉준호에서 기생충으로, 송강호에서 기생충과 택시운전사로 화살표가 그어져 있다. 방향대로만 걸으면 기생충에서 멈춘다. 방향을 무시하면 봉준호, 기생충, 송강호, 택시운전사 순서로 세 걸음에 닿는다."><rect x="8" y="8" width="384" height="166" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">화살표 방향대로만 걸으면</text><path d="M76 92L116 92" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(116 92) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 92L184 92" fill="none" stroke="#a59c8c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(184 92) rotate(180)" fill="none" stroke="#a59c8c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 92L316 92" fill="none" stroke="#a59c8c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(316 92) rotate(0)" fill="none" stroke="#a59c8c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(50 92)"><circle r="20" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.0) scale(1.0)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(150 92)"><g transform="scale(1)"><rect x="-22" y="-17" width="44" height="34" rx="6" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><path d="M-13-17v7M-13 17v-7" stroke="#3b3630" stroke-width="3"/><path d="M0-17v7M0 17v-7" stroke="#3b3630" stroke-width="3"/><path d="M13-17v7M13 17v-7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(250 92)"><circle r="20" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.0) scale(1.0)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(350 92)"><g transform="scale(1)"><rect x="-22" y="-17" width="44" height="34" rx="6" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><path d="M-13-17v7M-13 17v-7" stroke="#3b3630" stroke-width="3"/><path d="M0-17v7M0 17v-7" stroke="#3b3630" stroke-width="3"/><path d="M13-17v7M13 17v-7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="50" y="134" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">봉준호</text><text x="150" y="134" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">기생충</text><text x="250" y="134" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">송강호</text><text x="350" y="134" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">택시운전사</text><g class="kid-blink"><path d="M192 52l16 16M208 52l-16 16" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/></g><text x="200" y="160" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">기생충에서 나가는 선이 없어서 멈춰요</text><rect x="8" y="186" width="384" height="186" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="213" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">거꾸로 가도 되면</text><path d="M76 278L116 278" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(116 278) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M224 278L184 278" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(184 278) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 278L316 278" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(316 278) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(50 278)"><circle r="20" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.0) scale(1.0)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(150 278)"><g transform="scale(1)"><rect x="-22" y="-17" width="44" height="34" rx="6" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><path d="M-13-17v7M-13 17v-7" stroke="#3b3630" stroke-width="3"/><path d="M0-17v7M0 17v-7" stroke="#3b3630" stroke-width="3"/><path d="M13-17v7M13 17v-7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(250 278)"><circle r="20" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.0) scale(1.0)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(350 278)"><g transform="scale(1)"><rect x="-22" y="-17" width="44" height="34" rx="6" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><path d="M-13-17v7M-13 17v-7" stroke="#3b3630" stroke-width="3"/><path d="M0-17v7M0 17v-7" stroke="#3b3630" stroke-width="3"/><path d="M13-17v7M13 17v-7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(0.75)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="50" y="320" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">봉준호</text><text x="150" y="320" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">기생충</text><text x="250" y="320" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">송강호</text><text x="350" y="320" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">택시운전사</text><g class="kid-bob"><circle cx="98" cy="246" r="14" fill="#3b3630"/><text x="98" y="251.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text></g><g class="kid-bob kid-d1"><circle cx="200" cy="246" r="14" fill="#3b3630"/><text x="200" y="251.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text></g><g class="kid-bob kid-d2"><circle cx="298" cy="246" r="14" fill="#3b3630"/><text x="298" y="251.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text></g><text x="200" y="346" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">2번 걸음은 화살표를 거슬러 가요</text></svg>
+      <figcaption>화살표는 뜻을 지키려고 그려 두고, 길을 찾을 때는 거꾸로도 가요.</figcaption>
+    </figure>
     <p>그래서 이 에이전트는 두 가지를 같이 써요.</p>
     <ul>
       <li><strong>저장은 DiGraph로</strong> — "누가 누구를 연출했나"라는 뜻을 잃지 않으려고요.</li>
-      <li><strong>이웃을 찾을 때는 방향을 무시</strong> — 나가는 선과 들어오는 선을 둘 다 보거나(<a href="graphrag-agent-three-routes.html#lookup">22편의 조회 함수</a>), <code>to_undirected()</code>로 방향을 지운 사본을 만들어 걸어요.</li>
+      <li><strong>이웃을 찾을 때는 방향을 무시</strong> — 나가는 선과 들어오는 선을 둘 다 봐요(<a href="graphrag-agent-three-routes.html#lookup">22편의 조회 함수</a>). 아니면 <code>to_undirected()</code>로 방향을 지운 사본을 만들어 걸어요.</li>
     </ul>
-    <p>방향을 무시하는 이유가 하나 더 있어요. LLM이 문서에서 관계를 뽑을 때 같은 사실을 문서마다 반대 방향으로 저장하는 일이 잦거든요. 한쪽 방향만 믿으면 멀쩡히 있는 사실을 못 찾아요. <a href="graphrag-build-knowledge-graph.html#key-direction">다음 편</a>에서 실제로 봐요.</p>
+    <p>방향을 무시하는 이유가 하나 더 있어요. LLM이 문서에서 관계를 뽑을 때, 같은 사실을 문서마다 반대 방향으로 저장하는 일이 잦아요. 한쪽 방향만 믿으면 멀쩡히 있는 사실을 못 찾아요. <a href="graphrag-build-knowledge-graph.html#key-direction">다음 편</a>에서 실제로 봐요.</p>
     <h3 id="why-graph">왜 표나 벡터가 아니라 그래프인가</h3>
-    <p>데이터를 담는 방법은 여럿이에요. 표로 담는 <a href="database-history-sql-nosql.html">관계형 DB</a>는 칸이 정해진 자료에 강하고, 문장을 숫자 좌표로 바꿔 담는 <a href="rag-chatbot-embedding-vectorstore.html">벡터 저장소</a>는 "뜻이 비슷한 것 찾기"에 강해요. 그래프가 잘하는 건 딱 두 가지인데, 이 에이전트에 필요한 게 정확히 그 둘이에요.</p>
+    <p>데이터를 담는 방법은 여럿이에요. 표로 담는 <a href="database-history-sql-nosql.html">관계형 DB</a>는 칸이 정해진 자료에 강해요. 문장을 숫자 좌표로 바꿔 담는 <a href="rag-chatbot-embedding-vectorstore.html">벡터 저장소</a>는 "뜻이 비슷한 것 찾기"에 강해요. 그래프가 잘하는 건 딱 두 가지예요. 이 에이전트에 필요한 게 정확히 그 둘이에요.</p>
     <ul>
       <li><strong>멀티홉 추적</strong> — 선을 타고 계속 옮겨 가기</li>
       <li><strong>무리 나누기</strong> — 전체를 촘촘하게 이어진 무리로 나눠 한눈에 보기 (<a href="graphrag-agent-three-routes.html#community">22편</a>)</li>
     </ul>
-    <p>"칸이 정해진 자료에 강하다"는 게 무슨 뜻인지 표 두 개로 직접 보여줄게요.</p>
+    <p>"칸이 정해진 자료에 강하다"는 게 무슨 뜻인지 표 두 개로 보여 줄게요.</p>
     <table>
       <thead><tr><th>영화</th><th>감독</th></tr></thead>
       <tbody><tr><td>기생충</td><td>봉준호</td></tr></tbody>
@@ -217,7 +183,7 @@ successors(기생충): []
         <tr><td>송강호</td><td>택시운전사</td></tr>
       </tbody>
     </table>
-    <p>"《기생충》의 감독은?"은 <strong>영화 표 하나</strong>만 보면 끝나요. 그런데 "봉준호 영화에 나온 배우의 <strong>다른</strong> 작품은?"을 물으면, 영화 표에는 배우가 없고 배우 표에는 감독이 없어서 두 표를 이어 붙여야(<strong>JOIN</strong><sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>) 해요. 게다가 "다른 작품"까지 구하려면 배우 표를 <strong>한 번 더</strong> 이어야 하고요.</p>
+    <p>"《기생충》의 감독은?"은 <strong>영화 표 하나</strong>만 보면 끝나요. 이번에는 "봉준호 영화에 나온 배우의 <strong>다른</strong> 작품은?"을 물어봐요. 영화 표에는 배우가 없고, 배우 표에는 감독이 없어요. 그래서 두 표를 이어 붙여야(<strong>JOIN</strong><sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>) 해요. "다른 작품"까지 구하려면 배우 표를 <strong>한 번 더</strong> 이어야 하고요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— JOIN 개수가 곧 건너는 횟수예요</span></p>
     <pre><code>-- 봉준호 영화에 나온 배우는? → JOIN 1개 (1홉)
 SELECT 출연.배우
@@ -233,12 +199,12 @@ JOIN 출연 AS 출연2 ON 출연1.배우 = 출연2.배우
 WHERE 영화.감독 = '봉준호' AND 출연2.영화 != 영화.영화;</code></pre>
     <div class="key-point" id="key-join">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p><strong>"몇 번 건너는가"는 곧 "JOIN을 몇 번 쓰는가"예요.</strong> 관계형 DB는 몇 홉짜리 질문인지를 <strong>코드를 짤 때 미리</strong> 정해서 JOIN을 그만큼 써넣어야 해요. 반면 그래프는 "선을 따라 계속 가라"는 같은 코드로 1홉이든 3홉이든 걸어가요. 홉 수가 코드가 아니라 질문마다 달라지는 게 멀티홉 질문의 정체고, 그래서 그래프가 유리해요.</p>
+      <p><strong>"몇 번 건너는가"는 곧 "JOIN을 몇 번 쓰는가"예요.</strong> 관계형 DB는 몇 홉짜리 질문인지를 <strong>코드를 짤 때 미리</strong> 정해요. 그리고 JOIN을 그만큼 써넣는 게 보통이에요(단계 수를 안 정하고 따라가는 <code>WITH RECURSIVE</code> 문법이 있는 DB도 있어요). 반면 그래프는 "선을 따라 계속 가라"는 같은 코드로 1홉이든 3홉이든 걸어가요. 멀티홉 질문은 홉 수가 코드가 아니라 질문마다 달라져요. 그래서 그래프가 유리해요.</p>
     </div>
-    <p>노드가 수십만 개로 커지면 Neo4j 같은 그래프 전용 DB를 쓰지만, 이 실습처럼 노드 수천 개라면 NetworkX로 메모리에 올려 두는 걸로 충분해요.</p>
+    <p>노드가 수십만 개로 커지면 Neo4j 같은 그래프 전용 DB를 써요. 이 실습처럼 노드 수천 개라면 NetworkX로 메모리에 올려 두는 걸로 충분해요.</p>
 
     <h2 id="local-setup"><span class="hl">로컬 준비</span> — VS Code 노트북에서 준비 셀 네 개 돌리기</h2>
-    <p>이 편의 "준비" 단계는 셀 네 개예요. 패키지 설치 → 경로·키·모델 설정 → 데이터 내려받기 → 한글 폰트. 제 Windows PC(VS Code, 파이썬 3.12)에서 그대로 옮겨 돌렸고, 고친 곳은 세 군데예요.</p>
+    <p>이 편의 "준비" 단계는 셀(노트북에서 코드를 적는 칸) 네 개예요. 패키지 설치 → 경로·키·모델 설정 → 데이터 내려받기 → 한글 폰트 순서예요. 제 Windows PC(VS Code, 파이썬 3.12)에 그대로 옮겨 돌렸고, 고친 곳은 세 군데예요.</p>
     <table>
       <thead><tr><th>셀</th><th>로컬에서 할 일</th></tr></thead>
       <tbody>
@@ -250,10 +216,10 @@ WHERE 영화.감독 = '봉준호' AND 출연2.영화 != 영화.영화;</code></p
     </table>
 
     <h3 id="local-kernel">커널이 안 잡힐 때 — 방패 아이콘</h3>
-    <p>노트북을 열고 <strong>Select Kernel → Python Environments</strong>를 눌렀는데 파이썬 목록 대신 <strong>"Install Python"</strong>만 떠요. 파이썬이 깔려 있는데도요. 명령 팔레트에서 <code>Python: Select Interpreter</code>를 찾아도 안 나와요.</p>
-    <p>확장 탭(<code>Ctrl+Shift+X</code>)에서 Python 확장을 보면 이름 옆에 <strong>방패 아이콘</strong>이 있어요. 새로 만든 폴더라 VS Code가 아직 신뢰하지 않는 <strong>제한 모드(Restricted Mode)</strong>이고, 이 모드에서는 Python 확장이 켜지지 않아요. 그래서 Enable 버튼도 없어요. 설치는 돼 있으니까요.</p>
+    <p>노트북을 열고 <strong>Select Kernel → Python Environments</strong>를 눌렀어요. 그런데 파이썬 목록 대신 <strong>"Install Python"</strong>만 떠요. 파이썬이 깔려 있는데도요. 명령 팔레트(명령을 검색해 실행하는 창)에서 <code>Python: Select Interpreter</code>를 찾아도 안 나와요.</p>
+    <p>확장 탭(<code>Ctrl+Shift+X</code>)에서 Python 확장을 보면 이름 옆에 <strong>방패 아이콘</strong>이 있어요. 새로 만든 폴더라 VS Code가 아직 믿지 않는 상태예요. 이걸 <strong>제한 모드(Restricted Mode)</strong>라고 해요. 이 모드에서는 Python 확장이 켜지지 않아요. 그래서 Enable 버튼도 없어요. 설치는 돼 있으니까요.</p>
     <ul>
-      <li><strong>해결</strong> — <code>Ctrl+Shift+P</code> → <strong>Workspaces: Manage Workspace Trust</strong> → <strong>Trust</strong>. 방패가 사라지면 커널 목록에 설치된 파이썬이 떠요.</li>
+      <li><strong>해결</strong> — <code>Ctrl+Shift+P</code> → <strong>Workspaces: Manage Workspace Trust</strong> → <strong>Trust</strong>를 차례로 눌러요. 방패가 사라지면 커널 목록에 설치된 파이썬이 떠요.</li>
       <li><strong>Existing Jupyter Server</strong>는 따로 띄운 주피터 서버에 붙는 메뉴라 고를 필요 없어요.</li>
     </ul>
 
@@ -265,9 +231,9 @@ WHERE 영화.감독 = '봉준호' AND 출연2.영화 != 영화.영화;</code></p
 %pip install -q langchain-openai langchain-experimental langgraph ragas rapidfuzz
 %pip install -q -U "brotli>=1.2.0"</code></pre>
     <ul>
-      <li><strong><code>!pip</code>는 셸이 먼저 찾은 pip</strong>를 불러요. 컴퓨터에 파이썬이 여럿이면 커널과 다른 파이썬에 깔려서, 설치는 성공했는데 import가 실패해요. <code>%pip</code>는 지금 커널의 파이썬에 깔아요.</li>
-      <li><strong>끝나면 Restart.</strong> 이미 불러온 모듈은 커널을 다시 띄워야 새 버전으로 바뀌어요. <code>Note: you may need to restart the kernel</code>과 pip 새 버전 알림(<code>[notice]</code>)은 오류가 아니에요.</li>
-      <li><strong>RAGAS는 import가 실패할 수 있어요.</strong> 제 PC에선 <code>ragas 0.4.3</code>이 <code>langchain-community 0.4.2</code>에서 빠진 모듈을 찾아 <code>ModuleNotFoundError: No module named 'langchain_community.chat_models.vertexai'</code>가 났어요. 20~22편 코드는 RAGAS를 쓰지 않으니 이 단계에선 넘어가도 돼요.</li>
+      <li><strong><code>!pip</code>는 셸(명령을 받아 실행하는 프로그램)이 먼저 찾은 pip</strong>를 불러요. 컴퓨터에 파이썬이 여럿이면 커널과 다른 파이썬에 깔려요. 그러면 설치는 성공했는데 import가 실패해요. <code>%pip</code>는 지금 커널의 파이썬에 깔아요.</li>
+      <li><strong>끝나면 Restart.</strong> 이미 불러온 모듈(코드 파일)은 커널을 다시 띄워야 새 버전으로 바뀌어요. <code>Note: you may need to restart the kernel</code>과 pip 새 버전 알림(<code>[notice]</code>)은 오류가 아니에요.</li>
+      <li><strong>RAGAS는 import가 실패할 수 있어요.</strong> 제 PC에서는 <code>ragas 0.4.3</code>이 <code>langchain-community 0.4.2</code>에서 빠진 모듈을 불러오려다 <code>ModuleNotFoundError: No module named 'langchain_community.chat_models.vertexai'</code>가 났어요. 20~22편 코드는 RAGAS를 쓰지 않아요. 이 단계에서는 넘어가도 돼요.</li>
     </ul>
 
     <h3 id="local-path-key">② 경로와 키 — 바꿀 곳은 두 줄</h3>
@@ -284,12 +250,12 @@ for _env in (KEY_FILE, os.path.join(BASE, ".env"), ".env"):
         print("키 파일:", _env)
         break</code></pre>
     <ul>
-      <li><strong><code>expanduser</code>를 빼면 안 돼요.</strong> <code>~</code>는 셸만 홈 폴더로 풀어 줘요. 파이썬은 <code>~</code>라는 이름의 폴더를 찾아서 <code>os.path.exists</code>가 늘 False가 되고, 조용히 키 입력창으로 넘어가요.</li>
+      <li><strong><code>expanduser</code>를 빼면 안 돼요.</strong> <code>~</code>는 셸만 홈 폴더로 풀어 줘요. 파이썬은 <code>~</code>라는 이름의 폴더를 찾아요. 그래서 <code>os.path.exists</code>가 늘 False가 돼요. 그러고는 알림 없이 키 입력창으로 넘어가요.</li>
       <li><strong>키 파일은 <code>OPENAI_API_KEY=sk-...</code> 형식</strong>이어야 해요. 키만 한 줄 적어 두면 <code>load_dotenv</code>가 읽지 못해요.</li>
-      <li><strong><code>BASE</code>를 바꾸면 이 셀부터 다시 실행해요.</strong> 커널을 재시작한 뒤에도 이 셀을 건너뛰면 다음 셀에서 <code>NameError</code>가 나요. 재시작 전 변수가 남아 있으면 데이터가 옛 폴더로 조용히 내려가고요.</li>
+      <li><strong><code>BASE</code>를 바꾸면 이 셀부터 다시 실행해요.</strong> 커널을 재시작한 뒤에 이 셀을 건너뛰면 다음 셀에서 <code>NameError</code>가 나요. 재시작 전 변수가 남아 있으면 데이터가 알림 없이 옛 폴더로 내려가고요.</li>
       <li>이 편은 키가 없어도 끝까지 돌아요. 키는 <a href="graphrag-build-knowledge-graph.html">다음 편</a>의 그래프 추출부터 필요해요.</li>
     </ul>
-    <p>데이터 셀까지 돌리고 나면 두 줄을 확인해요. 작업 폴더가 내가 정한 곳인지, 문서가 80개인지요. 문서 수가 모자라도 오류는 나지 않고 뒤의 그래프와 점수만 조용히 나빠져요.</p>
+    <p>데이터 셀까지 돌리고 나면 두 줄을 확인해요. 작업 폴더가 내가 정한 곳인지, 문서가 80개인지예요. 문서 수가 모자라도 오류는 나지 않아요. 뒤의 그래프와 점수만 눈에 안 띄게 나빠져요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 제 PC에서 찍힌 출력이에요 (사용자 폴더 이름만 가림)</span></p>
     <pre><code>작업 폴더: C:\Users\&lt;나&gt;\Documents\movie_agent
 키 파일: C:\Users\&lt;나&gt;\Documents\openai_key.env
@@ -297,7 +263,7 @@ OPENAI_API_KEY 설정됨: True
 문서 80개 · 골든셋 있음</code></pre>
 
     <h2 id="data"><span class="hl">데이터부터 열어 본다</span> — 문서 80건</h2>
-    <p>실습 데이터는 한국어 위키백과에서 한국 영화 주변 문서 80건을 모은 거예요. 영화 33 · 인물 28 · 회사 11 · 시상식 8건이고, 파일 하나가 문서 하나예요. 데이터를 받으면 <strong>규모·분포·빠진 값</strong>부터 봐요.</p>
+    <p>실습 데이터는 한국어 위키백과에서 한국 영화 주변 문서 80건을 모은 거예요. 영화 33 · 인물 28 · 회사 11 · 시상식 8건이에요. 파일 하나가 문서 하나예요. 데이터를 받으면 <strong>규모·분포(값이 퍼진 모양)·빠진 값</strong>부터 봐요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 제가 2026-09-18에 글자 수를 세어 찍은 출력이에요</span></p>
     <pre><code>문서 80개 · 유형 [('Film', 33), ('Person', 28), ('Organization', 11), ('Award', 8)]
 중앙값  3,099자
@@ -306,20 +272,20 @@ OPENAI_API_KEY 설정됨: True
 분류 없는 문서: 0</code></pre>
     <p>세 가지가 눈에 들어와요.</p>
     <ul>
-      <li><strong>길이가 한쪽으로 크게 쏠려 있어요.</strong> 가운데 문서는 3천 자 남짓인데 가장 긴 HBO 문서는 5만 5천 자예요. 이런 분포에서는 평균이 대표값이 못 돼요.</li>
-      <li><strong>모든 문서 맨 위에 "분류:" 줄이 있어요.</strong> 위키 편집자가 손으로 단 태그예요. 《곡성》 문서에 "나홍진 감독 영화"라는 분류가 달려 있다면, 그건 사람이 미리 적어 둔 (나홍진, DIRECTED, 곡성) 사실이에요. <a href="graphrag-build-knowledge-graph.html#rules">다음 편</a>에서 그대로 써먹어요.</li>
+      <li><strong>길이가 한쪽으로 크게 쏠려 있어요.</strong> 가운데 문서는 3천 자 남짓이에요. 그런데 가장 긴 HBO 문서는 5만 5천 자예요. 이런 분포에서는 평균이 대표값이 못 돼요.</li>
+      <li><strong>모든 문서 맨 위에 "분류:" 줄이 있어요.</strong> 위키 편집자가 손으로 단 태그예요. 《곡성》 문서에 "나홍진 감독 영화"라는 분류가 달려 있다고 해 봐요. 그건 사람이 미리 적어 둔 (나홍진, DIRECTED, 곡성) 사실이에요. <a href="graphrag-build-knowledge-graph.html#rules">다음 편</a>에서 그대로 써먹어요.</li>
       <li><strong>종류가 다른 문서가 섞여 있어요.</strong> 영화 문서만 80개였다면 "이 배우가 나온 다른 영화"를 물을 수조차 없어요. 종류가 섞인 문서 묶음에서는 멀티홉 질문이 반드시 생겨요.</li>
     </ul>
-    <p>HBO·IMDb·<em>겨울왕국</em>처럼 한국 영화와 거리가 먼 문서도 몇 건 섞여 있어요. 모을 때 링크를 타고 딸려 들어온 거예요. 기억해 두면 <a href="graphrag-agent-three-routes.html#community">22편</a>에서 다시 만나요.</p>
+    <p>HBO·IMDb·<em>겨울왕국</em>처럼 한국 영화와 거리가 먼 문서도 몇 건 섞여 있어요. 모을 때 링크를 타고 딸려 들어온 거예요. 기억해 두세요. <a href="graphrag-agent-three-routes.html#community">22편</a>에서 다시 만나요.</p>
     <div class="key-point" id="key-median">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>문서 길이는 <strong>평균만 보면 안 되고 중앙값과 최댓값을 같이 봐요.</strong> 짧은 문서가 대부분이고 몇 건만 극단적으로 길면, 그 몇 건이 청크 수와 LLM 호출 비용을 좌우해요. 다음 편에서 문서를 앞 6,000자까지만 쓰기로 하는 근거가 이 숫자예요.</p>
+      <p>문서 길이는 <strong>평균만 보면 안 되고 중앙값(줄 세웠을 때 한가운데 값)과 최댓값을 같이 봐요.</strong> 짧은 문서가 대부분이고 몇 건만 아주 길 때가 있어요. 그러면 그 몇 건이 청크 수와 LLM 호출 비용을 좌우해요. 다음 편에서 문서를 앞 6,000자까지만 쓰기로 해요. 그 근거가 이 숫자예요.</p>
     </div>
 
     <h2 id="wall"><span class="hl">벽을 먼저 잰다</span> — 검색 방식은 얼마나 못 푸나</h2>
-    <p>그래프를 만들기 전에 할 일이 있어요. <strong>지금 방식이 얼마나 못 하는지를 숫자로 재 두는 것</strong>이요. 이 숫자가 없으면 그래프를 다 만든 뒤에도 나아졌는지 확인할 방법이 없어요.</p>
+    <p>그래프를 만들기 전에 할 일이 있어요. <strong>지금 방식이 얼마나 못 하는지를 숫자로 재 두는 것</strong>이에요. 이 숫자가 없으면 그래프를 다 만든 뒤에도 나아졌는지 확인할 방법이 없어요.</p>
     <h3 id="goldenset">골든셋 15문항</h3>
-    <p>재는 자는 <strong>골든셋</strong><sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup> 15문항이에요. 위키 원문에서 정답과 근거를 확인해 만든 평가 문항이고, 세 종류로 나뉘어요.</p>
+    <p>재는 자는 <strong>골든셋</strong><sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup> 15문항이에요. 위키 원문에서 정답과 근거를 확인해 만든 평가 문항이에요. 세 종류로 나뉘어요.</p>
     <table>
       <thead><tr><th>종류</th><th>문항 수</th><th>예</th></tr></thead>
       <tbody>
@@ -330,8 +296,8 @@ OPENAI_API_KEY 설정됨: True
     </table>
     <p>문항마다 정답에 닿는 데 꼭 필요한 삼중항이 적혀 있어요. 단순·추천 13문항에 모두 39개예요. 예를 들어 위 추천 문항에는 (송강호, ACTED_IN, 기생충) → (최우식, ACTED_IN, 기생충) → (최우식, ACTED_IN, 부산행)처럼 건너가는 사실들이 붙어 있어요.</p>
     <h3 id="bm25-baseline">BM25로 기준선을 잡는다</h3>
-    <p>비교 대상은 <strong>BM25</strong><sup class="fn-ref"><a href="#fn7" id="fnref7">7</a></sup> 검색이에요. 질문과 겹치는 낱말이 많고 드문 낱말일수록 점수를 높게 주는 고전 검색법이에요. <a href="rag-chatbot-hybrid-search.html">하이브리드 검색 편</a>에서 벡터 검색과 섞어 썼던 그거예요. 여기서 BM25를 고른 이유는 API 키가 필요 없고 <strong>돌릴 때마다 결과가 똑같아서</strong> 기준선으로 쓰기 좋기 때문이에요.</p>
-    <p>"드물수록 점수를 높게 준다"를 이 문서 80건으로 재 보면 이래요. 질문이 "기생충 감독이 누구야"일 때 낱말마다 후보가 얼마나 좁혀지는지예요.</p>
+    <p>비교 대상은 <strong>BM25</strong><sup class="fn-ref"><a href="#fn7" id="fnref7">7</a></sup> 검색이에요. 질문과 겹치는 낱말이 많을수록, 그 낱말이 드물수록 점수를 높게 주는 고전 검색법이에요. <a href="rag-chatbot-hybrid-search.html">하이브리드 검색 편</a>에서 벡터 검색과 섞어 썼던 그거예요. 여기서 BM25를 고른 이유는 두 가지예요. API 키가 필요 없고, <strong>돌릴 때마다 결과가 똑같아요.</strong> 그래서 기준선(비교의 출발점이 되는 점수)으로 쓰기 좋아요.</p>
+    <p>"드물수록 점수를 높게 준다"를 이 문서 80건으로 재 보면 이래요. 질문이 "기생충 감독이 누구야"일 때, 낱말마다 후보가 얼마나 좁혀지는지 봐요.</p>
     <table>
       <thead><tr><th>낱말</th><th>나오는 문서</th><th>정답 문서를 좁혀 주는 정도</th></tr></thead>
       <tbody>
@@ -340,25 +306,25 @@ OPENAI_API_KEY 설정됨: True
       </tbody>
     </table>
     <p>이 "몇 건에 나오는가"를 거꾸로 뒤집어 점수로 바꾼 값이 <strong>IDF</strong>(역문서빈도)<sup class="fn-ref"><a href="#fn10" id="fnref10">10</a></sup>예요. BM25 점수는 이 IDF에 "그 문서 안에서 몇 번 나왔나"(TF)를 곱해서 만들어요.</p>
-    <p>문서 80건을 800자 청크<sup class="fn-ref"><a href="#fn8" id="fnref8">8</a></sup>로 자르니 700조각이 나왔어요. 한국어는 "영화를·영화가·영화는"을 공백 기준으로 다 다른 낱말로 보니, 정규식(글자 모양으로 찾는 규칙)으로 한글·영문·숫자 덩어리만 뽑는 가벼운 토크나이저(문장을 낱말 조각으로 자르는 도구)를 붙였어요.</p>
-    <p>잴 것은 두 가지예요. 둘 다 답을 만들기 전 단계, 즉 <strong>검색이 정답에 닿았는지</strong>만 봐요. 근거 안에 정답이 없으면 뒤에 어떤 LLM을 붙여도 정답을 못 만드니까, 이게 그 시스템의 상한선이에요.</p>
+    <p>문서 80건을 800자 청크<sup class="fn-ref"><a href="#fn8" id="fnref8">8</a></sup>로 자르니 700조각이 나왔어요. 공백을 기준으로 자르면 한국어는 "영화를·영화가·영화는"이 다 다른 낱말이 돼요. 그래서 가벼운 토크나이저(문장을 낱말 조각으로 자르는 도구)를 붙였어요. 정규식(글자 모양으로 찾는 규칙)으로 한글·영문·숫자 덩어리만 뽑는 도구예요.</p>
+    <p>잴 것은 두 가지예요. 둘 다 답을 만들기 전 단계만 봐요. 즉 <strong>검색이 정답에 닿았는지</strong>만 봐요. 근거 안에 정답이 없으면 뒤에 어떤 LLM을 붙여도 정답을 못 만들어요. 그러니 이게 그 시스템의 상한선이에요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 제가 2026-09-18에 상위 6개 청크로 잰 결과예요</span></p>
     <pre><code>① 정답 문자열이 상위 6개 청크 안에 통째로 있는가
    단순 1/3 · 추천 0/10 · 전역 0/2
 
 ② 정답에 필요한 사실(기준 삼중항)의 양 끝이 한 청크 안에 함께 있는가
    단순 4/6 · 추천 12/33 · 전체 16/39</code></pre>
-    <p>①은 거의 0이에요. 그런데 이건 검색이 나빠서가 아니라 <strong>재는 방법이 나빠서</strong>예요. 추천 문항의 기대 정답은 "송강호의 살인의 추억·괴물·택시운전사·변호인, 최우식·박소담… 등" 같은 긴 목록이라, 그 문자열이 문서에 통째로 있을 리가 없거든요. 모든 방식이 0점이 나오는 자로는 아무것도 비교 못 해요.</p>
-    <p>그래서 ②처럼 <strong>사실 단위</strong>로 쪼개 재요. 단순 질문은 필요한 사실의 3분의 2를 찾지만, 추천 질문은 3분의 1밖에 못 찾아요. 놓친 사실을 보면 이유가 보여요.</p>
+    <p>①은 거의 0이에요. 그런데 이건 검색이 나빠서가 아니라 <strong>재는 방법이 나빠서</strong>예요. 추천 문항의 기대 정답은 "송강호의 살인의 추억·괴물·택시운전사·변호인, 최우식·박소담… 등" 같은 긴 목록이에요. 그 문자열이 문서에 통째로 있을 리가 없어요. 모든 방식이 0점이 나오는 자로는 아무것도 비교 못 해요.</p>
+    <p>그래서 ②처럼 <strong>사실 단위</strong>로 쪼개 재요. 단순 질문은 필요한 사실의 3분의 2를 찾아요. 추천 질문은 3분의 1밖에 못 찾아요. 놓친 사실을 보면 이유가 보여요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 추천-09 문항에서 놓친 사실들이에요</span></p>
     <pre><code>[추천-09] ('송강호', 'ACTED_IN', '기생충')
 [추천-09] ('최우식', 'ACTED_IN', '부산행')
 [추천-09] ('송강호', 'ACTED_IN', '택시운전사')
 [추천-09] ('유해진', 'ACTED_IN', '1987')</code></pre>
-    <p>질문은 송강호를 물었는데 이 사실들은 부산행·1987 문서에 있어요. 그 문서를 데려오려면 먼저 "송강호와 같은 영화에 누가 나왔나"를 알아야 하는데, 그걸 알려면 검색 결과를 먼저 읽어야 해요. <strong>검색하려면 검색 결과가 필요한</strong> 순환이고, 이게 멀티홉의 정체예요.</p>
+    <p>질문은 송강호를 물었는데 이 사실들은 부산행·1987 문서에 있어요. 그 문서를 데려오려면 먼저 "송강호와 같은 영화에 누가 나왔나"를 알아야 해요. 그걸 알려면 검색 결과를 먼저 읽어야 해요. <strong>검색하려면 검색 결과가 필요한</strong> 순환이에요. 이게 멀티홉의 정체예요.</p>
 
     <h3 id="widen-k">후보를 늘리면 풀릴까</h3>
-    <p>가장 먼저 떠오르는 방법은 검색 결과를 더 많이 가져오는 거예요. 정답 근거가 든 문서가 후보 안에서 몇 등에 오는지, 후보 수 <code>k</code>를 6 → 20 → 50으로 늘려 가며 봤어요.</p>
+    <p>가장 먼저 떠오르는 방법은 검색 결과를 더 많이 가져오는 거예요. 정답 근거가 든 문서가 후보 안에서 몇 등에 오는지 봤어요. 후보 수 <code>k</code>를 6 → 20 → 50으로 늘려 가면서요.</p>
     <table>
       <thead><tr><th>문항</th><th>정답 근거 문서</th><th>k=6</th><th>k=20</th><th>k=50</th></tr></thead>
       <tbody>
@@ -369,10 +335,14 @@ OPENAI_API_KEY 설정됨: True
       </tbody>
     </table>
     <p>결과가 세 갈래로 나뉘어요. 유리하게 읽지 않도록 하나씩 볼게요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 318" role="img" aria-label="순위 줄에 정답 문서들이 서 있다. 송강호 1위는 k=6 안에 있고, 살인의 추억 7위와 버닝 12위는 k=20 안에 들어온다. 부산행은 63위라 k=50까지 넓혀도 안 들어온다."><rect x="8" y="8" width="384" height="300" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">정답 문서가 줄의 몇 번째에 서 있나</text><path d="M29 68V172" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(29 68)"><circle r="13" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.65) scale(0.65)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="49" y="73" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">송강호 1위</text><path d="M61 104V172" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(61 104)"><circle r="13" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.65) scale(0.65)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="81" y="109" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">살인의 추억 7위</text><path d="M88 140V172" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(88 140)"><circle r="13" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.65) scale(0.65)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="108" y="145" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">버닝 12위</text><path d="M358 110V172" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(358 110)"><g class="kid-shake"><circle r="18" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.9) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="358" y="82" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">부산행</text><text x="332" y="138" text-anchor="end" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">63위</text><path d="M20 172H384" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M61 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M77 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M93 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M109 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M125 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M141 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M172 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M204 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M236 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M268 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M284 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M316 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M331 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M347 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M363 168v8" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="18" y="186" width="40" height="28" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="68" y="206" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">k=6까지 봐요</text><rect x="18" y="224" width="114" height="28" rx="8" fill="#ffe9a0" stroke="#3b3630" stroke-width="2.5"/><text x="142" y="244" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">k=20까지 봐요</text><rect x="18" y="262" width="273" height="28" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="154.5" y="282" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">k=50까지 봐도 부산행은 없어요</text></svg>
+      <figcaption>넓게 보면 들어오는 문서도 있고, 50개까지 봐도 안 들어오는 문서도 있어요.</figcaption>
+    </figure>
     <ul>
-      <li><strong>처음부터 되는 경우 (추천-04).</strong> 송강호 문서가 1위예요. 검색이 질문을 이해해서가 아니라, 질문에 "기생충"이 있고 송강호 문서가 마침 "기생충"을 언급해서예요. 문서가 80건이 아니라 8,000건이면 "기생충"을 언급하는 문서가 수백 개일 테고, 이 행운은 사라져요.</li>
-      <li><strong>후보를 늘리면 구제되는 경우 (추천-06, 추천-12).</strong> 20개로 늘리면 7위·12위로 들어와요. 다만 공짜가 아니에요. 20조각 중 답에 필요한 건 한두 개고 나머지는 잡음이라, LLM이 읽을 분량과 토큰(AI가 읽는 글자 조각) 비용이 같이 늘고 답의 질은 떨어져요.</li>
-      <li><strong>아무리 늘려도 안 되는 경우 (추천-09).</strong> 부산행 문서는 50개 안에도 없어요. 질문에 "부산행"도 "최우식"도 없으니까요. 송강호 → 기생충 → 최우식 → 부산행을 순서대로 알아내야 하는데, 그건 검색이 아니라 추적이에요.</li>
+      <li><strong>처음부터 되는 경우 (추천-04).</strong> 송강호 문서가 1위예요. 검색이 질문을 이해해서가 아니에요. 질문에 "기생충"이 있고, 송강호 문서가 마침 "기생충"을 언급해서예요. 문서가 80건이 아니라 8,000건이면 "기생충"을 언급하는 문서가 수백 개일 테고, 이 행운은 사라져요.</li>
+      <li><strong>후보를 늘리면 구제되는 경우 (추천-06, 추천-12).</strong> 20개로 늘리면 7위·12위로 들어와요. 다만 공짜가 아니에요. 20조각 중 답에 필요한 건 한두 개고 나머지는 잡음(답에 필요 없는 글)이에요. LLM이 읽을 분량과 토큰(AI가 읽는 글자 조각) 비용이 같이 늘고 답의 질은 떨어져요.</li>
+      <li><strong>아무리 늘려도 안 되는 경우 (추천-09).</strong> 부산행 문서는 50개 안에도 없어요. 질문에 "부산행"도 "최우식"도 없으니까요. 송강호 → 기생충 → 최우식 → 부산행을 순서대로 알아내야 해요. 그건 검색이 아니라 추적이에요.</li>
     </ul>
 
     <h3 id="retrieval-metrics">검색 품질을 재는 표준 자</h3>
@@ -384,10 +354,10 @@ OPENAI_API_KEY 설정됨: True
         <tr><td>Recall@K (재현율)</td><td>정답 문서 <strong>전체 중</strong> 몇 개를 상위 K개 안에 데려왔나</td><td>데려온 정답 수 ÷ 전체 정답 수</td></tr>
         <tr><td>Precision@K (정밀도)</td><td>상위 K개 중 몇 개가 정답인가</td><td>그 안의 정답 수 ÷ K</td></tr>
         <tr><td>MRR</td><td>첫 정답이 <strong>얼마나 위에</strong> 나오나</td><td>1 ÷ 첫 정답 순위를 문항마다 구해 평균 (1위면 1, 5위면 0.2)</td></tr>
-        <tr><td>nDCG@K</td><td>정답들이 위쪽에 몰려 있나</td><td>순위가 낮을수록 점수를 로그로 깎아 더한 뒤, 가장 이상적인 순서의 점수로 나눔</td></tr>
+        <tr><td>nDCG@K</td><td>정답들이 위쪽에 몰려 있나</td><td>순위가 낮을수록 점수를 로그(뒤로 갈수록 천천히 변하는 계산)로 깎아 더한 뒤, 가장 이상적인 순서의 점수로 나눔</td></tr>
       </tbody>
     </table>
-    <p>위 네 문항에 그대로 적용해 봤어요. 문서 단위로 세면 순위가 조금 달라져요(같은 문서의 청크가 여러 개 올라오니까요). 아래는 청크 순위 기준이에요.</p>
+    <p>위 네 문항에 그대로 적용해 봤어요. 문서 단위로 세면 순위가 조금 달라져요. 같은 문서의 청크가 여러 개 올라오니까요. 아래는 청크 순위 기준이에요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 제가 2026-09-18에 BM25로 센 값이에요. 저장소의 ko/LangGraph/graphrag_05_retrieval_metrics.py</span></p>
     <pre><code>정답 청크 순위: 추천-04 1위 · 추천-06 7위 · 추천-12 12위 · 추천-09 63위
 
@@ -395,38 +365,42 @@ K= 6  HitRate 0.25  Recall 0.25  Precision 0.042  MRR 0.250  nDCG 0.250
 K=10  HitRate 0.50  Recall 0.50  Precision 0.050  MRR 0.286  nDCG 0.333
 K=20  HitRate 0.75  Recall 0.75  Precision 0.038  MRR 0.307  nDCG 0.401
 K=50  HitRate 0.75  Recall 0.75  Precision 0.015  MRR 0.307  nDCG 0.401</code></pre>
-    <p>읽을 거리가 셋이에요.</p>
+    <p>읽을거리가 셋이에요.</p>
     <ul>
-      <li><strong>이 네 문항은 정답 문서가 한 건씩이라 Hit Rate와 Recall이 같아요.</strong> 정답이 여러 건인 질문에서는 갈라져요. 하나만 데려와도 Hit는 1이지만 Recall은 일부만 오르니까요.</li>
-      <li><strong>K를 20에서 50으로 늘려도 모든 지표가 그대로예요.</strong> 추천-09의 정답이 63위라 50 안에 못 들어와서요. 반대로 Precision은 0.038에서 0.015로 떨어져요. 가져온 것 대부분이 잡음이 됐다는 뜻이에요.</li>
-      <li><strong>MRR 0.307은 "첫 정답이 평균 3위쯤"이라는 뜻이 아니에요.</strong> 1위 한 문항이 혼자 0.25를 벌었고 나머지 셋이 조금씩 보탠 값이에요. 평균 하나로 줄이면 이런 쏠림이 가려지니, 문항별 순위를 같이 봐요.</li>
+      <li><strong>이 네 문항은 정답 문서가 한 건씩이라 Hit Rate와 Recall이 같아요.</strong> 정답이 여러 건인 질문에서는 갈라져요. 하나만 데려와도 Hit는 1이에요. Recall은 일부만 올라요.</li>
+      <li><strong>K를 20에서 50으로 늘려도 Precision 말고는 지표가 그대로예요.</strong> 추천-09의 정답이 63위라 50 안에 못 들어와서요. 반대로 Precision은 0.038에서 0.015로 떨어져요. 가져온 것 대부분이 잡음이 됐다는 뜻이에요.</li>
+      <li><strong>MRR 0.307은 "첫 정답이 평균 3위쯤"이라는 뜻이 아니에요.</strong> 1위 한 문항이 혼자 0.25를 벌었어요. 나머지 셋이 조금씩 보탠 값이에요. 평균 하나로 줄이면 이런 쏠림이 가려져요. 문항별 순위를 같이 봐요.</li>
     </ul>
-    <p>자주 쓰는 조합은 <strong>Recall@10</strong>(쓸 만한 범위 안에 데려왔나)·<strong>nDCG@100</strong>(넓게 봤을 때 위쪽에 몰렸나)·<strong>MRR</strong>(첫 정답이 얼마나 빨리 나오나)이에요. 하나만 보면 한쪽만 좋아지는 튜닝을 알아채지 못해요.</p>
+    <p>자주 쓰는 조합은 셋이에요. <strong>Recall@10</strong>(쓸 만한 범위 안에 데려왔나)·<strong>nDCG@100</strong>(넓게 봤을 때 위쪽에 몰렸나)·<strong>MRR</strong>(첫 정답이 얼마나 빨리 나오나)이에요. 하나만 보면 한쪽만 좋아지는 튜닝(설정을 조금씩 바꿔 맞추기)을 알아채지 못해요.</p>
     <div class="key-point" id="key-retrieval-metrics">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>검색은 <strong>"데려왔나"(Recall·Hit Rate)와 "위에 뒀나"(MRR·nDCG)를 따로</strong> 재요. 리랭킹 같은 기법은 뒤쪽만 올리고, 앞쪽이 0인 문항은 못 건드려요. 그리고 벡터 검색에서 속도를 위해 근사 검색(ANN) 색인을 쓴다면, 모든 벡터를 빠짐없이 비교하는 <strong>Flat(전수 비교) 색인의 결과를 정답으로 삼아</strong> 근사 색인이 얼마나 놓치는지부터 재요. 여기서 쓴 BM25는 700조각 전부에 점수를 매기는 전수 방식이라 그 차이가 없어요.</p>
+      <p>검색은 <strong>"데려왔나"(Recall·Hit Rate)와 "위에 뒀나"(MRR·nDCG)를 따로</strong> 재요. 리랭킹(후보를 다시 줄 세우기) 같은 기법은 뒤쪽만 올리고, 앞쪽이 0인 문항은 못 건드려요. 그리고 벡터 검색에서는 속도를 위해 근사 검색(ANN, 대충 가까운 것만 빨리 찾기) 색인을 쓰기도 해요. 그럴 때는 모든 벡터를 빠짐없이 비교하는 <strong>Flat(전수 비교) 색인의 결과를 정답으로 삼아</strong> 근사 색인이 얼마나 놓치는지부터 재요. 여기서 쓴 BM25는 700조각 전부에 점수를 매기는 전수 방식이라 그 차이가 없어요.</p>
     </div>
 
     <h3 id="recall-ceiling">검색기를 더 좋은 걸로 바꾸면?</h3>
     <p>"그럼 벡터 검색을 섞거나(하이브리드 검색), 후보를 더 정확한 모델로 다시 줄 세우면(리랭킹<sup class="fn-ref"><a href="#fn9" id="fnref9">9</a></sup>) 되지 않나요?" 둘 다 실무에서 표준으로 쓰는 강력한 방법이에요. 그런데 추천-09 앞에서는 둘 다 힘을 못 써요.</p>
-    <p><a href="#retrieval-metrics">바로 위의 두 쪽</a>으로 나누면 이유가 보여요. 하이브리드 검색과 리랭킹은 주로 <strong>순위</strong>를 고쳐 MRR·nDCG·정밀도를 올려요(재현율·정밀도는 <a href="confusion-matrix-and-metrics.html">혼동 행렬 편</a>에서 처음 다뤘어요). 추천-09는 정답 문서가 후보에 아예 없는, 재현율 0인 상황이에요.</p>
+    <p><a href="#retrieval-metrics">바로 위의 두 쪽</a>으로 나누면 이유가 보여요. 하이브리드 검색과 리랭킹은 주로 <strong>순위</strong>를 고쳐요. 그래서 MRR·nDCG·정밀도를 올려요(재현율·정밀도는 <a href="confusion-matrix-and-metrics.html">혼동 행렬 편</a>에서 처음 다뤘어요). 추천-09는 정답 문서가 후보에 아예 없어요. 재현율이 0인 상황이에요.</p>
     <div class="key-point" id="key-rerank">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>리랭킹은 <strong>이미 가져온 후보의 순위만 바꿔요.</strong> 후보에 들어오지 못한 문서는 순위를 어떻게 흔들어도 살아나지 않아요. 멀티홉 질문에서 막혔다면 검색기 교체가 아니라 <strong>검색을 여러 번 하거나, 연결을 미리 만들어 두는</strong> 쪽을 봐야 해요. 뒤쪽이 GraphRAG예요.</p>
+      <p>리랭킹은 <strong>이미 가져온 후보의 순위만 바꿔요.</strong> 후보에 들어오지 못한 문서는 순위를 어떻게 흔들어도 살아나지 않아요. 멀티홉 질문에서 막혔다면 검색기 교체가 답이 아니에요. <strong>검색을 여러 번 하거나, 연결을 미리 만들어 두는</strong> 쪽을 봐야 해요. 뒤쪽이 GraphRAG예요.</p>
     </div>
-    <p>재현율을 올리는 길은 그래서 둘로 갈려요. 검색을 <strong>한 번이 아니라 여러 번, 앞 결과를 다음 질의에 다시 써서</strong> 반복하거나(에이전틱 RAG), <strong>문서를 넣는 시점에 관계를 미리 뽑아 이어 두거나</strong>(GraphRAG)예요. 지금 이 시리즈가 가는 길은 뒤쪽이에요.</p>
+    <p>재현율을 올리는 길은 그래서 둘로 갈려요. 하나는 검색을 <strong>한 번이 아니라 여러 번, 앞 결과를 다음 질의에 다시 써서</strong> 반복하는 거예요(에이전틱 RAG). 다른 하나는 <strong>문서를 넣는 시점에 관계를 미리 뽑아 이어 두는</strong> 거예요(GraphRAG). 지금 이 시리즈가 가는 길은 뒤쪽이에요.</p>
     <div class="key-point" id="key-graphrag-scope">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>GraphRAG는 검색 전체를 잘 만드는 기술이 아니라, <strong>멀티홉 질문의 재현율 0을 구제하는 데 좁게 겨눈</strong> 기술이에요. 갈래①(우연히 맞은 것)·갈래②(k를 늘리면 맞는 것)는 BM25만으로도 이미 어느 정도 됐어요 — 그래프가 필요한 자리는 갈래③뿐이에요. 그리고 GraphRAG도 만능은 아니에요. 색인 시점에 <strong>미처 추출하지 못한 관계</strong>는 그래프에도 없으니 재현율이 여전히 0이고, 문서마다 LLM을 불러 삼중항을 뽑는 <strong>추출 비용</strong>이 검색 시점에서 색인 시점으로 옮겨 갈 뿐이에요.</p>
+      <p>GraphRAG는 검색 전체를 잘 만드는 기술이 아니에요. <strong>멀티홉 질문의 재현율 0을 구제하는 데 좁게 겨눈</strong> 기술이에요. 갈래①(우연히 맞은 것)·갈래②(k를 늘리면 맞는 것)는 BM25만으로도 이미 어느 정도 됐어요. 그래프가 필요한 자리는 갈래③(아무리 늘려도 안 되는 것)뿐이에요. 그리고 GraphRAG도 만능은 아니에요. 색인 시점에 <strong>미처 추출하지 못한 관계</strong>는 그래프에도 없으니 재현율이 여전히 0이에요. 문서마다 LLM을 불러 삼중항을 뽑는 <strong>추출 비용</strong>도 들어요. 비용이 검색 시점에서 색인 시점으로 옮겨 갈 뿐이에요.</p>
     </div>
     <div class="key-point" id="key-small-corpus">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>작은 데이터에서의 성공은 큰 데이터에서의 성공을 보장하지 않아요. 추천-04가 1위로 나온 건 <strong>낱말이 우연히 겹친 덕</strong>이라, 문서가 100배로 늘면 "기생충"을 언급하는 다른 문서들에 밀려나요. 잘 된 문항도 <strong>왜 잘 됐는지</strong>를 봐야 해요.</p>
+      <p>작은 데이터에서의 성공은 큰 데이터에서의 성공을 보장하지 않아요. 추천-04가 1위로 나온 건 <strong>낱말이 우연히 겹친 덕</strong>이에요. 문서가 100배로 늘면 "기생충"을 언급하는 다른 문서들에 밀려나요. 잘 된 문항도 <strong>왜 잘 됐는지</strong>를 봐야 해요.</p>
     </div>
 
     <h3 id="global-limit">전역 질문 — 또 다른 종류의 벽</h3>
-    <p>위에서 잰 기준 삼중항 39개는 <a href="#goldenset">골든셋</a> 15문항 중 단순·추천 13문항 것이었어요. 전역 2문항은 애초에 그 셈에서 빠져 있었어요. "이 자료에 담긴 한국 영화계에는 어떤 집단들이 있고 각각 어떤 특징을 가지는가?" 같은 질문에는 (주어, 관계, 목적어) 몇 개를 이으면 끝나는 정답 경로가 없거든요. 자료 80건 전체를 훑어야 나오는 답이에요.</p>
+    <p>위에서 잰 기준 삼중항 39개는 <a href="#goldenset">골든셋</a> 15문항 중 단순·추천 13문항 것이었어요. 전역 2문항은 처음부터 그 셈에서 빠져 있었어요. "이 자료에 담긴 한국 영화계에는 어떤 집단들이 있고 각각 어떤 특징을 가지는가?" 같은 질문이에요. 여기에는 (주어, 관계, 목적어) 몇 개를 이으면 끝나는 정답 경로가 없어요. 자료 80건 전체를 훑어야 나오는 답이에요.</p>
     <p>이건 멀티홉과 다른 종류의 벽이에요. 둘을 나란히 놓으면 이래요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 280" role="img" aria-label="왼쪽 멀티홉 질문은 정답 조각 몇 개를 이어야 해서 아이가 선을 따라 걷는다. 오른쪽 전역 질문은 자료 전체를 살펴야 해서 문서를 세 무리로 나누고 무리마다 요약을 만들어 둔다."><rect x="8" y="8" width="188" height="262" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="102" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">멀티홉 질문</text><text x="102" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">정답 조각 몇 개를 이어요</text><path class="kid-march" d="M42 200L102 168L162 200" fill="none" stroke="#c5352a" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><g transform="translate(42 200)"><circle r="17" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(102 168)"><circle r="17" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(162 200)"><circle r="17" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(102 122)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="102" y="246" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">→ 선을 따라 걸어요</text><rect x="204" y="8" width="188" height="262" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="298" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">전역 질문</text><text x="298" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">자료 전체를 살펴요</text><rect x="218" y="82" width="18" height="22" rx="3" fill="#9cc9f7" stroke="#3b3630" stroke-width="2"/><rect x="242" y="82" width="18" height="22" rx="3" fill="#9cc9f7" stroke="#3b3630" stroke-width="2"/><rect x="218" y="110" width="18" height="22" rx="3" fill="#9cc9f7" stroke="#3b3630" stroke-width="2"/><rect x="242" y="110" width="18" height="22" rx="3" fill="#9cc9f7" stroke="#3b3630" stroke-width="2"/><path class="kid-march" d="M240 140L240 160" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(240 160) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(218 170)"><g class="kid-bob kid-d0"><path d="M0 0h30l14 14v34h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 21.6) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="276" y="82" width="18" height="22" rx="3" fill="#ffb56b" stroke="#3b3630" stroke-width="2"/><rect x="300" y="82" width="18" height="22" rx="3" fill="#ffb56b" stroke="#3b3630" stroke-width="2"/><rect x="276" y="110" width="18" height="22" rx="3" fill="#ffb56b" stroke="#3b3630" stroke-width="2"/><rect x="300" y="110" width="18" height="22" rx="3" fill="#ffb56b" stroke="#3b3630" stroke-width="2"/><path class="kid-march" d="M298 140L298 160" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(298 160) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(276 170)"><g class="kid-bob kid-d1"><path d="M0 0h30l14 14v34h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 21.6) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="334" y="82" width="18" height="22" rx="3" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><rect x="358" y="82" width="18" height="22" rx="3" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><rect x="334" y="110" width="18" height="22" rx="3" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><rect x="358" y="110" width="18" height="22" rx="3" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><path class="kid-march" d="M356 140L356 160" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(356 160) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(334 170)"><g class="kid-bob kid-d2"><path d="M0 0h30l14 14v34h-44z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M30 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(22.0 21.6) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="298" y="246" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">→ 무리마다 요약해 둬요</text></svg>
+      <figcaption>둘은 다른 벽이라 넘는 방법도 달라요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>구분</th><th>멀티홉 질문</th><th>전역 질문</th></tr></thead>
       <tbody>
@@ -435,11 +409,11 @@ K=50  HitRate 0.75  Recall 0.75  Precision 0.015  MRR 0.307  nDCG 0.401</code></
         <tr><td>벡터 검색이 막히는 이유</td><td>정답 조각이 상위 K개에 못 들어와요</td><td>"질문과 뜻이 비슷한 조각 상위 K개"만 본다는 틀 자체가 "자료 전체를 종합하라"는 요구에 안 맞아요. 순위를 고치는 문제(리랭킹)도, 후보를 넓히는 문제(k 키우기)도 아니에요</td></tr>
       </tbody>
     </table>
-    <p>마이크로소프트 연구팀의 GraphRAG 논문<sup class="fn-ref"><a href="#fn11" id="fnref11">11</a></sup>이 이 구분을 정확히 이렇게 불러요. 벡터 검색 기반 RAG는 근거 문서의 개별 "데이터포인트"를 정확히 찾아오는 데는 강하지만, 자료 전체에 흩어진 내용을 하나로 묶어 답해야 하는 질의(<strong>query-focused summarization</strong>, 질의에 맞춘 전체 요약)에는 그 방식 자체가 안 맞는다고요. "집단이 몇 개 있나"는 후자예요 — 정답이 문서 한두 건이 아니라 자료 전체에 걸친 <strong>패턴</strong>이니까요.</p>
-    <p>그래프는 이 벽을 멀티홉과는 다른 방법으로 넘어요. 노드와 엣지를 촘촘하게 이어진 <strong>무리(community)</strong>로 색인 시점에 미리 나누고, 무리마다 요약을 만들어 둬요. "집단이 몇 개인가"를 물으면 문서를 다시 검색하는 게 아니라 이 무리 요약들을 읽으면 돼요. 무리를 어떻게 나누고 요약하는지는 <a href="graphrag-agent-three-routes.html#community">22편</a>에서 직접 만들어요.</p>
+    <p>마이크로소프트 연구팀의 GraphRAG 논문<sup class="fn-ref"><a href="#fn11" id="fnref11">11</a></sup>이 이 구분을 정확히 이렇게 불러요. 벡터 검색 기반 RAG는 근거 문서의 개별 "데이터포인트"(정보 하나하나)를 정확히 찾아오는 데는 강해요. 하지만 자료 전체에 흩어진 내용을 하나로 묶어 답해야 하는 질의(<strong>query-focused summarization</strong>, 질의에 맞춘 전체 요약)에는 그 방식 자체가 안 맞는다고 해요. "집단이 몇 개 있나"는 뒤쪽이에요. 정답이 문서 한두 건이 아니라 자료 전체에 걸친 <strong>패턴</strong>이니까요.</p>
+    <p>그래프는 이 벽을 멀티홉과는 다른 방법으로 넘어요. 노드와 엣지를 촘촘하게 이어진 <strong>무리(community)</strong>로 색인 시점에 미리 나눠요. 그리고 무리마다 요약을 만들어 둬요. "집단이 몇 개인가"를 물으면 문서를 다시 검색하지 않아요. 이 무리 요약들을 읽으면 돼요. 무리를 어떻게 나누고 요약하는지는 <a href="graphrag-agent-three-routes.html#community">22편</a>에서 직접 만들어요.</p>
     <div class="key-point" id="key-global-limit">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>멀티홉과 전역은 <strong>서로 다른 벽</strong>이에요. 멀티홉은 "정답 조각 몇 개를 잇는" 문제라 그래프 <strong>탐색</strong>(선을 따라 걷기)으로 풀고, 전역은 "자료 전체를 미리 종합해 둬야" 하는 문제라 그래프 <strong>무리 나누기 + 요약</strong>(22편)으로 풀어요. 둘 다 "벡터 검색이 상위 K개만 본다"는 같은 원인에서 나오지만, 고치는 방법은 달라요.</p>
+      <p>멀티홉과 전역은 <strong>서로 다른 벽</strong>이에요. 멀티홉은 "정답 조각 몇 개를 잇는" 문제예요. 그래프 <strong>탐색</strong>(선을 따라 걷기)으로 풀어요. 전역은 "자료 전체를 미리 종합해 둬야" 하는 문제예요. 그래프 <strong>무리 나누기 + 요약</strong>(22편)으로 풀어요. 둘 다 "벡터 검색이 상위 K개만 본다"는 같은 원인에서 나오지만, 고치는 방법은 달라요.</p>
     </div>
     <p>다만 무리 요약이 그래프 기반 RAG의 <strong>필수 부품</strong>은 아니에요. 같은 그래프 기반 RAG인데도 무리 요약 단계를 아예 두지 않는 갈래가 있어요. <strong>LightRAG</strong><sup class="fn-ref"><a href="#fn12" id="fnref12">12</a></sup>와 이 시리즈의 GraphRAG를 비교하면 이래요.</p>
     <table>
@@ -449,17 +423,17 @@ K=50  HitRate 0.75  Recall 0.75  Precision 0.015  MRR 0.307  nDCG 0.401</code></
         <tr><td>색인 시점의 무리 요약</td><td>무리를 나누고 요약을 미리 써 둬요</td><td>없어요</td></tr>
         <tr><td>질문이 올 때</td><td>멀티홉은 선을 따라 걷고, 전역은 무리 요약을 읽어요</td><td>관련 노드와 그 이웃을 그래프에서 즉시 훑어 답을 만들어요</td></tr>
         <tr><td>색인 비용</td><td>더 들어요</td><td>낮아요</td></tr>
-        <tr><td>약한 질문</td><td>—</td><td>"무리 요약을 미리 읽기만 하면 되는" 전역 질문</td></tr>
+        <tr><td>약한 질문</td><td>—</td><td>무리 요약이 없어서 전역 질문에 약할 수 있어요. 다만 논문은 넓은 주제를 찾는 검색도 따로 뒀다고 해요</td></tr>
       </tbody>
     </table>
-    <p>이 시리즈가 22편에서 무리 요약을 만드는 이유는 골든셋에 전역 문항이 있기 때문이에요 — 멀티홉 질문만 푼다면 무리 요약 없이도 대부분 풀려요.</p>
+    <p>이 시리즈가 22편에서 무리 요약을 만드는 이유는 골든셋에 전역 문항이 있기 때문이에요. 멀티홉 질문만 푼다면 무리 요약 없이도 대부분 풀려요.</p>
 
     <table class="choice-table">
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">손님 질문에 답이 안 나오자 서랍 담당 직원에게 "카드를 50장씩 꺼내 와"라고 한다 → 조리사 테이블이 카드로 뒤덮이고, 정작 필요한 카드는 여전히 서랍 안에 있다</td>
-          <td class="choice-good">어떤 질문이 몇 장째에 답을 찾는지 먼저 세어 본다 → "몇 장을 꺼내도 안 나오는 질문"이 따로 있다는 걸 확인하고, 영업 전에 연결판을 만들 가치가 있는지 숫자로 판단한다</td>
+          <td class="choice-bad">손님 질문에 답이 안 나오자 서랍 담당 직원에게 "카드를 50장씩 꺼내 와"라고 해요 → 조리사 테이블이 카드로 뒤덮이고, 정작 필요한 카드는 여전히 서랍 안에 있어요</td>
+          <td class="choice-good">어떤 질문이 몇 장째에 답을 찾는지 먼저 세어 봐요 → "몇 장을 꺼내도 안 나오는 질문"이 따로 있다는 걸 확인해요. 그리고 영업 전에 연결판을 만들 가치가 있는지 숫자로 판단해요</td>
         </tr>
       </tbody>
     </table>
@@ -504,16 +478,16 @@ for K in (6, 20, 50):
     </div>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 벽을 잴 때 기준이 되는 값</h2>
-    <p><a href="#data">데이터 절</a>과 <a href="#wall">벽 재기 절</a>에서 나온 값 중, 비슷한 실험을 직접 설계할 때 다시 쓰는 것만 모았어요.</p>
+    <p><a href="#data">데이터 절</a>과 <a href="#wall">벽 재기 절</a>에서 나온 값을 모았어요. 비슷한 실험을 직접 설계할 때 다시 쓰는 것만 골랐어요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>실습 문서 규모</td><td>80건 (영화 33 · 인물 28 · 회사 11 · 시상식 8)</td><td>종류가 섞여 있어야 멀티홉 질문이 성립한다. 내 문서 묶음에 종류가 몇 가지인지부터 센다</td></tr>
-        <tr><td>문서 길이</td><td>중앙값 3,099자 · 최댓값 55,384자</td><td>최댓값이 중앙값의 18배다. 이런 분포면 긴 문서를 잘라 쓸지 먼저 정해야 추출 비용이 예측된다</td></tr>
-        <tr><td>검색용 청크</td><td>800자 · 겹침 120자 → 700조각</td><td>BM25 기준선의 조건. 크기를 바꾸면 기준선도 다시 잰다</td></tr>
-        <tr><td>골든셋</td><td>15문항 (단순 3 · 추천 10 · 전역 2) · 기준 삼중항 39개</td><td>한 문항이 약 7%p를 움직이는 작은 평가셋이다. 작은 차이를 개선으로 읽지 않는다</td></tr>
-        <tr><td>검색 품질 지표 조합</td><td>Recall@10 · nDCG@100 · MRR</td><td>"데려왔나"와 "위에 뒀나"를 함께 본다. 이 데이터의 BM25는 네 문항 기준 Recall@10 0.50 · MRR 0.307</td></tr>
-        <tr><td>BM25 사실 단위 확보율</td><td>k=6에서 16/39 · k=20에서 32/39 · k=50에서 35/39</td><td>k를 늘리면 오르지만 잡음도 같이 는다. 끝까지 안 오르는 문항이 구조 문제다</td></tr>
+        <tr><td>실습 문서 규모</td><td>80건 (영화 33 · 인물 28 · 회사 11 · 시상식 8)</td><td>종류가 섞여 있어야 멀티홉 질문이 성립해요. 내 문서 묶음에 종류가 몇 가지인지부터 세요</td></tr>
+        <tr><td>문서 길이</td><td>중앙값 3,099자 · 최댓값 55,384자</td><td>최댓값이 중앙값의 18배예요. 이런 분포면 긴 문서를 잘라 쓸지 먼저 정해야 추출 비용이 예측돼요</td></tr>
+        <tr><td>검색용 청크</td><td>800자 · 겹침 120자 → 700조각</td><td>BM25 기준선의 조건이에요. 크기를 바꾸면 기준선도 다시 재요</td></tr>
+        <tr><td>골든셋</td><td>15문항 (단순 3 · 추천 10 · 전역 2) · 기준 삼중항 39개</td><td>한 문항이 약 7%p를 움직이는 작은 평가셋이에요. 작은 차이를 개선으로 읽지 않아요</td></tr>
+        <tr><td>검색 품질 지표 조합</td><td>Recall@10 · nDCG@100 · MRR</td><td>"데려왔나"와 "위에 뒀나"를 함께 봐요. 이 데이터의 BM25는 네 문항 기준 Recall@10 0.50 · MRR 0.307이에요</td></tr>
+        <tr><td>BM25 사실 단위 확보율</td><td>k=6에서 16/39 · k=20에서 32/39 · k=50에서 35/39</td><td>k를 늘리면 오르지만 잡음도 같이 늘어요. 끝까지 안 오르는 문항이 구조 문제예요</td></tr>
       </tbody>
     </table>
 
@@ -528,19 +502,19 @@ for K in (6, 20, 50):
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-never">
-          <td>"A에 나온 사람의 다른 작품" 같은 질문에 A 이야기만 늘어놓거나 "근거가 부족합니다"로 끝난다</td>
+          <td>"A에 나온 사람의 다른 작품" 같은 질문에 A 이야기만 늘어놓거나 "근거가 부족합니다"로 끝나요</td>
           <td>검색 단계가 돌려준 문서 제목 목록. 답변 문장이 아니라 그 앞 단계예요</td>
-          <td>정답 근거가 든 문서를 사람이 먼저 정해 두고, <code>k</code>를 20·50으로 늘려 그 문서가 몇 위에 오는지 본다. 끝까지 없으면 튜닝이 아니라 구조 문제예요 — <a href="#widen-k">후보 늘리기 절</a></td>
+          <td>정답 근거가 든 문서를 사람이 먼저 정해 둬요. 그리고 <code>k</code>를 20·50으로 늘려 그 문서가 몇 위에 오는지 봐요. 끝까지 없으면 튜닝이 아니라 구조 문제예요 — <a href="#widen-k">후보 늘리기 절</a></td>
         </tr>
         <tr id="suspect-luck">
-          <td>시험용 문서 몇십 건에서는 잘 되던 추천이 문서를 늘리자 엉뚱해진다</td>
+          <td>시험용 문서 몇십 건에서는 잘 되던 추천이 문서를 늘리자 엉뚱해져요</td>
           <td>잘 되던 문항의 질문 문장과, 그때 1위로 나온 문서 본문</td>
-          <td>질문의 고유명사가 1위 문서에 그대로 들어 있었는지 본다. 들어 있었다면 연결을 이해한 게 아니라 낱말이 우연히 겹친 거예요 — <a href="#key-small-corpus">작은 데이터의 성공</a></td>
+          <td>질문의 고유명사가 1위 문서에 그대로 들어 있었는지 봐요. 들어 있었다면 연결을 이해한 게 아니라 낱말이 우연히 겹친 거예요 — <a href="#key-small-corpus">작은 데이터의 성공</a></td>
         </tr>
         <tr id="suspect-zero">
-          <td>평가를 돌렸더니 어떤 방식을 넣어도 0점 근처라 비교가 안 된다</td>
+          <td>평가를 돌렸더니 어떤 방식을 넣어도 0점 근처라 비교가 안 돼요</td>
           <td>채점 코드에서 정답과 답을 비교하는 줄. 기대 정답이 목록형인지</td>
-          <td>기대 정답을 사실 하나하나로 쪼개 "몇 개를 찾았나"로 다시 센다. 모두가 0점인 자는 자가 잘못된 거예요 — <a href="#bm25-baseline">기준선 절</a></td>
+          <td>기대 정답을 사실 하나하나로 쪼개 "몇 개를 찾았나"로 다시 세요. 모두가 0점인 자는 자가 잘못된 거예요 — <a href="#bm25-baseline">기준선 절</a></td>
         </tr>
       </tbody>
     </table>
@@ -552,15 +526,15 @@ for K in (6, 20, 50):
     <h2 id="key-recap"><span class="hl">이 편에서 꼭 기억할 것</span></h2>
     <p>본문에 <span class="key-point-badge">중요</span> 표시를 단 곳만 모았어요. 다른 편의 같은 목록은 <a href="langgraph-what-and-why.html#key-recap">1편</a> · <a href="cs-agent-improve.html#key-recap">19편</a>에 있어요.</p>
     <ul class="key-recap">
-      <li><a href="#key-median">문서 길이는 중앙값과 최댓값을 같이 본다</a></li>
-      <li><a href="#key-retrieval-metrics">검색은 "데려왔나"와 "위에 뒀나"를 따로 잰다</a></li>
-      <li><a href="#key-rerank">리랭킹은 후보에 없는 문서를 살리지 못한다</a></li>
-      <li><a href="#key-graphrag-scope">GraphRAG는 멀티홉 재현율 전용이지, 만능 재현율 도구가 아니다</a></li>
-      <li><a href="#key-small-corpus">작은 데이터의 성공은 낱말이 겹친 행운일 수 있다</a></li>
-      <li><a href="#key-global-limit">멀티홉은 탐색으로, 전역 질문은 무리 나누기+요약으로 푼다</a></li>
+      <li><a href="#key-median">문서 길이는 중앙값과 최댓값을 같이 봐요</a></li>
+      <li><a href="#key-retrieval-metrics">검색은 "데려왔나"와 "위에 뒀나"를 따로 재요</a></li>
+      <li><a href="#key-rerank">리랭킹은 후보에 없는 문서를 살리지 못해요</a></li>
+      <li><a href="#key-graphrag-scope">GraphRAG는 멀티홉 재현율 전용이에요. 만능 재현율 도구가 아니에요</a></li>
+      <li><a href="#key-small-corpus">작은 데이터의 성공은 낱말이 겹친 행운일 수 있어요</a></li>
+      <li><a href="#key-global-limit">멀티홉은 탐색으로, 전역 질문은 무리 나누기+요약으로 풀어요</a></li>
     </ul>
 
-    <p><a href="graphrag-build-knowledge-graph.html">다음 편</a>에서는 문서 80건을 LLM에게 읽혀 삼중항을 뽑고, 흩어진 표기를 합쳐 연결판을 실제로 만들어요.</p>
+    <p><a href="graphrag-build-knowledge-graph.html">다음 편</a>에서는 문서 80건을 LLM에게 읽혀 삼중항을 뽑아요. 그리고 흩어진 표기를 합쳐 연결판을 실제로 만들어요.</p>
 
     <section class="footnotes">
       <ol>
@@ -568,14 +542,14 @@ for K in (6, 20, 50):
         <li id="fn2">지식 그래프(knowledge graph) — 대상을 점(노드)으로, 대상 사이의 관계를 선(엣지)으로 저장한 자료 구조예요. <a href="#fnref2">↩</a></li>
         <li id="fn3">삼중항(triple) — (주어, 관계, 목적어) 세 칸으로 적은 사실 하나로, 지식 그래프의 가장 작은 단위예요. <a href="#fnref3">↩</a></li>
         <li id="fn4">NetworkX — 그래프를 만들고 탐색하는 파이썬 라이브러리로, 설치만 하면 별도 서버 없이 메모리에서 돌아가요. <a href="#fnref4">↩</a></li>
-        <li id="fn5">JOIN — 관계형 DB에서 표 두 개를 공통 칸으로 이어 붙이는 연산으로, 몇 홉짜리 질문인지에 따라 몇 번 쓸지 코드에 미리 정해 둬야 해요. <a href="#fnref5">↩</a></li>
-        <li id="fn6">골든셋(golden set) — 사람이 정답과 근거를 확인해 둔 평가 문항 묶음으로, 시스템을 바꿀 때마다 같은 자로 재는 데 써요. <a href="#fnref6">↩</a></li>
-        <li id="fn7">BM25 — 질문 낱말이 문서에 얼마나 자주, 얼마나 드물게 나오는지로 점수를 매기는 키워드 검색법으로, <a href="rag-chatbot-hybrid-search.html">하이브리드 검색 편</a>에서 처음 다뤘어요. <a href="#fnref7">↩</a></li>
-        <li id="fn8">청크(chunk) — 긴 문서를 검색하기 좋게 일정 길이로 자른 조각으로, <a href="rag-chatbot-chunk-design.html">청크 설계 편</a>에서 처음 다뤘어요. <a href="#fnref8">↩</a></li>
+        <li id="fn5">JOIN — 관계형 DB에서 표 두 개를 공통 칸으로 이어 붙이는 연산이에요. 몇 홉짜리 질문인지에 따라 몇 번 쓸지 코드에 미리 정해 둬야 해요. <a href="#fnref5">↩</a></li>
+        <li id="fn6">골든셋(golden set) — 사람이 정답과 근거를 확인해 둔 평가 문항 묶음이에요. 시스템을 바꿀 때마다 같은 자로 재는 데 써요. <a href="#fnref6">↩</a></li>
+        <li id="fn7">BM25 — 질문 낱말이 문서에 얼마나 자주, 얼마나 드물게 나오는지로 점수를 매기는 키워드 검색법이에요. <a href="rag-chatbot-hybrid-search.html">하이브리드 검색 편</a>에서 처음 다뤘어요. <a href="#fnref7">↩</a></li>
+        <li id="fn8">청크(chunk) — 긴 문서를 검색하기 좋게 일정 길이로 자른 조각이에요. <a href="rag-chatbot-chunk-design.html">청크 설계 편</a>에서 처음 다뤘어요. <a href="#fnref8">↩</a></li>
         <li id="fn9">리랭킹(re-ranking) — 검색기가 넉넉히 가져온 후보를 더 정확한 모델로 다시 줄 세우는 단계예요. <a href="#fnref9">↩</a></li>
-        <li id="fn10">IDF(Inverse Document Frequency, 역문서빈도) — 어떤 낱말이 전체 문서 중 몇 건에 나오는지를 거꾸로 재서, 거의 모든 문서에 나오는 흔한 낱말일수록 점수를 깎는 값이에요. <a href="#fnref10">↩</a></li>
-        <li id="fn11">Edge, D. et al., 2024, "From Local to Global: A Graph RAG Approach to Query-Focused Summarization" (Microsoft Research) — 벡터 검색 기반 RAG의 지역적(local) 검색과 GraphRAG의 전역적(global) 요약을 구분하고, 후자를 무리(community) 요약으로 푸는 방법을 제안한 논문이에요. <a href="#fnref11">↩</a></li>
-        <li id="fn12">Guo, Z. et al., 2024, "LightRAG: Simple and Fast Retrieval-Augmented Generation" — 그래프를 만들되 무리 요약 단계는 두지 않고, 질문마다 관련 노드·이웃을 즉시 훑어 답하는 가벼운 그래프 기반 RAG예요. <a href="#fnref12">↩</a></li>
+        <li id="fn10">IDF(Inverse Document Frequency, 역문서빈도) — 어떤 낱말이 전체 문서 중 몇 건에 나오는지를 거꾸로 잰 값이에요. 거의 모든 문서에 나오는 흔한 낱말일수록 점수를 깎아요. <a href="#fnref10">↩</a></li>
+        <li id="fn11">Edge, D. et al., 2024, "From Local to Global: A Graph RAG Approach to Query-Focused Summarization" (Microsoft Research) — 벡터 검색 기반 RAG의 지역적(local) 검색과 GraphRAG의 전역적(global) 요약을 구분한 논문이에요. 뒤쪽을 무리(community) 요약으로 푸는 방법을 제안했어요. <a href="#fnref11">↩</a></li>
+        <li id="fn12">Guo, Z. et al., 2024, "LightRAG: Simple and Fast Retrieval-Augmented Generation" — 그래프를 만들되 무리 요약 단계는 두지 않는 가벼운 그래프 기반 RAG예요. 질문마다 관련 노드·이웃을 즉시 훑어 답해요. <a href="#fnref12">↩</a></li>
       </ol>
     </section>
 

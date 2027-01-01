@@ -32,7 +32,7 @@
       <span class="post-nav-title">③ 병렬화 — 동시에 돌리고, 합친다 (8)</span>
     </a>
 
-    <p class="one-liner">오케스트레이터-워커란 중앙 LLM(오케스트레이터)이 전체 작업을 쪼개 워커에게 <strong>동적으로 나눠 주고</strong> 결과를 다시 모으는, 그래서 워커를 몇 개 부를지가 실행 중에야 정해지는 워크플로다.</p>
+    <p class="one-liner">오케스트레이터-워커는 중앙 LLM(오케스트레이터)이 전체 작업을 쪼개 워커에게 <strong>그때그때 나눠 주고</strong> 결과를 다시 모으는 워크플로(정해 둔 길을 따라 일을 진행하는 방식)예요. 그래서 워커를 몇 개 부를지는 실행 중에야 정해져요.</p>
 
     <div class="why-read why-read--short" id="why-read">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -48,31 +48,35 @@
       <table>
         <thead><tr><th>흐름 모양</th><th>한 문장으로</th><th>돌려 보기 전에는 모르는 것</th></tr></thead>
         <tbody>
-          <tr><td><a href="langgraph-pattern-chaining.html">① 프롬프트 체이닝</a></td><td>순서대로 진행. 사이의 통과 여부는 <strong>코드</strong>가 판단</td><td>없음 — 길이 한 줄로 고정</td></tr>
-          <tr><td><a href="langgraph-pattern-routing.html">② 라우팅</a></td><td><strong>LLM</strong>이 분류한 갈래로 분기. 셋 중 딱 하나만</td><td>어느 갈래로 갈지</td></tr>
-          <tr><td><a href="langgraph-pattern-parallelization.html">③ 병렬화</a></td><td>정해진 갈래를 동시에 진행하고 한 칸에 합치기</td><td>없음 — 갈래 개수가 고정</td></tr>
-          <tr class="is-current"><td>④ 오케스트레이터-워커</td><td>오케스트레이터가 워커에게 일을 동적으로 나눠 주기</td><td>워커를 몇 개 부를지</td></tr>
-          <tr><td>⑤ 평가자-최적화자</td><td>기준에 못 미치면 앞으로 되돌아가는 순환 구조</td><td>몇 바퀴 돌지</td></tr>
+          <tr><td><a href="langgraph-pattern-chaining.html">① 프롬프트 체이닝</a></td><td>순서대로 진행해요. 사이의 통과 여부는 <strong>코드</strong>가 판단해요</td><td>없어요 — 길이 한 줄로 고정돼 있어요</td></tr>
+          <tr><td><a href="langgraph-pattern-routing.html">② 라우팅</a></td><td><strong>LLM</strong>이 분류한 갈래로 가요. 셋 중 딱 하나만 골라요</td><td>어느 갈래로 갈지</td></tr>
+          <tr><td><a href="langgraph-pattern-parallelization.html">③ 병렬화</a></td><td>정해진 갈래를 동시에 진행하고 한 칸에 합쳐요</td><td>없어요 — 갈래 개수가 고정돼 있어요</td></tr>
+          <tr class="is-current"><td>④ 오케스트레이터-워커</td><td>오케스트레이터(일을 나눠 주는 쪽)가 워커(일을 맡는 쪽)에게 일을 그때그때 나눠 줘요</td><td>워커를 몇 개 부를지</td></tr>
+          <tr><td>⑤ 평가자-최적화자</td><td>기준에 못 미치면 앞으로 되돌아가 다시 돌아요</td><td>몇 바퀴 돌지</td></tr>
         </tbody>
       </table>
-      <p>위에서 아래로 갈수록 <strong>개발자가 미리 정해 두는 것이 줄고, LLM이 실행 중에 정하는 것이 늘어요.</strong> 그래도 다섯 다 워크플로예요. 갈 수 있는 길 자체는 전부 개발자가 미리 그려 뒀거든요.</p>
+      <p>위에서 아래로 갈수록 <strong>개발자가 미리 정해 두는 것이 줄어요. LLM(글을 읽고 쓰는 거대한 AI 모델)이 실행 중에 정하는 것이 늘어요.</strong> 그래도 다섯 다 워크플로예요. 갈 수 있는 길 자체는 전부 개발자가 미리 그려 뒀거든요.</p>
     </section>
     <h2><span class="hl">비유</span> — 헤드셰프가 메뉴 수를 정한다</h2>
-    <p>그 주방의 저녁, 단체 손님이 들어와요. 인원이 몇인지, 뭘 못 먹는 사람이 있는지는 주문서를 봐야 알아요. 헤드셰프가 주문서를 읽고 <strong>그 자리에서 메뉴 수를 정해요</strong>. "오늘은 다섯 접시." 그리고 요리사마다 쪽지를 한 장씩 건네요. 쪽지에는 자기가 맡은 요리 하나만 적혀 있고, 다른 요리사가 뭘 하는지는 안 적혀 있어요. 다 만들어지면 한 상에 모아 내보내요.</p>
+    <p>그 주방의 저녁, 단체 손님이 들어와요. 인원이 몇인지, 뭘 못 먹는 사람이 있는지는 주문서를 봐야 알아요. 헤드셰프가 주문서를 읽고 <strong>그 자리에서 메뉴 수를 정해요</strong>. "오늘은 다섯 접시." 그리고 요리사마다 쪽지를 한 장씩 건네요. 쪽지에는 자기가 맡은 요리 하나만 적혀 있어요. 다른 요리사가 뭘 하는지는 안 적혀 있어요. 다 만들어지면 한 상에 모아 내보내요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 386" role="img" aria-label="헤드셰프가 단체 손님 주문서를 읽고 그 자리에서 다섯 접시로 정한다. 요리사 다섯 명에게 쪽지를 한 장씩 건네고, 만들어진 접시를 한 상에 모은다."><rect x="8" y="8" width="384" height="126" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(22 34)"><rect x="0" y="0" width="108" height="76" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M14 -5v11M30 -5v11M46 -5v11M62 -5v11M78 -5v11" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="54.0" y="30" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">단체 손님</text><text x="54.0" y="51" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">주문서</text></g><path d="M138 74H156" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(161 74) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(204 78) scale(1)"><g transform="translate(0 0)"><g class="kid-bob"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffcf9a" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><text x="204" y="126" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">헤드셰프</text><rect x="246" y="40" width="134" height="50" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="313.0" y="60.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">오늘은</text><text x="313.0" y="80.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">다섯 접시!</text><text x="200" y="162" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">요리사마다 쪽지를 한 장씩 건네요</text><path d="M44 172V182" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(44 186) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(44 196)"><g class="kid-bob"><rect x="-26" y="0" width="52" height="28" rx="5" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="20" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">전</text></g></g><g transform="translate(44 268) scale(0.8)"><g transform="translate(0 0)"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path d="M44 298V310" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 172V182" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(122 186) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(122 196)"><g class="kid-bob kid-d1"><rect x="-26" y="0" width="52" height="28" rx="5" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="20" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">잡채</text></g></g><g transform="translate(122 268) scale(0.8)"><g transform="translate(0 0)"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffcf9a" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path d="M122 298V310" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 172V182" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 186) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(200 196)"><g class="kid-bob kid-d2"><rect x="-26" y="0" width="52" height="28" rx="5" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="20" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">갈비</text></g></g><g transform="translate(200 268) scale(0.8)"><g transform="translate(0 0)"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path d="M200 298V310" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M278 172V182" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(278 186) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(278 196)"><g class="kid-bob kid-d1"><rect x="-26" y="0" width="52" height="28" rx="5" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="20" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">나물</text></g></g><g transform="translate(278 268) scale(0.8)"><g transform="translate(0 0)"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path d="M278 298V310" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M356 172V182" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(356 186) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(356 196)"><g class="kid-bob"><rect x="-26" y="0" width="52" height="28" rx="5" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="20" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">떡</text></g></g><g transform="translate(356 268) scale(0.8)"><g transform="translate(0 0)"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffcf9a" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path d="M356 298V310" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="314" width="360" height="64" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><g transform="translate(70 342) scale(0.7)"><g transform="translate(0 0)"><path d="M-20-2q0-14 20-14t20 14z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><path d="M-30-2H30L20 8H-20z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(0 -3.8000000000000003) scale(0.5)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(135 342) scale(0.7)"><g transform="translate(0 0)"><path d="M-20-2q0-14 20-14t20 14z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><path d="M-30-2H30L20 8H-20z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(0 -3.8000000000000003) scale(0.5)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(200 342) scale(0.7)"><g transform="translate(0 0)"><path d="M-20-2q0-14 20-14t20 14z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><path d="M-30-2H30L20 8H-20z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(0 -3.8000000000000003) scale(0.5)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(265 342) scale(0.7)"><g transform="translate(0 0)"><path d="M-20-2q0-14 20-14t20 14z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><path d="M-30-2H30L20 8H-20z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(0 -3.8000000000000003) scale(0.5)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(330 342) scale(0.7)"><g transform="translate(0 0)"><path d="M-20-2q0-14 20-14t20 14z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><path d="M-30-2H30L20 8H-20z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(0 -3.8000000000000003) scale(0.5)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="200" y="369" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">한 상에 모아 내보내요</text></svg>
+      <figcaption>몇 접시일지는 주문서를 읽고 나서야 정해져요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
-        <tr><td>헤드셰프가 주문서를 읽고 그 자리에서 메뉴 수를 정하기</td><td><strong>오케스트레이터</strong> — 하위 작업의 <strong>개수</strong>를 LLM이 실행 중에 정해요</td></tr>
+        <tr><td>헤드셰프가 주문서를 읽고 그 자리에서 메뉴 수를 정하기</td><td><strong>오케스트레이터</strong> — 나눠 맡길 일의 <strong>개수</strong>를 LLM이 실행 중에 정해요</td></tr>
         <tr><td>요리사마다 건네는 쪽지 한 장 (자기 것만 적혀 있음)</td><td><code>Send</code>(노드를 입력 하나와 함께 불러내는 LangGraph 기능) — 워커는 전표(State) 전체가 아니라 자기 쪽지만 받아요 (아래)</td></tr>
         <tr><td>다 만들어진 접시를 한 상에 모으기</td><td><strong>신서사이저</strong> — 워커 결과를 리듀서(여러 결과를 한 목록으로 합치는 장치)로 모아 합치는 노드</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 오케스트레이터가 정하는 건 워커 수뿐이에요 — 워커가 제멋대로 새 흐름을 만드는 장면은 없고, 그게 바로 에이전트와의 차이예요.</p>
-    <p>다만 여기서 비유가 끊기는 점이 있어요. 사람 요리사는 쪽지만 받아도 옆을 힐끗 보고 눈치껏 맞추지만, <code>Send</code>로 불린 워커는 <strong>정말 자기 쪽지 말고는 아무것도 못 봐요</strong>. 필요한 정보는 쪽지에 전부 적어 보내야 해요.</p>
+    <p><strong>핵심 한 줄:</strong> 오케스트레이터가 정하는 건 워커의 수와 워커마다 맡길 일뿐이에요. 워커가 제멋대로 새 흐름을 만드는 장면은 없어요. 그게 바로 에이전트와의 차이예요.</p>
+    <p>다만 비유가 안 맞는 점도 있어요. 사람 요리사는 쪽지만 받아도 옆을 힐끗 보고 눈치껏 맞춰요. 하지만 <code>Send</code>로 불린 워커는 <strong>정말 자기 쪽지 말고는 아무것도 못 봐요</strong>. 필요한 정보는 쪽지에 전부 적어 보내야 해요.</p>
 
     <section class="quiz-box" id="quiz-orchestrator">
       <p class="quiz-box-title">이 상황엔 어떤 패턴?</p>
-      <p class="quiz-question">"사용자가 올린 회의록을 받아, 그 회의록에서 나온 액션 아이템 개수만큼(3개일 수도 10개일 수도 있다) 각각의 담당자 배정 초안을 만들어야 한다." 가장 적합한 패턴은?</p>
+      <p class="quiz-question">"사용자가 올린 회의록을 받아, 그 회의록에서 나온 액션 아이템(해야 할 일) 개수만큼(3개일 수도 10개일 수도 있다) 각각의 담당자 배정 초안을 만들어야 한다." 가장 적합한 패턴은?</p>
       <ol class="quiz-options">
         <li>프롬프트 체이닝 — 회의록 요약 → 액션 아이템 추출 → 담당자 배정을 순서대로 잇는다</li>
         <li>병렬화 — 액션 아이템 처리 노드 여러 개를 미리 만들어 두고 동시에 실행한다</li>
@@ -80,54 +84,34 @@
         <li>라우팅 — 회의록의 종류를 분류한 뒤 알맞은 처리 경로 하나로 보낸다</li>
       </ol>
       <div class="quiz-breakdown">
-        <p><strong>문제를 쪼개면:</strong> 회의록을 받는다 → 액션 아이템을 뽑는다 → 개수는 매번 다르다 → 각각에 대해 담당자 배정 초안을 만든다. 여러 작업이 순서로 연결된 것처럼도 보이지만, 핵심은 "몇 개가 나올지 실행 전엔 모른다"예요.</p>
-        <p><strong>3번인 이유:</strong> 하위 작업의 <strong>개수가 입력을 받아 봐야 정해져요.</strong> 회의록에서 할 일을 뽑는 계획 단계(오케스트레이터)가 개수를 정하고, <code>Send</code>로 할 일마다 워커를 하나씩 불러 담당자 초안을 써요. "개수를 미리 아나?" 한 질문이 병렬화와 오케스트레이터-워커를 가르는 갈림길이에요.</p>
+        <p><strong>문제를 쪼개면:</strong> 회의록을 받는다 → 액션 아이템을 뽑는다 → 개수는 매번 다르다 → 각각에 대해 담당자 배정 초안을 만든다. 여러 작업이 순서로 연결된 것처럼도 보여요. 하지만 핵심은 "몇 개가 나올지 실행 전엔 모른다"예요.</p>
+        <p><strong>3번인 이유:</strong> 나눠 맡길 일의 <strong>개수가 입력을 받아 봐야 정해져요.</strong> 회의록에서 할 일을 뽑는 계획 단계(오케스트레이터)가 개수를 정해요. 그리고 <code>Send</code>로 할 일마다 워커를 하나씩 불러 담당자 초안을 써요. "개수를 미리 아나?" 한 질문이 병렬화와 오케스트레이터-워커를 가르는 갈림길이에요.</p>
         <p><strong>다른 선택지가 아닌 이유:</strong></p>
         <ul>
-          <li><strong>1(체이닝):</strong> 체이닝은 단계가 고정이라, 마지막 단계 한 번에 할 일을 몰아서 처리하게 돼요. 할 일마다 따로 초안을 만드는 구조가 아니에요.</li>
-          <li><strong>2(병렬화):</strong> 처리 노드 개수를 미리 알아야 하는데, 할 일 개수는 회의록마다 달라요.</li>
-          <li><strong>4(라우팅):</strong> 여러 갈래 중 <strong>하나</strong>만 고르는 모양이라, 할 일 여러 개를 동시에 다루지 못해요.</li>
+          <li><strong>1(체이닝):</strong> 체이닝은 단계가 고정이에요. 그래서 마지막 단계 한 번에 할 일을 몰아서 처리하게 돼요. 할 일마다 따로 초안을 만드는 모양이 아니에요.</li>
+          <li><strong>2(병렬화):</strong> 처리 노드 개수를 미리 알아야 해요. 그런데 할 일 개수는 회의록마다 달라요.</li>
+          <li><strong>4(라우팅):</strong> 여러 갈래 중 <strong>하나</strong>만 고르는 모양이에요. 그래서 할 일 여러 개를 동시에 다루지 못해요.</li>
         </ul>
       </div>
       <p class="quiz-takeaway">한 줄로: 오케스트레이터-워커 = "개수가 입력을 받아 봐야 정해진다."</p>
     </section>
 
     <h2 id="big-picture"><span class="hl">전체 흐름</span></h2>
-    <svg viewBox="0 0 700 130" role="img" aria-label="오케스트레이터가 몇 개일지 계획한 뒤 점선 Send로 개수를 모르는 워커들을 펼치고, 신서사이저가 합쳐 출력으로 가는 그림">
-      <defs>
-        <marker id="lgo1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
-      <rect x="14" y="42" width="132" height="46" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="80" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="var(--accent)">orchestrator</text>
-      <text x="80" y="79" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">몇 개일지 계획</text>
-      <rect x="232" y="30" width="132" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <rect x="244" y="46" width="132" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <rect x="256" y="62" width="132" height="34" rx="6" fill="none" stroke="var(--border)"/>
-      <text x="322" y="84" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="var(--ink)">worker × N</text>
-      <text x="322" y="114" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">각자 쪽지 하나만 받아요</text>
-      <rect x="440" y="42" width="132" height="46" rx="8" fill="none" stroke="var(--border)"/>
-      <text x="506" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="var(--ink)">synthesizer</text>
-      <text x="506" y="79" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">리듀서로 합치기</text>
-      <rect x="644" y="46" width="42" height="38" rx="19" fill="none" stroke="var(--border)"/>
-      <text x="665" y="70" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">END</text>
-      <line x1="146" y1="60" x2="228" y2="48" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#lgo1)"/>
-      <text x="150" y="40" font-family="var(--font-body)" font-size="10" fill="var(--muted)">Send × N</text>
-      <line x1="388" y1="72" x2="436" y2="66" stroke="var(--muted)" stroke-width="2" marker-end="url(#lgo1)"/>
-      <line x1="572" y1="65" x2="640" y2="65" stroke="var(--muted)" stroke-width="2" marker-end="url(#lgo1)"/>
-    </svg>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 480" role="img" aria-label="오케스트레이터가 몇 개일지 계획한 뒤 점선 Send로 개수를 모르는 워커들을 펼친다. 워커는 각자 쪽지 하나만 받고, 신서사이저가 결과를 합쳐 END로 간다."><rect x="90" y="8" width="220" height="84" rx="18" fill="#ffd84d" stroke="#3b3630" stroke-width="4"/><g transform="translate(134 66) scale(0.8)"><g transform="translate(0 0)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g><text x="228" y="44" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">orchestrator</text><text x="228" y="70" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">몇 개일지 계획</text><path class="kid-march" d="M150 98L88 136" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path class="kid-march" d="M200 98V134" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path class="kid-march" d="M250 98L312 136" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(82 140) rotate(150)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 140) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(318 140) rotate(30)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="342" y="118" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">Send × N</text><rect x="16" y="154" width="108" height="100" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="70" y="178" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">worker</text><g transform="translate(70 234) scale(0.68)"><g transform="translate(0 0)"><g class="kid-bob kid-d1"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g><rect x="146" y="154" width="108" height="100" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="178" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">worker</text><g transform="translate(200 234) scale(0.68)"><g transform="translate(0 0)"><g class="kid-bob kid-d2"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g></g><rect x="276" y="154" width="108" height="100" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-dasharray="7 6"/><text x="330" y="178" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">… × N</text><g transform="translate(330 234) scale(0.68)"><g transform="translate(0 0)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#e6e1d8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#e6e1d8" stroke="#3b3630" stroke-width="3"/></g></g></g><path d="M200 258V274" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 280) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 260V298H108" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 260V298H292" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(114 298) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(286 298) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="120" y="288" width="160" height="66" rx="16" fill="#eee6fb" stroke="#3b3630" stroke-width="3"/><text x="200" y="316" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">synthesizer</text><text x="200" y="340" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">리듀서로 합치기</text><path d="M200 358V370" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 376) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="165.0" y="384.0" width="70" height="32" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="200" y="405" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">END</text><rect x="8" y="430" width="384" height="42" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="200" y="457" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">워커는 각자 쪽지 하나만 받아요</text></svg>
+      <figcaption>점선 상자는 «몇 개가 더 나올지 모른다»는 뜻이에요.</figcaption>
+    </figure>
 
     <h2 id="orchestrator"><span class="hl">몇 갈래일지 LLM이 정한다</span></h2>
-    <p>병렬화에는 숨은 전제가 있었어요. 하위 작업(나눠 맡길 일 하나하나)의 <strong>개수와 종류를 개발자가 코드를 쓸 때 이미 알아야</strong> 해요. 평가 축이 셋이라 검사 노드도 셋을 미리 그렸죠. 주방으로 치면 검사 담당 셋을 영업 전에 동선표에 그려 둔 거예요.</p>
-    <p>그런데 단체 예약이 들어오면 사정이 달라요. 손님 수를 봐야 메뉴가 몇 개일지 정해지니, 요리사가 몇 명 필요할지 영업 전에는 몰라요. 학습 가이드도 같아요. "이 주제로 가이드를 만들어 줘, 섹션 수는 알아서"라고 하면 섹션이 3개일 수도 7개일 수도 있어요. 그렇다고 영업 중에 동선표에 조리대를 새로 그려 넣을 수도 없어요. 노드를 등록하는 <code>add_node</code>는 <code>compile()</code> 전에만 부를 수 있거든요.</p>
-    <p>그래서 요리사 자리는 동선표에 <strong>하나만</strong> 그려 두고, 헤드셰프가 메뉴를 정한 다음 "이 쪽지 들고 요리사 한 명 더!"를 메뉴 수만큼 외쳐요. 이 외침이 <code>Send</code>예요.</p>
+    <p>병렬화에는 숨은 전제(미리 갖춰져야 하는 조건)가 있었어요. 하위 작업(나눠 맡길 일 하나하나)의 <strong>개수와 종류를 개발자가 코드를 쓸 때 이미 알아야</strong> 해요. 평가 축(무엇을 볼지 정한 기준)이 셋이라 검사 노드도 셋을 미리 그렸죠. 주방으로 치면 검사 담당 셋을 영업 전에 동선표에 그려 둔 거예요.</p>
+    <p>그런데 단체 예약이 들어오면 사정이 달라요. 손님 수를 봐야 메뉴가 몇 개일지 정해져요. 그러니 요리사가 몇 명 필요할지 영업 전에는 몰라요. 학습 가이드도 같아요. "이 주제로 가이드를 만들어 줘, 섹션 수는 알아서"라고 하면 섹션이 3개일 수도 7개일 수도 있어요. 그렇다고 영업 중에 동선표에 조리대를 새로 그려 넣을 수도 없어요. 노드를 등록하는 <code>add_node</code>는 <code>compile()</code> 전에만 부를 수 있거든요.</p>
+    <p>그래서 요리사 자리는 동선표에 <strong>하나만</strong> 그려 둬요. 헤드셰프가 메뉴를 정한 다음, "이 쪽지 들고 요리사 한 명 더!"를 메뉴 수만큼 외쳐요. 이 외침이 <code>Send</code>예요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 아래 전체 코드에서 한 줄만 떼어 뜯어본 거예요</span></p>
     <pre><code>Send("cook", {"dish": d})
      ^^^^^^  ^^^^^^^^^^^
      (1)     (2)
 # (1) 부를 노드 이름   (2) 그 요리사에게만 건넬 쪽지</code></pre>
-    <p>아래 코드의 <code>assign</code>은 메뉴 목록에서 요리를 하나씩 꺼내(<code>for d in state["menu"]</code>) <code>Send</code>를 하나씩 만들어 목록으로 돌려줘요. 메뉴가 셋이면 <code>Send</code>도 셋이고, 같은 <code>cook</code> 노드가 쪽지를 한 장씩 들고 세 번 동시에 돌아요. 보통 라우터는 "다음은 이 노드" 하고 이름 하나를 돌려주는데, 여기서는 <code>Send</code> 목록을 돌려줘서 "이 노드를 이 쪽지로 N번"이라고 지시하는 거예요.</p>
+    <p>아래 코드의 <code>assign</code>은 메뉴 목록에서 요리를 하나씩 꺼내(<code>for d in state["menu"]</code>) <code>Send</code>를 하나씩 만들어 목록으로 돌려줘요. 메뉴가 셋이면 <code>Send</code>도 셋이에요. 같은 <code>cook</code> 노드가 쪽지를 한 장씩 들고 세 번 동시에 돌아요. 보통 라우터(다음 길을 고르는 함수)는 "다음은 이 노드" 하고 이름 하나를 돌려줘요. 여기서는 <code>Send</code> 목록을 돌려줘요. "이 노드를 이 쪽지로 N번"이라고 시키는 거예요.</p>
     <p class="run-tag">실행: 로컬 파이썬 <span class="run-tag-why">— langgraph 설치 후, API 키 없이 돌아가요</span></p>
     <pre><code>import operator
 from typing import Annotated
@@ -172,10 +156,10 @@ for n in (6, 12):
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 위 코드를 실행했을 때 제 화면에 찍힌 출력이에요</span></p>
     <pre><code>6 명 → 3 접시: ['전 완성', '잡채 완성', '갈비 완성']
 12 명 → 6 접시: ['전 완성', '잡채 완성', '갈비 완성', '나물 완성', '떡 완성', '식혜 완성']</code></pre>
-    <p>같은 그래프인데 한 번은 요리사가 3명, 한 번은 6명 불렸어요. <code>draw_mermaid()</code>로 찍어 보면 <code>cook</code> 노드는 여전히 하나고 <code>plan -.-&gt; cook</code> 점선 하나뿐이에요. <strong>그림에는 요리사 자리가 하나, 실행할 때 필요한 만큼 불려 나오는</strong> 거예요. 요리사들이 돌려준 <code>plates</code>는 리듀서(<code>operator.add</code>)를 단 칸이라, 세 명이 동시에 적어도 에러 없이 한 목록으로 모여요(③ 병렬화의 그 장치예요). 이렇게 펼쳐서 각자 처리하고 하나로 모으는 구조를 <strong>맵-리듀스</strong>라고도 불러요.</p>
+    <p>같은 그래프인데 한 번은 요리사가 3명, 한 번은 6명 불렸어요. <code>draw_mermaid()</code>로 찍어 보면 <code>cook</code> 노드는 여전히 하나예요. 선도 <code>plan -.-&gt; cook</code> 점선 하나뿐이에요. <strong>그림에는 요리사 자리가 하나, 실행할 때 필요한 만큼 불려 나오는</strong> 거예요. 요리사들이 돌려준 <code>plates</code>는 리듀서(<code>operator.add</code>)를 단 칸이에요. 그래서 세 명이 동시에 적어도 에러 없이 한 목록으로 모여요(③ 병렬화의 그 장치예요). 이렇게 펼쳐서 각자 처리하고 하나로 모으는 모양을 <strong>맵-리듀스</strong>라고도 불러요.</p>
 
     <h3 id="send-note">요리사는 전표를 못 봐요 — 쪽지만 받아요</h3>
-    <p>여기서 가장 중요한 성질이 있어요. <code>Send</code>로 불린 요리사는 주방의 전표(State) 전체를 받는 게 아니라 <strong>자기 쪽지만</strong> 받아요. 확인하려고 <code>cook</code>이 받은 걸 찍고, 쪽지에 없는 손님 수(<code>guests</code>)까지 읽어 보게 했어요.</p>
+    <p>여기서 가장 중요한 성질이 있어요. <code>Send</code>로 불린 요리사는 주방의 전표(State) 전체를 받는 게 아니에요. <strong>자기 쪽지만</strong> 받아요. 확인하려고 <code>cook</code>이 받은 걸 찍어 봤어요. 쪽지에 없는 손님 수(<code>guests</code>)까지 읽어 보게 했어요.</p>
     <p class="run-tag">실행: 로컬 파이썬 <span class="run-tag-why">— 위 코드에서 cook 함수와 맨 아래 실행 줄만 이렇게 바꿔요</span></p>
     <pre><code>def cook(state: CookInput):
     print("요리사가 받은 것:", dict(state))
@@ -191,129 +175,66 @@ except Exception as e:
 요리사가 받은 것: {'dish': '잡채'}
 요리사가 받은 것: {'dish': '갈비'}
 에러: KeyError 'guests'</code></pre>
-    <p>요리사 셋이 받은 건 요리 이름 하나짜리 쪽지뿐이었고, 손님 수를 읽으려는 순간 <code>KeyError</code>로 멈췄어요. <code>cook</code>의 타입을 <code>Party</code>로 바꿔 적어도 결과는 같았어요. 타입 힌트는 표시일 뿐이고, 실제로 들어오는 건 <code>Send</code>에 담은 딕셔너리 그대로거든요.</p>
-    <p>왜 이렇게 만들었을까요? 요리사 셋이 동시에 서로 다른 요리를 맡아야 하는데, 전표의 한 칸에는 값을 하나만 적을 수 있어요. "지금 만들 요리" 칸을 전표에 두면 세 명에게 서로 다른 값을 줄 수가 없죠. 그래서 한 명씩 개인 쪽지를 주는 거예요.</p>
+    <p>요리사 셋이 받은 건 요리 이름 하나짜리 쪽지뿐이었어요. 손님 수를 읽으려는 순간 <code>KeyError</code>로 멈췄어요. <code>cook</code>의 타입을 <code>Party</code>로 바꿔 적어도 결과는 같았어요. 타입 힌트(값의 종류를 적어 둔 표시)는 표시일 뿐이에요. 실제로 들어오는 건 <code>Send</code>에 담은 딕셔너리(이름과 값을 짝지어 둔 목록) 그대로거든요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 388" role="img" aria-label="전표에는 손님 수, 메뉴, 접시 칸이 있다. 하지만 요리사 셋은 저마다 전, 잡채, 갈비가 적힌 쪽지 한 장만 받는다. 쪽지에 없는 손님 수를 읽으려 하면 KeyError로 멈춘다."><g transform="translate(24 16)"><rect x="0" y="0" width="352" height="92" rx="8" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><path d="M14 -5v11M30 -5v11M46 -5v11M62 -5v11M78 -5v11M94 -5v11M110 -5v11M126 -5v11M142 -5v11M158 -5v11M174 -5v11M190 -5v11M206 -5v11M222 -5v11M238 -5v11M254 -5v11M270 -5v11M286 -5v11M302 -5v11M318 -5v11M334 -5v11" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="176.0" y="30" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">전표(State)</text><text x="176.0" y="51" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">guests: 6 · menu: 전, 잡채, 갈비</text><text x="176.0" y="72" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">plates: 아직 비어 있음</text></g><text x="200" y="134" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">요리사에게는 전표가 안 가요</text><rect x="10" y="150" width="116" height="150" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><g transform="translate(68 180)"><g class="kid-bob"><rect x="-46" y="-16" width="92" height="32" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">dish: 전</text></g></g><g transform="translate(68 252) scale(0.8)"><g transform="translate(0 0)"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffcf9a" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="68" y="292" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">요리사</text><rect x="142" y="150" width="116" height="150" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(200 180)"><g class="kid-bob kid-d1"><rect x="-46" y="-16" width="92" height="32" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">dish: 잡채</text></g></g><g transform="translate(200 252) scale(0.8)"><g transform="translate(0 0)"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffcf9a" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="200" y="292" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">요리사</text><rect x="274" y="150" width="116" height="150" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><g transform="translate(332 180)"><g class="kid-bob kid-d2"><rect x="-46" y="-16" width="92" height="32" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">dish: 갈비</text></g></g><g transform="translate(332 252) scale(0.8)"><g transform="translate(0 0)"><path d="M-22 30q22-36 44 0z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-14" r="21" fill="#ffcf9a" stroke="#3b3630" stroke-width="3"/><path d="M-17-28q-14-4-9-17q6-10 15-5q10-10 22 0q11-4 15 5q4 13-9 17z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -12) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="332" y="292" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">요리사</text><rect x="8" y="314" width="384" height="66" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="200" y="340" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">«손님은 몇 명이죠?» → 쪽지에 없어요</text><text x="200" y="365" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">KeyError로 멈춰요</text></svg>
+      <figcaption>워커가 알아야 하는 건 전부 쪽지에 담아 보내야 해요.</figcaption>
+    </figure>
+    <p>왜 이렇게 만들었을까요? 요리사 셋이 동시에 서로 다른 요리를 맡아야 해요. 그런데 전표의 한 칸에는 값을 하나만 적을 수 있어요. "지금 만들 요리" 칸을 전표에 두면 세 명에게 서로 다른 값을 줄 수가 없죠. 그래서 한 명씩 개인 쪽지를 주는 거예요.</p>
     <div class="key-point" id="key-send-note">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p><code>Send("노드 이름", {...})</code>의 두 번째 인자(괄호 안에 넣는 두 번째 값)는 <strong>그 워커 실행 한 번에만 건네는 전용 상태</strong>예요. 이 쪽지는 전표(State)에 옮겨 적히지 않고 그 워커에게만 가요. 워커가 받는 건 이 딕셔너리 그대로라서, 메인 State의 다른 칸(주제, 섹션 목록 등)은 볼 수 없어요. 워커가 알아야 하는 건 전부 이 쪽지에 담아 줘야 해요. 워커가 쓴 결과는 쪽지가 아니라 워커의 반환값으로 따로 돌아와 리듀서가 단 칸에 모여요.</p>
+      <p><code>Send("노드 이름", {...})</code>의 두 번째 인자(괄호 안에 넣는 두 번째 값)는 <strong>그 워커 실행 한 번에만 건네는 전용 상태</strong>예요. 이 쪽지는 전표(State)에 옮겨 적히지 않아요. 그 워커에게만 가요. 워커가 받는 건 이 딕셔너리 그대로예요. 그래서 메인 State의 다른 칸(주제, 섹션 목록 등)은 볼 수 없어요. 워커가 알아야 하는 건 전부 이 쪽지에 담아 줘야 해요. 워커가 쓴 결과는 쪽지가 아니라 워커가 돌려주는 값으로 따로 돌아와, 리듀서를 단 칸에 모여요.</p>
     </div>
-    <p>"LangGraph의 리듀서와 병렬 실행"이라는 주제를 주고 프롬프트에 "섹션은 3~5개"라는 범위만 줬더니 오케스트레이터가 5개를 골랐어요. 그런데 결과물을 읽어 보면 한계가 드러나요.</p>
+    <p>"LangGraph의 리듀서와 병렬 실행"이라는 주제를 줬어요. 프롬프트(AI에게 주는 지시문)에는 "섹션은 3~5개"라는 범위만 줬어요. 그랬더니 오케스트레이터가 5개를 골랐어요. 그런데 결과물을 읽어 보면 한계가 드러나요.</p>
     <ul>
-      <li><strong>지어내기</strong> — 쪽지에 섹션 제목만 받은 워커는 주제가 LangGraph라는 걸 몰라요(바로 위에서 본 성질이에요). 그래서 'LangGraph의 리듀서' 대신 학습 데이터에 훨씬 흔한 자바스크립트 Redux의 <code>useReducer</code>를 설명해 버렸어요. 해법은 프롬프트를 다듬는 게 아니라 <strong>주제와 근거 노트를 쪽지에 같이 넣어 주는 것</strong>이에요. <code>Send("write_section", {"section": s, "topic": state["topic"]})</code>처럼요.</li>
-      <li><strong>중복</strong> — 계획할 때 섹션의 경계를 안 그어 주면 워커 두 명이 거의 같은 내용을 써요. "이 섹션에서 다루지 않을 것" 칸을 쪽지에 넣는 식으로 막아요.</li>
-      <li><strong>격리</strong> — 워커끼리는 서로 뭘 썼는지 몰라요.</li>
+      <li><strong>지어내기</strong> — 쪽지에 섹션 제목만 받은 워커는 주제가 LangGraph라는 걸 몰라요(바로 위에서 본 성질이에요). 그래서 'LangGraph의 리듀서' 대신 학습 데이터에 훨씬 흔한 자바스크립트 Redux의 <code>useReducer</code>를 설명해 버렸어요. 푸는 방법은 프롬프트를 다듬는 게 아니라 <strong>주제와 근거 노트를 쪽지에 같이 넣어 주는 것</strong>이에요. <code>Send("write_section", {"section": s, "topic": state["topic"]})</code>처럼요.</li>
+      <li><strong>중복</strong> — 계획할 때 섹션의 경계(어디까지 쓸지)를 안 그어 주면, 워커 두 명이 거의 같은 내용을 써요. "이 섹션에서 다루지 않을 것" 칸을 쪽지에 넣는 식으로 막아요.</li>
+      <li><strong>격리(서로 떨어져 있음)</strong> — 워커끼리는 서로 뭘 썼는지 몰라요.</li>
     </ul>
     <h3 id="parallel-vs-orchestrator">병렬화와 뭐가 다른가</h3>
-    <p>두 패턴은 실행될 때 여러 갈래로 갈라졌다가 한곳에 모이는 모양이 닮았어요(개념도로 그리면 거의 같고, <code>draw_mermaid()</code> 그림에서는 오케스트레이터-워커의 워커 노드가 하나뿐이지만요). 차이는 <strong>갈래가 몇 개인지 누가, 언제 정하느냐</strong> 하나예요.</p>
+    <p>두 패턴은 실행될 때 여러 갈래로 갈라졌다가 한곳에 모이는 모양이 닮았어요. 개념만 그리면 거의 같아요. 다만 <code>draw_mermaid()</code> 그림에서는 오케스트레이터-워커의 워커 노드가 하나뿐이에요. 차이는 <strong>갈래가 몇 개인지 누가, 언제 정하느냐</strong> 하나예요.</p>
     <table>
       <thead><tr><th>비교 항목</th><th>③ 병렬화</th><th>④ 오케스트레이터-워커</th></tr></thead>
       <tbody>
         <tr><td>갈래 수를 정하는 쪽</td><td>개발자</td><td>LLM(오케스트레이터)</td></tr>
         <tr><td>정하는 때</td><td>코드를 쓸 때, <code>compile()</code> 전</td><td>실행 중에, 입력을 본 뒤</td></tr>
-        <tr><td>그래프 모양</td><td>갈래마다 노드를 미리 그려 둠</td><td>워커 노드 하나 + <code>Send</code>로 필요한 만큼 불러냄</td></tr>
-        <tr><td>주방에서</td><td>검사 담당 셋을 동선표에 미리 그려 둠</td><td>헤드셰프가 그날 메뉴 수를 보고 요리사를 부름</td></tr>
+        <tr><td>그래프 모양</td><td>갈래마다 노드를 미리 그려 둬요</td><td>워커 노드 하나 + <code>Send</code>로 필요한 만큼 불러내요</td></tr>
+        <tr><td>주방에서</td><td>검사 담당 셋을 동선표에 미리 그려 둬요</td><td>헤드셰프가 그날 메뉴 수를 보고 요리사를 불러요</td></tr>
       </tbody>
     </table>
-    <p>대가도 분명해요. 계획이 나쁘면 아래 워커 전부가 나빠지고(<strong>단일 실패 지점</strong>), 워커 수를 LLM이 정하니 비용도 미리 알 수 없어요. 오케스트레이터가 섹션 20개를 계획하면 호출이 21번이에요. 그래서 <code>state["menu"][:4]</code>(목록에서 앞의 4개만 남기기)처럼 워커 수에 상한을 두고, 잘린 게 있으면 결과에 표시해 둬요.</p>
+    <p>치르는 값도 분명해요. 계획이 나쁘면 아래 워커 전부가 나빠져요(<strong>단일 실패 지점</strong>, 하나가 틀리면 전체가 틀리는 자리). 워커 수를 LLM이 정하니 비용도 미리 알 수 없어요. 오케스트레이터가 섹션 20개를 계획하면 호출이 21번이에요. 그래서 <code>state["menu"][:4]</code>(목록에서 앞의 4개만 남기기)처럼 워커 수에 상한을 둬요. 그리고 잘린 게 있으면 결과에 표시해 둬요.</p>
     <div class="key-point" id="key-parallel-vs-orchestrator">
       <p class="key-point-label"><span class="key-point-badge">중요</span>꼭 기억할 것</p>
-      <p>병렬화와 오케스트레이터-워커의 가장 큰 차이는 <strong>하위 작업의 개수와 종류를 누가, 언제 정하느냐</strong>예요. 병렬화는 개발자가 코드를 쓸 때 고정해서 노드를 미리 그려 두고, 오케스트레이터-워커는 LLM이 실행 중에 정해서 <code>Send</code>로 워커를 불러내요.</p>
-      <p>그래서 "평가 축 3개로 노트 검수하기"처럼 어떤 입력이 와도 할 일이 늘 같은 작업에 오케스트레이터-워커를 쓰면, 얻는 것 없이 대가만 커져요. 계획용 LLM 호출이 한 번 더 들어 비용과 기다리는 시간이 늘고, 계획이 틀리면(축을 둘만 만들거나 엉뚱한 축을 넣으면) 검수 전체가 망가지고, 실행마다 축이 달라져 결과를 서로 비교할 수도 없어요. 미리 알 수 있는 건 미리 정해 두는 게 맞아요.</p>
+      <p>병렬화와 오케스트레이터-워커의 가장 큰 차이는 <strong>나눠 맡길 일의 개수와 종류를 누가, 언제 정하느냐</strong>예요. 병렬화는 개발자가 코드를 쓸 때 고정해서 노드를 미리 그려 둬요. 오케스트레이터-워커는 LLM이 실행 중에 정해서 <code>Send</code>로 워커를 불러내요.</p>
+      <p>그래서 "평가 축 3개로 노트 검수하기"처럼 어떤 입력이 와도 할 일이 늘 같은 작업에 오케스트레이터-워커를 쓰면, 얻는 것 없이 치르는 값만 커져요. 계획용 LLM 호출이 한 번 더 들어서 비용과 기다리는 시간이 늘어요. 계획이 틀리면(축을 둘만 만들거나 엉뚱한 축을 넣으면) 검수 전체가 망가져요. 실행마다 축이 달라져 결과를 서로 비교할 수도 없어요. 미리 알 수 있는 건 미리 정해 두는 게 맞아요.</p>
     </div>
-    <p>이 모양은 코딩(몇 개 파일을 어떻게 고칠지 요청마다 다름)이나 여러 출처 검색에 잘 맞아요. <a href="multi-agent-four-structures.html">멀티 에이전트 네 가지 구조</a>에서 본 오케스트레이터-워커가 에이전트 여럿의 이야기라면, 여기서는 한 그래프 안의 LLM 호출로 같은 모양을 만든 거예요.</p>
+    <p>이 모양은 코딩(몇 개 파일을 어떻게 고칠지 요청마다 다름)이나 여러 출처 검색에 잘 맞아요. <a href="multi-agent-four-structures.html">멀티 에이전트 네 가지 구조</a>에서 본 오케스트레이터-워커가 에이전트 여럿의 이야기였어요. 여기서는 한 그래프 안의 LLM 호출로 같은 모양을 만든 거예요.</p>
 
     <h2 id="real-system"><span class="hl">실제 사례</span> — Anthropic 리서치 시스템 그림 읽기</h2>
-    <p>같은 모양을 실제 제품에서 보면 이래요. Anthropic이 자사 리서치 기능의 구조를 공개한 그림을 칸만 줄여 다시 그렸어요<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>. 세로줄 하나가 참여자 하나, 가로 화살표가 주고받는 메시지예요. 위에서 아래로 시간이 흘러요.</p>
-    <figure>
-    <svg viewBox="0 0 700 390" role="img" aria-label="User가 질문을 보내면 System이 LeadResearcher를 만들고, LeadResearcher가 계획을 Memory에 저장한 뒤 서브에이전트들에게 과제를 나눠 주고, 결과를 합쳐 더 조사할지 정하는 반복을 거친 다음, System이 CitationAgent로 인용을 넣어 User에게 돌려주는 순서도">
-      <defs>
-        <marker id="lgo2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-          <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
-      <!-- 참여자 머리 -->
-      <g font-family="var(--font-body)" text-anchor="middle">
-        <rect x="14" y="8" width="72" height="30" rx="6" fill="none" stroke="var(--border)"/>
-        <text x="50" y="28" font-size="12" fill="var(--ink)">User</text>
-        <rect x="112" y="8" width="84" height="30" rx="6" fill="none" stroke="var(--border)"/>
-        <text x="154" y="28" font-size="12" fill="var(--ink)">System</text>
-        <text x="154" y="52" font-size="10" fill="var(--muted)">코드</text>
-        <rect x="222" y="8" width="112" height="30" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>
-        <text x="278" y="28" font-size="12" fill="var(--accent)">LeadResearcher</text>
-        <text x="278" y="52" font-size="10" fill="var(--muted)">오케스트레이터</text>
-        <rect x="360" y="8" width="96" height="30" rx="6" fill="none" stroke="var(--border)"/>
-        <text x="408" y="28" font-size="12" fill="var(--ink)">Subagent</text>
-        <text x="408" y="52" font-size="10" fill="var(--muted)">워커 × N</text>
-        <rect x="482" y="8" width="84" height="30" rx="6" fill="none" stroke="var(--border)"/>
-        <text x="524" y="28" font-size="12" fill="var(--ink)">Memory</text>
-        <text x="524" y="52" font-size="10" fill="var(--muted)">계획 보관</text>
-        <rect x="590" y="8" width="100" height="30" rx="6" fill="none" stroke="var(--border)"/>
-        <text x="640" y="28" font-size="12" fill="var(--ink)">CitationAgent</text>
-        <text x="640" y="52" font-size="10" fill="var(--muted)">인용 달기</text>
-      </g>
-      <!-- 세로줄 -->
-      <g stroke="var(--border)" stroke-dasharray="3 4">
-        <line x1="50" y1="58" x2="50" y2="382"/>
-        <line x1="154" y1="58" x2="154" y2="382"/>
-        <line x1="278" y1="58" x2="278" y2="382"/>
-        <line x1="408" y1="58" x2="408" y2="382"/>
-        <line x1="524" y1="58" x2="524" y2="382"/>
-        <line x1="640" y1="58" x2="640" y2="382"/>
-      </g>
-      <!-- 반복 구간 -->
-      <rect x="236" y="148" width="310" height="128" rx="8" fill="none" stroke="var(--accent)" stroke-dasharray="6 4"/>
-      <text x="542" y="164" text-anchor="end" font-family="var(--font-body)" font-size="10" fill="var(--accent)">반복 — 부족하면 다시 파견</text>
-      <!-- 메시지 -->
-      <g stroke="var(--muted)" stroke-width="1.6" fill="none" marker-end="url(#lgo2)">
-        <line x1="50" y1="80" x2="150" y2="80"/>
-        <line x1="154" y1="104" x2="274" y2="104"/>
-        <path d="M278 122 h22 v12 h-18"/>
-        <line x1="278" y1="140" x2="520" y2="140"/>
-        <line x1="278" y1="186" x2="404" y2="186" stroke-dasharray="5 4"/>
-        <path d="M408 202 h22 v12 h-18"/>
-        <line x1="408" y1="234" x2="282" y2="234"/>
-        <path d="M278 250 h22 v12 h-18"/>
-        <line x1="278" y1="300" x2="158" y2="300"/>
-        <line x1="154" y1="322" x2="636" y2="322"/>
-        <line x1="640" y1="344" x2="158" y2="344"/>
-        <line x1="154" y1="368" x2="54" y2="368"/>
-      </g>
-      <g font-family="var(--font-body)" font-size="10" fill="var(--ink)">
-        <text x="100" y="75" text-anchor="middle">질문</text>
-        <text x="214" y="99" text-anchor="middle">리드 만들기</text>
-        <text x="306" y="132">계획 세우기</text>
-        <text x="400" y="135" text-anchor="middle">계획 저장</text>
-        <text x="341" y="181" text-anchor="middle">과제 쪽지 × N</text>
-        <text x="436" y="212">검색 · 생각 반복</text>
-        <text x="345" y="229" text-anchor="middle">결과</text>
-        <text x="306" y="260">합치기 · 더 조사할까?</text>
-        <text x="216" y="295" text-anchor="middle">보고서</text>
-        <text x="395" y="317" text-anchor="middle">보고서 + 문서 → 인용 위치 찾기</text>
-        <text x="395" y="339" text-anchor="middle">인용 넣은 보고서</text>
-        <text x="102" y="363" text-anchor="middle">결과</text>
-      </g>
-    </svg>
-    <figcaption>Anthropic 공개 그림을 줄여 다시 그림. 원본에는 서브에이전트가 둘 그려져 있지만, 원문 설명대로 몇 명이든 될 수 있어요.</figcaption>
+    <p>같은 모양을 실제 제품에서 보면 이래요. Anthropic이 자사 리서치 기능의 구조를 공개한 그림을 칸만 줄여 다시 그렸어요<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>. 한 칸이 한 번 주고받는 장면이고, 가로 화살표가 주고받는 메시지예요. 위에서 아래로 시간이 흘러요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 824" role="img" aria-label="사용자가 질문을 보내면 System이 LeadResearcher를 만든다. LeadResearcher는 계획을 세워 Memory에 저장한다. 그다음 서브에이전트들에게 과제 쪽지를 나눠 주고, 결과를 합쳐 더 조사할지 정하는 일을 반복한다. 보고서를 System에 보내면 CitationAgent가 인용 위치를 찾아 넣고, System이 사용자에게 결과를 돌려준다."><rect x="8" y="8" width="384" height="96" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="28" cy="28" r="14" fill="#3b3630"/><text x="28" y="33.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><g transform="translate(90 48) scale(0.62)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="90" y="80" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">User</text><text x="90" y="97" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">사용자</text><g transform="translate(316 48) scale(0.62)"><rect x="-24" y="-34" width="48" height="42" rx="6" fill="#d5dbe0" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="316" y="80" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">System</text><text x="316" y="97" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">코드</text><text x="202" y="44" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">질문</text><path d="M152 56H246" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(252 56) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="110" width="384" height="96" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="28" cy="130" r="14" fill="#3b3630"/><text x="28" y="135.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><g transform="translate(90 150) scale(0.62)"><rect x="-24" y="-34" width="48" height="42" rx="6" fill="#d5dbe0" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="90" y="182" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">System</text><text x="90" y="199" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">코드</text><g transform="translate(316 150) scale(0.62)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="316" y="182" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">LeadResearcher</text><text x="316" y="199" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">오케스트레이터</text><text x="202" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">리드 만들기</text><path d="M152 158H246" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(252 158) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="212" width="384" height="96" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="28" cy="232" r="14" fill="#3b3630"/><text x="28" y="237.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><g transform="translate(90 252) scale(0.62)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="90" y="284" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">LeadResearcher</text><text x="90" y="301" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">오케스트레이터</text><g transform="translate(316 252) scale(0.62)"><g transform="translate(-24 -34)"><rect x="0" y="0" width="48" height="46" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M14 -5v11M30 -5v11" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(0 -9) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="316" y="284" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">Memory</text><text x="316" y="301" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">계획 보관</text><text x="202" y="236" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">계획 세우고</text><text x="202" y="254" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">저장하기</text><path d="M152 264H246" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(252 264) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="314" width="384" height="196" rx="16" fill="#ffe0ee" stroke="#c5352a" stroke-width="4" stroke-dasharray="9 7"/><text x="216" y="338" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">반복 — 부족하면 다시 파견</text><circle cx="28" cy="366" r="14" fill="#3b3630"/><text x="28" y="371.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">4</text><g transform="translate(90 386) scale(0.62)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="90" y="418" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">LeadResearcher</text><text x="90" y="435" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">오케스트레이터</text><g transform="translate(282 386) scale(0.55)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><g transform="translate(316 386) scale(0.62)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><g transform="translate(350 386) scale(0.55)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><text x="316" y="418" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">Subagent</text><text x="316" y="435" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">워커 × N</text><text x="202" y="370" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">쪽지 × N</text><path d="M152 380H246" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(252 380) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="202" y="410" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">결과</text><path d="M248 420H162" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(156 420) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="466" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">Subagent: 검색 · 생각을 반복해요</text><text x="200" y="492" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">Lead: 합치고 «더 조사할까?» 정해요</text><rect x="8" y="516" width="384" height="96" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="28" cy="536" r="14" fill="#3b3630"/><text x="28" y="541.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">5</text><g transform="translate(90 556) scale(0.62)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="90" y="588" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">LeadResearcher</text><text x="90" y="605" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">오케스트레이터</text><g transform="translate(316 556) scale(0.62)"><rect x="-24" y="-34" width="48" height="42" rx="6" fill="#d5dbe0" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="316" y="588" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">System</text><text x="316" y="605" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">코드</text><text x="202" y="552" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">보고서</text><path d="M152 564H246" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(252 564) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="618" width="384" height="96" rx="16" fill="#eee6fb" stroke="#3b3630" stroke-width="3"/><circle cx="28" cy="638" r="14" fill="#3b3630"/><text x="28" y="643.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">6</text><g transform="translate(90 658) scale(0.62)"><rect x="-24" y="-34" width="48" height="42" rx="6" fill="#d5dbe0" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="90" y="690" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">System</text><text x="90" y="707" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">코드</text><g transform="translate(316 658) scale(0.62)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/></g></g><text x="316" y="690" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">CitationAgent</text><text x="316" y="707" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">인용 달기</text><text x="202" y="642" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">보고서+문서</text><path d="M152 652H246" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(252 652) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="202" y="682" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">인용 넣은 것</text><path d="M256 692H162" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(156 692) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="720" width="384" height="96" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="28" cy="740" r="14" fill="#3b3630"/><text x="28" y="745.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">7</text><g transform="translate(90 760) scale(0.62)"><rect x="-24" y="-34" width="48" height="42" rx="6" fill="#d5dbe0" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="90" y="792" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">System</text><text x="90" y="809" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">코드</text><g transform="translate(316 760) scale(0.62)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="316" y="792" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">User</text><text x="316" y="809" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">사용자</text><text x="202" y="756" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">결과</text><path d="M152 768H246" fill="none" stroke="#3b3630" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(252 768) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <figcaption>Anthropic 공개 그림을 줄여 다시 그렸어요. 원본에는 서브에이전트가 둘 그려져 있어요. 하지만 원문 설명대로 몇 명이든 될 수 있어요.</figcaption>
     </figure>
-    <p>칸마다 이 글의 이름을 붙이면 이렇게 대응돼요.</p>
+    <p>참여자마다 이 글의 이름을 붙이면 이렇게 짝이 맞아요.</p>
     <table>
       <thead><tr><th>그림 속 참여자</th><th>이 글에서의 이름</th><th>하는 일</th></tr></thead>
       <tbody>
         <tr><td>User</td><td>손님</td><td>질문 하나를 보내고 결과를 받아요</td></tr>
-        <tr><td>System</td><td>그래프를 돌리는 코드 (<code>StateGraph</code>)</td><td>리드를 만들고, 반복이 끝나면 인용 단계로 넘기고, 결과를 저장해 돌려줘요. <strong>LLM이 아니에요</strong></td></tr>
-        <tr><td>LeadResearcher</td><td>오케스트레이터 (<code>plan</code>)</td><td>계획을 세우고, 서브에이전트를 몇 명 부를지·무엇을 맡길지 정하고, 결과를 합친 뒤 한 바퀴 더 돌지 정해요</td></tr>
-        <tr><td>Subagent</td><td>워커 (<code>Send</code>로 불린 <code>cook</code>)</td><td>자기 과제 쪽지만 받아 검색하고, 결과를 생각해 보고, 찾은 것을 리드에게 돌려줘요</td></tr>
-        <tr><td>Memory</td><td>State의 계획 칸</td><td>계획을 따로 적어 둬요. 리드의 컨텍스트가 200,000토큰을 넘으면 앞부분이 잘리거든요 (나눠서 얻는 것과 잃는 것)</td></tr>
-        <tr><td>CitationAgent</td><td>반복 뒤에 붙은 마지막 노드</td><td>보고서와 읽은 문서를 대조해 문장마다 인용 위치를 찾아 넣어요</td></tr>
+        <tr><td>System</td><td>그래프를 돌리는 코드 (<code>StateGraph</code>)</td><td>리드를 만들어요. 반복이 끝나면 인용(어디서 온 말인지 밝히기) 단계로 넘기고, 결과를 저장해 돌려줘요. <strong>LLM이 아니에요</strong></td></tr>
+        <tr><td>LeadResearcher</td><td>오케스트레이터 (<code>plan</code>)</td><td>계획을 세워요. 서브에이전트를 몇 명 부를지·무엇을 맡길지 정해요. 결과를 합친 뒤 한 바퀴 더 돌지 정해요</td></tr>
+        <tr><td>Subagent</td><td>워커 (<code>Send</code>로 불린 <code>cook</code>)</td><td>자기 과제 쪽지만 받아 검색해요. 결과를 생각해 보고, 찾은 것을 리드에게 돌려줘요</td></tr>
+        <tr><td>Memory</td><td>State의 계획 칸</td><td>계획을 따로 적어 둬요. 리드의 컨텍스트(AI가 한 번에 읽는 글)가 200,000토큰(토큰은 모델이 글을 세는 단위)을 넘으면 앞부분이 잘리거든요 (나눠서 얻는 것과 잃는 것)</td></tr>
+        <tr><td>CitationAgent</td><td>반복 뒤에 붙은 마지막 노드</td><td>보고서와 읽은 문서를 견줘서, 문장마다 인용 위치를 찾아 넣어요</td></tr>
       </tbody>
     </table>
-    <p><strong>System과 LeadResearcher 사이의 선</strong>이 이 글의 갈림점과 같은 선이에요. 순서(리드 → 반복 → 인용 → 저장)는 System, 곧 코드가 고정해요. 그 안에서 <strong>몇 명을 부를지, 한 바퀴 더 돌지</strong>는 LeadResearcher, 곧 LLM이 실행 중에 정해요. 위 요리 코드로 치면 <code>add_edge</code>로 박아 둔 줄이 System이고, <code>plan</code>과 <code>assign</code>이 돌려주는 값이 LeadResearcher의 몫이에요.</p>
+    <p><strong>System과 LeadResearcher 사이의 선</strong>이 이 글의 갈림점과 같은 선이에요. 순서(리드 → 반복 → 인용 → 저장)는 System, 곧 코드가 고정해요. 그 안에서 <strong>몇 명을 부를지, 한 바퀴 더 돌지</strong>는 LeadResearcher, 곧 LLM이 실행 중에 정해요. 위 요리 코드로 치면 <code>add_edge</code>로 박아 둔 줄이 System이에요. <code>plan</code>과 <code>assign</code>이 돌려주는 값이 LeadResearcher의 몫이에요.</p>
     <p>우리 요리 코드와 다른 점은 셋이에요.</p>
     <table>
       <thead><tr><th>차이</th><th>요리 코드</th><th>리서치 시스템</th></tr></thead>
       <tbody>
-        <tr><td>되돌아가기</td><td>없음 — 한 번 펼치고 끝</td><td>합친 뒤 "더 조사할까?"를 묻고, 부족하면 서브에이전트를 더 불러요. 다음 편의 반복이 ④ 위에 얹힌 모양이에요</td></tr>
-        <tr><td>워커 안쪽</td><td>LLM 호출 한 번</td><td>검색하고 생각하기를 스스로 여러 번 반복해요. 워커 하나하나가 에이전트라, 전체는 워크플로가 아니라 멀티 에이전트예요</td></tr>
+        <tr><td>되돌아가기</td><td>없어요 — 한 번 펼치고 끝이에요</td><td>합친 뒤 "더 조사할까?"를 물어요. 부족하면 서브에이전트를 더 불러요. 다음 편의 반복이 ④ 위에 얹힌 모양이에요</td></tr>
+        <tr><td>워커 안쪽</td><td>LLM 호출 한 번</td><td>검색하고 생각하기를 스스로 여러 번 반복해요. 워커 하나하나가 에이전트예요. 그래서 전체는 워크플로가 아니라 멀티 에이전트예요</td></tr>
         <tr><td>기다리기</td><td><code>cook</code>이 전부 끝나야 <code>serve</code>가 돌아요</td><td>똑같아요. 리드는 한 무리의 서브에이전트가 전부 끝날 때까지 기다린 뒤 다음으로 가요. 가장 느린 서브에이전트 하나가 전체를 붙잡아요</td></tr>
       </tbody>
     </table>
@@ -327,8 +248,8 @@ except Exception as e:
         <tr><td>과제 경계</td><td>이 접시에서 <strong>안 만들 것</strong> — 옆 요리사 몫</td></tr>
       </tbody>
     </table>
-    <p>경계가 빠지면 생기는 일도 실제로 보고됐어요. 처음엔 리드가 "반도체 부족을 조사해"처럼 짧은 지시만 줬더니, 한 서브에이전트는 2021년 자동차용 칩 부족을 파고들었는데, 나머지 둘은 <strong>똑같이 2025년 공급망</strong>을 조사했어요. 위에서 본 <strong>중복</strong> 문제와 같은 증상이고, 처방도 같아요 — 쪽지에 "다루지 않을 것" 칸을 넣어요.</p>
-    <p>몇 명을 부를지도 리드 프롬프트에 규칙으로 적어 뒀어요. 단순한 사실 확인은 1명이 도구 호출 3~10번, 직접 비교는 2~4명이 각 10~15번, 복잡한 조사는 10명 넘게 역할을 뚜렷이 나눠서요. 위에서 "섹션은 3~5개"라고 범위를 준 것과 같은 장치예요. 개수를 LLM에게 맡겨도, <strong>얼마 안에서 고르라는 울타리</strong>는 사람이 쳐요.</p>
+    <p>경계가 빠지면 생기는 일도 실제로 보고됐어요. 처음엔 리드가 "반도체 부족을 조사해"처럼 짧은 지시만 줬어요. 그랬더니 한 서브에이전트는 2021년 자동차용 칩 부족을 파고들었어요. 그런데 나머지 둘은 <strong>똑같이 2025년 공급망</strong>을 조사했어요. 위에서 본 <strong>중복</strong> 문제와 같은 증상이에요. 고치는 법도 같아요. 쪽지에 "다루지 않을 것" 칸을 넣어요.</p>
+    <p>몇 명을 부를지도 리드 프롬프트에 규칙으로 적어 뒀어요. 단순한 사실 확인은 1명이 도구 호출을 3~10번 해요. 직접 비교는 2~4명이 각각 10~15번 해요. 복잡한 조사는 10명 넘게 역할을 뚜렷이 나눠서 해요. 위에서 "섹션은 3~5개"라고 범위를 준 것과 같은 장치예요. 개수를 LLM에게 맡겨도, <strong>얼마 안에서 고르라는 울타리</strong>는 사람이 쳐요.</p>
 
     <h2 id="orchestrator-choice"><span class="hl">나쁜 선택 vs 좋은 선택</span> — 신메뉴를 세 기준으로 검사할 때</h2>
     <p>주방에서 신메뉴를 낼 때마다 맛·온도·모양 세 가지로 검사하는 흐름을 만든다고 해 볼게요.</p>
@@ -336,8 +257,8 @@ except Exception as e:
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad"><strong>무엇을 했나:</strong> "유연해 보여서" 오케스트레이터-워커로 짰어요. 헤드셰프 역할 LLM이 매번 접시를 보고 검사 항목을 정한 뒤 <code>Send</code>로 검사원을 불러요.<br><br><strong>무슨 일이 생기나:</strong> 계획 호출이 매번 1번 더 들고, 어떤 날은 항목이 4개로 늘고 어떤 날은 '모양'이 빠져요. 요금은 들쑥날쑥하고, 메뉴끼리 점수를 비교할 수도 없어요.</td>
-          <td class="choice-good"><strong>무엇을 했나:</strong> 검사 항목이 항상 셋이니 병렬화로 짰어요. 노드 셋을 고정하고 <code>checks</code> 칸에 리듀서를 달았어요.<br><br><strong>무슨 일이 생기나:</strong> 호출은 늘 3번이고 비용이 예측돼요. 같은 기준의 점수가 쌓이니 메뉴끼리 비교도 돼요. 반대로 "회의록에서 나온 할 일 개수만큼 담당자 초안 만들기"처럼 <strong>개수가 입력마다 다를 때</strong>가 오케스트레이터-워커의 자리예요.</td>
+          <td class="choice-bad"><strong>무엇을 했나:</strong> "유연해 보여서" 오케스트레이터-워커로 짰어요. 헤드셰프 역할 LLM이 매번 접시를 보고 검사 항목을 정한 뒤 <code>Send</code>로 검사원을 불러요.<br><br><strong>무슨 일이 생기나:</strong> 계획 호출이 매번 1번 더 들어요. 어떤 날은 항목이 4개로 늘고, 어떤 날은 '모양'이 빠져요. 요금은 들쑥날쑥해요. 메뉴끼리 점수를 비교할 수도 없어요.</td>
+          <td class="choice-good"><strong>무엇을 했나:</strong> 검사 항목이 항상 셋이라서 병렬화로 짰어요. 노드 셋을 고정하고 <code>checks</code> 칸에 리듀서를 달았어요.<br><br><strong>무슨 일이 생기나:</strong> 호출은 늘 3번이고 비용을 미리 알 수 있어요. 같은 기준의 점수가 쌓여요. 그래서 메뉴끼리 비교도 돼요. 반대로 "회의록에서 나온 할 일 개수만큼 담당자 초안 만들기"처럼 <strong>개수가 입력마다 다를 때</strong>가 오케스트레이터-워커의 자리예요.</td>
         </tr>
       </tbody>
     </table>
@@ -346,20 +267,20 @@ except Exception as e:
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>섹션 20개를 계획했을 때의 호출 수</td><td>21번</td><td>오케스트레이터 1 + 워커 20이에요. 프롬프트에 범위를 안 주면 <strong>몇 개를 고를지도 모델이 정해요</strong>. "3~5개"처럼 상한을 적어 두는 게 요금 통제의 전부예요</td></tr>
-        <tr><td>Anthropic 리드에게 준 인원 규칙</td><td>단순 확인 1명 · 비교 2~4명 · 복잡한 조사 10명 초과</td><td>업체가 자사 시스템에 적은 규칙이에요(출처는 각주 3). 숫자보다 <strong>질문 난도에 따라 인원 범위를 미리 정해 뒀다</strong>는 점이 요지예요</td></tr>
+        <tr><td>섹션 20개를 계획했을 때의 호출 수</td><td>21번</td><td>오케스트레이터 1 + 워커 20이에요. 프롬프트에 범위를 안 주면 <strong>몇 개를 고를지도 모델이 정해요</strong>. "3~5개"처럼 상한을 적어 두고, 코드에서도 <code>[:4]</code>처럼 잘라 두면 요금을 다스릴 수 있어요</td></tr>
+        <tr><td>Anthropic 리드에게 준 인원 규칙</td><td>단순 확인 1명 · 비교 2~4명 · 복잡한 조사 10명 초과</td><td>업체가 자사 시스템에 적은 규칙이에요(출처는 각주 1). 숫자보다 <strong>질문 난도에 따라 인원 범위를 미리 정해 뒀다</strong>는 점이 핵심이에요</td></tr>
       </tbody>
     </table>
 
     <section class="apply-box" id="apply-blog">
       <p class="apply-box-title">내 파이프라인에 대입하면 — 이 시리즈가 여러 편이 된 이유</p>
-      <p>정리할 원문 열두 단원을 받았을 때 글이 몇 편이 될지는 읽어 보기 전엔 몰라요. 먼저 전체를 훑어 목차를 정하는 단계가 오케스트레이터고, 각 편을 실제로 쓰는 단계가 워커예요. <a href="langgraph-pattern-parallelization.html">병렬화 편</a>과 그림이 닮았지만 갈림점은 하나 — 거기선 검사가 셋이라고 적어 뒀고, 여기선 <strong>편 수를 적어 둘 수가 없어요.</strong> 이 시리즈가 이렇게 여러 편으로 나뉜 것도 그렇게 정해졌어요.</p>
-      <p>그리고 위의 워커는 쪽지만 받는다가 여기서 아주 구체적으로 걸려요. 각 편을 쓰는 쪽은 <strong>그 편이 시리즈에서 몇 번째인지 몰라요.</strong> 편 번호, 앞뒤 편의 제목, 시리즈 전체 목록을 쪽지에 직접 담아 보내야 해요. 안 담아 주면 편마다 시리즈 이름이 조금씩 달라지고, 맨 아래 목록의 편 수가 서로 안 맞아요. 이 글 맨 아래 목록이 어느 편에서 봐도 같은 이유예요.</p>
+      <p>정리할 원문 열두 단원을 받았을 때 글이 몇 편이 될지는 읽어 보기 전엔 몰라요. 먼저 전체를 훑어 목차를 정하는 단계가 오케스트레이터예요. 각 편을 실제로 쓰는 단계가 워커예요. <a href="langgraph-pattern-parallelization.html">병렬화 편</a>과 그림이 닮았어요. 하지만 갈림점이 하나 있어요. 거기선 검사가 셋이라고 적어 뒀어요. 여기선 <strong>편 수를 적어 둘 수가 없어요.</strong> 이 시리즈가 이렇게 여러 편으로 나뉜 것도 그렇게 정해졌어요.</p>
+      <p>위에서 본 «워커는 쪽지만 받는다»가 여기서 아주 또렷하게 문제가 돼요. 각 편을 쓰는 쪽은 <strong>그 편이 시리즈에서 몇 번째인지 몰라요.</strong> 편 번호, 앞뒤 편의 제목, 시리즈 전체 목록을 쪽지에 직접 담아 보내야 해요. 안 담아 주면 편마다 시리즈 이름이 조금씩 달라져요. 맨 아래 목록의 편 수가 서로 안 맞아요. 이 글 맨 아래 목록이 어느 편에서 봐도 같은 이유예요.</p>
     </section>
     <section class="apply-box apply-box--repo" id="apply-repo">
       <p class="apply-box-title">실제 코드에 대입하면 — 자막이 몇 개 나올지는 코드가 모르는데, 그래도 아직 ④가 아니에요</p>
-      <p>이 편은 교정기 말고 <strong>자막·타임코드 생성기</strong>(<a href="https://github.com/tigermorning/subtitle-tc-generator" target="_blank" rel="noopener">subtitle-tc-generator</a>) 쪽을 볼게요. 교정기는 자막 한 줄을 받아 한 줄을 돌려주는 도구라 <strong>개수가 변하는 자리가 없어요.</strong> ④를 보려면 하나가 여럿이 되는 도구가 필요해서 바꿔요. 이 도구는 영상 하나를 받아 전사 → 대조 → 재분할 → 스포팅으로 초벌 자막을 내요(번역은 따로 붙는 다른 갈래예요).</p>
-      <p><strong>먼저 결론부터.</strong> 전사한 덩어리 하나가 자막 <strong>몇 개로 갈릴지를 코드에 적을 수가 없어요.</strong> 그런데도 이 편의 기준으로 보면 <strong>아직 워크플로예요.</strong> 위의 "개수를 누가, 언제 정하나"에서 <em>언제</em>만 실행 때로 옮겨졌고, <em>누가</em>는 그대로 코드거든요 — 자막 하나에 담기는 글자 수는 규정(한 줄 한계 × 줄 수)이 정하고, 덩어리에 글자가 몇 개인지는 영상이 정해요. LLM은 이 계산에 안 끼어요. 이 갈림점이 얼마나 좁은지가 여기서 보여요.</p>
+      <p>이 편은 교정기(자막을 고쳐 주는 제 프로그램) 말고 <strong>자막·타임코드 생성기</strong>(<a href="https://github.com/tigermorning/subtitle-tc-generator" target="_blank" rel="noopener">subtitle-tc-generator</a>) 쪽을 볼게요. 교정기는 자막 한 줄을 받아 한 줄을 돌려주는 도구예요. 그래서 <strong>개수가 변하는 자리가 없어요.</strong> ④를 보려면 하나가 여럿이 되는 도구가 필요해요. 그래서 바꿔요. 이 도구는 영상 하나를 받아 전사(말을 글로 옮기기) → 대조(견주기) → 재분할(다시 나누기) → 스포팅(자막 시간 맞추기)으로 초벌 자막을 내요(번역은 따로 붙는 다른 갈래예요).</p>
+      <p><strong>먼저 결론부터.</strong> 전사한 덩어리 하나가 자막 <strong>몇 개로 갈릴지를 코드에 적을 수가 없어요.</strong> 그런데도 이 편의 기준으로 보면 <strong>아직 워크플로예요.</strong> 위의 "개수를 누가, 언제 정하나"에서 <em>언제</em>만 실행 때로 옮겨졌어요. <em>누가</em>는 그대로 코드거든요. 자막 하나에 담기는 글자 수는 규정(한 줄 한계 × 줄 수)이 정해요. 덩어리에 글자가 몇 개인지는 영상이 정해요. LLM은 이 계산에 안 끼어요. 이 갈림점이 얼마나 좁은지가 여기서 보여요.</p>
       <p class="run-tag run-tag--concept">제 저장소 코드 <span class="run-tag-why">— <code>checker/resplit.py</code>의 <code>resplit_all()</code>에서 나누는 부분이에요. <code>events</code>가 전사 덩어리 목록이고, <code>out</code>이 최종 자막 목록이에요</span></p>
       <pre><code>out: list[Event] = []
 for ev in events:
@@ -370,29 +291,29 @@ for ev in events:
 for i, ev in enumerate(out, 1):                    # 1번부터 번호 다시 매기기
     ev.index = i
 return out</code></pre>
-      <p><code>append</code>가 아니라 <code>extend</code>인 게 요지예요. 하나 넣으면 하나 나오는 게 아니라 <strong>몇 개 나올지 모르는 것을 쏟아 붓는</strong> 자리라서요. 마지막 두 줄이 결과를 하나로 접는 부분이고요. 그리고 위의 워커는 쪽지만 받는다가 여기서 아주 구체적으로 걸려요. 번호를 다시 매기는 순간 <strong>앞 단계가 "여기 봐야 한다"고 표시해 둔 번호가 엉뚱한 자막을 가리켜요.</strong> 셋째 자막을 가리키던 표시가, 앞의 자막 하나가 셋으로 갈리면 전혀 다른 대사에 붙어요. <code>origins</code>라는 목록이 따로 있는 게 그래서예요 — 새 자막마다 원래 번호가 무엇이었는지를 같이 들고 가요. 워커에게 쪽지로 담아 보내야 하는 정보가 실제로는 이런 모양이에요.</p>
+      <p><code>append</code>가 아니라 <code>extend</code>인 게 핵심이에요. 하나 넣으면 하나 나오는 게 아니라 <strong>몇 개 나올지 모르는 것을 쏟아 붓는</strong> 자리라서요. 마지막 두 줄은 결과를 하나로 접는 부분이에요. 그리고 위에서 본 «워커는 쪽지만 받는다»가 여기서 아주 또렷하게 문제가 돼요. 번호를 다시 매기는 순간 <strong>앞 단계가 "여기 봐야 한다"고 표시해 둔 번호가 엉뚱한 자막을 가리켜요.</strong> 셋째 자막을 가리키던 표시가, 앞의 자막 하나가 셋으로 갈리면 전혀 다른 대사에 붙어요. <code>origins</code>라는 목록이 따로 있는 게 그래서예요. 새 자막마다 원래 번호가 무엇이었는지를 같이 들고 가요. 워커에게 쪽지로 담아 보내야 하는 정보가 실제로는 이런 모양이에요.</p>
     </section>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span></h2>
-    <p>이 편의 모양은 <strong>돌려 보기 전에는 몇 번 부를지 모르는</strong> 구조라, 문제도 입력에 따라 나타났다 사라져요. 짧은 입력으로 시험할 땐 멀쩡하다가, 섹션이 많이 나오는 주제가 들어온 날 요금으로 드러나요.</p>
+    <p>이 편의 모양은 <strong>돌려 보기 전에는 몇 번 부를지 모르는</strong> 모양이에요. 그래서 문제도 입력에 따라 나타났다 사라져요. 짧은 입력으로 시험할 땐 멀쩡해요. 그러다 섹션이 많이 나오는 주제가 들어온 날 요금으로 드러나요.</p>
     <p>증상이 아직 없어도, <strong>AI에게 "섹션 수는 알아서 정해서 나눠 써 줘"라고 부탁한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-worker-off-topic">
-          <td>에러는 없는데, 워커가 쓴 섹션 몇 개가 <strong>주제와 다른 이야기</strong>를 해요. LangGraph의 리듀서를 물었는데 Redux의 <code>useReducer</code>를 설명하는 식이에요</td>
-          <td>워커를 부르는 <code>Send("워커 이름", {...})</code> 줄의 <strong>두 번째 값</strong>이에요. 워커 프롬프트의 문장은 대개 범인이 아니에요. 워커는 이 딕셔너리 말고는 아무것도 못 보거든요</td>
+          <td>에러는 없어요. 그런데 워커가 쓴 섹션 몇 개가 <strong>주제와 다른 이야기</strong>를 해요. LangGraph의 리듀서를 물었는데 Redux의 <code>useReducer</code>를 설명하는 식이에요</td>
+          <td>워커를 부르는 <code>Send("워커 이름", {...})</code> 줄의 <strong>두 번째 값</strong>이에요. 워커 프롬프트의 문장은 대개 원인이 아니에요. 워커는 이 딕셔너리 말고는 아무것도 못 보거든요</td>
           <td>워커 함수 첫 줄에 <code>print(dict(state))</code>를 넣어 워커가 받은 쪽지를 찍어 봐요. 섹션 제목만 있고 주제나 근거 노트가 없으면, 그 칸을 <code>Send</code> 쪽지에 더 담아요 (요리사는 전표를 못 봐요)</td>
         </tr>
         <tr id="suspect-worker-keyerror">
-          <td>워커 노드에서 <code>KeyError: '칸 이름'</code>으로 멈춰요. 그 칸은 메인 State에 분명히 있고, 트레이스백 맨 아래 <code>During task with name '...'</code>에는 <strong>워커 이름</strong>이 찍혀요</td>
-          <td>같은 <code>Send</code> 줄이에요. 워커 함수의 타입 힌트를 전체 State로 바꿔 적어도 들어오는 건 쪽지 그대로라 소용없어요</td>
+          <td>워커 노드에서 <code>KeyError: '칸 이름'</code>으로 멈춰요. 그 칸은 메인 State에 분명히 있어요. 트레이스백(에러가 난 경로를 보여 주는 출력) 맨 아래 <code>During task with name '...'</code>에는 <strong>워커 이름</strong>이 찍혀요</td>
+          <td>같은 <code>Send</code> 줄이에요. 워커 함수의 타입 힌트를 전체 State로 바꿔 적어도 들어오는 건 쪽지 그대로예요. 그래서 소용없어요</td>
           <td>에러에 찍힌 칸 이름이 <code>Send</code> 쪽지 딕셔너리에 있는지 봐요. 없으면 그 칸을 쪽지에 담아 보내요 (꼭 기억할 것)</td>
         </tr>
         <tr id="suspect-call-count">
-          <td>코드는 그대로인데 <strong>입력에 따라</strong> 한 번 돌리는 요금이 몇 배씩 들쑥날쑥해요. API 사용량 화면에 한 번 돌린 것치고 호출이 수십 건 찍혀요</td>
+          <td>코드는 그대로예요. 그런데 <strong>입력에 따라</strong> 한 번 돌리는 요금이 몇 배씩 들쑥날쑥해요. API 사용량 화면에 한 번 돌린 것치고 호출이 수십 건 찍혀요</td>
           <td>오케스트레이터가 만든 <strong>계획 목록의 길이</strong>와, 그 목록으로 <code>Send</code>를 만드는 줄이에요. 목록을 자르는 상한(<code>[:4]</code> 같은)이 있는지, 오케스트레이터 프롬프트에 "3~5개" 같은 범위가 있는지 봐요</td>
-          <td>계획 목록의 <code>len()</code>을 찍어요. 호출 수는 오케스트레이터 1번 + 목록 길이만큼이에요. 상한을 두고, 잘린 항목이 있으면 결과에 표시해요 (병렬화와 뭐가 다른가)</td>
+          <td>계획 목록의 <code>len()</code>을 찍어요. 호출 수는 오케스트레이터 1번 + 목록 길이만큼이에요. 상한을 둬요. 잘린 항목이 있으면 결과에 표시해요 (병렬화와 뭐가 다른가)</td>
         </tr>
       </tbody>
     </table>
@@ -410,19 +331,19 @@ return out</code></pre>
 
     <h2><span class="hl">직접 해보기</span></h2>
     <ol>
-      <li><strong>범위를 빼 보기</strong> — 바꿀 것: 오케스트레이터 프롬프트에서 "3~5개"라는 범위를 지워요. 측정할 것: 같은 입력으로 여러 번 돌렸을 때 계획된 섹션 수와 총 호출 수. 비교할 것: 범위가 있을 때와 대 봐요. 호출 수가 열려 있다는 게 숫자로 보여요.</li>
-      <li><strong>쪽지에 덜 적어 보기</strong> — 바꿀 것: <code>Send</code>로 넘기는 쪽지에서 필드 하나를 빼요. 측정할 것: 워커가 그 정보를 State에서 가져올 수 있는지. 비교할 것: 에러가 나는지, 아니면 조용히 엉뚱한 결과가 나오는지 확인해요.</li>
+      <li><strong>범위를 빼 보기</strong> — 바꿀 것: 오케스트레이터 프롬프트에서 "3~5개"라는 범위를 지워요. 측정할 것: 같은 입력으로 여러 번 돌렸을 때 계획된 섹션 수와 총 호출 수를 세요. 비교할 것: 범위가 있을 때와 대 봐요. 호출 수가 열려 있다는 게 숫자로 보여요.</li>
+      <li><strong>쪽지에 덜 적어 보기</strong> — 바꿀 것: <code>Send</code>로 넘기는 쪽지에서 필드 하나를 빼요. 측정할 것: 워커가 그 정보를 State에서 가져올 수 있는지 봐요. 비교할 것: 에러가 나는지, 아니면 조용히 엉뚱한 결과가 나오는지 확인해요.</li>
     </ol>
-    <p>정답은 없어요. 모델 답은 실행할 때마다 달라질 수 있으니, 제 조건에서 몇 번 돌려 보고 기록으로 비교하는 게 요령이에요.</p>
+    <p>정답은 없어요. 모델 답은 실행할 때마다 달라질 수 있어요. 제 조건에서 몇 번 돌려 보고 기록으로 비교하는 게 요령이에요.</p>
 
     <h2><span class="hl">다음은</span></h2>
-    <p>이번 편까지 데이터는 앞에서 뒤로만 흘렀어요. <a href="langgraph-pattern-evaluator-optimizer.html">다음 편</a>은 처음으로 <strong>되돌아가는 순환</strong>이 생겨요 — 통과할 때까지 고쳐 쓰는 평가자-최적화자예요.</p>
+    <p>이번 편까지 데이터는 앞에서 뒤로만 흘렀어요. <a href="langgraph-pattern-evaluator-optimizer.html">다음 편</a>은 처음으로 <strong>되돌아가는 순환(돌고 도는 길)</strong>이 생겨요. 통과할 때까지 고쳐 쓰는 평가자-최적화자예요.</p>
 
     <h2>함께 읽으면 좋은 글</h2>
     <ul>
       <li><a href="multi-agent-four-structures.html">여럿이라는 말만으론 부족하다 — 네 가지 구조와 맞는 과업</a> — 오케스트레이터-워커를 여러 에이전트 구조 가운데 하나로 놓고 본 글이에요.</li>
       <li><a href="multi-agent-split-gains-and-losses.html">나눠서 얻는 것과 잃는 것</a> — 일을 여러 갈래로 나눌 때 치르는 비용을 다룬 글이에요.</li>
-      <li><a href="newsletter-agent-summarize-verify.html">요약을 세 칸으로 받고 원문과 대조한다</a> — 고른 기사 수만큼 <code>Send</code>로 요약 워커를 펼치는 실전 예예요.</li>
+      <li><a href="newsletter-agent-summarize-verify.html">요약을 세 칸으로 받고 원문과 대조한다</a> — 고른 기사 수만큼 <code>Send</code>로 요약 워커를 펼치는 실제 예예요.</li>
     </ul>
 
     <section class="footnotes">
