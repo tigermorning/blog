@@ -6,7 +6,7 @@
  *   node scripts/lock-private-posts.mjs <파일...> --scope field
  *
  * --scope는 잠금 범위(scripts/lib/book-password.mjs의 SCOPES). 기본 book.
- * 비밀번호는 --password, 환경변수(범위별 키: BOOK_PASSWORD·FIELD_PASSWORD), 저장소 루트의 .env 순으로 찾는다.
+ * 비밀번호는 --password, 환경변수(범위별 키: BOOK_PASSWORD·FIELD_PASSWORD·WORK_PASSWORD), 저장소 루트의 .env 순으로 찾는다.
  *
  * <div class="page" id="pageContent"> 부터 </body> 직전까지를 통째로 암호화한다.
  * 본문에 딸린 <script>(사이드 목차·슬라이더·복사 버튼 등)도 함께 들어가므로,
@@ -23,7 +23,7 @@ const PBKDF2_ITERATIONS = 250000;
 const START_MARK = '<div class="page" id="pageContent"';
 const END_MARK = "</body>";
 
-const USAGE = "사용법: node scripts/lock-private-posts.mjs <파일...> [--scope book|field] [--password <비밀번호>]";
+const USAGE = "사용법: node scripts/lock-private-posts.mjs <파일...> [--scope book|field|work] [--password <비밀번호>]";
 const { scope, name: scopeName, rest: argv } = takeScope(process.argv.slice(2), USAGE);
 const { password, rest: files, source } = resolvePassword(argv, USAGE, scope.env);
 if (!files.length) {
@@ -91,8 +91,8 @@ function unlockScript(payload) {
     }
 
     // innerHTML로 넣은 <script>는 실행되지 않으므로 다시 만들어 붙인다.
-    function runScripts(root){
-      var list = Array.prototype.slice.call(root.querySelectorAll("script"));
+    // 본문에서 온 것만 받는다 — 잠금 창 자신의 스크립트까지 다시 돌리면 오류가 난다.
+    function runScripts(list){
       list.forEach(function(old){
         var s = document.createElement("script");
         if (old.src) { s.src = old.src; } else { s.textContent = old.textContent; }
@@ -107,8 +107,9 @@ function unlockScript(payload) {
       holder.innerHTML = html;
       var page = holder.querySelector("#pageContent");
       if (page) page.style.display = "";
+      var scripts = Array.prototype.slice.call(holder.querySelectorAll("script"));
       while (holder.firstChild) document.body.appendChild(holder.firstChild);
-      runScripts(document.body);
+      runScripts(scripts);
       var gate = document.getElementById("lockGate");
       if (gate) gate.parentNode.removeChild(gate);
     }

@@ -17,6 +17,7 @@ const ENV_FILE = path.join(ROOT, ".env");
 export const SCOPES = {
   book: { env: "BOOK_PASSWORD", unlock: "unlocked-book-agent-era-ai-system-design" },
   field: { env: "FIELD_PASSWORD", unlock: "unlocked-field-work" },
+  work: { env: "WORK_PASSWORD", unlock: "unlocked-my-work" },
 };
 
 /** argv에서 --scope <이름>을 떼어 낸다. 없으면 book. */
