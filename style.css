@@ -1995,17 +1995,31 @@ figure.motion .mo-replay { display: block; margin-top: 0.3rem; font-size: 0.8rem
 
 /* 한국어 첫 화면: 재미있는 글 카드. 글을 바꿀 때는 ko/index.html 의 .fun-card 를 고친다. */
 .fun-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0 2.5rem; }
-.fun-card { display: flex; flex-direction: column; gap: 0.45rem; padding: 1.1rem 1.2rem; border: 3px solid var(--border); border-radius: 20px 6px 20px 6px; color: var(--ink); text-decoration: none; transition: border-color 0.15s ease, transform 0.15s ease; }
-.fun-card:hover, .fun-card:focus-visible { border-color: var(--accent); transform: rotate(-0.6deg); }
-.fun-card-lead { grid-column: 1 / -1; padding: 1.5rem 1.6rem; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.fun-hook { font-family: var(--font-heading); font-weight: var(--font-heading-weight, 700); font-size: 1.45rem; line-height: 1.3; color: var(--accent); }
-.fun-card-lead .fun-hook { font-size: 2.4rem; }
+/* 색종이를 오려 붙인 유치원 벽처럼: 카드마다 바탕색·기울기·그림이 다르다. */
+.fun-card { --c: #c2410c; --paper: #fff1b8; position: relative; display: flex; flex-direction: column; gap: 0.45rem; padding: 1.2rem; border: 4px dashed var(--c); border-radius: 26px 14px 30px 12px; background: var(--paper); color: var(--ink); text-decoration: none; transition: transform 0.15s ease; }
+.fun-sky { --c: #1f6fd6; --paper: #d6ecff; transform: rotate(-1.4deg); }
+.fun-violet { --c: #6d3fd0; --paper: #e8ddff; transform: rotate(1.1deg); }
+.fun-pink { --c: #c81e69; --paper: #ffdcea; transform: rotate(-0.8deg); }
+.fun-card:hover, .fun-card:focus-visible { transform: rotate(0) scale(1.03); }
+.fun-card-lead { grid-column: 1 / -1; padding: 1.5rem 9.5rem 1.5rem 1.6rem; }
+.fun-doodle { width: 68px; height: 68px; }
+.fun-card-lead .fun-doodle { position: absolute; right: 1.4rem; top: 50%; width: 118px; height: 118px; transform: translateY(-50%) rotate(8deg); }
+.fun-hook { font-family: var(--font-heading); font-weight: var(--font-heading-weight, 700); font-size: 1.45rem; line-height: 1.3; color: var(--c); }
+.fun-card-lead .fun-hook { font-size: 2.6rem; white-space: nowrap; }
+.fun-card-lead .fun-hook span { display: inline-block; }
+.fun-card-lead .fun-hook span:nth-child(5n+1) { color: #d6342a; transform: rotate(-7deg); }
+.fun-card-lead .fun-hook span:nth-child(5n+2) { color: #c2410c; transform: rotate(6deg) translateY(3px); }
+.fun-card-lead .fun-hook span:nth-child(5n+3) { color: #1b7a43; transform: rotate(-5deg); }
+.fun-card-lead .fun-hook span:nth-child(5n+4) { color: #1f5fc4; transform: rotate(8deg) translateY(-3px); }
+.fun-card-lead .fun-hook span:nth-child(5n) { color: #7a35c8; transform: rotate(-4deg) translateY(2px); }
 .fun-title { font-weight: 700; line-height: 1.5; word-break: keep-all; }
 .fun-card-lead .fun-title { font-size: 1.2rem; }
-.fun-desc { color: var(--muted); font-size: 0.92rem; line-height: 1.6; word-break: keep-all; }
+.fun-desc { font-size: 0.92rem; line-height: 1.6; word-break: keep-all; }
 @media (max-width: 820px) {
   .home .page-layout main { order: -1; padding: 1.5rem 0 2rem; }
-  .fun-grid { grid-template-columns: minmax(0, 1fr); }
-  .fun-card-lead .fun-hook { font-size: 2rem; }
+  .fun-grid { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .fun-card-lead { padding: 1.3rem 1.2rem; }
+  .fun-card-lead .fun-doodle { position: static; width: 84px; height: 84px; transform: rotate(-6deg); }
+  .fun-card-lead .fun-hook { font-size: 2.1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .fun-card { transition: none; } .fun-card:hover { transform: none; } }
