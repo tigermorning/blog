@@ -1,0 +1,38 @@
+// 1~9단계의 그림과 짧은 문구 — 전체 지도(forest.js)와 시작 페이지(start.html)가 함께 쓴다.
+(function () {
+  // can: 그림 밑 두 줄. goal: 전체 지도의 «끝나면» 문장. art: 100x100 그림
+  var INK = '#3b3630';
+  function face(x, y) { // 눈 둘과 웃는 입
+    return '<circle cx="' + (x - 7) + '" cy="' + y + '" r="2.8" fill="' + INK + '"/><circle cx="' + (x + 7) + '" cy="' + y + '" r="2.8" fill="' + INK + '"/>' +
+      '<path d="M' + (x - 5) + ' ' + (y + 6) + ' q5 6 10 0" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>';
+  }
+  window.KID_STAGES = {
+    1: { name: '웹과 컴퓨터', can: ['내 웹페이지를', '인터넷에 띄워요'],
+      goal: '내가 만든 웹페이지를 인터넷에 띄우고, 그 뒤에서 서버와 데이터베이스가 어떻게 일하는지 말로 설명할 수 있어요.',
+      art: '<path d="M42 72 h16 l4 16 h-24 Z" fill="#ffd94a" stroke="#1f5fb8" stroke-width="4" stroke-linejoin="round"/><path d="M28 90 h44" stroke="#1f5fb8" stroke-width="6" stroke-linecap="round"/><rect x="10" y="14" width="80" height="59" rx="9" fill="#4aa3ff" stroke="#1f5fb8" stroke-width="5"/><rect x="19" y="23" width="62" height="41" rx="4" fill="#fff"/><path d="M28 46 l22 -18 22 18" fill="#ff6f61" stroke="#c23f2e" stroke-width="3" stroke-linejoin="round"/><rect x="34" y="45" width="32" height="19" fill="#ffe9a8"/>' + face(50, 50) },
+    2: { name: 'AI 도구 써보기', can: ['AI에게 일을', '직접 시켜 봐요'],
+      goal: 'AI 에이전트가 무엇인지 말할 수 있고, AI에게 일을 시키는 도구와 자동화 도구를 직접 써 볼 수 있어요.',
+      art: '<path d="M50 22 v-10" stroke="#1b7a43" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="10" r="6" fill="#ff6fae"/><rect x="24" y="22" width="52" height="38" rx="12" fill="#5fdcaa" stroke="#1b7a43" stroke-width="5"/>' + face(50, 38) + '<path d="M22 72 L10 58 M78 72 L91 56" stroke="#1b7a43" stroke-width="6" stroke-linecap="round"/><rect x="26" y="62" width="48" height="30" rx="8" fill="#c8f5e0" stroke="#1b7a43" stroke-width="5"/><path d="M84 30 l11 11 -7 24 -7 -2 Z" fill="#ffd94a" stroke="#c96f00" stroke-width="3" stroke-linejoin="round"/><path d="M42 77 l6 6 11 -12" fill="none" stroke="#e0483c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' },
+    3: { name: 'AI 작동 원리', can: ['AI가 글을 만드는', '원리를 알아요'],
+      goal: 'AI가 어떻게 배우고 글을 만들어 내는지, 내 노트북에서 돌릴 수 있는지 알 수 있어요.',
+      art: '<path d="M20 46 a30 30 0 0 1 60 0 Z" fill="#fff" stroke="#6d3fd0" stroke-width="5" stroke-linejoin="round"/><path d="M32 38 L50 25 68 38 M32 38 H68 M50 25 V38" fill="none" stroke="#6d3fd0" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="37" r="5" fill="#ff9f45"/><circle cx="50" cy="25" r="5" fill="#ff6fae"/><circle cx="68" cy="37" r="5" fill="#34c98d"/><circle cx="50" cy="38" r="4.5" fill="#3f8fef"/><rect x="18" y="46" width="64" height="32" rx="10" fill="#c9adff" stroke="#6d3fd0" stroke-width="5"/>' + face(50, 58) + '<path d="M12 90 h16 M34 90 h22 M62 90 h10" stroke="#6d3fd0" stroke-width="6" stroke-linecap="round"/><path d="M80 90 h8" stroke="#ff9f45" stroke-width="6" stroke-linecap="round"/>' },
+    4: { name: '보고 듣고 그리는 AI', can: ['사진을 읽고', '그림을 그리게 해요'],
+      goal: 'AI가 사진을 읽고, 그림을 그리고, 소리를 알아듣는 원리와 쓰는 방법을 알 수 있어요.',
+      art: '<path d="M50 14 C18 14 6 38 10 58 C14 80 36 90 50 84 C60 79 50 70 58 64 C68 57 92 70 92 46 C92 26 74 14 50 14 Z" fill="#ffd9a8" stroke="#c96f00" stroke-width="5" stroke-linejoin="round"/><circle cx="28" cy="40" r="7" fill="#e0483c"/><circle cx="44" cy="27" r="7" fill="#ffd94a"/><circle cx="64" cy="27" r="7" fill="#34c98d"/><circle cx="79" cy="42" r="7" fill="#3f8fef"/>' + face(38, 56) + '<path d="M62 92 L88 62" stroke="#a1724a" stroke-width="7" stroke-linecap="round"/><path d="M52 97 q0 -12 11 -12 q4 8 -11 12" fill="#ff6fae"/>' },
+    5: { name: '공간과 자연', can: ['사진 몇 장으로', '3D 공간을 만들어요'], opt: true,
+      goal: '사진 몇 장으로 3차원 공간을 만드는 방법과, 단백질·분자·날씨 같은 과학 분야에서 AI가 하는 일을 알 수 있어요.',
+      art: '<path d="M46 26 L78 40 46 54 14 40 Z" fill="#ffc4de" stroke="#c81e69" stroke-width="5" stroke-linejoin="round"/><path d="M14 40 L46 54 V90 L14 74 Z" fill="#ff8fc0" stroke="#c81e69" stroke-width="5" stroke-linejoin="round"/><path d="M78 40 L46 54 V90 L78 74 Z" fill="#ff6fae" stroke="#c81e69" stroke-width="5" stroke-linejoin="round"/>' + face(30, 62) + '<path d="M46 40 V22" stroke="#1b7a43" stroke-width="5" stroke-linecap="round"/><path d="M46 24 C32 24 28 14 30 8 C42 8 48 14 46 24 C46 12 56 6 66 8 C66 18 58 25 46 24" fill="#5fdcaa" stroke="#1b7a43" stroke-width="3" stroke-linejoin="round"/><circle cx="86" cy="18" r="8" fill="#ffd94a" stroke="#d98a00" stroke-width="3"/>' },
+    6: { name: '지시·컨텍스트·도구', can: ['AI에게 일을', '정확하게 시켜요'],
+      goal: 'AI에게 일을 정확하게 시키는 법, AI가 기억하는 양을 관리하는 법, AI에게 도구를 쥐여 주는 법을 알 수 있어요.',
+      art: '<path d="M20 12 h44 l16 16 v62 h-60 Z" fill="#fff" stroke="#b5301f" stroke-width="5" stroke-linejoin="round"/><path d="M64 12 v16 h16" fill="#ffb3a8" stroke="#b5301f" stroke-width="4" stroke-linejoin="round"/>' + face(42, 28) + '<path d="M29 52 l4 4 7 -8 M29 66 l4 4 7 -8 M29 80 l4 4 7 -8" fill="none" stroke="#34a872" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 53 h20 M48 67 h14 M48 81 h10" stroke="#b9aea0" stroke-width="5" stroke-linecap="round"/><path d="M92 50 L74 84 l-3 10 9 -6 L98 54 Z" fill="#ffd94a" stroke="#c96f00" stroke-width="3.5" stroke-linejoin="round"/>' },
+    7: { name: '내 도구 만들기', can: ['근거를 보여 주는', '챗봇을 만들어요'],
+      goal: '근거를 보여 주는 챗봇 하나와, 내 일을 맡길 수 있는 도구 서버(MCP) 하나를 처음부터 끝까지 직접 만들 수 있어요.',
+      art: '<path d="M18 12 h54 a10 10 0 0 1 10 10 v28 a10 10 0 0 1 -10 10 h-30 l-16 16 v-16 h-8 a10 10 0 0 1 -10 -10 v-28 a10 10 0 0 1 10 -10 Z" fill="#7fe0d3" stroke="#12695f" stroke-width="5" stroke-linejoin="round"/>' + face(45, 32) + '<path d="M62 92 L76 62" stroke="#a1724a" stroke-width="8" stroke-linecap="round"/><path d="M62 52 l28 13 -5 11 -28 -13 Z" fill="#ff9f45" stroke="#b55a00" stroke-width="4" stroke-linejoin="round"/>' },
+    8: { name: '오케스트레이션', can: ['AI 여럿이 순서를', '지켜 일하게 해요'],
+      goal: 'AI 여러 개가 순서를 지켜 함께 일하는 에이전트를 설계하고 직접 만들어 볼 수 있어요. 가장 어려운 단계예요.',
+      art: '<path d="M30 62 h40" stroke="#33389e" stroke-width="6"/><rect x="2" y="38" width="29" height="34" rx="7" fill="#ffd94a" stroke="#33389e" stroke-width="4"/><rect x="36" y="38" width="28" height="34" rx="7" fill="#ff8fc0" stroke="#33389e" stroke-width="4"/><path d="M69 72 V30 h18 v14 h11 v28 Z" fill="#8f94ff" stroke="#33389e" stroke-width="4" stroke-linejoin="round"/><g transform="translate(16.5 51) scale(.72)">' + face(0, 0) + '</g><g transform="translate(50 51) scale(.72)">' + face(0, 0) + '</g><g transform="translate(82 54) scale(.72)">' + face(0, 0) + '</g><g fill="#fff" stroke="#33389e" stroke-width="4"><circle cx="11" cy="79" r="6"/><circle cx="24" cy="79" r="6"/><circle cx="44" cy="79" r="6"/><circle cx="57" cy="79" r="6"/><circle cx="76" cy="79" r="6"/><circle cx="91" cy="79" r="6"/></g><circle cx="76" cy="20" r="6" fill="#cfd3e6"/><circle cx="64" cy="11" r="8" fill="#e4e6f2"/>' },
+    9: { name: '서비스로 내놓기', can: ['다른 사람도 쓰게', '서버에 올려요'],
+      goal: '만든 에이전트를 다른 사람이 쓰도록 서버에 올리고, 고치는 동안에도 끊기지 않게 운영하는 방법을 알 수 있어요.',
+      art: '<rect x="16" y="42" width="68" height="48" fill="#fff" stroke="#4d5a66" stroke-width="5"/><path d="M12 20 h76 l6 24 h-88 Z" fill="#fff" stroke="#4d5a66" stroke-width="5" stroke-linejoin="round"/><path d="M28 21 h13 l-2 22 h-16 Z M54 21 h13 l6 22 h-16 Z" fill="#ff5a5f"/><path d="M8 44 q7 12 14 0 q7 12 14 0 q7 12 14 0 q7 12 14 0 q7 12 14 0 q7 12 14 0" fill="#ffd94a" stroke="#4d5a66" stroke-width="3"/><rect x="60" y="60" width="16" height="30" rx="3" fill="#4aa3ff" stroke="#4d5a66" stroke-width="3"/>' + face(38, 66) + '<path d="M50 20 V4 l16 6 -16 6" fill="#34c98d" stroke="#1b7a43" stroke-width="3" stroke-linejoin="round"/>' }
+  };
+})();
