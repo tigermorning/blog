@@ -1,92 +1,57 @@
-// 공부 사다리: ladder-data.js 의 관계(다음·더하기·갈래)를 그린다. 글 제목·단계는 forest-data.js 에서 가져온다.
+// 공부 사다리: ① 그림 고르기 → ② 고른 사다리 하나만 위에서 아래로. 내용은 ladder-data.js, 그림은 ladder-art.js.
+// 주소 끝의 #번호(#1, #2 …)가 사다리 번호라서 브라우저 뒤로 가기로 그림 고르기에 돌아온다.
 (function () {
-  var L = window.LADDERS, F = window.FOREST;
+  var L = window.LADDERS, ART = window.LADDER_ART || [];
   var root = document.getElementById('ladder');
-  if (!L || !F || !root) return;
+  if (!L || !root) return;
+  var COLORS = 6; // ladder.css 의 .pc-0 ~ .pc-5
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var info = {};
-  F.posts.forEach(function (p, i) { info[p.f] = { t: p.t, stage: F.groups[p.g].stage, i: i }; });
-
-  function card(s, n) {
-    var p = info[s.f] || { t: s.f, stage: 0 };
-    var sc = p.stage ? 'var(--folder-' + p.stage + ')' : 'var(--muted)';
-    return '<a class="lc" href="' + s.f + '.html" style="--sc:' + sc + '">' +
-      (n ? '<span class="lc-n">' + n + '</span>' : '') +
-      '<span class="lc-t">' + esc(s.title) + '</span><span class="lc-tag">' + esc(s.tag) + '</span>' +
-      '<span class="lc-post">' + esc(p.t) + '</span>' + (p.stage ? '<span class="lc-st">' + p.stage + '단계 글</span>' : '') + '</a>';
-  }
-  function edge(e) {
-    return '<span class="le le-' + e.to + '" aria-hidden="true"><span class="le-l">' + (e.to === 'add' ? '＋ ' : '') + esc(e.label || '') + '</span></span>';
-  }
-  function seq(items) {
-    return items.map(function (x) {
-      if (x.to) return edge(x);
-      if (x.choose) {
-        return '<div class="lch"><p class="lch-q">' + esc(x.choose) + '<small>하나를 골라요</small></p>' +
-          x.options.map(function (o) {
-            return '<div class="lch-o"><span class="lch-w">' + esc(o.when) + '</span><div class="lrow">' + seq(o.steps) + '</div></div>';
-          }).join('') + '</div>';
-      }
-      return card(x);
-    }).join('');
-  }
-  function flat(items, out) {
-    items.forEach(function (x) {
-      if (x.f) out.push(x);
-      if (x.choose) x.options.forEach(function (o) { flat(o.steps, out); });
-    });
-    return out;
+  function art(i) {
+    return '<svg class="ld-art" width="76" height="76" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + (ART[i] || '') + '</svg>';
   }
 
-  var view = 'rel';
-  var tabs = document.createElement('div'); tabs.className = 'forest-modes';
-  var chips = document.createElement('div'); chips.className = 'forest-chips ladder-chips';
-  var board = document.createElement('div'); board.className = 'ladder-board';
-  root.appendChild(chips); root.appendChild(tabs); root.appendChild(board);
-  var cur = L[0];
-  [['rel', '관계대로'], ['order', '읽는 순서대로']].forEach(function (m) {
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.v = m[0];
-    b.addEventListener('click', function () { view = m[0]; draw(); });
-    tabs.appendChild(b);
-  });
-  function ordered(l) {
-    return flat(l.flow, []).slice().sort(function (a, b) { return (info[a.f] ? info[a.f].i : 0) - (info[b.f] ? info[b.f].i : 0); });
+  function rung(s, n, c) {
+    return '<a class="ld-rung' + (c === null ? '' : ' pc-' + c % COLORS) + '" href="' + s.f + '.html">' +
+      (n ? '<span class="ld-num">' + n + '</span>' : '') +
+      '<span class="ld-text"><span class="ld-title">' + esc(s.title) + '</span><span class="ld-tag">' + esc(s.tag) + '</span></span></a>';
   }
-  // 갈래가 없고 칸 순서가 글 목록 순서와 같으면 두 보기가 사실상 같다 → 관계대로 하나만 보여 준다
-  function same(l) {
-    var rel = flat(l.flow, []).map(function (s) { return s.f; }).join();
-    var plain = l.flow.every(function (x) { return !x.choose; });
-    return plain && rel === ordered(l).map(function (s) { return s.f; }).join();
+  // 칸과 칸 사이: 사다리 기둥 두 개와 짧은 말
+  function rails(e) {
+    return '<div class="ld-rails"><span>' + (e.to === 'add' ? '＋ ' : '↓ ') + esc(e.label || '') + '</span></div>';
+  }
+  function choice(x) {
+    return '<div class="ld-choice"><p class="ld-q">' + esc(x.choose) + '? <small>하나만 골라요</small></p><div class="ld-options ld-n' + x.options.length + '">' +
+      x.options.map(function (o, i) {
+        return '<section class="ld-option pc-' + (i + 1) % COLORS + '"><p class="ld-when">' + esc(o.when) + '</p>' +
+          o.steps.map(function (s) { return s.to ? rails(s) : rung(s, 0, null); }).join('') + '</section>';
+      }).join('') + '</div></div>';
+  }
+
+  function drawPick() {
+    root.innerHTML = '<h2 class="ld-head" tabindex="-1">무엇을 하고 싶나요? <small>그림을 하나 눌러 보세요</small></h2><div class="ld-pick">' +
+      L.map(function (l, i) {
+        return '<a class="ld-tile pc-' + i % COLORS + '" href="#' + (i + 1) + '">' + art(i) + '<span>' + esc(l.name) + '</span></a>';
+      }).join('') + '</div>';
+  }
+  function drawLadder(i) {
+    var n = 0;
+    root.innerHTML = '<div class="ld-top">' + art(i) + '<h2 class="ld-head" tabindex="-1">' + esc(L[i].name) + '</h2><a class="ld-back" href="#">← 다른 그림 고르기</a></div>' +
+      '<div class="ld-ladder">' + L[i].flow.map(function (x) {
+        if (x.to) return rails(x);
+        if (x.choose) return choice(x);
+        n += 1;
+        return rung(x, n, n - 1);
+      }).join('') + '</div>';
   }
   function draw() {
-    var both = !same(cur);
-    if (!both) view = 'rel';
-    tabs.hidden = !both;
-    [].forEach.call(tabs.children, function (b) { b.classList.toggle('on', b.dataset.v === view); });
-    var h = '<p class="ladder-head">' + esc(cur.mark + ' ' + cur.name) + '</p>';
-    if (view === 'rel') {
-      h += '<p class="ladder-legend"><span class="lg lg-next">→ 다음</span><span class="lg lg-add">＋→ 앞 것에 더하기</span><span class="lg lg-ch">▤ 갈래: 상황에 맞게 하나</span></p>';
-      h += '<div class="lrow ltop">' + seq(cur.flow) + '</div>';
-    } else {
-      h += '<p class="ladder-legend">같은 글들을 글 목록에 놓인 순서대로 늘어놓았어요. 처음부터 차례로 읽을 때 쓰세요.</p><ol class="lorder">' +
-        ordered(cur).map(function (s) {
-          var p = info[s.f] || { t: s.f, stage: 0 };
-          var sc = p.stage ? 'var(--folder-' + p.stage + ')' : 'var(--muted)';
-          return '<li style="--sc:' + sc + '"><a href="' + s.f + '.html"><span class="lo-t">' + esc(p.t) + '</span>' +
-            '<span class="lo-tag">' + esc(s.tag) + '</span>' + (p.stage ? '<span class="lc-st">' + p.stage + '단계 글</span>' : '') + '</a></li>';
-        }).join('') + '</ol>';
-    }
-    board.innerHTML = h;
+    var i = Number(location.hash.slice(1)) - 1;
+    if (L[i]) drawLadder(i); else drawPick();
   }
-  L.forEach(function (l) {
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = l.mark + ' ' + l.name;
-    b.addEventListener('click', function () {
-      cur = l;
-      [].forEach.call(chips.children, function (x) { x.classList.toggle('on', x === b); });
-      draw();
-    });
-    chips.appendChild(b);
+  window.addEventListener('hashchange', function () {
+    draw();
+    var head = root.querySelector('.ld-head');
+    head.focus({ preventScroll: true });
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView();
   });
-  chips.firstChild.classList.add('on');
   draw();
 })();

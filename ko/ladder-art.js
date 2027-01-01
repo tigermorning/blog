@@ -1,0 +1,25 @@
+// 공부 사다리 첫 화면 그림 — ladder-data.js 의 순서와 같다(첫 그림 = 첫 사다리). 첫 화면 카드(.fun-doodle)와 같은 그림체.
+window.LADDER_ART = [
+  // AI 답을 바로잡기: 말풍선과 연필
+  '<path d="M12 18 H78 Q88 18 88 28 V58 Q88 68 78 68 H42 L24 86 V68 H22 Q12 68 12 58 V28 Q12 18 22 18 Z" fill="#fff" stroke="#e0483c" stroke-width="6" stroke-linejoin="round"/><path d="M28 44 l12 12 l28 -26" fill="none" stroke="#34a853" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
+  // 내 컴퓨터에서 돌리기: 웃는 노트북
+  '<rect x="18" y="18" width="64" height="48" rx="8" fill="#fff" stroke="#1f5fb8" stroke-width="6"/><path d="M8 74 H92 L86 86 H14 Z" fill="#4aa3ff" stroke="#1f5fb8" stroke-width="5" stroke-linejoin="round"/><circle cx="39" cy="38" r="4.5" fill="#3b3630"/><circle cx="61" cy="38" r="4.5" fill="#3b3630"/><path d="M40 50 q10 9 20 0" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round"/>',
+  // 일 맡기기: 로봇
+  '<path d="M50 20 V10" stroke="#6d3fd0" stroke-width="5"/><circle cx="50" cy="9" r="6" fill="#ff6fae"/><rect x="20" y="20" width="60" height="44" rx="12" fill="#c9b2ff" stroke="#6d3fd0" stroke-width="6"/><circle cx="38" cy="40" r="6" fill="#3b3630"/><circle cx="62" cy="40" r="6" fill="#3b3630"/><path d="M40 53 h20" stroke="#3b3630" stroke-width="4" stroke-linecap="round"/><path d="M32 68 H68 V90 H32 Z" fill="#ffd94a" stroke="#6d3fd0" stroke-width="5" stroke-linejoin="round"/><path d="M30 74 L14 82 M70 74 L86 66" stroke="#6d3fd0" stroke-width="6" stroke-linecap="round"/>',
+  // 일의 순서 짜기: 기차
+  '<path d="M6 86 H94" stroke="#8a6b4a" stroke-width="5" stroke-linecap="round"/><rect x="8" y="46" width="34" height="28" rx="5" fill="#ffd94a" stroke="#1b7a43" stroke-width="5"/><path d="M42 64 H52" stroke="#1b7a43" stroke-width="5"/><path d="M52 74 V34 H70 V50 H90 V74 Z" fill="#5fd08a" stroke="#1b7a43" stroke-width="5" stroke-linejoin="round"/><path d="M80 50 V36" stroke="#1b7a43" stroke-width="7"/><circle cx="82" cy="20" r="7" fill="#cfd8dc"/><circle cx="68" cy="13" r="5" fill="#cfd8dc"/><g fill="#fff" stroke="#3b3630" stroke-width="5"><circle cx="18" cy="78" r="7"/><circle cx="34" cy="78" r="7"/><circle cx="61" cy="78" r="7"/><circle cx="82" cy="78" r="7"/></g>',
+  // 하네스 만들기: 공구 상자
+  '<path d="M36 36 V24 Q36 18 42 18 H58 Q64 18 64 24 V36" fill="none" stroke="#b4470a" stroke-width="6"/><rect x="10" y="36" width="80" height="48" rx="8" fill="#ff9f45" stroke="#b4470a" stroke-width="6"/><path d="M10 56 H90" stroke="#b4470a" stroke-width="5"/><rect x="41" y="48" width="18" height="17" rx="4" fill="#ffd94a" stroke="#b4470a" stroke-width="5"/>',
+  // 이미지 읽히기: 돋보기와 그림
+  '<rect x="8" y="14" width="66" height="56" rx="6" fill="#fff" stroke="#c81e69" stroke-width="6"/><circle cx="26" cy="31" r="7" fill="#ffb52e"/><path d="M14 64 L34 42 L46 55 L56 46 L68 64 Z" fill="#5fd08a"/><circle cx="64" cy="58" r="18" fill="#d6ecff" fill-opacity=".8" stroke="#3b3630" stroke-width="6"/><path d="M78 72 L92 88" stroke="#3b3630" stroke-width="9" stroke-linecap="round"/>',
+  // 소리와 글: 마이크와 음표
+  '<rect x="22" y="10" width="28" height="46" rx="14" fill="#4aa3ff" stroke="#1f5fb8" stroke-width="6"/><path d="M12 42 Q12 68 36 68 Q60 68 60 42 M36 68 V88 M22 88 H50" fill="none" stroke="#1f5fb8" stroke-width="6" stroke-linecap="round"/><path d="M74 62 V28 L92 22 V54" fill="none" stroke="#e0483c" stroke-width="5" stroke-linejoin="round"/><circle cx="68" cy="63" r="7" fill="#e0483c"/><circle cx="86" cy="55" r="7" fill="#e0483c"/>',
+  // 3D 공간: 블록
+  '<path d="M50 8 L88 28 V70 L50 92 L12 70 V28 Z" fill="#c9b2ff" stroke="#6d3fd0" stroke-width="6" stroke-linejoin="round"/><path d="M50 8 L88 28 L50 49 L12 28 Z" fill="#ffd94a" stroke="#6d3fd0" stroke-width="5" stroke-linejoin="round"/><path d="M50 49 L88 28 V70 L50 92 Z" fill="#ff8fc0" stroke="#6d3fd0" stroke-width="5" stroke-linejoin="round"/>',
+  // 그림 만들기: 팔레트
+  '<path d="M50 12 C22 12 8 32 8 52 C8 74 28 88 46 88 C58 88 54 76 54 70 C54 62 62 62 72 62 C86 62 92 54 92 44 C92 24 74 12 50 12 Z" fill="#ffe2b0" stroke="#b4470a" stroke-width="6" stroke-linejoin="round"/><circle cx="28" cy="42" r="8" fill="#e0483c"/><circle cx="46" cy="28" r="8" fill="#ffb52e"/><circle cx="68" cy="34" r="8" fill="#34a853"/><circle cx="28" cy="64" r="8" fill="#2a6fd6"/>',
+  // 과학 데이터: 플라스크
+  '<path d="M40 12 V40 L16 78 Q12 88 24 88 H76 Q88 88 84 78 L60 40 V12" fill="#fff" stroke="#1b7a43" stroke-width="6" stroke-linejoin="round"/><path d="M28 64 H72 L81 79 Q84 85 76 85 H24 Q16 85 19 79 Z" fill="#5fd08a"/><path d="M34 12 H66" stroke="#1b7a43" stroke-width="7" stroke-linecap="round"/><circle cx="42" cy="74" r="5" fill="#fff"/><circle cx="58" cy="70" r="4" fill="#fff"/><circle cx="52" cy="50" r="4" fill="#5fd08a"/>',
+  // 서비스 내보내기: 로켓
+  '<path d="M38 74 Q50 104 62 74 Z" fill="#ffb52e" stroke="#e0483c" stroke-width="4" stroke-linejoin="round"/><path d="M32 54 L16 74 L34 72 Z M68 54 L84 74 L66 72 Z" fill="#4aa3ff" stroke="#c81e69" stroke-width="5" stroke-linejoin="round"/><path d="M50 6 Q74 28 68 74 H32 Q26 28 50 6 Z" fill="#fff" stroke="#c81e69" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="42" r="9" fill="#4aa3ff" stroke="#c81e69" stroke-width="5"/>'
+];
