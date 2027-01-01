@@ -27,7 +27,7 @@
     <p class="post-date">2026. 7. 23.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">SQL(데이터베이스에 일을 시키는 명령어) 주입은 입력란에 넣은 글자가 <strong>명령으로 실행</strong>돼 데이터를 빼내거나 지우게 되는 공격이다.</p>
+    <p class="one-liner">SQL(데이터베이스에 일을 시키는 명령어) 주입은 입력란에 넣은 글자가 <strong>명령으로 실행</strong>되어 데이터가 새거나 지워지는 공격이다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -45,94 +45,109 @@
 
     <hr>
 
-    <p>데이터베이스(정보를 표로 정리해 쌓아 두는 곳)에 진짜 정보가 쌓이기 시작하면 두 가지 위험이 따라와요. 하나는 누가 훔쳐 가는 것(보안)이에요. 다른 하나는 실수로 날아가는 것이고, 이걸 막는 일이 백업(사본을 따로 만들어 두는 일)이에요. 코드는 AI가 쓰지만, 이 위험을 아는 건 제 몫이었어요.</p>
+    <p>데이터베이스(정보를 표로 정리해 쌓아 두는 곳)에 진짜 정보가 쌓이면 두 가지 위험이 따라와요. 하나는 누가 훔쳐 가는 거예요. 이걸 막는 일이 보안이에요. 다른 하나는 실수로 날아가는 거예요. 이걸 막는 일이 백업(사본을 따로 만들어 두는 일)이에요. 코드는 AI가 쓰지만, 이 위험을 아는 건 제 몫이었어요.</p>
 
     <h2><span class="hl">"Little Bobby Tables"</span> — SQL 주입</h2>
-    <p>프로그래머 사이에서 전설적인 만화가 있대요(xkcd, 2007). 학교에서 엄마에게 전화가 와요. 학교는 "아드님 이름을 데이터베이스에 넣었더니 학생 기록이 전부 지워졌어요"라고 하고, 엄마는 "아, 우리 아들 이름이 좀 특이하죠. <code>Robert'); DROP TABLE Students;--</code>라서요"라고 답해요. 학교는 "앞으로는 입력값을 꼭 검증하시길 바라요"라고 마무리하고요.</p>
-    <p>무슨 일이 벌어진 걸까요? 아들 이름에 DB 명령어(데이터베이스에 일을 시키는 말, SQL이라고 불러요)처럼 생긴 문자가 들어 있었어요. 학교 프로그램은 그걸 이름이 아니라 명령으로 실행했어요. 그래서 학생(Students) 표를 통째로 삭제(DROP)해버린 거예요. 이게 그 유명한 <strong>SQL 주입(SQL Injection)</strong>이에요. 25년 넘게 보안 위협 1위권을 지키는 공격이래요. 로그인 창에 특정 문자를 넣어 비밀번호 없이 로그인하는 것도 같은 원리예요.</p>
+    <p>프로그래머 사이에서 전설이 된 만화가 있대요(xkcd, 2007). 학교가 엄마에게 전화를 해요. "아드님 이름을 데이터베이스에 넣었더니 학생 기록이 전부 지워졌어요." 엄마는 이렇게 답해요. "아, 우리 아들 이름이 좀 특이하죠. <code>Robert'); DROP TABLE Students;--</code>라서요. 앞으로는 입력값을 꼭 검증하시길 바라요."</p>
+    <p>무슨 일이 벌어진 걸까요? 아들 이름 안에 DB 명령어처럼 생긴 글자가 들어 있었어요. 데이터베이스에 일을 시키는 이 말을 SQL이라고 불러요. 학교 프로그램은 그걸 이름이 아니라 명령으로 알아들었어요. 그래서 학생(Students) 표를 통째로 삭제(DROP)해 버렸어요. 이게 그 유명한 <strong>SQL 주입(SQL Injection)</strong>이에요. 보안 단체 OWASP가 뽑은 큰 위험 10가지에 2021년에는 3위, 2025년에는 5위로 들어 있어요. 로그인 창에 특정 글자를 넣어 비밀번호 없이 들어가는 것도 같은 원리예요.</p>
 
     <h2><span class="hl">레시피와 재료를 섞지 않는다</span> — 방어법과 실제 사고</h2>
-    <p>SQL 주입은 무서워 보여도 정해진 방어법이 확실했어요. 핵심은 하나 — <strong>명령(레시피)과 사용자 입력(재료)을 섞지 않는 것</strong>이에요.</p>
+    <p>SQL 주입은 무서워 보여도 막는 방법이 확실했어요. 핵심은 하나예요. <strong>명령(레시피)과 사용자 입력(재료)을 섞지 않는 것</strong>이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 470" role="img" aria-label="입력을 명령에 이어 붙이면 로봇이 이름 속 DROP까지 명령으로 알고 표를 지운다. 자리표를 두고 입력을 따로 건네면 로봇이 그냥 이름으로만 여겨 찾기만 하고 표는 그대로다."><rect x="8" y="8" width="384" height="216" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">명령에 이어 붙이면</text><path d="M24 50h352v44H24z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><rect x="178" y="56" width="190" height="32" rx="4" fill="#ffb8a8" stroke="#3b3630" stroke-width="2"/><text x="100" y="78" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">이 이름 찾아 줘:</text><text x="273" y="78" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">Robert&#39;); DROP…</text><g transform="translate(84 160)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="84" y="208" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">전부 명령이구나</text><path class="kid-march" d="M140 146H206" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-7L5 0L-9 7" transform="translate(212 146) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="174" y="130" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">지워!</text><g transform="translate(296 146)"><g class="kid-shake"><rect x="-44" y="-34" width="88" height="68" rx="6" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-44-14h88M-15-14v48M15-14v48" stroke="#3b3630" stroke-width="2"/><rect x="-26" y="-8" width="52" height="34" rx="12" fill="#fff"/><g transform="translate(0 6) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="296" y="208" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">표가 통째로 사라져요</text><rect x="8" y="238" width="384" height="224" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="266" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">자리표에 따로 담으면</text><path d="M24 280h168v44H24z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><text x="92" y="308" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">이 이름 찾아 줘:</text><rect x="156" y="287" width="28" height="30" rx="5" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="170" y="309" text-anchor="middle" font-family="var(--font-subhead)" font-size="19" fill="#3b3630">?</text><text x="206" y="309" text-anchor="middle" font-family="var(--font-subhead)" font-size="22" fill="#3b3630">+</text><rect x="220" y="280" width="158" height="44" rx="12" fill="#cfe5ff" stroke="#3b3630" stroke-width="3"/><text x="299" y="308" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">Robert&#39;); DROP…</text><g transform="translate(84 394)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="84" y="446" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">그냥 이름이네</text><path class="kid-march" d="M140 380H206" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-7L5 0L-9 7" transform="translate(212 380) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="174" y="364" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">찾기만</text><g transform="translate(296 380)"><g class="kid-bob"><rect x="-44" y="-34" width="88" height="68" rx="6" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-44-14h88M-15-14v48M15-14v48" stroke="#3b3630" stroke-width="2"/><rect x="-26" y="-8" width="52" height="34" rx="12" fill="#fff"/><g transform="translate(0 6) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="296" y="446" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">표는 그대로예요</text></svg>
+      <figcaption>똑같은 글자도 따로 건네면 명령이 되지 못해요.</figcaption>
+    </figure>
     <table class="choice-table">
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">사용자가 친 글자를 명령 문장에 그대로 이어 붙임 → DB가 "어디까지가 명령이고 어디부터가 데이터"인지 헷갈려, <code>Robert'); DROP...</code>을 명령으로 실행해 버림</td>
-          <td class="choice-good">자리표(<code>?</code>)를 미리 비워 둔 명령을 만들고, 사용자 입력은 따로 건넴 → DB가 입력을 무조건 '그냥 데이터'로만 취급해서, 그런 이름을 가진 사람을 찾을 뿐 명령으로 실행하지 않음</td>
+          <td class="choice-bad">사용자가 친 글자를 명령 문장에 그대로 이어 붙여요 → DB가 "어디까지가 명령이고 어디부터가 데이터"인지 헷갈려요. 그래서 <code>Robert'); DROP...</code>을 명령으로 실행해 버려요</td>
+          <td class="choice-good">자리표(<code>?</code>)를 비워 둔 명령을 먼저 만들고, 사용자 입력은 따로 건네요 → DB는 입력을 무조건 '그냥 데이터'로만 여겨요. 그런 이름을 가진 사람을 찾을 뿐, 명령으로 실행하지 않아요</td>
         </tr>
       </tbody>
     </table>
-    <p>이 좋은 방식의 이름이 <strong>파라미터화 쿼리(prepared statement)</strong>예요. 쿼리(query)는 DB에 보내는 명령 한 줄을 말해요. 보안 전문가들이 꼽는 표준 방어법이었어요. AI에게는 이렇게 요구하면 됐어요 — "DB에 넣는 값은 문자열로 이어 붙이지 말고, 파라미터화 쿼리로 처리해줘. 사용자 입력을 그대로 신뢰하지 마."</p>
-    <p>이게 옛날이야기 같지만 전혀 아니었어요. 실제 사고 두 건이에요.</p>
+    <p>이 좋은 방식의 이름이 <strong>파라미터화 쿼리(prepared statement)</strong>예요. 쿼리(query)는 DB에 보내는 명령 한 줄이에요. 보안 전문가들이 꼽는 표준 방어법이었어요. AI에게는 이렇게 부탁하면 됐어요. "DB에 넣는 값은 문자열로 이어 붙이지 말고, 파라미터화 쿼리로 처리해줘. 사용자 입력을 그대로 신뢰하지 마."</p>
+    <p>옛날이야기 같지만 전혀 아니었어요. 실제 사고 두 건을 볼게요.</p>
     <table>
       <thead><tr><th>사고</th><th>무슨 일이 있었나</th><th>안 지킨 기본</th></tr></thead>
       <tbody>
-        <tr><td>TalkTalk (영국 통신사, 2015)</td><td>SQL 주입으로 뚫렸는데 공격자는 대단한 조직이 아니라 십대들이었어요. 고객 약 15만 7천 명의 정보가 새어 나갔어요. 회사는 규제기관에서 당시 최고액 벌금을 맞았어요. 사고 비용은 약 4,200만 파운드였어요</td><td>이용된 구멍은 3년 반 전에 이미 고치는 패치(수리본)가 나와 있던 것인데 회사가 방치했어요. 규제기관의 총평은 "가장 기본적인 보안 조치조차 하지 않았다"</td></tr>
-        <tr><td>Heartland (미국 결제회사, 2008)</td><td>같은 SQL 주입으로 카드번호 약 1억 3천만 장이 털렸어요. 당시 사상 최대 규모였대요</td><td>—</td></tr>
+        <tr><td>TalkTalk (영국 통신사, 2015)</td><td>SQL 주입으로 뚫렸어요. 공격한 건 대단한 조직이 아니라 십대들이었어요. 고객 약 15만 7천 명의 정보가 새어 나갔어요. 회사는 규제기관(회사가 법을 지키는지 살피는 곳)에서 당시 최고액 벌금을 받았어요. 사고 비용은 약 4,200만 파운드였어요</td><td>이 구멍을 고치는 패치(수리본)는 3년 반 전에 이미 나와 있었어요. 회사가 그냥 내버려 뒀어요. 규제기관의 총평은 "가장 기본적인 보안 조치조차 하지 않았다"였어요</td></tr>
+        <tr><td>Heartland (미국 결제회사, 2008)</td><td>똑같이 SQL 주입으로 카드번호 약 1억 3천만 장이 털렸어요. 그때까지 가장 큰 규모였대요</td><td>—</td></tr>
       </tbody>
     </table>
-    <p>교훈은 <a href="ai-code-security-basics.html">앞서 본 유출 사고들</a>과 똑같았어요 — 대부분의 큰 사고는 새로운 마법이 아니라, 오래전에 답이 나온 기본을 안 지켜서 벌어진다는 것이에요.</p>
+    <p>배울 점은 <a href="ai-code-security-basics.html">앞서 본 유출 사고들</a>과 똑같았어요. 큰 사고는 대부분 새로운 마법 때문에 생기지 않아요. 오래전에 답이 나온 기본을 안 지켜서 생겨요.</p>
 
     <h2><span class="hl">덜 모으고, 조심해서 다루기</span> — 개인정보 최소 원칙</h2>
-    <p>데이터베이스에 이름·이메일·비밀번호 같은 개인정보(PII, 누구인지 알 수 있는 정보)가 쌓이면, 그건 자산이자 책임이었어요. 지킬 원칙은 넷이었어요.</p>
+    <p>데이터베이스에 이름·이메일·비밀번호 같은 개인정보(PII, 누구인지 알 수 있는 정보)가 쌓여요. 그건 재산이면서 책임이기도 했어요. 지킬 원칙은 넷이었어요.</p>
     <ul>
-      <li><strong>필요한 것만 모아요(최소 수집).</strong> 한국 개인정보보호법도 "목적에 필요한 최소한만" 모으도록 정해요. "이메일 하나면 되는데 전화번호·생년월일까지 받고 있진 않나?"를 늘 자문하면 됐어요. 모으지 않은 정보는 유출될 수도 없어요. 가장 안전한 데이터는 애초에 안 가진 데이터예요.</li>
-      <li><strong>비밀번호는 절대 그대로 저장하지 않아요.</strong> <a href="ai-code-security-basics.html">해시</a>(되돌릴 수 없게 뒤섞은 값)로 바꿔 저장해요. 그것도 빠른 해시가 아니라 bcrypt·Argon2 같은 비밀번호 전용 해시를 써요.</li>
-      <li><strong>민감정보(주민번호·카드번호)는 직접 다루지 않는 게 최선이에요.</strong> 결제는 결제대행사(PG, 대신 결제를 처리해 주는 회사)에, 본인확인은 인증 서비스에 맡기고 내 DB엔 저장하지 않아요.</li>
-      <li><strong>모을 때 밝힌 목적에만 써요(목적 제한).</strong> 다른 데 쓰거나 남에게 넘기려면 별도 동의가 필요해요.</li>
+      <li><strong>필요한 것만 모아요(최소 수집).</strong> 한국 개인정보보호법도 "목적에 필요한 최소한만" 모으라고 정해요. "이메일 하나면 되는데 전화번호·생년월일까지 받고 있진 않나?" 하고 늘 스스로 물으면 됐어요. 모으지 않은 정보는 새어 나갈 수도 없어요. 가장 안전한 데이터는 처음부터 안 가진 데이터예요.</li>
+      <li><strong>비밀번호는 절대 그대로 저장하지 않아요.</strong> <a href="ai-code-security-basics.html">해시</a>(되돌릴 수 없게 뒤섞은 값)로 바꿔 저장해요. 빠른 해시가 아니라 bcrypt·Argon2 같은 비밀번호 전용 해시를 써요.</li>
+      <li><strong>민감정보(주민번호·카드번호)는 직접 다루지 않는 게 가장 좋아요.</strong> 결제는 결제대행사(PG, 대신 결제를 처리해 주는 회사)에 맡겨요. 본인확인은 인증 서비스에 맡겨요. 내 DB에는 저장하지 않아요.</li>
+      <li><strong>모을 때 밝힌 목적에만 써요(목적 제한).</strong> 다른 데 쓰거나 남에게 넘기려면 동의를 따로 받아야 해요.</li>
     </ul>
-    <p>실제 사용자를 받는다면 최소한 이건 지켜야 해요. 가입 때 '수집·이용 동의'를 받아요. 개인정보처리방침 한 장을 둬요. 제3자에게 정보를 넘길 땐 미리 알리고 동의를 받아요. 이때 제공받는 자·목적·항목·기간·거부권을 밝혀요.</p>
+    <p>진짜 사용자를 받는다면 적어도 이건 지켜야 해요.</p>
+    <ul>
+  <li>가입할 때 '수집·이용 동의'를 받아요.</li>
+  <li>개인정보처리방침(정보를 어떻게 다루는지 적은 글) 한 장을 둬요.</li>
+  <li>제3자에게 정보를 넘길 땐 미리 알리고 동의를 받아요. 이때 제공받는 자·목적·항목·기간·거부권을 밝혀요.</li>
+    </ul>
 
     <h2><span class="hl">해커가 없어도 데이터는 사라진다</span> — 백업의 황금률</h2>
-    <p>백업 참사 중 가장 섬뜩했던 건 픽사 이야기였어요. 「토이 스토리 2」(1999년 개봉) 제작 중이던 1998년, 누군가 잘못된 명령을 실행해 영화 파일이 눈앞에서 지워지기 시작했어요. 픽사를 포함해 세 곳의 사고를 나란히 놓아 보면 이래요.</p>
+    <p>백업 사고 중에 가장 섬뜩했던 건 픽사 이야기였어요. 1998년, 「토이 스토리 2」(1999년 개봉)를 만들던 때였어요. 누군가 명령을 잘못 실행했어요. 그러자 영화 파일이 눈앞에서 지워지기 시작했어요. 픽사까지 세 곳의 사고를 나란히 놓아 볼게요.</p>
     <table>
       <thead><tr><th>사고</th><th>무슨 일이 있었나</th><th>백업이 못 한 이유</th></tr></thead>
       <tbody>
-        <tr><td>픽사 (1998)</td><td>영화 파일이 지워졌어요. 영화를 살린 건, 출산 후 재택근무하던 한 기술 총괄이 집 컴퓨터에 두었던 2주 전 사본이었어요</td><td>백업 시스템이 한 달째 고장 나 있었음</td></tr>
-        <tr><td>GitLab (2017)</td><td>엔지니어가 실수로 잘못된 서버의 데이터를 지워 6시간치 데이터를 잃었어요</td><td>여러 겹의 백업이 모두 조용히 고장 나 있었음</td></tr>
-        <tr><td>Ma.gnolia (2009)</td><td>서비스가 문을 닫았어요</td><td>백업이 원본과 같은 시스템에 있어서, 그 시스템이 망가지자 함께 사라짐</td></tr>
+        <tr><td>픽사 (1998)</td><td>영화 파일이 지워졌어요. 영화를 살린 건 한 기술 총괄의 집 컴퓨터에 있던 2주 전 사본이었어요. 이 사람은 출산 후 집에서 일하고 있었어요</td><td>백업 시스템이 한 달째 고장 나 있었어요</td></tr>
+        <tr><td>GitLab (2017)</td><td>엔지니어가 실수로 엉뚱한 서버의 데이터를 지웠어요. 6시간치 데이터를 잃었어요</td><td>여러 겹의 백업이 모두 조용히 고장 나 있었어요</td></tr>
+        <tr><td>Ma.gnolia (2009)</td><td>서비스가 문을 닫았어요</td><td>백업이 원본과 같은 시스템에 있었어요. 그 시스템이 망가지자 함께 사라졌어요</td></tr>
       </tbody>
     </table>
-    <p>교훈은 세 가지였어요. 첫째, 백업이 '진짜 되는지' 가끔 확인해요(픽사·GitLab 둘 다 '있다고 믿었지만' 고장 나 있었으니까요). 둘째, 사본은 원본과 다른 곳에 둬요. 셋째, 여러 벌을 둬요. 미국 사이버보안기관(CISA)이 권하는 표준이 <strong>3-2-1 규칙</strong>이었어요.</p>
+    <p>배울 점은 세 가지였어요.</p>
+    <ol>
+  <li>백업이 '진짜 되는지' 가끔 확인해요. 픽사와 GitLab은 둘 다 '있다고 믿었지만' 고장 나 있었으니까요.</li>
+  <li>사본은 원본과 다른 곳에 둬요.</li>
+  <li>여러 벌을 둬요.</li>
+    </ol>
+    <p>미국 사이버보안기관(CISA)이 권하는 표준이 <strong>3-2-1 규칙</strong>이었어요.</p>
     <table>
       <thead><tr><th>숫자</th><th>뜻</th><th>예</th></tr></thead>
       <tbody>
-        <tr><td>3</td><td>원본 1 + 사본 2로 최소 세 벌</td><td>노트북의 원본, 외장하드 사본, 클라우드 사본</td></tr>
-        <tr><td>2</td><td>서로 다른 매체(저장 장치 종류) 두 곳에</td><td>노트북 디스크 + 클라우드</td></tr>
-        <tr><td>1</td><td>그중 1벌은 화재·도난 같은 사고에 대비해 다른 장소에</td><td>클라우드(구글 드라이브나 DB 자동 백업)</td></tr>
+        <tr><td>3</td><td>원본 1 + 사본 2로 적어도 세 벌을 둬요</td><td>노트북의 원본, 외장하드 사본, 클라우드 사본</td></tr>
+        <tr><td>2</td><td>서로 다른 매체(저장 장치 종류) 두 곳에 둬요</td><td>노트북 디스크 + 클라우드</td></tr>
+        <tr><td>1</td><td>그중 1벌은 다른 장소에 둬요. 불이 나거나 도둑맞을 때를 대비해서예요</td><td>클라우드(구글 드라이브나 DB 자동 백업)</td></tr>
       </tbody>
     </table>
-    <p>요즘 클라우드 DB(인터넷 위 서비스로 빌려 쓰는 DB)는 백업을 도와줘요. 다만 무료 요금제에는 자동 백업이 없는 경우가 많다는 것도 챙겨야 했어요. 예를 들어 Supabase 무료 요금제는 직접 백업이 필요하고, 자동 일일 백업은 유료 Pro부터 제공돼요. 다음 글에서는 이 모든 걸 감안해서, 실제로 무료로 쓸 수 있는 데이터베이스들을 비교해볼게요.</p>
+    <p>요즘 클라우드 DB(인터넷 위 서비스로 빌려 쓰는 DB)는 백업을 도와줘요. 다만 무료 요금제에는 자동 백업이 없는 경우가 많아요. 예를 들어 Supabase 무료 요금제는 직접 백업해야 해요. 매일 저절로 해 주는 백업은 유료 Pro부터 있어요. 다음 글에서는 이런 점까지 따져서, 무료로 쓸 수 있는 데이터베이스들을 비교해 볼게요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — AI가 짠 DB 코드를 그대로 올리기 전에</h2>
-    <p>이 글의 두 위험은 성격이 정반대예요. SQL 주입은 뚫리기 한참 전에 <strong>작은 증상</strong>으로 먼저 티가 나요. 백업 쪽은 사고가 날 때까지 아무 증상이 없어요. 그래서 앞쪽은 화면을 보다가 알아채요. 뒤쪽은 증상을 기다리지 말고 직접 열어 봐야 해요.</p>
+    <p>이 글의 두 위험은 성격이 정반대예요. SQL 주입은 뚫리기 한참 전에 <strong>작은 증상</strong>으로 먼저 티가 나요. 그래서 화면을 보다가 알아챌 수 있어요. 백업은 사고가 날 때까지 아무 증상이 없어요. 그래서 기다리지 말고 직접 열어 봐야 해요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-quote-breaks">
           <td>이름이나 검색어에 <strong>작은따옴표가 든 값</strong>(<code>O'Brien</code> 같은)을 넣으면 화면이 하얗게 비거나 서버 오류가 떠요. 평범한 글자로는 멀쩡해요</td>
-          <td>그 값을 DB로 보내는 서버 함수(요청을 받아 처리하는 쪽 프로그램의 코드)예요. 명령 문장에 사용자 입력을 <code>+</code>나 f-string·템플릿 문자열(문장 속 빈칸에 변수 값을 끼워 넣는 문법)로 <strong>이어 붙인 줄</strong>을 찾아요</td>
-          <td>명령 문장 안에 변수가 그대로 박혀 있으면 그거예요. 안전한 쪽은 자리표(<code>?</code>, <code>$1</code> 등)만 들어 있고 값은 따로 넘겨요. 따옴표 하나로 깨진다는 건 입력이 명령으로 읽히고 있다는 뜻이에요. 에러가 안 나게 따옴표만 지우는 건 고친 게 아니에요</td>
+          <td>그 값을 DB로 보내는 서버 함수(요청을 받아 처리하는 쪽 프로그램의 코드)예요. 명령 문장에 사용자 입력을 <strong>이어 붙인 줄</strong>을 찾아요. <code>+</code>나 f-string·템플릿 문자열(문장 속 빈칸에 변수 값을 끼워 넣는 문법)을 쓴 줄이에요</td>
+          <td>명령 문장 안에 변수가 그대로 박혀 있으면 그거예요. 안전한 쪽은 자리표(<code>?</code>, <code>$1</code> 등)만 들어 있고 값은 따로 넘겨요. 따옴표 하나로 깨진다는 건 입력이 명령으로 읽힌다는 뜻이에요. 에러가 안 나게 따옴표만 지우는 건 고친 게 아니에요</td>
         </tr>
         <tr id="suspect-backup-untested">
-          <td>사고가 나서 백업을 열어 봤는데 파일이 0바이트(내용이 텅 빈 상태)거나, 목록에서 <strong>가장 최근 백업 날짜가 몇 달 전</strong>이에요</td>
-          <td>백업 파일이 쌓이는 폴더, 또는 쓰는 DB 서비스 대시보드(상태를 한눈에 보여 주는 화면)의 백업(Backups) 화면이요</td>
-          <td>사고가 나기 전에 <strong>빈 데이터베이스에 실제로 한 번 복원(사본에서 되살리는 일)해 보고</strong> 표마다 줄 수를 세어 원본과 맞춰 봐요. 픽사도 GitLab도 "있다고 믿었던" 백업이 조용히 고장 나 있었어요</td>
+          <td>사고가 나서 백업을 열어 봤어요. 그런데 파일이 0바이트(내용이 텅 빈 상태)예요. 또는 목록에서 <strong>가장 최근 백업 날짜가 몇 달 전</strong>이에요</td>
+          <td>백업 파일이 쌓이는 폴더예요. 또는 쓰는 DB 서비스 대시보드(상태를 한눈에 보여 주는 화면)의 백업(Backups) 화면이에요</td>
+          <td>사고가 나기 전에 <strong>빈 데이터베이스에 실제로 한 번 복원(사본에서 되살리는 일)해 봐요</strong>. 그리고 표마다 줄 수를 세어 원본과 맞춰 봐요. 픽사도 GitLab도 "있다고 믿었던" 백업이 조용히 고장 나 있었어요</td>
         </tr>
         <tr id="suspect-backup-same-place">
-          <td>아무 에러도 없어요. 대신 백업 파일 경로를 보면 <strong>원본 DB와 같은 서버, 같은 디스크 안</strong>이에요</td>
-          <td>백업을 만드는 스크립트나 예약 작업의 저장 경로 줄이요</td>
-          <td>사본이 서로 다른 매체에 몇 벌 있는지 세어 봐요. 노트북 원본·외장하드 사본·클라우드 사본이면 세 벌(3)·두 매체(2)·한 벌은 다른 장소(1)가 자연스럽게 갖춰져요. Ma.gnolia 사례는 위 표에 있어요</td>
+          <td>아무 에러도 없어요. 대신 백업 파일이 있는 곳을 보면 <strong>원본 DB와 같은 서버, 같은 디스크 안</strong>이에요</td>
+          <td>백업을 만드는 스크립트(짧은 프로그램)나 예약 작업에서 저장할 곳을 적은 줄이에요</td>
+          <td>사본이 서로 다른 매체에 몇 벌 있는지 세어 봐요. 노트북 원본·외장하드 사본·클라우드 사본이면 세 벌(3)·두 매체(2)·한 벌은 다른 장소(1)가 자연스럽게 갖춰져요. 같은 곳에 뒀다가 다 잃은 Ma.gnolia 이야기는 위 표에 있어요</td>
         </tr>
         <tr id="suspect-extra-fields">
-          <td>가입 폼에 전화번호·생년월일 칸이 있는데, 서비스 <strong>어느 화면에서도 그 값을 안 써요</strong></td>
-          <td>가입 화면의 폼 코드와, 회원 표를 만드는 <code>CREATE TABLE</code>(표를 만드는 SQL 명령)의 칸 목록이요</td>
-          <td>칸 이름 하나하나로 프로젝트 전체를 검색해서, 저장하는 곳 말고 <strong>읽어 쓰는 곳</strong>이 있는지 봐요. 없으면 애초에 안 받는 게 맞아요 — 모으지 않은 정보는 유출될 수도 없으니까요</td>
+          <td>가입 화면에 전화번호·생년월일 칸이 있어요. 그런데 서비스 <strong>어느 화면에서도 그 값을 안 써요</strong></td>
+          <td>가입 화면의 입력 칸 코드예요. 회원 표를 만드는 <code>CREATE TABLE</code>(표를 만드는 SQL 명령)의 칸 목록도 봐요</td>
+          <td>칸 이름을 하나씩 프로젝트 전체에서 검색해요. 저장하는 곳 말고 <strong>읽어 쓰는 곳</strong>이 있는지 봐요. 없으면 처음부터 안 받는 게 맞아요. 모으지 않은 정보는 새어 나갈 수도 없으니까요</td>
         </tr>
       </tbody>
     </table>
-    <p>뒤의 세 줄은 증상이 영영 안 나타날 수도 있어요. 백업이 같은 디스크에 있어도, 안 쓰는 칸에 개인정보가 쌓여도 서비스는 멀쩡하게 돌아가거든요. 그래서 이 셋은 증상을 기다리지 말고 <strong>실제 사용자를 받기 직전</strong>에 한 번 열어 봐요.</p>
-    <p>아래 글은 코딩 에이전트(코드를 대신 써 주는 AI)에게 붙여 넣는 부탁이에요. 코드를 고치지 않고, 찾아서 표로 보여 주기만 해요. 직접 해 보는 칸이에요.</p>
+    <p>뒤의 세 줄은 증상이 영영 안 나타날 수도 있어요. 백업이 같은 디스크에 있어도, 안 쓰는 칸에 개인정보가 쌓여도 서비스는 멀쩡히 돌아가거든요. 그러니 이 셋은 증상을 기다리지 말고 <strong>진짜 사용자를 받기 직전</strong>에 한 번 열어 보세요.</p>
+    <p>아래 글은 코딩 에이전트(코드를 대신 써 주는 AI)에게 붙여 넣는 부탁이에요. 코드는 고치지 않아요. 찾아서 표로 보여 주기만 해요. 직접 해 보세요.</p>
     <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 — Claude Code 등 <span class="run-tag-why">— 서버 코드가 있는 프로젝트 폴더에서</span></p>
     <pre><code>이 프로젝트에서 DB에 값을 보내는 코드를 전부 찾아서 아래를 표로 보여 줘. 아직 코드는 고치지 마.
 1. 명령 문장에 변수를 그대로 이어 붙인 줄(+, f-string, 템플릿 문자열)의 파일 이름과 줄 번호

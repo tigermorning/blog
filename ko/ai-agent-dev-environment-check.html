@@ -27,7 +27,7 @@
     <p class="post-date">2026. 7. 13.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">npm은 <strong>패키지(남이 만들어 둔 코드 묶음)를 설치할 때만 잠깐 실행되는 도구</strong>이고, Node.js는 그 뒤 계속 켜져서 코드를 실행하는 프로그램이에요.</p>
+    <p class="one-liner">npm은 <strong>패키지(남이 만들어 둔 코드 묶음)를 설치하거나 시작 명령을 전할 때 잠깐 실행되는 도구</strong>예요. Node.js는 그 뒤에 계속 켜져서 코드를 실행하는 프로그램이에요.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -45,71 +45,71 @@
 
     <hr>
 
-    <p><a href="ai-agent-dev-environment.html">1편</a>에서 Node.js·npm·uv·Git·터미널이 <strong>왜</strong> 필요한지는 이해했는데, 다시 생각해보니 이상한 점이 있었어요. 저는 그 도구들이 실제로 제 컴퓨터에 어떻게 들어왔는지 하나도 몰라요. Claude Code한테 "이거 설치해줘"라고 말만 했을 뿐이니까요. AI가 만들어준 결과를 그냥 받아쓰기만 하는 것보다 그 원리를 이해하는 게 더 중요하다는 생각이 들어서, 두 가지를 짚어보고 싶었어요. 첫째, AI에게 맡겼을 때 뒤에서 정확히 무슨 일이 일어나는지. 둘째, 손으로 직접 설치했다면 어떤 과정을 거쳤을지.</p>
+    <p><a href="ai-agent-dev-environment.html">1편</a>에서 Node.js·npm·uv·Git·터미널이 <strong>왜</strong> 필요한지는 이해했어요. 그런데 다시 생각해 보니 이상했어요. 저는 그 도구들이 제 컴퓨터에 어떻게 들어왔는지 하나도 몰라요. Claude Code한테 "이거 설치해 줘"라고 말만 했으니까요. AI가 준 결과를 받아쓰기만 하는 것보다 원리를 아는 게 더 중요하겠다 싶었어요. 그래서 두 가지를 알아봤어요. 첫째, AI에게 맡기면 뒤에서 정확히 무슨 일이 일어날까요? 둘째, 손으로 직접 설치하면 어떤 과정을 거칠까요?</p>
 
     <h2><span class="hl">Node.js와 npm은 대체 "언제" 실행되는 거야?</span></h2>
-    <p>1편에서 저는 Node.js를 "화구", npm을 "재료 창고"라고 비유했어요. 그런데 비유만으로는 부족했어요. <strong>구체적으로 어느 순간에 이것들이 실제로 켜지는지</strong>가 궁금했거든요. 그래서 "Next.js로 랜딩페이지 하나 만들어줘"라고 AI에게 부탁했을 때, 뒤에서 실제로 무슨 일이 일어나는지 순서대로 뽑아봤어요. (<strong>Next.js</strong>는 Node.js 위에서 돌아가는, 웹사이트를 만들 때 쓰는 유명한 도구 묶음이에요. <strong>랜딩페이지</strong>는 광고나 링크를 누른 사람이 "착지"하는 소개용 한 장짜리 페이지를 말하고요. 둘 다 지금 당장 외울 필요는 없고, 그냥 "제법 규모 있는 웹 프로젝트 하나"라고 읽으셔도 돼요.)</p>
+    <p>1편에서 저는 Node.js를 "화구", npm을 "재료 창고"라고 했어요. 그런데 비유만으로는 모자랐어요. <strong>이것들이 정확히 어느 순간에 켜지는지</strong>가 궁금했거든요. 그래서 AI에게 "Next.js로 랜딩페이지 하나 만들어줘"라고 부탁했을 때 일어나는 일을 차례대로 적어 봤어요. (<strong>Next.js</strong>는 Node.js 위에서 돌아가는, 웹사이트 만들 때 쓰는 유명한 도구 묶음이에요. <strong>랜딩페이지</strong>는 광고나 링크를 누른 사람이 "착지"하는 한 장짜리 소개 페이지고요. 지금 외우지 않아도 돼요. "꽤 큰 웹 프로젝트 하나"라고 읽으면 돼요.)</p>
 
-    <figure>
-      <img src="images/npm-nodejs-execution-timing.png" alt="사용자 요청 이후 npx create-next-app과 npm install에서 npm이 두 번 실행되고, npm run dev에서 Node.js가 실제로 웹서버를 켜서 브라우저 요청에 응답하는 5단계 흐름도">
-      <figcaption>npm은 "준비하는 순간"에만 잠깐 실행되고, Node.js는 그 이후로 "계속 켜져서 일하는 엔진"이에요.</figcaption>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 512" role="img" aria-label="아이가 랜딩페이지를 부탁한다. npm 트럭은 뼈대를 꺼내 올 때와 재료를 실어 올 때 두 번만 온다. 그 뒤로는 Node.js 로봇이 localhost:3000 가게를 계속 켜 두고 손님이 오면 페이지를 준다."><rect x="6" y="6" width="388" height="70" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="24" cy="24" r="13" fill="#3b3630"/><text x="24" y="29.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><g transform="translate(66 47)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="106" y="18" width="276" height="44" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M108 32l-10 7 10 6" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="244.0" y="45.5" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">"Next.js로 랜딩페이지 만들어 줘"</text><rect x="6" y="88" width="388" height="196" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="24" y="116" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">npm: 준비할 때 잠깐</text><circle cx="24" cy="142" r="13" fill="#3b3630"/><text x="24" y="147.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><g transform="translate(92 166)"><g class="kid-bob"><rect x="-46" y="-34" width="58" height="42" rx="7" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="-17" y="-7" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">npm</text><path d="M12-22h18l14 15v15h-32z" fill="#ff9f9f" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-28" cy="10" r="9" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="24" cy="10" r="9" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(25 -5) scale(0.6)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="150" y="152" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">뼈대를 꺼내 와요</text><text x="150" y="174" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">주문서 package.json이 생겨요</text><path d="M24 196h352" fill="none" stroke="#d99ab0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/><circle cx="24" cy="222" r="13" fill="#3b3630"/><text x="24" y="227.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><g transform="translate(92 246)"><g class="kid-bob kid-d1"><rect x="-46" y="-34" width="58" height="42" rx="7" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="-17" y="-7" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">npm</text><path d="M12-22h18l14 15v15h-32z" fill="#ff9f9f" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-28" cy="10" r="9" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="24" cy="10" r="9" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(25 -5) scale(0.6)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="150" y="230" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">재료를 몽땅 실어 와요</text><text x="150" y="252" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">node_modules 폴더가 차요</text><text x="200" y="278" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630"></text><rect x="6" y="296" width="388" height="210" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="24" y="324" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">Node.js: 계속 켜져서 일해요</text><circle cx="24" cy="350" r="13" fill="#3b3630"/><text x="24" y="355.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">4</text><path d="M36 384h150l-10-26H46z" fill="#ff9f9f" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="44" y="384" width="134" height="104" rx="4" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(111 436)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g><rect x="44" y="462" width="134" height="26" rx="3" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><g transform="translate(60 401)"><g class="kid-blink"><circle r="7" fill="#34c98d" stroke="#3b3630" stroke-width="2.5"/></g></g><text x="72" y="480" text-anchor="start" font-family="var(--font-body)" font-size="14" fill="#3b3630">localhost:3000</text><circle cx="206" cy="350" r="13" fill="#3b3630"/><text x="206" y="355.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">5</text><text x="226" y="356" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">내가 들어가면</text><text x="226" y="378" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">바로 페이지를 줘요</text><path d="M196 436H258" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="kid-march" stroke-dasharray="8 8"/><g transform="translate(300 444)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(356 436)"><g class="kid-bob"><rect x="-22" y="-26" width="44" height="52" rx="5" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-12-12h24M-12 0h24M-12 12h14" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+      <figcaption>재료를 싣는 npm 트럭은 두 번 다녀가요. Node.js 가게는 그 뒤로 계속 열려 있어요.</figcaption>
     </figure>
 
     <ol>
-      <li><strong>제가 요청</strong>: "Next.js로 랜딩페이지 하나 만들어줘"</li>
-      <li><strong>npm이 처음 등장</strong>: AI가 <code>npx create-next-app</code>을 실행해요. <code>npx</code>는 "창고에서 도구를 잠깐 빌려와 한 번 쓰고 돌려주는" 명령이에요. 이때 npm 창고에서 Next.js 뼈대 도구를 꺼내와서, <code>package.json</code> 같은 실제 파일들을 만들어줘요. <code>package.json</code>은 <strong>이 프로젝트의 재료 주문서</strong>예요 — 어떤 코드 조각이 몇 번 버전으로 필요한지가 적혀 있어요.</li>
-      <li><strong>npm이 두 번째로 등장</strong>: <code>npm install</code>을 실행해요. 방금 만들어진 그 주문서를 npm이 읽고, 적힌 재료를 전부 인터넷에서 다운로드해서 <code>node_modules</code>라는 폴더에 채워 넣어요. 이 폴더가 <strong>이 프로젝트 전용 재료 창고</strong>인 셈이에요.</li>
-      <li><strong>여기서 Node.js가 처음으로 실제 가동돼요</strong>: <code>npm run dev</code>를 실행하면, 이 순간 Node.js가 진짜로 <strong>웹서버를 켜요.</strong> 웹서버는 "이 주소의 페이지 주세요"라는 요청을 받아서 페이지를 만들어 돌려주는 프로그램이에요. 이건 한 번 실행하고 끝나는 게 아니에요. <code>localhost:3000</code>이라는 주소에서 <strong>계속 켜진 채로 대기</strong>하고 있어요. (<code>localhost</code>는 "다른 어디도 아닌 지금 이 컴퓨터"를 가리키는 주소예요. 그러니까 아직 인터넷에 공개된 게 아니라, 제 컴퓨터 안에서만 열리는 페이지예요.)</li>
-      <li><strong>제가 브라우저로 그 주소에 접속하면</strong>, 그 순간 Node.js가 제 요청을 실시간으로 처리해서 실제 페이지를 화면에 응답해줘요.</li>
+      <li><strong>제가 부탁해요</strong>: "Next.js로 랜딩페이지 하나 만들어줘"</li>
+      <li><strong>npm이 처음 나와요</strong>: AI가 <code>npx create-next-app</code>을 실행해요. <code>npx</code>는 "창고에서 도구를 잠깐 빌려 한 번 쓰고 돌려주는" 명령이에요. npm 창고에서 Next.js 뼈대를 만드는 도구를 꺼내 와요. 그 도구가 <code>package.json</code> 같은 진짜 파일들을 만들어 줘요. <code>package.json</code>은 <strong>이 프로젝트의 재료 주문서</strong>예요. 어떤 코드 조각이 몇 번 버전으로 필요한지 적혀 있어요.</li>
+      <li><strong>npm이 두 번째로 나와요</strong>: <code>npm install</code>을 실행해요. npm이 방금 만든 주문서를 읽어요. 적힌 재료를 전부 인터넷에서 내려받아 <code>node_modules</code>라는 폴더에 채워 넣어요. <strong>이 프로젝트만 쓰는 재료 창고</strong>가 생긴 셈이에요.</li>
+      <li><strong>여기서 Node.js가 처음으로 진짜 일을 시작해요</strong>: <code>npm run dev</code>를 실행하면 npm이 적혀 있는 시작 명령을 대신 실행해 주고, Node.js가 <strong>웹서버를 켜요.</strong> 웹서버는 "이 주소의 페이지 주세요"라는 부탁을 받으면 페이지를 만들어 돌려주는 프로그램이에요. 한 번 하고 끝나지 않아요. <code>localhost:3000</code>이라는 주소에서 <strong>계속 켜진 채로 기다려요.</strong> (<code>localhost</code>는 "바로 이 컴퓨터"를 가리키는 주소예요. 아직 인터넷에 공개된 게 아니라 제 컴퓨터 안에서만 열려요.)</li>
+      <li><strong>제가 브라우저로 그 주소에 들어가면</strong>, Node.js가 제 부탁을 그 자리에서 처리해서 페이지를 화면에 보내 줘요.</li>
     </ol>
 
-    <p>이제 확실히 답할 수 있어요. <strong>npm은 "재료를 준비하는 그 잠깐의 순간"에만 실행돼요</strong> — 프로젝트를 처음 만들 때, 그리고 재료를 설치할 때요. <strong>Node.js는 그 이후로 "계속 켜져서 실제로 일하는 엔진"</strong>이에요 — 개발 서버가 켜져 있는 동안 내내, 누가 접속할 때마다 그 자리에서 응답을 만들어내요. 제 블로그에는 이 과정이 한 번도 없었어요. 이미 완성된 HTML을 그냥 보여주기만 하는 정적 사이트라서, 이 다섯 단계가 필요 없었거든요.</p>
+    <p>이제 확실히 답할 수 있어요. <strong>npm은 주로 "재료를 준비하는 잠깐" 동안 일해요.</strong> 프로젝트를 처음 만들 때, 그리고 재료를 설치할 때예요. 시작 명령을 전해 줄 때도 잠깐 나와요. <strong>Node.js는 그 뒤로 "계속 켜져서 진짜로 일하는 엔진"</strong>이에요. 개발 서버가 켜져 있는 내내, 누가 들어올 때마다 그 자리에서 답을 만들어요. 제 블로그에는 이 과정이 한 번도 없었어요. 이미 완성된 HTML을 보여 주기만 하는 정적 사이트라서 이 다섯 단계가 필요 없었거든요.</p>
 
     <h2><span class="hl">만약 손으로 직접 설치했다면 (참고)</span></h2>
-    <p>여기까지가 첫 번째 궁금증, "AI에게 맡겼을 때 뒤에서 무슨 일이 일어나는가"였어요. 이제 두 번째 궁금증 차례예요. 그럼 <strong>제가 손으로 직접 설치했다면</strong> 어떤 과정을 거쳤을까요? 나중에 직접 해볼 일이 생기거나, AI가 설치해둔 방식이 이상하게 느껴질 때 비교해볼 기준이 될 것 같아서 참고로 정리해둘게요.</p>
+    <p>여기까지가 첫 번째 궁금증이었어요. 이제 두 번째예요. <strong>제가 손으로 직접 설치했다면</strong> 어떻게 했을까요? 나중에 직접 해 볼 일이 생길 수도 있어요. AI가 설치한 방식이 이상해 보일 때 비교할 기준도 돼요. 그래서 참고로 적어 둘게요.</p>
 
     <h3>Node.js와 npm은 "nvm"으로 관리한다</h3>
-    <p><strong>nvm(Node Version Manager)</strong>은 Node.js를 하나만 딱 고정해서 설치하는 게 아니라, <strong>여러 버전을 넣어두고 필요할 때마다 골라서 쓸 수 있게</strong> 해주는 관리자예요. 이렇게 복잡하게 하는 이유가 두 가지 있어요.</p>
+    <p><strong>nvm(Node Version Manager)</strong>은 Node.js 버전 관리자예요. Node.js를 하나만 딱 깔아 두는 게 아니라, <strong>여러 버전을 넣어 두고 그때그때 골라 쓰게</strong> 해 줘요. 이렇게 하는 까닭은 두 가지예요.</p>
     <ul>
-      <li><strong>프로젝트마다 필요한 버전이 달라요</strong>: 한 프로젝트의 Node.js가 다른 프로젝트를 덮어쓰면 안 되니까요.</li>
-      <li><strong>권한 문제를 피해요</strong>: Node.js를 시스템 깊은 곳에 직접 설치하면, npm으로 <strong>전역 설치</strong>(<code>npm install -g</code> — 특정 프로젝트 안이 아니라 컴퓨터 어디서나 쓸 수 있게 까는 것)할 때 "이 폴더에 쓸 권한이 없다"는 <code>EACCES</code> 에러가 나는 경우가 많다고 해요. 그러면 관리자 권한(컴퓨터 설정을 바꿀 수 있는 높은 허락)을 따로 붙여야 해요. 시스템 폴더는 아무나 못 건드리게 잠겨 있어요. nvm은 제 계정 폴더 안에서 관리되기 때문에 이 문제를 대부분 피할 수 있어요.</li>
+      <li><strong>프로젝트마다 필요한 버전이 달라요</strong>: 한 프로젝트의 Node.js가 다른 프로젝트 것을 덮어쓰면 안 되니까요.</li>
+      <li><strong>권한 문제를 피해요</strong>: Node.js를 시스템 깊은 곳에 깔면 npm으로 <strong>전역 설치</strong>할 때 문제가 생겨요. 전역 설치(<code>npm install -g</code>)는 한 프로젝트 안이 아니라 컴퓨터 어디서나 쓸 수 있게 까는 거예요. 시스템 폴더는 아무나 못 건드리게 잠겨 있어요. 그래서 "이 폴더에 쓸 권한이 없다"는 <code>EACCES</code> 에러가 많이 난다고 해요. 그러면 관리자 권한(컴퓨터 설정을 바꿀 수 있는 높은 허락)을 따로 붙여야 해요. nvm은 내 계정 폴더 안에서 관리하니까 이 문제를 대부분 피할 수 있어요.</li>
     </ul>
-    <p><strong>Windows에서 주의할 점</strong>: 윈도우용 nvm(nvm-windows)은 이름만 같을 뿐, 원래 맥·리눅스용 nvm과는 완전히 다른 별도의 프로그램이라고 해요. 그래서 인터넷에서 본 nvm 명령어가 윈도우에서 그대로 안 통하는 경우가 있어요.</p>
-    <p>대표적인 예가 있어요. 윈도우용에는 <code>--lts</code>라는 옵션이 없어서, 대시 없이 <code>nvm install lts</code>라고 적어야 해요. (<strong>LTS</strong>는 Long Term Support의 줄임말로, "오래 관리해주기로 약속된 안정 버전"이라는 뜻이에요. 특별한 이유가 없으면 이걸 쓰는 게 안전해요.)</p>
+    <p><strong>Windows에서 조심할 점</strong>: 윈도우용 nvm(nvm-windows)은 이름만 같아요. 원래 맥·리눅스용 nvm과는 완전히 다른 프로그램이라고 해요. 그래서 인터넷에서 본 nvm 명령어가 윈도우에서는 안 통하기도 해요.</p>
+    <p>예를 하나 들게요. 윈도우용에는 <code>--lts</code>라는 옵션이 없어요. 대시 없이 <code>nvm install lts</code>라고 적어야 해요. (<strong>LTS</strong>는 Long Term Support의 줄임말이에요. "오래 돌봐 주기로 약속한 안정된 버전"이라는 뜻이에요. 특별한 까닭이 없으면 이걸 쓰는 게 안전해요.)</p>
 
     <h3>uv, Git, Claude Code</h3>
-    <p>아래 목록의 명령은 모양을 보여 주는 참고라서, 읽기만 해도 돼요.</p>
+    <p>아래 명령은 어떻게 생겼는지 보여 주려고 적었어요. 읽기만 해도 돼요.</p>
     <ul>
-      <li><strong>uv</strong>: 공식 설치 문서의 명령어로 깔아요. (윈도우는 공식 문서의 PowerShell 명령을 그대로 씁니다.)</li>
-      <li><strong>Git</strong>: Git 공식 다운로드 페이지에서 운영체제(윈도우·맥처럼 컴퓨터를 움직이는 기본 프로그램)에 맞는 걸 받아요.</li>
-      <li><strong>Claude Code</strong>: 공식 문서 기준으로, 윈도우 PowerShell에서는 <code>irm https://claude.ai/install.ps1 | iex</code>(주소에서 설치 스크립트를 받아 곧바로 실행하는 명령)를 써요. Node.js 22 이상이 있다면 <code>npm install -g @anthropic-ai/claude-code</code>로도 설치할 수 있어요 (제가 실제로 이 방법으로 설치했었어요). (참고로 macOS/Linux, 그리고 윈도우 안에서 리눅스를 돌리는 WSL 환경에서는 <code>curl -fsSL https://claude.ai/install.sh | bash</code>를 써요.)</li>
+      <li><strong>uv</strong>: 공식 설치 문서의 명령어로 깔아요. (윈도우에서는 공식 문서의 PowerShell 명령을 그대로 써요.)</li>
+      <li><strong>Git</strong>: Git 공식 다운로드 페이지에서 내 운영체제(윈도우·맥처럼 컴퓨터를 움직이는 기본 프로그램)에 맞는 걸 받아요.</li>
+      <li><strong>Claude Code</strong>: 공식 문서 기준으로 윈도우 PowerShell에서는 <code>irm https://claude.ai/install.ps1 | iex</code>를 써요. 주소에서 설치 스크립트를 받아 곧바로 실행하는 명령이에요. Node.js 22 이상이 있다면 <code>npm install -g @anthropic-ai/claude-code</code>로도 설치할 수 있어요. 저는 실제로 이 방법을 썼어요. (macOS/Linux, 그리고 윈도우 안에서 리눅스를 돌리는 WSL에서는 <code>curl -fsSL https://claude.ai/install.sh | bash</code>를 써요.)</li>
     </ul>
-    <p>한 가지 헷갈릴 수 있는 부분: <strong>Claude Code는 파이썬 패키지가 아니라서 <code>uv tool install</code>로 설치하지 않아요.</strong> uv는 파이썬 프로젝트·도구 전용이고, Claude Code는 npm(자바스크립트 창고) 쪽에 있는 도구예요 — <a href="ai-agent-dev-environment.html">1편</a>에서 정리했던 "창고마다 취급 언어가 다르다"는 얘기가 여기서도 그대로 적용돼요.</p>
-    <p><strong>공식 문서를 기준으로 삼는 이유</strong>도 짚어두고 싶어요. 버전은 계속 바뀌기 때문에, 지금 이 글에 적힌 명령어도 나중에는 최신이 아닐 수 있어요. 설치 명령을 복사하기 전에, 그 링크가 진짜 공식 문서인지, 버전 태그가 최신인지 한 번 확인하는 습관이 필요해요.</p>
+    <p>헷갈리기 쉬운 게 하나 있어요. <strong>Claude Code는 파이썬 패키지가 아니라서 <code>uv tool install</code>로 설치하지 않아요.</strong> uv는 파이썬 프로젝트와 파이썬 도구만 다뤄요. Claude Code는 npm(자바스크립트 창고) 쪽에 있어요. <a href="ai-agent-dev-environment.html">1편</a>에서 말한 "창고마다 다루는 언어가 다르다"가 여기서도 그대로 맞아요.</p>
+    <p><strong>왜 공식 문서를 기준으로 삼을까요?</strong> 버전은 계속 바뀌어요. 지금 이 글에 적힌 명령어도 나중에는 낡은 것이 될 수 있어요. 그래서 설치 명령을 복사하기 전에 두 가지를 봐요. 그 링크가 진짜 공식 문서인지, 그리고 버전 태그가 최신인지예요.</p>
 
     <h3>curl -fsSL 주소 | bash, 이 줄은 대체 뭘 하는 걸까</h3>
-    <p>위에서 잠깐 본 <code>curl -fsSL https://claude.ai/install.sh | bash</code> 같은 줄은 macOS·Linux·WSL 세계에서 아주 흔한 설치 방법이에요. 이 줄도 읽기만 해도 돼요. 한 조각씩 풀어보면 이래요.</p>
+    <p>방금 본 <code>curl -fsSL https://claude.ai/install.sh | bash</code> 같은 줄은 macOS·Linux·WSL에서 아주 흔한 설치 방법이에요. 이 줄도 읽기만 해도 돼요. 한 조각씩 풀면 이래요.</p>
     <table>
       <thead><tr><th>조각</th><th>뜻</th></tr></thead>
       <tbody>
-        <tr><td><code>curl</code></td><td>URL(인터넷 주소)에서 자료를 가져오는 프로그램이에요. 브라우저 주소창에 링크를 치면 페이지가 뜨는 걸, 화면 없이 터미널에서 대신해줘요.</td></tr>
-        <tr><td><code>-fsSL</code></td><td>옵션 네 개를 붙여 쓴 거예요 — 실패하면 조용히 끝내고(f), 진행률 표시줄 없이 조용히 받고(s), 그래도 에러는 보여주고(S), 링크가 다른 주소로 넘어가면 따라가라(L)는 뜻이에요.</td></tr>
-        <tr><td><code>|</code> (파이프)</td><td>"왼쪽 결과를 오른쪽 프로그램에 그대로 넘겨라"는 뜻이에요.</td></tr>
+        <tr><td><code>curl</code></td><td>URL(인터넷 주소)에서 자료를 가져오는 프로그램이에요. 브라우저 주소창에 링크를 치면 페이지가 뜨죠? 그 일을 화면 없이 터미널에서 해 줘요.</td></tr>
+        <tr><td><code>-fsSL</code></td><td>옵션 네 개를 붙여 쓴 거예요. 실패하면 조용히 끝내고(f), 진행률 막대 없이 조용히 받고(s), 그래도 에러는 보여 주고(S), 링크가 다른 주소로 넘어가면 따라가라(L)는 뜻이에요.</td></tr>
+        <tr><td><code>|</code> (파이프)</td><td>"왼쪽 결과를 오른쪽 프로그램에 그대로 넘겨라"라는 뜻이에요.</td></tr>
         <tr><td><code>bash</code></td><td>셸이에요. 파이프로 넘어온 글자를 명령으로 실행해요.</td></tr>
       </tbody>
     </table>
-    <p>그래서 curl이 인터넷에서 받아온 설치 스크립트(설치 순서를 적어 둔 글자 파일) 글자를 화면에 보여주는 대신 곧바로 bash에 넘겨서 <strong>받자마자 바로 실행</strong>시켜요. 파일로 저장하고 열어보는 단계를 건너뛰는 거예요.</p>
-    <p>편리한 만큼 조심할 점도 있어요. 파일로 먼저 받아서 내용을 확인하는 절차 없이 곧바로 실행하는 방식이라, <strong>내가 신뢰하는 출처(공식 문서에 적힌 진짜 주소)에서만 이 방식을 써야 해요.</strong> 링크 하나로 남이 보낸 걸 그대로 실행하는 셈이라, 출처가 불분명한 curl 설치 명령을 보면 먼저 그 스크립트 내용을 열어 읽어보는 게 안전해요.</p>
+    <p>curl은 인터넷에서 설치 스크립트(설치 순서를 적어 둔 글자 파일)를 받아 와요. 그 글자를 화면에 보여 주지 않고 곧바로 bash에 넘겨요. 그래서 <strong>받자마자 바로 실행</strong>돼요. 파일로 저장하고 열어 보는 단계를 건너뛰는 거예요.</p>
+    <p>편한 만큼 조심해야 해요. 내용을 확인하지 않고 바로 실행하니까, <strong>믿을 수 있는 곳(공식 문서에 적힌 진짜 주소)에서만 이 방식을 써야 해요.</strong> 링크 하나로 남이 보낸 걸 그대로 실행하는 셈이에요. 어디서 왔는지 모르는 curl 설치 명령을 보면, 먼저 그 스크립트를 열어 읽어 보는 게 안전해요.</p>
 
     <h3>WSL이 뭐길래 윈도우에서 리눅스 명령을 쓰나</h3>
-    <p><strong>WSL(Windows Subsystem for Linux)</strong>은 윈도우 컴퓨터 안에 리눅스라는 다른 운영체제를 통째로 따로 설치하지 않고도, 그 리눅스 환경을 윈도우 안에서 그대로 돌려주는 마이크로소프트의 공식 기능이에요. 많은 개발 도구(특히 오늘 본 <code>curl ... | bash</code> 계열 설치법)는 macOS·Linux용이 먼저 나와요. 윈도우 지원은 나중에 따라오는 경우가 많아요. WSL을 켜두면 윈도우에서도 그 macOS·Linux용 명령어를 그대로 쓸 수 있어요. 컴퓨터를 재부팅해서 다른 운영체제로 넘어가는 게 아니라, 윈도우를 켠 채로 리눅스 터미널 창 하나를 더 여는 것에 가까워요.</p>
+    <p><strong>WSL(Windows Subsystem for Linux)</strong>은 마이크로소프트가 만든 공식 기능이에요. 리눅스라는 다른 운영체제를 통째로 따로 설치하지 않아도, 윈도우 안에서 리눅스 환경을 돌려 줘요. 많은 개발 도구는 macOS·Linux용이 먼저 나오고 윈도우용은 나중에 나와요. 방금 본 <code>curl ... | bash</code> 같은 설치법이 특히 그래요. WSL을 켜 두면 윈도우에서도 그 명령어를 그대로 쓸 수 있어요. 컴퓨터를 껐다 켜서 다른 운영체제로 넘어가는 게 아니에요. 윈도우를 켠 채로 리눅스 터미널 창을 하나 더 여는 것에 가까워요.</p>
 
     <h3>윈도우의 창고, winget과 choco</h3>
-    <p><a href="ai-agent-dev-environment.html">1편</a>에서 npm은 자바스크립트용, uv는 파이썬용 재료 창고라고 했는데, 이건 특정 프로그래밍 언어의 코드 조각을 받는 창고였어요. <strong>winget</strong>과 <strong>choco(Chocolatey)</strong>는 그보다 한 단계 위, <strong>윈도우 운영체제 자체에 프로그램을 설치하는 창고</strong>예요. 마우스로 설치 파일을 내려받아 더블클릭하는 대신, 터미널에 <code>winget install</code> 한 줄로 프로그램을 설치·업데이트·삭제할 수 있어요.</p>
-    <p>winget은 마이크로소프트가 윈도우에 기본으로 넣어둔 창고이고, choco는 그보다 먼저 나온 커뮤니티 주도 창고예요. 두 창고에 똑같은 프로그램이 다 있는 경우도 많고, 한쪽에만 있는 경우도 있어요. 그래서 실무에서는 둘 다 알아두고 상황에 맞게 골라 써요. 예를 들어 Git이나 Node.js도 이 창고들로 명령 한 줄에 설치할 수 있어요. 다만 오늘 이 글에서는 각 공식 사이트에서 직접 받는 방법을 썼어요.</p>
+    <p><a href="ai-agent-dev-environment.html">1편</a>에서 본 npm은 자바스크립트용, uv는 파이썬용 창고였어요. 둘 다 프로그래밍 언어 하나의 코드 조각을 받는 곳이에요. <strong>winget</strong>과 <strong>choco(Chocolatey)</strong>는 그보다 한 단계 위예요. <strong>윈도우 자체에 프로그램을 설치하는 창고</strong>예요. 휴대폰의 앱 장터와 비슷해요. 설치 파일을 내려받아 더블클릭하는 대신, 터미널에 <code>winget install</code> 한 줄을 쳐서 프로그램을 설치해요. 업데이트와 삭제도 이렇게 할 수 있어요.</p>
+    <p>winget은 마이크로소프트가 윈도우에 기본으로 넣어 둔 창고예요. choco는 그보다 먼저 나왔고, 커뮤니티가 이끄는 창고예요. 같은 프로그램이 두 곳에 다 있을 때가 많고, 한쪽에만 있을 때도 있어요. 그래서 일할 때는 둘 다 알아 두고 상황에 맞게 골라 써요. Git이나 Node.js도 이 창고에서 명령 한 줄로 설치할 수 있어요. 다만 이 글에서는 각 공식 사이트에서 직접 받는 방법을 썼어요.</p>
 
     <h2><span class="hl">"설치했다"는 말, 그대로 믿어도 될까</span> — 그리고 오류를 AI에게 설명하는 법</h2>
-    <p>AI에게 맡기든 손으로 직접 깔든, 두 경우 모두 마지막에 똑같이 해야 하는 일이 하나 남아요. <strong>"설치됐습니다"라는 말을 그대로 믿지 않고, 터미널에서 직접 버전을 물어보는 것</strong>이에요. AI가 "설치 완료"라고 답했다고 해서 정말 됐다는 보장은 없거든요. Windows라면 PowerShell을 새로 하나 열고 아래를 한 줄씩 쳐봐요. 첫 줄 <code>pwd</code>는 지금 서 있는 폴더를 알려 주고, 나머지 다섯 줄은 도구마다 "버전이 몇이야?" 하고 물어봐요. 직접 해 보세요.</p>
+    <p>AI에게 맡기든 손으로 깔든, 마지막에 꼭 할 일이 하나 있어요. <strong>"설치됐습니다"라는 말을 그대로 믿지 않고, 터미널에서 직접 버전을 물어보는 것</strong>이에요. AI가 "설치 완료"라고 했다고 정말 됐다는 보장은 없거든요. 윈도우라면 PowerShell을 새로 하나 열고 아래를 한 줄씩 쳐 봐요. 첫 줄 <code>pwd</code>는 지금 서 있는 폴더를 알려 줘요. 나머지 다섯 줄은 도구마다 "너 버전이 몇이야?" 하고 물어봐요. 직접 해 보세요.</p>
     <p class="run-tag">실행: 로컬 터미널</p>
     <pre><code>pwd
 node --version
@@ -117,10 +117,10 @@ npm --version
 uv --version
 git --version
 claude --version</code></pre>
-    <p>숫자가 나오면 설치된 거예요. 반대로 PowerShell에서 <code>'node' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다</code>라는 긴 빨간 글씨가 뜨면, 아직 안 된 거예요. (맥·리눅스 터미널에서는 같은 상황에 <code>command not found</code>라고 짧게 나와요. 같은 뜻이에요.) 저는 오늘 이 확인 과정에서 계속 걸렸어요. 여기서 막히는 게 정상이에요. 분명히 설치했는데 새 터미널에서는 안 잡히는 일이 반복됐거든요(그 이야기는 <a href="ai-agent-dev-environment.html#suspect-path-stale">1편</a>에 자세히 적어뒀어요).</p>
-    <p><strong>그런데 헤매고 나서 보니, 그 실패 화면 자체가 오늘의 진짜 학습 자료였어요.</strong> 오류 화면은 <strong>치워야 할 실패가 아니라, AI에게 건네줄 단서</strong>였어요. 그 단서를 어떤 모양으로 건네야 가장 잘 통할까요?</p>
+    <p>숫자가 나오면 설치된 거예요. PowerShell에서 <code>'node' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다</code>라는 긴 빨간 글씨가 뜨면 아직 안 된 거예요. (맥·리눅스 터미널에서는 짧게 <code>command not found</code>라고 나와요. 같은 뜻이에요.) 저는 오늘 여기서 계속 걸렸어요. 분명히 설치했는데 새 터미널에서는 안 잡히는 일이 되풀이됐거든요. 여기서 막혀도 정상이에요. 그 이야기는 <a href="ai-agent-dev-environment.html#suspect-path-stale">1편</a>에 자세히 적어 뒀어요.</p>
+    <p><strong>그런데 헤매고 나서 보니, 그 실패 화면이 오늘의 진짜 공부 자료였어요.</strong> 오류 화면은 <strong>치워야 할 실패가 아니라 AI에게 건네줄 단서</strong>였어요. 그럼 그 단서를 어떤 모양으로 건네야 잘 통할까요?</p>
 
-    <p>그 단서는 이런 틀에 맞춰서 AI에게 건네는 게 좋아요. 핵심은 <strong>환경, 실행한 명령, 실제 출력을 분리해서</strong> 주는 거예요.</p>
+    <p>아래 틀에 맞춰 주면 좋아요. 중요한 건 <strong>환경, 실행한 명령, 실제 출력을 나눠서</strong> 주는 거예요.</p>
     <blockquote>
       <p>나는 Windows 환경에서 웹 개발 작업대를 설정하고 있어.<br>
       터미널에서 아래 명령을 실행했어.<br><br>
@@ -133,56 +133,56 @@ claude --version</code></pre>
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">AI에게 "안 돼요"라고만 말해요 → AI도 저처럼 감으로 짚을 수밖에 없어서, 재설치·설정 변경 같은 제안만 오가요.</td>
-          <td class="choice-good">환경·실행한 명령·실제 출력(<code>node --version</code>을 쳤더니 나온 빨간 글씨 그대로)을 나눠서 줘요 → AI가 추측할 부분이 사라져서 원인 후보가 그 자리에서 좁혀져요.</td>
+          <td class="choice-bad">AI에게 "안 돼요"라고만 말해요 → AI도 저처럼 감으로 찍을 수밖에 없어요. 다시 설치하자, 설정을 바꾸자는 말만 오가요.</td>
+          <td class="choice-good">환경·실행한 명령·실제 출력(<code>node --version</code>을 쳤더니 나온 빨간 글씨 그대로)을 나눠서 줘요 → AI가 짐작할 부분이 없어져요. 원인 후보가 그 자리에서 줄어들어요.</td>
         </tr>
       </tbody>
     </table>
-    <p>오늘 저와 AI가 PATH 문제(1편에서 본, 명령어를 찾아볼 폴더 목록 이야기예요)를 결국 찾아낸 것도, 매번 실제 에러 메시지와 명령어를 그대로 붙여넣었기 때문이었어요.</p>
+    <p>저와 AI는 결국 PATH 문제(1편에서 본, 명령어를 찾아볼 폴더 목록 이야기예요)를 찾아냈어요. 매번 진짜 에러 메시지와 명령어를 그대로 붙여 넣은 덕분이에요.</p>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 설치가 됐는지 확인할 때 볼 것</h2>
-    <p>위 "설치했다는 말, 그대로 믿어도 될까" 절의 확인 명령을 새 PowerShell 창에서 쳤을 때 제 컴퓨터에서 나온 값을 모았어요. 값은 설치 시기마다 달라지니 "숫자 모양이 나오는가"를 기준으로 보세요.</p>
+    <p>바로 위 절의 확인 명령을 새 PowerShell 창에서 쳤을 때 제 컴퓨터에서 나온 값이에요. 값은 언제 설치했는지에 따라 달라요. 그러니 "숫자 모양이 나오는가"만 보면 돼요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td><code>pwd</code></td><td>현재 위치 출력</td><td>숫자는 아니지만, 터미널이 지금 어느 폴더에 서 있는지 먼저 확인해요.</td></tr>
+        <tr><td><code>pwd</code></td><td>현재 위치 출력</td><td>숫자는 아니에요. 터미널이 지금 어느 폴더에 서 있는지 먼저 확인해요.</td></tr>
         <tr><td><code>node --version</code></td><td>v24.18.0</td><td>숫자가 나오면 설치된 거예요. npm으로 Claude Code를 설치하려면 Node.js 22 이상이 있어야 해요.</td></tr>
-        <tr><td><code>npm --version</code></td><td>11.16.0</td><td>Node.js와 따로 확인해요. npm은 설치할 때만 실행되는 도구라서요.</td></tr>
-        <tr><td><code>uv --version</code></td><td>0.11.28</td><td>파이썬용 창고 확인용이에요. Claude Code 설치에는 쓰지 않아요.</td></tr>
+        <tr><td><code>npm --version</code></td><td>11.16.0</td><td>Node.js와 따로 확인해요. 둘은 서로 다른 도구라서요.</td></tr>
+        <tr><td><code>uv --version</code></td><td>0.11.28</td><td>파이썬용 창고를 확인해요. Claude Code 설치에는 쓰지 않아요.</td></tr>
         <tr><td><code>git --version</code></td><td>2.55.0</td><td>숫자가 나오면 Git이 깔린 거예요.</td></tr>
-        <tr><td><code>claude --version</code></td><td>2.1.207</td><td>Claude Code 본체가 PATH에서 잡힌다는 뜻이에요.</td></tr>
+        <tr><td><code>claude --version</code></td><td>2.1.207</td><td>PATH에서 Claude Code 본체를 찾았다는 뜻이에요.</td></tr>
       </tbody>
     </table>
-    <p>이 숫자들이 나오기까지 새 창을 여러 번 열고 닫고, 재시작하고, 원인을 찾아 헤맨 하루였어요. 그래도 결국 여섯 개 다 눈으로 확인한 게 오늘 제일 뿌듯한 부분이에요. "설치해줘" 한마디 뒤에는 npm이 두 번 실행되는 순서가 있었고, nvm이 권한 문제를 피하려고 계정 폴더 안에서 버전을 관리해주고 있었어요. 다음에 새 도구를 설치할 땐 이번처럼 버전 확인 명령부터 먼저 쳐볼 것 같아요.</p>
+    <p>이 값들을 보기까지 새 창을 여러 번 여닫고, 재시작하고, 원인을 찾아 헤맸어요. 그래도 여섯 개를 다 눈으로 확인한 게 오늘 제일 뿌듯해요. "설치해 줘" 한마디 뒤에서는 npm이 두 번 실행되고 있었어요. nvm은 권한 문제를 피하려고 계정 폴더 안에서 버전을 관리하고 있었고요. 다음에 새 도구를 설치할 때는 버전 확인 명령부터 쳐 볼 것 같아요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 설치를 맡긴 뒤 다른 일을 하다 막힐 때</h2>
-    <p>설치 문제는 설치하는 날이 아니라 <strong>며칠 뒤 다른 일을 하다가</strong> 드러날 때가 많아요. 그때는 에러가 난 명령이 범인처럼 보여서 엉뚱한 곳을 고치게 되죠. 그래서 설치를 맡긴 직후에 한 번, 낯선 에러가 난 순간에 한 번 확인해요.</p>
-    <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
+    <p>설치 문제는 설치한 날이 아니라 <strong>며칠 뒤 다른 일을 하다가</strong> 드러날 때가 많아요. 그러면 에러가 난 명령이 범인처럼 보여서 엉뚱한 곳을 고치게 돼요. 그래서 두 번 확인해요. 설치를 맡긴 바로 뒤에 한 번, 낯선 에러가 난 순간에 한 번이에요.</p>
+    <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 바로 뒤</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
-      <li>"Claude Code 설치해 줘", "uv 깔아 줘" — AI가 실행하려는 명령이 <code>curl ... | bash</code>나 <code>irm ... | iex</code>처럼 받자마자 실행하는 모양이면, 그 주소가 공식 문서에 적힌 주소(예: <code>https://claude.ai/install.ps1</code>)와 한 글자까지 같은지</li>
-      <li>"설치 끝났어"라는 답을 받았을 때 — 내가 새로 연 PowerShell 창에서 본문의 버전 확인 명령에 숫자가 나오는지</li>
+      <li>"Claude Code 설치해 줘", "uv 깔아 줘"라고 했을 때 — AI가 실행하려는 명령이 <code>curl ... | bash</code>나 <code>irm ... | iex</code>처럼 받자마자 실행하는 모양인지 봐요. 그렇다면 그 주소가 공식 문서에 적힌 주소(예: <code>https://claude.ai/install.ps1</code>)와 한 글자까지 같은지 확인해요</li>
+      <li>"설치 끝났어"라는 답을 받았을 때 — 내가 새로 연 PowerShell 창에서 본문의 버전 확인 명령을 쳐요. 숫자가 나오는지 봐요</li>
     </ul>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-late-not-found">
-          <td>"설치됐습니다"를 듣고 넘어갔는데, 며칠 뒤 AI가 <code>npm run dev</code>나 <code>npx</code>를 실행하다가 <code>'npm' 용어가 ... 인식되지 않습니다</code>로 멈춰요</td>
+          <td>"설치됐습니다"를 듣고 넘어갔어요. 그런데 며칠 뒤 AI가 <code>npm run dev</code>나 <code>npx</code>를 실행하다가 <code>'npm' 용어가 ... 인식되지 않습니다</code>로 멈춰요</td>
           <td>실패한 그 명령이 아니라 <strong>그 전에 건너뛴 설치 확인</strong>이에요. 프로젝트 코드는 대개 범인이 아니에요</td>
           <td>새 PowerShell 창에서 본문의 버전 확인 명령을 한 줄씩 쳐요. 숫자가 안 나오는 도구가 범인이에요. 재시작해도 안 나오면 <a href="ai-agent-dev-environment.html#suspect-desktop-space">1편의 이 줄</a>처럼 설치가 다른 공간에서 일어났는지 봐요</td>
         </tr>
         <tr id="suspect-nvm-use">
           <td>nvm으로 Node.js를 설치했다는데 새 창에서 <code>node --version</code>이 <strong>인식되지 않아요</strong></td>
-          <td>설치된 목록이 아니라 <strong>지금 쓰기로 켜 둔 버전</strong>이에요. <code>nvm list</code>를 넣으면 설치된 버전이 나오고, 쓰는 중인 버전 앞에는 <code>*</code>가 붙어요</td>
-          <td><code>*</code>가 붙은 줄이 없으면 <code>nvm use</code> 뒤에 목록의 버전 번호를 붙여 켜고, 새 창에서 <code>node --version</code>을 다시 쳐요. 윈도우용 nvm은 설치와 켜기가 따로라, 설치만으로는 <code>node</code>가 안 잡힐 수 있어요</td>
+          <td>설치된 목록이 아니라 <strong>지금 쓰기로 켜 둔 버전</strong>이에요. <code>nvm list</code>를 치면 설치된 버전이 나와요. 쓰는 중인 버전 앞에는 <code>*</code>가 붙어요</td>
+          <td><code>*</code>가 붙은 줄이 없으면 <code>nvm use</code> 뒤에 목록의 버전 번호를 붙여서 켜요. 그리고 새 창에서 <code>node --version</code>을 다시 쳐요. 윈도우용 nvm은 설치와 켜기가 따로예요. 설치만 해서는 <code>node</code>가 안 잡힐 수 있어요</td>
         </tr>
         <tr id="suspect-vague-report">
           <td>"설치가 안 돼요"라고 했더니 AI가 <strong>재설치, 설정 바꾸기, 다른 도구 깔기를 번갈아</strong> 권해요</td>
           <td>AI의 답이 아니라 <strong>내가 보낸 메시지</strong>예요. 실행한 명령과 빨간 글씨 원문이 들어 있었는지 봐요</td>
-          <td>본문의 틀대로 환경·명령·출력을 나눠 다시 보내고, 원인을 추정하지 말고 확인할 순서만 달라고 해요. 그 순서를 따라가기 전까지는 설정을 바꾸자는 제안은 미뤄 둬요</td>
+          <td>본문의 틀대로 환경·명령·출력을 나눠 다시 보내요. 원인을 추정하지 말고 확인할 순서만 달라고 해요. 그 순서를 다 따라가기 전에는 설정을 바꾸자는 제안은 미뤄 둬요</td>
         </tr>
       </tbody>
     </table>
-    <p>목록의 첫 항목에는 증상이 없어요. 받자마자 실행하는 명령은 잘못된 주소여도 설치가 멀쩡히 끝난 것처럼 보일 수 있어서, 실행 전에 주소를 보는 것 말고는 알아챌 기회가 없거든요.</p>
+    <p>위 목록의 첫 항목에는 증상이 없어요. 받자마자 실행하는 명령은 주소가 잘못돼도 설치가 멀쩡히 끝난 것처럼 보일 수 있어요. 실행하기 전에 주소를 보는 것 말고는 알아챌 기회가 없어요.</p>
 
     <a class="post-nav" href="my-first-web-project.html">
       <span class="post-nav-label">다음 편 →</span>

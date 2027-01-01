@@ -27,7 +27,7 @@
     <p class="post-date">2026. 7. 22.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">SQL은 표에서 데이터를 꺼내고 넣으라고 <strong>데이터베이스에 내리는 명령 언어</strong>다.</p>
+    <p class="one-liner">SQL은 표에서 데이터를 꺼내거나 넣어 달라고 <strong>데이터베이스에 시킬 때 쓰는 언어</strong>다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -45,20 +45,30 @@
 
     <hr>
 
-    <p>카페 사장님이 "오늘 케이크 주문만 보고 싶어요"라고 했는데, 주문이 수백 건이라 눈으로 찾기 어려운 상황을 생각해봤어요. 필요한 조건의 데이터만 골라 달라고 DB(데이터를 정리해서 모아 두는 곳)에 요청하는 말이 필요했어요. 그 요청을 쓰는 언어가 바로 <strong>SQL</strong>이었어요. DB가 처음이라면 <a href="why-database-needed.html">데이터베이스가 뭔가요</a>를 먼저 읽으면 좋아요.</p>
+    <p>카페 사장님이 "오늘 케이크 주문만 보고 싶어요"라고 해요. 그런데 주문이 수백 건이라 눈으로 찾기 힘들어요. 이럴 때는 DB(데이터를 정리해서 모아 두는 곳)에 "이 조건에 맞는 것만 골라 줘"라고 부탁하면 돼요. 그 부탁을 적는 언어가 바로 <strong>SQL</strong>이에요. DB가 처음이라면 <a href="why-database-needed.html">데이터베이스가 뭔가요</a>를 먼저 읽으면 좋아요.</p>
 
     <h2><span class="hl">SQL은 거의 영어 문장이었어요</span></h2>
-    <p>겁먹을 것 없었어요. SQL 한 줄을 봤는데 정말 영어 문장에 가까웠거든요.</p>
-    <p>아래 한 줄은 상품 표에서 케이크의 이름과 가격만 꺼내 달라는 SQL이에요. 읽기만 해도 돼요. 직접 해 보고 싶다면 실습 도구에 붙여 넣으면 돼요.</p>
+    <p>겁먹을 것 없었어요. SQL 한 줄을 봤더니 정말 영어 문장과 비슷했거든요.</p>
+    <p>아래 한 줄은 상품 표에서 케이크의 이름과 가격만 꺼내 달라는 SQL이에요. 읽기만 해도 돼요. 해 보고 싶다면 실습 도구에 붙여 넣으면 돼요.</p>
     <p class="run-tag">실행: SQL 실습 도구 <span class="run-tag-why">— DB Browser for SQLite 등</span></p>
     <pre>SELECT 이름, 가격 FROM 상품 WHERE 분류 = '케이크';</pre>
-    <p>풀어 읽으면 이래요. "상품 표에서(FROM 상품) 분류가 '케이크'인 것들의(WHERE) 이름과 가격을 줘(SELECT)." 넣고·고치고·지우는 것도 단어만 바뀌어요.</p>
-    <p><code>SELECT</code>는 꺼내 보기(조회), <code>INSERT</code>는 새로 넣기, <code>UPDATE</code>는 고치기, <code>DELETE</code>는 지우기예요. 이 네 가지를 묶어 <a href="what-backend-actually-does.html">앞서 다룬</a> CRUD(만들기·읽기·고치기·지우기)라고 불러요. 대부분의 서비스는 결국 이 네 동작의 반복이었어요. 외울 필요는 없어요. 실제 SQL은 AI가 써주고, 저는 "아, 이 표에서 뭘 꺼내는(넣는) 거구나"를 알아보는 정도면 충분했어요.</p>
+    <p>풀어 읽으면 이래요. "상품 표에서(FROM 상품) 분류가 '케이크'인 것들의(WHERE) 이름과 가격을 줘(SELECT)." 넣고, 고치고, 지울 때도 낱말만 바뀌어요.</p>
+    <ul>
+  <li><code>SELECT</code>: 꺼내 보기(조회)</li>
+  <li><code>INSERT</code>: 새로 넣기</li>
+  <li><code>UPDATE</code>: 고치기</li>
+  <li><code>DELETE</code>: 지우기</li>
+    </ul>
+    <p>이 네 가지를 묶어 CRUD(만들기·읽기·고치기·지우기)라고 불러요. <a href="what-backend-actually-does.html">앞서 다룬</a> 말이에요. 대부분의 서비스는 결국 이 네 동작을 되풀이해요. 외울 필요는 없어요. 진짜 SQL은 AI가 써 줘요. 저는 "아, 이 표에서 뭘 꺼내는(넣는) 거구나" 하고 알아보는 정도면 충분했어요.</p>
 
     <h2><span class="hl">표로 생각하기</span> — 행, 열, 그리고 관계</h2>
-    <p>관계형 데이터베이스는 결국 표예요. 엑셀을 떠올리면 돼요. 표 하나는 한 종류(예: 상품 표)를 담아요. 행(row)은 한 건(예: 딸기 케이크 하나)이고, 열(column)은 항목(예: 이름·가격·분류)이에요.</p>
-    <p>그리고 표끼리는 관계로 이어져요. 예를 들어 주문 표는 "어떤 상품을 샀는지"를 상품 표를 가리키는 방식으로 적어요. 정확히는 각 상품에 붙은 고유 번호(ID)로 가리켜요. 상품 정보를 주문마다 통째로 베끼지 않아도 되는 거예요. 이 "표로 나누고 관계로 잇기"가 바로 관계형(relational)이라는 이름의 뜻이었어요.</p>
-    <p>쇼핑몰 데이터로 감을 잡아봤어요. 한 덩어리로 뭉치면 "홍길동이 3월 2일에 초코케이크 2개를 12,000원에 샀고, 홍길동의 주소는…"처럼 적혀요. 그러면 주문이 100건일 때 홍길동 주소가 100번 반복돼요. 그래서 성격이 다른 것끼리 표를 나눠요. 아래 표는 읽기만 해도 돼요.</p>
+    <p>관계형 데이터베이스는 결국 표예요. 엑셀을 떠올리면 돼요. 표 하나에는 한 종류만 담아요(예: 상품 표). 가로줄인 행(row)은 한 건이에요(예: 딸기 케이크 하나). 세로줄인 열(column)은 항목이에요(예: 이름·가격·분류).</p>
+    <p>표끼리는 관계로 이어져요. 예를 들어 주문 표에는 "어떤 상품을 샀는지"를 적어야 해요. 이때 상품 정보를 통째로 베끼지 않아요. 상품마다 붙은 하나뿐인 번호(ID)만 적어서 상품 표를 가리켜요. 학교에서 "3번 학생"이라고만 해도 누군지 아는 것과 같아요. "표로 나누고 관계로 잇기", 이게 관계형(relational)이라는 이름의 뜻이었어요.</p>
+    <p>쇼핑몰 데이터로 해 볼게요. 한 덩어리로 뭉치면 "홍길동이 3월 2일에 초코케이크 2개를 12,000원에 샀고, 홍길동의 주소는…"처럼 적혀요. 이러면 주문이 100건일 때 홍길동 주소를 100번 적게 돼요. 그래서 성격이 다른 것끼리 표를 나눠요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 420" role="img" aria-label="주문 표의 55번 주문에는 1번 회원, 7번 상품이라는 번호만 적혀 있고, 그 번호가 회원 표의 홍길동과 상품 표의 초코케이크를 가리킨다."><text x="94" y="26" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">회원 표</text><text x="306" y="26" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">상품 표</text><rect x="8" y="38" width="172" height="150" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(48 100)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><circle cx="132" cy="88" r="26" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="132" y="94" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">1번</text><text x="94" y="148" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">홍길동</text><text x="94" y="172" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">주소: 서울…</text><rect x="220" y="38" width="172" height="150" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><g transform="translate(260 100)"><rect x="-28" y="-10" width="56" height="36" rx="6" fill="#ffb38a" stroke="#3b3630" stroke-width="3"/><path d="M-28-4q7 10 14 0q7 10 14 0q7 10 14 0q7 10 14 0v-6q0-6-6-6h-44q-6 0-6 6z" fill="#8a5a3c" stroke="#3b3630" stroke-width="2.5"/><path d="M0-16v-10" stroke="#3b3630" stroke-width="3" stroke-linecap="round"/><circle cy="-30" r="5.5" fill="#e0483c" stroke="#3b3630" stroke-width="2"/><g transform="translate(0 13) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><circle cx="344" cy="88" r="26" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="344" y="94" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">7번</text><text x="306" y="148" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">초코케이크</text><text x="306" y="172" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">12,000원</text><path class="kid-march" d="M132 272V204" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-7L5 0L-9 7" transform="translate(132 198) rotate(-90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="kid-march" d="M268 272V204" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-7L5 0L-9 7" transform="translate(268 198) rotate(-90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="232" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">번호로</text><text x="200" y="254" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">가리켜요</text><rect x="30" y="280" width="340" height="130" rx="14" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><path d="M30 318h340" stroke="#3b3630" stroke-width="2.5"/><text x="180" y="306" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">주문 표 · 55번 주문</text><g transform="translate(336 298) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="68" y="332" width="124" height="36" rx="18" fill="#cfe5ff" stroke="#3b3630" stroke-width="2.5"/><text x="130" y="356" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">1번 회원</text><rect x="208" y="332" width="124" height="36" rx="18" fill="#ffc4dc" stroke="#3b3630" stroke-width="2.5"/><text x="270" y="356" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">7번 상품</text><text x="200" y="394" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">2개 · 3/2</text></svg>
+      <figcaption>주문 표에는 번호만 적어요. 자세한 건 번호를 따라가요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>표</th><th>담는 것</th><th>예시 한 줄</th></tr></thead>
       <tbody>
@@ -67,53 +77,53 @@
         <tr><td>주문</td><td>언제 누가 무엇을</td><td>55번 · 1번 회원 · 7번 상품 · 2개 · 3/2</td></tr>
       </tbody>
     </table>
-    <p>핵심은 주문 표가 이름·주소를 다시 적지 않고 "1번 회원"이라고만 가리키는 거예요. 이렇게 같은 내용을 여러 곳에 베끼지 않게 표를 나누는 일을 정규화라고 불러요. 다음 글에서 더 다뤄볼게요. 주소가 바뀌면 회원 표 한 곳만 고치면 끝이에요.</p>
-    <p>표를 잇는 이 '번호'를 <strong>키(key)</strong>라고 불러요. 표와 표를 잇는 고리예요. 이걸 직접 설계할 필요는 없어요. AI에게 "쇼핑몰에 필요한 표들과 그 관계를 그려줘"라고 하면 이런 그림을 만들어줘요. 제가 할 일은 그 그림을 읽고 "내 서비스엔 어떤 표가 더 필요하지?"를 판단하는 것뿐이었어요.</p>
+    <p>주문 표를 보세요. 이름과 주소를 다시 적지 않고 "1번 회원"이라고만 가리켜요. 그래서 주소가 바뀌면 회원 표 한 곳만 고치면 끝이에요. 이렇게 같은 내용을 여러 곳에 베끼지 않게 표를 나누는 일을 정규화라고 불러요. 다음 글에서 더 다뤄 볼게요.</p>
+    <p>표를 잇는 이 '번호'를 <strong>키(key)</strong>라고 불러요. 표와 표를 잇는 고리예요. 이걸 직접 설계할 필요는 없어요. AI에게 "쇼핑몰에 필요한 표들과 그 관계를 그려줘"라고 하면 표와 관계를 그려 줘요. 제가 할 일은 그 그림을 읽고 "내 서비스엔 어떤 표가 더 필요하지?"를 정하는 것뿐이었어요.</p>
 
     <h2><span class="hl">표는 어떻게 이어지나</span> — 1:N과 N:M</h2>
-    <p>표를 여러 개로 나눴으면, 이제 서로 어떻게 이어지는지 볼 차례예요. 관계는 대부분 두 가지 모양이었어요.</p>
+    <p>표를 나눴으니 이제 서로 어떻게 이어지는지 볼게요. 관계는 대부분 두 가지 모양이었어요.</p>
     <table>
       <thead><tr><th>모양</th><th>예</th><th>표 설계</th></tr></thead>
       <tbody>
-        <tr><td><strong>일대다(1:N)</strong> — 한쪽만 여러 개를 가짐</td><td>회원 1명은 주문을 여러 건 남기지만 주문 1건은 한 회원의 것. 블로그의 '글 1개 ↔ 댓글 여러 개'도 같은 모양</td><td>'주문' 표에 "누구의 주문인지"를 가리키는 칸(회원 번호) 하나만 넣으면 끝</td></tr>
-        <tr><td><strong>다대다(N:M)</strong> — 양쪽 다 여러 개를 가짐</td><td>학생 1명은 여러 수업을 듣고, 수업 1개도 여러 학생이 들음</td><td>양쪽 표 어디에도 상대를 다 적을 수 없어요(한 칸에 여러 개를 욱여넣으면 검색이 깨져요). '누가 어떤 수업을 듣는다'는 연결 표를 새로 만들어 학생 번호와 수업 번호를 짝지어 한 줄씩 적으면, '연결 표를 사이에 둔 두 개의 1:N'으로 풀려요</td></tr>
+        <tr><td><strong>일대다(1:N)</strong>: 한쪽만 여러 개를 가져요</td><td>회원 1명은 주문을 여러 건 해요. 하지만 주문 1건은 한 회원의 것이에요. 블로그의 '글 1개 ↔ 댓글 여러 개'도 같은 모양이에요</td><td>'주문' 표에 "누구의 주문인지" 가리키는 칸(회원 번호) 하나만 넣으면 끝이에요</td></tr>
+        <tr><td><strong>다대다(N:M)</strong>: 양쪽 다 여러 개를 가져요</td><td>학생 1명은 여러 수업을 들어요. 수업 1개도 여러 학생이 들어요</td><td>어느 쪽 표에도 상대를 다 적을 수 없어요. 한 칸에 여러 개를 욱여넣으면 검색이 깨지거든요. 그래서 '누가 어떤 수업을 듣는다'는 연결 표를 새로 만들어요. 학생 번호와 수업 번호를 짝지어 한 줄씩 적어요. 그러면 '연결 표를 사이에 둔 두 개의 1:N'으로 풀려요</td></tr>
       </tbody>
     </table>
-    <p>판단 감각은 하나면 충분했어요 — "A 하나가 B 여럿을, 동시에 B 하나도 A 여럿을 갖나?" 그렇다면 N:M이라 중간 표가 필요하고, 한쪽만 여러 개면 1:N이에요.</p>
+    <p>구분하는 질문은 하나면 충분했어요. "A 하나가 B 여럿을, 동시에 B 하나도 A 여럿을 갖나?" 그렇다면 N:M이라서 중간 표가 필요해요. 한쪽만 여러 개면 1:N이에요.</p>
 
     <h2><span class="hl">DB는 왜 이렇게 빠를까</span> — 책 뒤 찾아보기</h2>
-    <p>수만 권 중에서 원하는 책을 도서관이 금방 찾는 비결이 뭘까 궁금했는데, 데이터베이스도 같은 방법을 쓰고 있었어요. 바로 <strong>색인(index)</strong>이에요. 두꺼운 전공책 맨 뒤에는 '찾아보기'가 있죠. "삼투압 → 245쪽"처럼요. 그 덕에 처음부터 한 장씩 넘기지 않고 바로 원하는 곳으로 가요.</p>
-    <p>컴퓨터에서도 똑같아요. 자주 찾는 항목(예: 이메일, 상품명)에 색인을 만들어 두면, 수백만 건에서도 순식간에 찾아요. 색인이 없으면 처음부터 전부 뒤지니까 느려져요.</p>
-    <p>다만 색인이 공짜는 아니었어요.</p>
+    <p>도서관은 수만 권 중에서 원하는 책을 어떻게 금방 찾을까요? 데이터베이스도 같은 방법을 쓰고 있었어요. 바로 <strong>색인(index)</strong>이에요. 두꺼운 책 맨 뒤에는 '찾아보기'가 있죠. "삼투압 → 245쪽"처럼요. 그 덕에 처음부터 한 장씩 넘기지 않고 바로 그 쪽으로 가요.</p>
+    <p>컴퓨터도 똑같아요. 자주 찾는 항목(예: 이메일, 상품명)에 색인을 만들어 두면 수백만 건에서도 순식간에 찾아요. 색인이 없으면 처음부터 전부 뒤지니까 느려요.</p>
+    <p>그렇다고 색인이 공짜는 아니었어요.</p>
     <ul>
-      <li>색인은 '값 → 행 위치'를 미리 정리해 둔 목록이에요. 그래서 넣고 고칠 때마다 색인도 새로 고쳐 적어야 하고(갱신), 공간도 들어요. 많이 거는 게 아니라 실제로 자주 쓰는 검색·정렬에 맞게 최소한만 거는 게 빠른 DB였어요.</li>
-      <li>실전 요령은 이거예요. AI에게 그냥 "색인 넣어줘"라고 하지 말고, 먼저 "사용자는 자기 주문만 최근순 20개 본다"처럼 실제 화면의 질문을 문장으로 주면, AI가 맞는 색인을 제안해줘요.</li>
+      <li>색인은 '값 → 행 위치'를 미리 정리해 둔 목록이에요. 그래서 데이터를 넣고 고칠 때마다 색인도 새로 고쳐 적어야 해요(갱신). 자리도 차지하고요. 많이 만든다고 좋은 게 아니에요. 실제로 자주 쓰는 검색과 정렬에 맞게 꼭 필요한 만큼만 만들어야 DB가 빨라요.</li>
+      <li>AI에게 그냥 "색인 넣어줘"라고 하지 마세요. 먼저 화면에서 실제로 하는 질문을 문장으로 주세요. "사용자는 자기 주문만 최근순 20개 본다"처럼요. 그러면 AI가 맞는 색인을 제안해 줘요.</li>
     </ul>
-    <p>다음 글에서는 여러 작업이 동시에 안전하게 처리되는 원리(트랜잭션)와, 중복을 없애는 정규화, 그리고 NoSQL의 네 가지 갈래를 더 파볼게요.</p>
+    <p>다음 글에서는 세 가지를 더 볼게요. 여러 작업을 동시에 해도 안전하게 처리하는 원리(트랜잭션), 겹쳐 적는 걸 없애는 정규화, 그리고 NoSQL의 네 가지 갈래예요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — AI가 그려 준 표 설계를 받았을 때</h2>
-    <p>표 설계의 문제는 만들 때는 안 보이고 <strong>데이터가 쌓인 뒤</strong>에 보여요. 줄 몇 개로 테스트할 때는 세 가지 다 되는 것처럼 돌아가거든요. 실제로 어떤 모습으로 먼저 보이는지 적어 둘게요.</p>
+    <p>표 설계의 문제는 만들 때는 안 보여요. <strong>데이터가 쌓인 뒤</strong>에 보여요. 줄 몇 개로 시험할 때는 세 가지 다 잘되는 것처럼 돌아가거든요. 처음에 어떤 모습으로 나타나는지 적어 둘게요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-comma-column">
-          <td>목록 화면의 <strong>한 칸에 여러 개</strong>가 <code>수학, 영어, 과학</code>처럼 쉼표로 붙어 있어요. 그리고 "영어를 듣는 사람만 보여 줘" 검색이 엉뚱한 사람까지 잡거나 빠뜨려요</td>
-          <td>그 칸을 만든 <code>CREATE TABLE</code>(표를 만드는 명령) 줄, 그리고 검색하는 쿼리(DB에 보내는 질문)의 조건이에요. 조건이 <code>LIKE '%영어%'</code> 모양이면 표를 찾는 게 아니라 글자를 찾고 있는 거예요</td>
-          <td>"A 하나가 B 여럿을, 동시에 B 하나도 A 여럿을 갖나?"를 물어 봐요. 둘 다 그렇다면 그 칸 대신 <strong>둘을 짝지어 한 줄씩 적는 연결 표</strong>가 있어야 해요. 학생과 수업이 그 경우예요</td>
+          <td>목록 화면의 <strong>한 칸에 여러 개</strong>가 <code>수학, 영어, 과학</code>처럼 쉼표로 붙어 있어요. "영어를 듣는 사람만 보여 줘"라고 검색하면 엉뚱한 사람까지 나오거나 누가 빠져요</td>
+          <td>그 칸을 만든 <code>CREATE TABLE</code>(표를 만드는 명령) 줄이에요. 검색하는 쿼리(DB에 보내는 질문)의 조건도 봐요. 조건이 <code>LIKE '%영어%'</code> 모양이면 표를 찾는 게 아니라 글자를 찾고 있는 거예요</td>
+          <td>"A 하나가 B 여럿을, 동시에 B 하나도 A 여럿을 갖나?"를 물어 봐요. 둘 다 그렇다면 그 칸 대신 <strong>둘을 짝지어 한 줄씩 적는 연결 표</strong>가 있어야 해요. 학생과 수업이 그래요</td>
         </tr>
         <tr id="suspect-slow-write">
-          <td>검색은 빨라졌는데 <strong>등록·수정 버튼</strong>이 눈에 띄게 느려졌어요. DB가 쓰는 용량이 실제 데이터보다 훨씬 크기도 해요</td>
-          <td>표를 만드는 파일이나 마이그레이션(DB 구조를 바꾸는 기록 파일)의 <code>CREATE INDEX</code>(색인을 만드는 명령) 줄들이에요. 몇 개나 걸려 있는지 세어 봐요</td>
-          <td>색인 하나하나에 "실제 화면에서 이 조건으로 찾는 곳이 있나"를 물어 봐요. 답이 없는 색인은 갱신 비용과 공간만 내고 있는 거예요. 지워도 되는지는 AI에게 그 색인을 쓰는 쿼리를 먼저 찾아 달라고 해요</td>
+          <td>검색은 빨라졌는데 <strong>등록·수정 버튼</strong>이 눈에 띄게 느려졌어요. DB가 쓰는 용량이 진짜 데이터보다 훨씬 크기도 해요</td>
+          <td>표를 만드는 파일이나 마이그레이션(DB 구조를 바꾸는 기록 파일)을 열어요. <code>CREATE INDEX</code>(색인을 만드는 명령) 줄이 몇 개나 있는지 세어 봐요</td>
+          <td>색인마다 "실제 화면에서 이 조건으로 찾는 곳이 있나?"를 물어 봐요. 답이 없는 색인은 고쳐 적는 수고와 자리만 쓰고 있어요. 지워도 되는지는 AI에게 그 색인을 쓰는 쿼리를 먼저 찾아 달라고 해요</td>
         </tr>
         <tr id="suspect-repeated-info">
-          <td>AI가 그려 준 표가 한두 개뿐이고, 한 표 안에 회원 이름·주소·상품 이름·가격이 다 들어 있어요. <strong>같은 주소가 여러 줄에</strong> 똑같이 반복돼요</td>
-          <td>그 <code>CREATE TABLE</code> 하나예요. 칸 이름을 쭉 읽으면서 성격이 다른 것끼리 묶어 봐요 — 사람 정보 / 파는 것 / 언제 누가 무엇을요</td>
-          <td>같은 값이 여러 줄에 반복되는 칸이 있으면 그 칸은 자기 표로 나가야 해요. 남는 쪽에는 그 표를 가리키는 번호 하나만 두면 돼요. 그러면 주소가 바뀔 때 고칠 곳이 100군데가 아니라 한 군데가 돼요</td>
+          <td>AI가 그려 준 표가 한두 개뿐이에요. 한 표 안에 회원 이름·주소·상품 이름·가격이 다 들어 있어요. <strong>같은 주소가 여러 줄에</strong> 똑같이 되풀이돼요</td>
+          <td>그 <code>CREATE TABLE</code> 하나예요. 칸 이름을 쭉 읽으면서 성격이 비슷한 것끼리 묶어 봐요. 사람 정보 / 파는 것 / 언제 누가 무엇을, 이렇게요</td>
+          <td>같은 값이 여러 줄에 되풀이되는 칸은 자기 표로 나가야 해요. 남는 쪽에는 그 표를 가리키는 번호 하나만 두면 돼요. 그러면 주소가 바뀔 때 고칠 곳이 100군데가 아니라 한 군데가 돼요</td>
         </tr>
       </tbody>
     </table>
-    <p>아래 글을 코딩 에이전트에 붙여 넣으면 프로젝트의 표 설계를 정리해 줘요. 직접 해 보는 거예요. 코드를 고치지는 않아요. 여기서 JSON은 데이터를 글자로 적는 약속된 모양이에요.</p>
+    <p>아래 글을 코딩 에이전트에 붙여 넣으면 프로젝트의 표 설계를 정리해 줘요. 코드를 고치지는 않아요. 직접 해 보세요. 글에 나오는 JSON은 데이터를 글자로 적는 약속된 모양이에요.</p>
     <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 — Claude Code 등 <span class="run-tag-why">— DB를 쓰는 프로젝트 폴더에서</span></p>
     <pre><code>이 프로젝트의 표 설계를 아래대로 정리해서 보여 줘. 아직 코드는 고치지 마.
 1. 표마다 칸 이름 전부, 그리고 다른 표를 가리키는 번호 칸이 무엇인지

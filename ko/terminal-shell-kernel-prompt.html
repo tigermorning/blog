@@ -27,7 +27,7 @@
     <p class="post-date">2026. 7. 13.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">터미널은 글자를 보여주는 창, 셸은 명령을 해석하는 프로그램, 커널은 <strong>컴퓨터 자원(CPU·메모리·저장 장치)을 관리하는 운영체제의 핵심 프로그램</strong>, 프롬프트는 입력을 기다린다는 표시다.</p>
+    <p class="one-liner">터미널은 글자를 보여 주는 창, 셸은 명령을 해석하는 프로그램이에요. 커널은 <strong>컴퓨터 자원(CPU·메모리·저장 장치)을 관리하는 운영체제의 핵심 프로그램</strong>이고, 프롬프트는 입력을 기다린다는 표시예요.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -45,128 +45,129 @@
 
     <hr>
 
-    <p>사실 이 네 단어는 처음 만난 게 아니었어요. <a href="ai-agent-dev-environment.html">1편</a>에서 CLI(글자로 명령을 입력해 쓰는 방식)와 GUI(마우스로 누르며 쓰는 화면 방식)의 실행 흐름을 그려 볼 때, 마지막 단계를 <strong>"둘 다 커널에 요청을 보낸다"</strong>라고만 적고 넘어갔어요. 그때는 "커널"이 뭔지 제대로 몰라서 뭉뚱그린 거였어요. 이 글은 그 뭉뚱그린 부분을 정리해요. 터미널, 셸, 커널, 프롬프트가 각각 뭐고 어떻게 이어지는지를요.</p>
+    <p>사실 이 네 단어는 처음 만난 게 아니었어요. <a href="ai-agent-dev-environment.html">1편</a>에서 CLI(글자로 명령을 쳐서 쓰는 방식)와 GUI(마우스로 누르며 쓰는 방식)를 비교했죠. 그때 마지막 단계를 <strong>"둘 다 커널에 요청을 보낸다"</strong>라고만 적고 넘어갔어요. "커널"이 뭔지 잘 몰라서 얼버무린 거였어요. 이번 글에서는 얼버무린 부분을 풀어 볼게요. 터미널, 셸, 커널, 프롬프트는 각각 뭐고 어떻게 이어질까요?</p>
 
     <h2><span class="hl">이름의 역사부터 알아보기</span> — 터미널·셸·커널·프롬프트, 그리고 세션</h2>
-    <p>이 네 단어는 컴퓨터가 생기기 전부터 있던 말이 컴퓨터 용어로 옮겨온 경우예요.</p>
+    <p>이 네 단어는 컴퓨터가 생기기 전부터 있던 말이에요. 나중에 컴퓨터 용어로 옮겨 왔어요.</p>
     <ul>
-      <li><strong>터미널(terminal)</strong>은 원래 "끝, 말단"이라는 뜻이에요. 통신·전기 분야에서 선로의 끝단을 가리키던 말이었어요. 1960~70년대에는 값비싼 대형 컴퓨터 한 대를 여러 사람이 나눠 썼어요. 사람들은 본체 앞이 아니라 키보드와 화면이 달린 "말단 장치"로 중앙 컴퓨터에 연결했어요. 그 물리 장치가 터미널이었어요. 지금 우리가 쓰는 Windows Terminal이나 macOS Terminal은 그 옛 장치를 화면 속에서 흉내 내는 "터미널 에뮬레이터"(옛 장치 흉내 프로그램)예요.</li>
-      <li><strong>셸(shell)</strong>은 "껍데기"예요. 운영체제(Windows·macOS처럼 컴퓨터 전체를 움직이는 기본 프로그램)의 핵심인 커널을 감싸는 바깥층이라는 뜻에서 온 이름이에요. 달걀을 떠올리면 쉬워요. 껍데기가 알맹이를 감싸고 있죠.</li>
-      <li><strong>커널(kernel)</strong>은 "알맹이, 핵심"이에요. CPU(계산 장치)·메모리(작업 공간)·파일·네트워크 같은 컴퓨터의 진짜 자원을 관리하는 운영체제의 중심부예요.</li>
-      <li><strong>프롬프트(prompt)</strong>는 "재촉하다, 응답을 요구하다"라는 뜻이에요. 셸이 "나 지금 입력 기다리고 있어요"라고 화면에 띄우는 표시가 프롬프트예요.</li>
+      <li><strong>터미널(terminal)</strong>은 원래 "끝, 말단"이라는 뜻이에요. 통신·전기 분야에서 선의 끝을 가리키던 말이었어요. 1960~70년대에는 비싸고 커다란 컴퓨터 한 대를 여러 사람이 나눠 썼어요. 사람들은 본체 앞에 앉지 않았어요. 키보드와 화면이 달린 "말단 장치"로 중앙 컴퓨터에 연결했어요. 그 장치가 터미널이었어요. 지금 쓰는 Windows Terminal이나 macOS Terminal은 그 옛 장치를 화면 속에서 흉내 내는 프로그램이에요. 이런 걸 "터미널 에뮬레이터"라고 해요.</li>
+      <li><strong>셸(shell)</strong>은 "껍데기"예요. 운영체제(Windows·macOS처럼 컴퓨터 전체를 움직이는 기본 프로그램)의 핵심이 커널인데, 그 커널을 감싸는 바깥층이라서 붙은 이름이에요. 달걀 껍데기가 알맹이를 감싸는 걸 떠올리면 쉬워요.</li>
+      <li><strong>커널(kernel)</strong>은 "알맹이, 핵심"이에요. CPU(계산 장치)·메모리(작업 공간)·파일·네트워크 같은 컴퓨터의 진짜 자원을 관리해요. 운영체제의 한가운데예요.</li>
+      <li><strong>프롬프트(prompt)</strong>는 "재촉하다, 대답을 요구하다"라는 뜻이에요. 셸이 "나 지금 입력 기다리고 있어요"라고 화면에 띄우는 표시예요.</li>
     </ul>
-    <p>이 중에서 특히 <strong>프롬프트</strong>의 어원이 재미있었어요. <a href="vibe-coding-loop.html">4편</a>에서 다뤘던 "AI 코딩 프롬프트"도 같은 단어, 같은 뜻이거든요. AI에게 "응답을 재촉하는" 문장이 AI 프롬프트이고, 셸이 사람에게 "입력을 재촉하는" 표시가 셸 프롬프트예요. 재촉하는 쪽과 방향만 반대일 뿐이에요. "누군가의 응답을 기다리며 신호를 보낸다"는 원래 뜻은 똑같이 살아 있어요.</p>
+    <p>저는 <strong>프롬프트</strong>라는 이름이 특히 재미있었어요. <a href="vibe-coding-loop.html">4편</a>에 나온 "AI 코딩 프롬프트"와 같은 단어, 같은 뜻이거든요. AI 프롬프트는 사람이 AI에게 "대답해 줘" 하고 재촉하는 글이에요. 셸 프롬프트는 셸이 사람에게 "입력해 줘" 하고 재촉하는 표시예요. 방향만 반대예요. "신호를 보내고 대답을 기다린다"는 원래 뜻은 그대로 살아 있어요.</p>
 
-    <p>프롬프트가 "입력을 기다리는 표시"라면, 그 기다림은 언제 시작해서 언제 끝나는 걸까요? 창을 열면 시작되고 닫으면 끝나는 이 <strong>한 덩어리</strong>에도 이름이 있어요. <strong>세션(session)</strong>이에요. 원래 "회의, 수업 시간"처럼 <strong>시작부터 끝까지 이어지는 하나의 기간</strong>을 뜻하는 말이에요. 컴퓨터에서도 같은 뜻으로 써요.</p>
+    <p>그럼 그 기다림은 언제 시작해서 언제 끝날까요? 창을 열면 시작되고 닫으면 끝나요. 이 <strong>한 덩어리</strong>를 <strong>세션(session)</strong>이라고 해요. 원래 "회의, 수업 시간"처럼 <strong>시작부터 끝까지 이어지는 한 기간</strong>을 뜻하는 말이에요. 컴퓨터에서도 같은 뜻으로 써요.</p>
     <table>
       <thead><tr><th>세션 종류</th><th>시작부터 끝까지</th></tr></thead>
       <tbody>
-        <tr><td>셸 세션</td><td>터미널 창을 열어서 명령어를 치다가 그 창을 닫을 때까지</td></tr>
-        <tr><td>AI 세션</td><td>Claude Code를 실행해서 대화를 시작했다가 끝낼 때까지</td></tr>
-        <tr><td>로그인 세션</td><td>웹사이트에 로그인해서 로그아웃할 때까지</td></tr>
+        <tr><td>셸 세션</td><td>터미널 창을 열고 명령어를 치다가 그 창을 닫을 때까지</td></tr>
+        <tr><td>AI 세션</td><td>Claude Code를 켜서 대화를 시작하고 끝낼 때까지</td></tr>
+        <tr><td>로그인 세션</td><td>웹사이트에 로그인하고 로그아웃할 때까지</td></tr>
       </tbody>
     </table>
-    <p>세션이 끝나면 그 안에서 기억하고 있던 정보(예: 지금 위치, 로그인 상태)도 대부분 함께 사라져요. 창을 닫았다가 새로 열면 <code>pwd</code>(지금 있는 폴더를 알려 주는 명령)가 처음 위치로 돌아가 있어요. 이전 세션이 끝나고 새 세션이 시작됐기 때문이에요. "여러 세션을 동시에 진행할 수도 있다"는 말도 같은 이치예요. <strong>새 대화창(채팅 탭)을 열 때마다 그게 각각 별개의 세션</strong>이에요. 시작과 끝이 서로 다른 세션 여러 개가 동시에 진행될 뿐이에요.</p>
+    <p>세션이 끝나면 그 안에서 기억하던 것(지금 위치, 로그인 상태 같은 것)도 대부분 함께 사라져요. 창을 닫았다가 새로 열고 <code>pwd</code>(지금 있는 폴더를 알려 주는 명령)를 치면 처음 위치로 돌아가 있어요. 앞 세션이 끝나고 새 세션이 시작됐기 때문이에요. "여러 세션을 동시에 진행할 수도 있다"는 말도 어렵지 않아요. <strong>새 대화창(채팅 탭)을 열 때마다 저마다 다른 세션</strong>이 하나씩 생겨요. 시작과 끝이 다른 세션 여러 개가 함께 돌아가는 거예요.</p>
 
     <h2><span class="hl">명령이 지나가는 길, 그리고 한 줄이 실제로 거치는 단계 (Windows 기준)</span></h2>
-    <p>여기까지 이름은 다 알았는데, 제일 궁금한 게 안 풀렸어요. 이 넷이 <strong>서로 어떻게 이어져 있느냐</strong>는 거예요. 세션 하나가 열려서 프롬프트가 떠 있고, 제가 거기 명령을 한 줄 쳤다고 해 볼게요. 그 글자는 터미널에서 출발해 커널까지 어떤 길로 갈까요?</p>
-    <p>원래의 그림은 macOS·Linux 기준이라 PTY, zsh·bash 같은 이름이 나와요. 저는 Windows를 쓰니까, 같은 원리를 제 환경에 맞는 이름으로 다시 그려 봤어요. 이 대응 관계는 AI와 함께 직접 정리한 거예요.</p>
+    <p>이름은 다 알았는데 제일 궁금한 게 남았어요. 이 넷은 <strong>서로 어떻게 이어져 있을까요?</strong> 프롬프트가 떠 있고, 제가 거기에 명령을 한 줄 쳤다고 해 볼게요. 그 글자는 터미널에서 출발해 커널까지 어떤 길로 갈까요?</p>
+    <p>원래 본 그림은 macOS·Linux 기준이라 PTY, zsh·bash 같은 이름이 나와요. 저는 Windows를 써요. 그래서 같은 원리를 제 컴퓨터에 맞는 이름으로 다시 그렸어요. 어느 이름이 어느 이름과 짝인지는 AI와 함께 직접 정리한 거예요.</p>
 
-    <figure>
-      <img src="images/terminal-shell-kernel-layers.png" alt="터미널 에뮬레이터에서 ConPTY를 거쳐 PowerShell(셸)로, 다시 시스템 콜을 거쳐 Windows 커널로 이어지고 결과가 되돌아오는 4단계 구조도. 아래에 macOS·Linux의 대응 이름(PTY, zsh·bash)이 참고로 작게 표시됨">
-      <figcaption>Windows에서는 ConPTY가 macOS·Linux의 PTY와 같은 역할을, PowerShell이 zsh·bash와 같은 역할을 해요.</figcaption>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 542" role="img" aria-label="내가 친 글자는 1번 터미널 창에서 ConPTY 통로를 지나 2번 셸인 PowerShell로 간다. 셸은 시스템 콜 창구로 3번 커널에 부탁하고, 4번 결과가 터미널 화면으로 되돌아온다."><rect x="6" y="6" width="340" height="116" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><circle cx="26" cy="26" r="13" fill="#3b3630"/><text x="26" y="31.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><g transform="translate(86 62)"><rect x="-42" y="-34" width="84" height="62" rx="10" fill="#3b3630" stroke="#3b3630" stroke-width="3"/><text x="-30" y="-14" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#9fe3c4">&gt; pwd</text><g transform="translate(0 10)"><circle cx="-8" cy="-2" r="2.6" fill="#fff"/><circle cx="8" cy="-2" r="2.6" fill="#fff"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g><path d="M0 28v12M-20 40h40" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><text x="238" y="50" text-anchor="middle" font-family="var(--font-subhead)" font-size="19" fill="#3b3630">터미널</text><text x="238" y="76" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">글자를 받고</text><text x="238" y="98" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">보여 주는 창</text><rect x="66" y="122" width="40" height="62" rx="4" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(86 152)"><g class="kid-bob"><rect x="-12" y="-9" width="24" height="18" rx="3" fill="#fff" stroke="#3b3630" stroke-width="2"/><path d="M-12-9l12 10 12-10" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><text x="118" y="149" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">ConPTY</text><text x="118" y="171" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">글자가 오가는 통로</text><rect x="6" y="184" width="340" height="126" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="26" cy="204" r="13" fill="#3b3630"/><text x="26" y="209.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><g transform="translate(70 264)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><g transform="translate(132 286)"><g class="kid-blink"><rect x="-27" y="-13" width="54" height="26" rx="5" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">PS &gt;</text></g></g><text x="236" y="212" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">셸 (PowerShell)</text><text x="236" y="240" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">말을 알아듣고 찾아서</text><text x="236" y="262" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">실행하는 통역사</text><text x="250" y="292" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">프롬프트: 말해 봐요!</text><rect x="50" y="310" width="72" height="58" rx="4" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><path d="M60 340h52" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="86" y="332" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">창구</text><text x="134" y="334" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">시스템 콜</text><text x="134" y="356" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">정해진 부탁 창구</text><rect x="6" y="368" width="340" height="138" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="26" cy="388" r="13" fill="#3b3630"/><text x="26" y="393.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><g transform="translate(86 426)"><g class="kid-bob"><circle r="27" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 0) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><path d="M-27 2q-14-6-10-18M27 2q14-6 10-18" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g><text x="238" y="400" text-anchor="middle" font-family="var(--font-subhead)" font-size="19" fill="#3b3630">커널</text><text x="238" y="426" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">진짜 자원을 지키는</text><text x="238" y="448" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">관리자</text><rect x="22" y="464" width="58" height="30" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="51.0" y="485" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">CPU</text><rect x="88" y="464" width="70" height="30" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="123.0" y="485" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">메모리</text><rect x="166" y="464" width="58" height="30" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="195.0" y="485" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">파일</text><rect x="232" y="464" width="82" height="30" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="273.0" y="485" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">네트워크</text><path d="M346 440H374V64H358" fill="none" stroke="#e0483c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="kid-march" stroke-dasharray="10 8"/><path d="M366 54L352 64L366 74" fill="none" stroke="#e0483c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="374" cy="250" r="13" fill="#3b3630"/><text x="374" y="255.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">4</text><text x="200" y="530" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">4번: 결과가 ConPTY를 지나 화면에 나와요</text></svg>
+      <figcaption>커널은 맨 안쪽에 있어요. 창구로 부탁해야만 움직여요.</figcaption>
     </figure>
 
-    <p>중간에 낀 <strong>ConPTY</strong>가 낯설 텐데, 이건 터미널 창과 셸 사이에서 글자를 주고받아 주는 통로예요. 이름은 "가짜 터미널(pseudo terminal)"의 줄임말이에요. 옛날에는 진짜 터미널 장치가 그 자리에 있었어요. 지금은 프로그램이 그 장치인 척 대신 서 있어서 붙은 이름이에요. 앞에서 본 터미널의 역사가 이름 하나에 그대로 남아 있는 거죠.</p>
-    <p>정리하면, <strong>터미널은 창(입출력 담당)</strong>, <strong>셸은 통역사(명령 해석과 실행 담당)</strong>, <strong>커널은 진짜 자원을 쥐고 있는 관리자</strong>예요. <a href="ai-agent-dev-environment.html">1편</a>에서 뭉뚱그렸던 "커널에 요청을 보낸다"는 이 세 층을 다 거친 다음에야 일어나는 마지막 단계였던 거죠.</p>
+    <p>macOS·Linux는 이름만 다르고 짜임은 같아요. Windows의 ConPTY 자리에 PTY가 있고, PowerShell 자리에 zsh·bash가 있어요.</p>
+    <p>가운데 낀 <strong>ConPTY</strong>가 낯설죠? 터미널 창과 셸 사이에서 글자를 주고받게 해 주는 통로예요. 이름은 "가짜 콘솔(pseudo console)"이라는 뜻이에요. 콘솔은 글자로 컴퓨터와 이야기하는 창이에요. 옛날에는 그 자리에 진짜 터미널 장치가 있었어요. 지금은 프로그램이 그 장치인 척 서 있어서 이런 이름이 붙었어요. 앞에서 본 터미널의 역사가 이름에 그대로 남아 있는 거죠.</p>
+    <p>정리하면 이래요. <strong>터미널은 창</strong>이에요. 글자를 받고 보여 줘요. <strong>셸은 통역사</strong>예요. 명령을 알아듣고 실행해요. <strong>커널은 진짜 자원을 쥔 관리자</strong>예요. <a href="ai-agent-dev-environment.html">1편</a>에서 얼버무린 "커널에 요청을 보낸다"는 이 길을 다 지난 다음에야 일어나는 마지막 단계였어요.</p>
 
-    <p>그 마지막 단계까지 명령 한 줄이 실제로 어떻게 흘러가는지 예시로 따라가 봤어요. 아래 번호 목록은 읽기만 해도 돼요. PowerShell에서 <code>Get-Location</code>(현재 위치 확인, <code>pwd</code>라는 별명으로도 씀)과 <code>node -v</code>(Node.js 버전 확인)를 각각 입력했을 때 어떤 차이가 있는지 봤어요. 이 둘을 고른 이유가 있어요. 하나는 PowerShell 안에서 바로 처리되는 "내장 명령"이에요. 다른 하나는 <a href="ai-agent-dev-environment-check.html">2편</a>에서 다뤘던 "PowerShell 밖의 별도 프로그램"이에요.</p>
+    <p>명령 한 줄이 진짜로 어떻게 흘러가는지 따라가 볼게요. PowerShell에서 두 가지를 쳤을 때를 비교했어요. 하나는 <code>Get-Location</code>(지금 위치 확인, <code>pwd</code>라는 별명으로도 써요)이에요. PowerShell 안에서 바로 처리되는 "내장 명령"이에요. 다른 하나는 <code>node -v</code>(Node.js 버전 확인)예요. <a href="ai-agent-dev-environment-check.html">2편</a>에서 다룬 "PowerShell 밖의 다른 프로그램"이에요. 아래 번호 목록은 읽기만 해도 돼요.</p>
     <ol>
-      <li><strong>터미널이 키 입력을 받는다.</strong> Windows Terminal이 글자를 화면에 보여주면서 ConPTY로 전달해요.</li>
-      <li><strong>ConPTY가 PowerShell에 글자를 넘긴다.</strong> Enter까지 모인 문장이 PowerShell 프로세스로 전달돼요.</li>
-      <li><strong>PowerShell이 문장을 해석한다.</strong> 명령 이름, 파이프(<code>|</code>, 한 명령의 결과를 다음 명령에 넘기는 기호), 옵션 같은 문법을 나눠서 읽어요.</li>
-      <li><strong>PowerShell이 명령을 어디서 찾을지 판단한다.</strong> <code>Get-Location</code>은 PowerShell에 이미 내장된 <strong>cmdlet</strong>(커맨드릿 — PowerShell 안에 처음부터 들어 있는 명령어)이라 디스크를 뒤질 필요가 없어요. <code>node</code>는 내장되어 있지 않아서, <code>$env:Path</code>(명령을 찾을 폴더 목록)에 적힌 폴더들을 순서대로 뒤져서 <code>node.exe</code>를 찾아요.</li>
-      <li><strong>필요하면 새 프로세스를 만든다.</strong> (<strong>프로세스</strong>는 "지금 실제로 돌아가고 있는 프로그램 하나"를 가리키는 말이에요. 작업 관리자를 열면 줄줄이 나오는 그 목록이 프로세스 목록이에요.) <code>Get-Location</code>은 PowerShell 프로세스 안에서 곧바로 처리돼서 새 프로세스가 생기지 않아요. 반면 <code>node.exe</code>는 완전히 별도의 새 프로세스로 실행돼요(Windows는 이 과정에 <code>CreateProcess</code>라는 기능을 써요 — macOS·Linux의 fork·exec와 비슷한 역할이에요).</li>
-      <li><strong>프로그램이 시스템 콜로 커널에 요청한다.</strong> 파일을 읽거나 현재 경로를 확인하는 일은 프로그램이 제멋대로 할 수 없고, 반드시 커널에 부탁해야 해요. 이 정해진 부탁 창구를 <strong>시스템 콜(system call)</strong>이라고 불러요. 은행에서 금고에 직접 손을 넣는 게 아니라 창구에 신청서를 내는 것과 같아요. 컴퓨터에서는 커널이 권한을 확인하고 자원을 내어줘요.</li>
-      <li><strong>결과가 되돌아와 화면에 보인다.</strong> 표준 출력(stdout, 프로그램이 결과를 내보내는 기본 출구)에 쓰인 결과가 ConPTY를 거쳐 터미널 화면에 그려져요. 그다음 PowerShell이 새 프롬프트를 띄워요.</li>
+      <li><strong>터미널이 키 입력을 받아요.</strong> Windows Terminal이 글자를 화면에 보여 주면서 ConPTY로 넘겨요.</li>
+      <li><strong>ConPTY가 PowerShell에 글자를 넘겨요.</strong> Enter를 누를 때까지 모인 문장이 PowerShell로 가요.</li>
+      <li><strong>PowerShell이 문장을 풀어 읽어요.</strong> 명령 이름, 파이프(<code>|</code>, 한 명령의 결과를 다음 명령에 넘기는 기호), 옵션을 나눠서 읽어요.</li>
+      <li><strong>PowerShell이 명령을 어디서 찾을지 정해요.</strong> <code>Get-Location</code>은 PowerShell 안에 처음부터 들어 있는 명령어예요. 이런 걸 <strong>cmdlet</strong>(커맨드릿)이라고 해요. 그래서 디스크를 뒤질 필요가 없어요. <code>node</code>는 안에 없어요. 그래서 <code>$env:Path</code>(명령을 찾을 폴더 목록)에 적힌 폴더를 차례대로 뒤져서 <code>node.exe</code>를 찾아요.</li>
+      <li><strong>필요하면 새 프로세스를 만들어요.</strong> <strong>프로세스</strong>는 "지금 돌아가고 있는 프로그램 하나"예요. 작업 관리자를 열면 줄줄이 나오는 그 목록이에요. <code>Get-Location</code>은 PowerShell 안에서 바로 처리돼서 새 프로세스가 안 생겨요. <code>node.exe</code>는 완전히 따로인 새 프로세스로 돌아가요. Windows는 이때 <code>CreateProcess</code>라는 기능을 써요. macOS·Linux의 fork·exec와 비슷한 일을 해요.</li>
+      <li><strong>프로그램이 시스템 콜로 커널에 부탁해요.</strong> 파일을 읽거나 새 프로그램을 켜는 일은 프로그램이 제멋대로 못 해요. 반드시 커널에 부탁해야 해요. 이 정해진 부탁 창구를 <strong>시스템 콜(system call)</strong>이라고 해요. 은행에서 금고에 직접 손을 넣지 않고 창구에 신청서를 내는 것과 같아요. 커널은 권한을 확인하고 자원을 내어 줘요.</li>
+      <li><strong>결과가 되돌아와 화면에 보여요.</strong> 프로그램은 결과를 표준 출력(stdout, 결과를 내보내는 기본 출구)에 써요. 그 결과가 ConPTY를 지나 터미널 화면에 그려져요. 그다음 PowerShell이 새 프롬프트를 띄워요.</li>
     </ol>
-    <p><a href="ai-agent-dev-environment-check.html">2편</a>에서 "Node.js와 npm은 대체 언제 실행되는가"를 다뤘을 때 그렸던 그림이 바로 이 ④~⑤단계의 확대판이었던 거예요. 그때는 "npm이 실행된다"라고만 말했어요. 오늘 보니 그 실행은 정확히는 "셸이 PATH(명령을 찾을 폴더 목록)에서 찾아서 새 프로세스로 띄우는 것"이었네요.</p>
+    <p><a href="ai-agent-dev-environment-check.html">2편</a>에서 "Node.js와 npm은 대체 언제 실행되는가"를 그림으로 봤죠. 그 그림 속 "실행"을 크게 들여다본 게 ④~⑤단계예요. 그때는 "npm이 실행된다"라고만 말했어요. 정확히 말하면 "셸이 PATH(명령을 찾을 폴더 목록)에서 찾아서 새 프로세스로 띄운다"였네요.</p>
 
     <h2><span class="hl">흔한 오해 바로잡기, 그리고 내 PowerShell로 직접 확인하기</span></h2>
-    <p>이렇게 층이 나뉘어 있다는 걸 알고 나니, 제가 그동안 갖고 있던 생각 몇 개가 틀렸다는 것도 같이 드러났어요. 셋 다 "여러 층을 한 덩어리로 뭉쳐서 봤기 때문에" 생긴 오해였어요.</p>
+    <p>층이 나뉘어 있다는 걸 알고 나니, 제가 하던 생각 몇 개가 틀렸다는 것도 알게 됐어요. 셋 다 "여러 층을 한 덩어리로 뭉쳐 봐서" 생긴 오해였어요.</p>
     <table>
       <thead><tr><th>오해</th><th>사실</th></tr></thead>
       <tbody>
-        <tr><td>"터미널 = 검은 창 = 명령어"</td><td>색은 그냥 꾸미기일 뿐이라, 밝은 테마의 Windows Terminal도 터미널이고 VS Code 아래쪽 패널도 터미널이에요. 터미널(창) · 셸(통역사) · 명령(실제로 실행되는 것)은 서로 다른 세 가지예요.</td></tr>
-        <tr><td>"터미널과 셸은 하나로 묶여 있다"</td><td>같은 Windows Terminal 창 안에서도 탭마다 PowerShell, cmd.exe(옛 Windows 명령 창), WSL(Windows 안에서 쓰는 리눅스)의 bash를 띄울 수 있어요. 터미널은 "그림을 그려주는 창"이고, 어떤 셸이 돌아가는지는 완전히 다른 선택이에요.</td></tr>
-        <tr><td>"프롬프트 기호도 입력해야 한다"</td><td>문서에 <code>PS C:\Users\user&gt; node -v</code>라고 적혀 있다면, <code>PS C:\Users\user&gt;</code>는 PowerShell이 보여주는 프롬프트일 뿐이고 실제로 입력할 것은 <code>node -v</code>뿐이에요.</td></tr>
+        <tr><td>"터미널 = 검은 창 = 명령어"</td><td>색은 꾸미기일 뿐이에요. 밝은 색 Windows Terminal도 터미널이고, VS Code 아래쪽 패널도 터미널이에요. 터미널(창), 셸(통역사), 명령(실제로 실행되는 것)은 서로 다른 세 가지예요.</td></tr>
+        <tr><td>"터미널과 셸은 하나로 묶여 있다"</td><td>Windows Terminal 창 하나에서도 탭마다 다른 셸을 띄울 수 있어요. PowerShell, cmd.exe(옛 Windows 명령 창), WSL(Windows 안에서 쓰는 리눅스)의 bash처럼요. 터미널은 "그림을 그려 주는 창"이에요. 어떤 셸을 돌릴지는 따로 고르는 거예요.</td></tr>
+        <tr><td>"프롬프트 기호도 입력해야 한다"</td><td>문서에 <code>PS C:\Users\user&gt; node -v</code>라고 적혀 있다고 해 봐요. <code>PS C:\Users\user&gt;</code>는 PowerShell이 보여 주는 프롬프트예요. 진짜로 칠 것은 <code>node -v</code>뿐이에요.</td></tr>
       </tbody>
     </table>
 
-    <p>이 오해들이 정말 풀렸는지, 제 PowerShell에서 직접 확인해 봤어요. 아래 세 줄은 컴퓨터를 바꾸지 않고 정보만 보여줘요. Windows PowerShell 창에 직접 한 줄씩 쳐 보세요. 못 찾는다는 에러가 나도 괜찮아요. 그것도 확인한 결과예요.</p>
+    <p>정말 그런지 제 PowerShell에서 직접 확인해 봤어요. 아래 세 줄은 컴퓨터를 바꾸지 않고 정보만 보여 줘요. Windows PowerShell 창에 한 줄씩 직접 쳐 보세요. 못 찾는다는 에러가 나도 괜찮아요. 그것도 확인한 결과예요.</p>
     <p class="run-tag">실행: 로컬 터미널</p>
     <pre><code>$PSVersionTable
 Get-Command node
 $env:Path</code></pre>
     <ul>
-      <li><code>$PSVersionTable</code>은 지금 내가 쓰는 셸이 정말 PowerShell인지, 몇 버전인지 보여줘요.</li>
-      <li><code>Get-Command node</code>는 PowerShell이 <code>node</code>라는 명령을 어디서 찾았는지 알려줘요. 결과에 <code>node.exe</code>의 실제 경로가 나오면 정상이고, 못 찾으면 <code>node</code>가 <code>$env:Path</code>에 없다는 뜻이에요.</li>
-      <li><code>$env:Path</code>는 PowerShell이 외부 명령을 찾을 때 순서대로 뒤지는 폴더 목록이에요. 세미콜론(<code>;</code>)으로 구분된 여러 경로가 나와요.</li>
+      <li><code>$PSVersionTable</code>은 지금 쓰는 셸이 정말 PowerShell인지, 몇 버전인지 보여 줘요.</li>
+      <li><code>Get-Command node</code>는 PowerShell이 <code>node</code>를 어디서 찾았는지 알려 줘요. <code>node.exe</code>의 진짜 경로가 나오면 정상이에요. 못 찾으면 <code>node</code>가 <code>$env:Path</code>에 없다는 뜻이에요.</li>
+      <li><code>$env:Path</code>는 PowerShell이 바깥 명령을 찾을 때 차례대로 뒤지는 폴더 목록이에요. 세미콜론(<code>;</code>)으로 나뉜 경로가 여러 개 나와요.</li>
     </ul>
-    <p><strong>이 관찰, 저는 이미 한 번 겪어 본 적이 있어요.</strong> <a href="ai-agent-dev-environment-check.html">2편</a>에서 Node.js를 설치했는데도 "찾을 수 없다"는 에러가 났던 적이 있었잖아요. 그게 바로 이 <code>$env:Path</code> 목록이 아직 새로고침되지 않은 상태였던 거예요. 설치는 됐는데, 지금 이 PowerShell 창이 들고 있는 목록에는 아직 반영이 안 된 거죠. 오늘 이 명령으로 직접 그 목록을 눈으로 보니, 그때 왜 창을 새로 열어야 했는지 훨씬 분명해졌어요.</p>
-    <p>관찰 질문: <code>$env:Path</code>에 Node.js나 <code>npm</code> 관련 경로가 보이나요? <code>Get-Command node</code>의 결과가 실제로 존재하는 파일을 가리키나요? 답이 예상과 다르더라도 괜찮아요 — 그 다른 결과 자체가 AI에게 물어볼 좋은 재료가 돼요.</p>
-    <p class="post-date" style="margin-top:1rem;">(참고) macOS·Linux 사용자는 <code>echo $SHELL</code>, <code>which node</code>, <code>echo $PATH</code>로 같은 걸 관찰할 수 있어요.</p>
+    <p><strong>저는 이 문제를 이미 한 번 겪었어요.</strong> <a href="ai-agent-dev-environment-check.html">2편</a>에서 Node.js를 설치했는데도 "찾을 수 없다"는 에러가 났잖아요. 바로 이 <code>$env:Path</code> 목록이 아직 새로고침되지 않아서였어요. 설치는 됐는데, 그 PowerShell 창이 들고 있는 목록에는 아직 안 적힌 거죠. 오늘 그 목록을 눈으로 보니, 그때 왜 창을 새로 열어야 했는지 훨씬 또렷해졌어요.</p>
+    <p>살펴볼 질문도 적어 둘게요. <code>$env:Path</code>에 Node.js나 <code>npm</code> 경로가 보이나요? <code>Get-Command node</code>의 결과가 진짜로 있는 파일을 가리키나요? 답이 생각과 달라도 괜찮아요. 그 다른 결과가 AI에게 물어볼 좋은 재료가 돼요.</p>
+    <p class="post-date" style="margin-top:1rem;">(참고) macOS·Linux에서는 <code>echo $SHELL</code>, <code>which node</code>, <code>echo $PATH</code>로 같은 걸 볼 수 있어요.</p>
 
     <h2><span class="hl">Claude Code는 이 중 어디에 있을까</span> — 그리고 정리</h2>
-    <p>Claude Code는 터미널도, 셸도, 커널도 아니에요. <strong>셸 위에서 실행되는 프로그램</strong>이에요. PowerShell 창에서 <code>claude</code>를 입력하면, PowerShell이 <code>$env:Path</code>에서 <code>claude</code>를 찾아 새 프로세스로 실행해요. 그 안에서 Claude Code가 파일을 읽고, 명령 실행을 요청하고, 결과를 다시 보여줘요.</p>
-    <p>이 구분을 알면 에러가 났을 때 어디를 봐야 할지 감이 잡혀요.</p>
+    <p>Claude Code는 터미널도, 셸도, 커널도 아니에요. <strong>셸 위에서 실행되는 프로그램</strong>이에요. PowerShell 창에서 <code>claude</code>를 치면, PowerShell이 <code>$env:Path</code>에서 <code>claude</code>를 찾아 새 프로세스로 띄워요. 그 안에서 Claude Code가 파일을 읽고, 명령을 실행해 달라고 하고, 결과를 다시 보여 줘요.</p>
+    <p>이걸 나눠 볼 줄 알면, 에러가 났을 때 어디를 봐야 할지 감이 와요.</p>
     <ul>
-      <li><code>claude</code>라는 이름을 인식할 수 없다는 에러 → 설치가 안 됐거나 <code>$env:Path</code>에 없는 경우 (셸의 명령 탐색 문제)</li>
-      <li>"액세스가 거부되었습니다" 같은 권한 에러 → 커널이 관리하는 파일·폴더 권한 문제(권한이란 "이 파일을 열어도 된다"는 허락이에요)</li>
-      <li>글자가 깨지거나 창이 멈춤 → 터미널 앱이나 ConPTY 연결 자체의 문제</li>
+      <li><code>claude</code>라는 이름을 인식할 수 없다는 에러 → 설치가 안 됐거나 <code>$env:Path</code>에 없어요 (셸이 명령을 못 찾는 문제)</li>
+      <li>"액세스가 거부되었습니다" 같은 권한 에러 → 커널이 관리하는 파일·폴더 권한 문제예요 (권한은 "이 파일을 열어도 된다"는 허락이에요)</li>
+      <li>글자가 깨지거나 창이 멈춤 → 터미널 앱이나 ConPTY 연결의 문제예요</li>
     </ul>
-    <p>AI가 아무리 강력해도 지금 서 있는 폴더와 권한을 넘어서지는 못해요. 그래서 에러 문구, <code>Get-Location</code> 결과, 실행한 명령을 함께 보여주는 습관이 중요해요. <a href="ai-agent-dev-environment-check.html">2편</a>에서 이야기한 "환경 / 명령 / 결과"를 나눠 보여주는 것과 같아요. 이렇게 하면 AI에게 더 정확한 도움을 받아요.</p>
+    <p>AI가 아무리 똑똑해도 지금 서 있는 폴더와 권한을 넘어서지는 못해요. 그래서 에러 문구, <code>Get-Location</code> 결과, 실행한 명령을 함께 보여 주는 습관이 중요해요. <a href="ai-agent-dev-environment-check.html">2편</a>에서 "환경 / 명령 / 결과"를 나눠 보여 주라고 한 것과 같아요. 이렇게 하면 AI가 더 정확하게 도와줘요.</p>
 
-    <p>정리하면, <a href="ai-agent-dev-environment.html">1편</a>에서 뭉뚱그렸던 <strong>"둘 다 커널에 요청을 보낸다"</strong>는 한 줄은 이렇게 풀려요. <strong>터미널</strong>은 글자를 보여주고 받아 주는 창이에요. 그 안에서 <strong>셸</strong>이 제 말을 알아듣고 무엇을 실행할지 정하는 통역사 노릇을 해요. 셸이 "이제 말해보세요"라고 띄우는 표시가 <strong>프롬프트</strong>, 창을 열어서 닫을 때까지의 한 덩어리가 <strong>세션</strong>이에요. 진짜 파일과 자원을 쥔 <strong>커널</strong>은 맨 안쪽에 있어서, 통역사가 시스템 콜 창구로 부탁해야만 움직여요. 커널에 요청이 닿는 건 <strong>맨 마지막 단계</strong>였던 거예요.</p>
-    <p>이걸 알고 나서 제일 달라진 건, 에러가 났을 때 <strong>어느 층의 문제인지부터 묻게 됐다</strong>는 거예요. 예전에는 빨간 글씨가 뜨면 다 같은 "터미널 에러"였는데, 이제는 이름을 못 찾는 건 셸 쪽, 권한이 거부되는 건 커널 쪽, 글자가 깨지는 건 창 쪽이라고 나눠서 볼 수 있어요.</p>
+    <p>처음으로 돌아가 볼게요. <a href="ai-agent-dev-environment.html">1편</a>에서 얼버무린 <strong>"둘 다 커널에 요청을 보낸다"</strong>는 한 줄은 이렇게 풀려요. <strong>터미널</strong>은 글자를 받고 보여 주는 창이에요. 그 안에서 <strong>셸</strong>이 제 말을 알아듣고 무엇을 실행할지 정해요. 통역사 같은 거예요. 셸이 "이제 말해 보세요" 하고 띄우는 표시가 <strong>프롬프트</strong>예요. 창을 열어서 닫을 때까지의 한 덩어리가 <strong>세션</strong>이고요. 진짜 파일과 자원을 쥔 <strong>커널</strong>은 맨 안쪽에 있어요. 통역사가 시스템 콜 창구로 부탁해야만 움직여요. 커널에 부탁이 닿는 건 <strong>맨 마지막 단계</strong>였어요.</p>
+    <p>이걸 알고 나서 제일 달라진 게 있어요. 에러가 나면 <strong>어느 층의 문제인지부터 묻게 됐어요.</strong> 전에는 빨간 글씨가 뜨면 다 똑같은 "터미널 에러"였어요. 이제는 나눠서 봐요. 이름을 못 찾으면 셸 쪽, 권한이 거부되면 커널 쪽, 글자가 깨지면 창 쪽이에요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 창에 빨간 글씨가 뜨거나 프롬프트가 안 돌아올 때</h2>
-    <p>층을 헷갈린 실수는 <strong>빨간 에러 한 줄</strong>이나 <strong>다시 안 뜨는 프롬프트</strong>로 먼저 만나요. 층 구분 없이 "터미널이 고장 났다"고 받아들이면 재설치 같은 엉뚱한 쪽부터 손대게 돼요. 그 전에 에러 문장과 줄 맨 앞의 모양으로 어느 층인지 가리면, 열어 볼 자리가 좁혀져요. 여기서 막히는 게 정상이에요.</p>
+    <p>층을 헷갈린 실수는 <strong>빨간 에러 한 줄</strong>이나 <strong>다시 안 뜨는 프롬프트</strong>로 나타나요. "터미널이 고장 났다"고만 생각하면 재설치 같은 엉뚱한 일부터 하게 돼요. 그 전에 에러 문장과 줄 맨 앞의 모양을 보고 어느 층인지 가려요. 그러면 열어 볼 자리가 줄어들어요. 여기서 막혀도 정상이에요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-not-found">
           <td>설치가 끝났다는데 <code>node -v</code>나 <code>claude</code>를 치면 <strong>이름을 인식할 수 없다는 빨간 에러</strong>가 나요</td>
-          <td>셸이 명령을 찾는 <strong><code>$env:Path</code> 목록</strong>이에요. 창을 설치 전에 열어 뒀다면, 그 창은 예전 목록을 들고 있어요</td>
-          <td>새 창에서 <code>Get-Command node</code>를 쳐 봐요. 경로가 나오면 해결된 거고, 그래도 못 찾으면 <code>$env:Path</code>에 설치 폴더가 있는지 봐요. 재시작해도 안 될 때의 순서는 <a href="ai-agent-dev-environment.html#suspect-path-stale">1편의 이 줄</a>에 있어요</td>
+          <td>셸이 명령을 찾는 <strong><code>$env:Path</code> 목록</strong>이에요. 설치하기 전에 열어 둔 창이라면 옛날 목록을 들고 있어요</td>
+          <td>새 창에서 <code>Get-Command node</code>를 쳐 봐요. 경로가 나오면 해결된 거예요. 그래도 못 찾으면 <code>$env:Path</code>에 설치 폴더가 있는지 봐요. 재시작해도 안 될 때의 순서는 <a href="ai-agent-dev-environment.html#suspect-path-stale">1편의 이 줄</a>에 있어요</td>
         </tr>
         <tr id="suspect-wrong-shell">
           <td>AI나 블로그에서 받은 명령을 붙였더니 <strong><code>&amp;&amp;</code>가 이 버전에서 올바른 구분 기호가 아니라거나, <code>export</code>를 인식할 수 없다는 에러</strong>가 나요. 다른 창에서는 됐다는데요</td>
-          <td>명령보다 <strong>그 명령이 어느 셸용인지</strong>, 그리고 <strong>지금 탭에서 도는 셸</strong>이에요. 줄 맨 앞이 <code>PS</code>로 시작하면 PowerShell, <code>PS</code> 없이 <code>C:\...&gt;</code>면 cmd예요. 창의 색이나 앱 이름으로는 못 가려요</td>
+          <td><strong>그 명령이 어느 셸용인지</strong>, 그리고 <strong>지금 탭에서 도는 셸이 무엇인지</strong>예요. 줄 맨 앞이 <code>PS</code>로 시작하면 PowerShell이에요. <code>PS</code> 없이 <code>C:\...&gt;</code>면 cmd예요. 창의 색이나 앱 이름으로는 못 가려요</td>
           <td><code>$PSVersionTable</code>을 쳐서 표가 나오면 PowerShell이에요. 표의 <code>PSVersion</code>이 5로 시작하면 <code>&amp;&amp;</code>를 못 쓰는 버전이에요. AI에게는 "Windows PowerShell에서 칠 명령으로 바꿔 줘"처럼 셸 이름을 붙여 다시 물어요</td>
         </tr>
         <tr id="suspect-prompt-pasted">
-          <td>문서의 한 줄을 통째로 복사해 붙였는데, <strong>명령은 맞는 것 같은데도 알아보기 힘든 빨간 에러</strong>가 나요</td>
+          <td>문서의 한 줄을 통째로 복사해 붙였어요. <strong>명령은 맞는 것 같은데 알아보기 힘든 빨간 에러</strong>가 나요</td>
           <td>붙여 넣은 줄의 <strong>맨 앞</strong>이에요. <code>PS C:\Users\user&gt;</code>나 <code>$</code>처럼 셸이 띄우는 표시가 같이 들어갔는지 봐요</td>
-          <td>그 표시를 지우고 명령 부분(예: <code>node -v</code>)만 다시 쳐요. <code>PS</code>는 PowerShell에서 다른 명령의 별명이기도 해서, 에러 문장이 엉뚱한 쪽을 가리킬 수 있어요</td>
+          <td>그 표시를 지우고 명령 부분(예: <code>node -v</code>)만 다시 쳐요. <code>PS</code>는 PowerShell에서 다른 명령의 별명이기도 해요. 그래서 에러 문장이 엉뚱한 쪽을 가리킬 수 있어요</td>
         </tr>
         <tr id="suspect-permission-layer">
           <td>명령 이름은 찾았는데 <strong>권한 문제처럼 보이는 빨간 에러</strong>가 나요</td>
-          <td><strong>에러 문장</strong>이에요. "액세스가 거부되었습니다"면 명령이 건드리려던 파일·폴더 권한, 즉 커널 쪽이에요. <code>npm</code>이나 <code>claude</code>를 치자마자 스크립트를 실행할 수 없어 <code>.ps1</code> 파일을 로드할 수 없다는 보안 오류가 나면, 커널이 아니라 PowerShell의 실행 규칙이에요</td>
-          <td>액세스 거부면 <code>Get-Location</code>으로 지금 위치를 보고, 건드리려던 경로가 <code>C:\Program Files</code> 같은 시스템 폴더인지 봐요. 보안 오류면 <code>Get-ExecutionPolicy</code>를 쳐서 <code>Restricted</code>(스크립트 실행 막힘)가 나오는지 봐요</td>
+          <td><strong>에러 문장</strong>이에요. "액세스가 거부되었습니다"면 명령이 건드리려던 파일·폴더의 권한, 곧 커널 쪽이에요. <code>npm</code>이나 <code>claude</code>를 치자마자 보안 오류가 날 때도 있어요. 스크립트를 실행할 수 없어 <code>.ps1</code> 파일을 로드할 수 없다는 말이 나오면, 커널이 아니라 PowerShell의 실행 규칙이에요</td>
+          <td>액세스 거부면 <code>Get-Location</code>으로 지금 위치를 봐요. 건드리려던 경로가 <code>C:\Program Files</code> 같은 시스템 폴더인지도 봐요. 보안 오류면 <code>Get-ExecutionPolicy</code>를 쳐서 <code>Restricted</code>(스크립트 실행 막힘)가 나오는지 봐요</td>
         </tr>
         <tr id="suspect-no-prompt">
           <td>명령을 쳤는데 <strong>프롬프트(<code>PS ...&gt;</code>)가 다시 안 떠요</strong>. 창이 멈춘 것 같아요</td>
-          <td>창보다 <strong>셸이 아직 앞 명령을 붙들고 있는지</strong>예요. 마지막 줄을 봐요. 줄 맨 앞이 <code>&gt;&gt;</code>면 따옴표나 괄호가 안 닫혀 셸이 다음 줄을 기다리는 거고, y/n 같은 질문이면 대답을 기다리는 거예요</td>
-          <td>질문이면 대답하고, 아니면 <code>Ctrl</code>+<code>C</code>로 멈춰요. 프롬프트가 돌아오면 창은 멀쩡했던 거예요. 개발 서버처럼 켜 둬야 하는 프로그램은 끌 때까지 안 돌아오니, 다른 명령은 새 탭에서 쳐요</td>
+          <td>창보다 <strong>셸이 아직 앞 명령을 붙들고 있는지</strong>를 봐요. 마지막 줄을 보세요. 줄 맨 앞이 <code>&gt;&gt;</code>면 따옴표나 괄호가 안 닫혀서 셸이 다음 줄을 기다리는 거예요. y/n 같은 질문이 있으면 대답을 기다리는 거예요</td>
+          <td>질문이면 대답해요. 아니면 <code>Ctrl</code>+<code>C</code>로 멈춰요. 프롬프트가 돌아오면 창은 멀쩡했던 거예요. 개발 서버처럼 켜 둬야 하는 프로그램은 끌 때까지 프롬프트가 안 돌아와요. 다른 명령은 새 탭에서 쳐요</td>
         </tr>
       </tbody>
     </table>
-    <p>넷째 줄이 제일 헷갈려요. 둘 다 "권한"처럼 읽히지만, 하나는 커널이 파일을 지키는 거예요. 다른 하나는 셸이 스스로 정한 규칙이라 고칠 자리가 달라요. AI에게 보여 줄 때도 에러 문장 원문을 한 글자도 줄이지 말고 붙여요.</p>
+    <p>넷째 줄이 제일 헷갈려요. 둘 다 "권한" 문제처럼 읽히거든요. 하지만 하나는 커널이 파일을 지키는 거고, 다른 하나는 셸이 스스로 정한 규칙이에요. 그래서 고칠 자리가 달라요. AI에게 보여 줄 때도 에러 문장을 한 글자도 줄이지 말고 그대로 붙여요.</p>
 
     <hr>
 
-    <p><strong>참고한 자료</strong>: 터미널·셸·커널·프롬프트의 이름과 역사, PTY 개념, 명령이 거치는 단계는 Linux kernel 공식 문서, GNU Bash Manual, zsh 공식 문서, POSIX/MDN의 시스템 콜 설명, Unix 셸 역사 관련 자료를 바탕으로 정리했어요. 여기에 macOS·Linux 개념을 Windows(ConPTY, PowerShell, <code>CreateProcess</code>)에 대응시킨 부분은 AI와 함께 직접 정리해본 것이에요.</p>
+    <p><strong>참고한 자료</strong>: 터미널·셸·커널·프롬프트의 이름과 역사, PTY 개념, 명령이 거치는 단계는 Linux kernel 공식 문서, GNU Bash Manual, zsh 공식 문서, POSIX/MDN의 시스템 콜 설명, Unix 셸 역사 관련 자료를 바탕으로 정리했어요. macOS·Linux 개념을 Windows(ConPTY, PowerShell, <code>CreateProcess</code>)에 맞춰 본 부분은 AI와 함께 직접 정리한 거예요.</p>
 
     <h3>"바이브 코딩으로 웹 만들기" 시리즈</h3>
     <a class="post-nav" href="ai-agent-dev-environment.html">
