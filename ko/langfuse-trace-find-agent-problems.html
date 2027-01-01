@@ -29,7 +29,7 @@
     <p class="post-date">2026. 11. 3.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">트레이스는 사용자 메시지 하나가 에이전트 안에서 거친 단계(문의 분류, 모델 호출, 도구 호출, 검증)를 순서대로 남긴 기록이라서, 서버 로그의 «200 성공» 한 줄로는 안 보이는 «어느 단계에서 틀렸고, 느렸고, 돈을 썼나»를 보여 줘요.</p>
+    <p class="one-liner">트레이스는 사용자 메시지 하나가 에이전트 안에서 거친 단계(문의 분류, 모델 호출, 도구 호출, 검증)를 순서대로 남긴 기록이에요. 서버 로그의 «200 성공» 한 줄로는 안 보이는 «어느 단계에서 틀렸고, 느렸고, 돈을 썼나»를 보여 줘요.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -51,26 +51,30 @@
       <span class="post-nav-title">규칙 한 줄을 넣었더니 나아졌다는 증거 — Langfuse로 에이전트 품질 지키기 (12)</span>
     </a>
 
-    <p><a href="ai-service-in-production-wrap-up.html">앞 편</a>까지는 코드를 고쳐 사용자에게 내보내는 길을 만들었어요. 테스트를 거치고, 같은 이미지를 그대로 보내고, 배포하는 동안에도 오류가 나지 않게요. 이번 편부터는 <strong>내보낸 뒤</strong>의 이야기예요. 서비스는 잘 떠 있고 요청도 성공으로 끝나는데, 사용자는 답이 이상하다고 말하는 상황이요. 이 글은 문제를 세우는 데까지 다뤄요. 무엇이 안 보이는지, 그래서 무엇을 남겨야 하는지요. 비유는 <a href="ai-service-design-before-code.html">1편</a>부터 쓰던 식당을 이어 써요.</p>
+    <p><a href="ai-service-in-production-wrap-up.html">앞 편</a>까지는 코드를 고쳐 사용자에게 내보내는 길을 만들었어요. 테스트를 거치고, 같은 이미지(앱 꾸러미)를 그대로 보내고, 배포하는 동안에도 오류가 나지 않게 하는 길이었어요. 이번 편부터는 <strong>내보낸 뒤</strong>의 이야기예요. 서비스는 잘 떠 있어요. 요청도 성공으로 끝나요. 그런데 사용자는 답이 이상하다고 말해요. 이 글은 문제가 무엇인지 분명히 세우는 데까지 다뤄요. 무엇이 안 보이는지, 그래서 무엇을 남겨야 하는지를 봐요. 비유는 <a href="ai-service-design-before-code.html">1편</a>부터 쓰던 식당을 이어 써요.</p>
 
     <h2 id="situation"><span class="hl">일주일 뒤 모인 말들</span> — 그리고 손에 있는 것</h2>
-    <p>지금까지 만든 AI 친구 에이전트를 동료 다섯 명에게 일주일 동안 써 보게 했다고 해 볼게요. 단체 대화방에 이런 말이 모였어요. 그리고 LLM(글을 만들어 주는 큰 AI 모델) 제공사의 청구 화면을 열어 보니 이번 주 요금이 보낸 메시지 수에 비해 많이 나와 있었어요.</p>
-    <p>손에 있는 건 <a href="cloud-run-operating-ai-service.html#logs">3편에서 읽어 본 Cloud Run 서버 로그</a>뿐이에요. 로그에는 <code>POST /api/chat 200</code>이 수백 줄 찍혀 있어요. 200은 "요청을 받아서 답을 돌려줬다"는 뜻이지, "답이 맞았다"는 뜻이 아니에요. 게다가 대화 원문은 개인정보라서 로그에 남기지 않기로 했어요. 아래 표는 동료들의 말마다 원인을 찾으려면 무엇이 필요한지, 지금 서버 로그로 그걸 알 수 있는지를 제가 따져 본 거예요.</p>
+    <p>지금까지 만든 AI 친구 에이전트(스스로 일을 이어 가는 AI)를 동료 다섯 명에게 일주일 동안 써 보게 했다고 해 볼게요. 단체 대화방에 아래 표 같은 말이 모였어요. 그리고 LLM(글을 만들어 주는 큰 AI 모델) 제공사의 청구 화면을 열어 봤어요. 이번 주 요금이 보낸 메시지 수에 비해 많이 나와 있었어요.</p>
+    <p>손에 있는 건 <a href="cloud-run-operating-ai-service.html#logs">3편에서 읽어 본 Cloud Run 서버 로그</a>뿐이에요. 로그에는 <code>POST /api/chat 200</code>이 수백 줄 찍혀 있어요. 200은 "요청을 받아서 답을 돌려줬다"는 뜻이에요. "답이 맞았다"는 뜻이 아니에요. 게다가 대화 원문은 개인정보라서 로그에 남기지 않기로 했어요. 아래 표는 동료들의 말을 하나씩 따져 본 거예요. 원인을 찾으려면 무엇이 필요한지, 지금 서버 로그로 그걸 알 수 있는지를 제가 적었어요.</p>
     <table>
       <thead><tr><th>들어온 말</th><th>원인을 찾으려면 필요한 것</th><th>지금 서버 로그로?</th></tr></thead>
       <tbody>
-        <tr><td>"어제 저녁에 도쿄 날씨를 물었는데 엉뚱한 답이 나왔어요"</td><td>그 동료의 그 요청, 모델이 고른 도구와 도구가 돌려준 값, 모델이 그걸 보고 만든 답</td><td>없어요. 어느 줄이 그 동료의 요청인지 모르고, 도구 선택·입력·결과는 안 남아요</td></tr>
-        <tr><td>"답이 가끔 한참 있다가 와요"</td><td>한 요청 안에서 단계마다 걸린 시간</td><td>요청 전체 시간은 있지만, 그 안의 어느 단계가 오래 걸렸는지는 없어요</td></tr>
-        <tr><td>"다음 주에 이사 간다고 말했는데 기억을 못 해요"</td><td>같은 사람의 앞뒤 대화를 이어서 보기, 그때 모델에게 앞 대화가 들어갔는지</td><td>없어요. 요청끼리 같은 대화인지 묶는 표시가 없어요</td></tr>
-        <tr><td>"어제 업데이트한 뒤로 답이 느려진 것 같아요"</td><td>업데이트 전 버전과 후 버전의 응답 시간 비교</td><td>시간으로 대강 가를 수는 있지만, 어느 요청이 어느 버전에서 나왔는지 표시는 없어요</td></tr>
+        <tr><td>"어제 저녁에 도쿄 날씨를 물었는데 엉뚱한 답이 나왔어요"</td><td>그 동료의 그 요청, 모델이 고른 도구, 도구가 돌려준 값, 모델이 그걸 보고 만든 답</td><td>없어요. 어느 줄이 그 동료의 요청인지 몰라요. 도구 선택·입력·결과도 안 남아요</td></tr>
+        <tr><td>"답이 가끔 한참 있다가 와요"</td><td>한 요청 안에서 단계마다 걸린 시간</td><td>요청 전체 시간은 있어요. 그 안의 어느 단계가 오래 걸렸는지는 없어요</td></tr>
+        <tr><td>"다음 주에 이사 간다고 말했는데 기억을 못 해요"</td><td>같은 사람의 앞뒤 대화를 이어서 본 것, 그때 모델에게 앞 대화가 들어갔는지</td><td>없어요. 요청끼리 같은 대화인지 묶는 표시가 없어요</td></tr>
+        <tr><td>"어제 업데이트한 뒤로 답이 느려진 것 같아요"</td><td>업데이트 전 버전과 후 버전의 응답 시간 비교</td><td>시간으로 대강 가를 수는 있어요. 하지만 어느 요청이 어느 버전에서 나왔는지 표시는 없어요</td></tr>
         <tr><td>"별로인 답이 몇 번 있었어요" (언제였는지는 모름)</td><td>사용자가 그 자리에서 남긴 반응(좋아요·별로예요)과 그 반응이 붙은 요청</td><td>없어요. 반응을 받는 칸 자체가 없어요</td></tr>
         <tr><td>요금이 메시지 수에 비해 많이 나옴</td><td>메시지 하나마다 모델을 몇 번 불렀고 토큰<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>을 얼마나 썼는지</td><td>없어요. 청구 화면은 합계만 보여 줘요</td></tr>
       </tbody>
     </table>
-    <p>여섯 줄 모두 같은 데서 막혀요. <strong>요청 한 건 안에서 무슨 일이 있었는지</strong>가 안 남아 있어요. 일반 프로그램이라면 같은 입력에 같은 결과가 나오니 다시 돌려 보면 되지만, LLM이 낀 서비스는 같은 질문에도 답이 달라질 수 있고 오류 없이 이상한 답을 내요. 그래서 LLM 서비스를 운영하는 일을 따로 LLMOps<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>라고 부르고, 그 첫 도구로 메시지 하나가 거친 단계를 트레이스<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>로 남기는 LLM 관측 도구 <strong>Langfuse</strong>를 붙여요.</p>
+    <p>여섯 줄 모두 같은 데서 막혀요. <strong>요청 한 건 안에서 무슨 일이 있었는지</strong>가 안 남아 있어요. 일반 프로그램이라면 같은 입력에 같은 결과가 나와요. 그러니 다시 돌려 보면 돼요. LLM이 낀 서비스는 달라요. 같은 질문에도 답이 달라질 수 있어요. 오류 없이 이상한 답을 내기도 해요. 그래서 LLM 서비스를 운영하는 일을 따로 LLMOps<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>라고 불러요. 그 첫 도구로 LLM 관측(안을 들여다보기) 도구 <strong>Langfuse</strong>를 붙여요. Langfuse는 메시지 하나가 거친 단계를 트레이스<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>로 남겨요.</p>
 
     <h2 id="analogy"><span class="hl">비유로 먼저</span> — 주문표만 남는 주방, 공정표가 남는 주방</h2>
-    <p>식당에서 손님이 "어제 먹은 파스타가 이상했어요"라고 해요. 사장 손에 있는 건 계산대 영수증뿐이에요. 영수증에는 "파스타 1, 결제 완료"만 찍혀 있죠. 그 접시를 누가 받았는지, 어느 칸에서 무엇을 꺼냈는지, 간을 누가 봤는지는 안 남아요. 그래서 사장은 주방에 <strong>공정표</strong>를 붙이기로 해요. 주문 하나마다 한 장씩, 주문을 받은 직원이 분류한 메뉴, 냉장고에서 꺼낸 재료, 셰프가 조리한 시간, 검수대에서 통과시킨 사람을 차례로 적어요. 표 맨 위에는 테이블 번호와 그날 쓴 레시피 판 번호를 적어 두고요.</p>
+    <p>식당에서 손님이 "어제 먹은 파스타가 이상했어요"라고 해요. 사장 손에 있는 건 계산대 영수증뿐이에요. 영수증에는 "파스타 1, 결제 완료"만 찍혀 있어요. 그 접시를 누가 받았는지, 어느 칸에서 무엇을 꺼냈는지, 간을 누가 봤는지는 안 남아요. 그래서 사장은 주방에 <strong>공정표</strong>(일한 순서를 적는 표)를 붙이기로 해요. 주문 하나마다 한 장씩이에요. 거기에 네 칸을 차례로 적어요. 주문을 받은 직원이 분류한 메뉴, 냉장고에서 꺼낸 재료, 셰프가 조리한 시간, 검수대에서 통과시킨 사람이에요. 표 맨 위에는 테이블 번호와 그날 쓴 레시피 판 번호를 적어 둬요. 테이블에는 손님이 고를 "맛있어요 / 별로예요" 카드도 둬요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 404" role="img" aria-label="위: 영수증에는 파스타 1, 결제 완료만 있어 왜 이상했는지 모른다. 아래: 공정표에는 테이블 번호와 레시피 판, 분류한 메뉴, 꺼낸 재료, 조리한 시간, 검수한 사람이 적혀 있어 어긋난 칸을 찾는다. 테이블에는 맛있어요와 별로예요 카드가 있다."><rect x="8" y="8" width="384" height="142" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">영수증만 있을 때</text><g transform="translate(56 96)"><g class="kid-shake"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g></g><text x="56" y="138" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">사장</text><rect x="104" y="48" width="128" height="76" rx="4" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="168" y="80" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">파스타 1</text><text x="168" y="106" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">결제 완료</text><g transform="translate(310 84)"><ellipse rx="30" ry="12" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M-19-2a19 17 0 0 1 38 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -9) scale(0.6)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="310" y="122" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">왜 이상했지?</text><rect x="8" y="160" width="384" height="236" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="187" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">공정표가 있을 때</text><g transform="translate(50 262)"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><text x="50" y="306" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">사장</text><rect x="92" y="198" width="206" height="144" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="195" y="220" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">테이블 번호 · 레시피 판</text><path d="M104 230H286" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="108" y="251" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">분류한 메뉴</text><text x="108" y="276" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">꺼낸 재료</text><text x="108" y="301" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">조리한 시간</text><text x="108" y="326" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">검수한 사람</text><path d="M267 247l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="kid-blink"><path d="M269 264l14 14M283 264l-14 14" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/></g><path d="M267 297l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M267 322l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M334 272H312" fill="none" stroke="#e0483c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(308 272) rotate(180)" fill="none" stroke="#e0483c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="346" y="256" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">여기!</text><rect x="40" y="354" width="150" height="30" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="115" y="375" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">맛있어요</text><rect x="210" y="354" width="150" height="30" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="285" y="375" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">별로예요</text></svg>
+      <figcaption>공정표가 있으면 어느 칸에서 어긋났는지 찾을 수 있어요. ✕ 자리는 그림을 위한 예예요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
@@ -83,107 +87,77 @@
         <tr><td>손님이 남긴 "맛있어요 / 별로예요" 카드</td><td>점수(score) — 사용자 반응을 그 트레이스에 붙인 값</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 서버 로그는 «요청이 성공했다»만 알려 주고, 무엇이 잘못됐는지는 트레이스에서 어느 단계가 처음 어긋났는지를 봐야 알 수 있어요.</p>
-    <p>다만 여기서 비유가 끊기는 점이 있어요. 공정표는 직원이 손으로 적지만, 트레이스는 코드가 단계마다 자동으로 남겨요. 그래서 <strong>어느 칸을 남길지는 코드를 짜기 전에 정해 둬야</strong> 해요. 나중에 "그 칸도 적어 둘걸" 해도 지난 주문의 공정표는 다시 쓸 수 없어요.</p>
+    <p><strong>핵심 한 줄:</strong> 서버 로그는 «요청이 성공했다»만 알려 줘요. 무엇이 잘못됐는지 알려면 트레이스에서 어느 단계가 처음 어긋났는지를 봐야 해요.</p>
+    <p>다만 여기서 비유가 끊기는 점이 있어요. 공정표는 직원이 손으로 적어요. 트레이스는 코드가 단계마다 자동으로 남겨요. 그래서 <strong>어느 칸을 남길지는 코드를 짜기 전에 정해 둬야</strong> 해요. 나중에 "그 칸도 적어 둘걸" 해도 지난 주문의 공정표는 다시 쓸 수 없어요.</p>
 
     <h2 id="flow"><span class="hl">한 턴을 단계로 그리기</span> — 고객 응대 에이전트의 예</h2>
-    <p>공정표에 칸을 나누려면 먼저 에이전트의 한 턴이 몇 단계인지 그려 봐야 해요. 여기서는 <a href="cs-agent-routing-eval.html">고객 문의를 갈래로 나누는 고객 응대 에이전트</a>를 예로 그렸어요. 가상의 쇼핑몰 «모두몰»에 들어온 문의 한 줄이 지나는 길이에요.</p>
-    <p>그림 전체가 <strong>트레이스 한 개(문의 한 턴)</strong>이고, 상자 하나하나가 <strong>관찰 단위 하나</strong>예요.</p>
-    <figure>
-    <svg class="flow-motion" viewBox="0 0 460 344" style="max-width:600px;margin:0 auto" role="img" aria-label="고객 문의 한 턴의 흐름. 위에서 아래로 질문 분류, 답변 생성, 검증, 대화 끝 순서로 지나고, 답변 생성은 오른쪽의 매뉴얼 목록 조회(도구 호출)와 필요한 정보 수집(주문번호, 상품 ID, 되묻기)을 필요할 때 오간다. 이 한 턴 전체가 트레이스 하나이고, 각 상자가 관찰 단위 하나다.">
-      <defs>
-        <marker id="lf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/></marker>
-      </defs>
-      <!-- 왼쪽 세로줄: 모든 문의가 지나는 길. 상자 210×64, 화살표 길이 20으로 모두 같게 -->
-      <rect x="16" y="10" width="210" height="64" rx="10" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="121" y="37" text-anchor="middle" font-family="var(--font-heading)" font-size="15" fill="var(--ink)">① 질문 분류</text>
-      <text x="121" y="59" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--muted)">어느 갈래? 답할 수 있나?</text>
-      <line x1="121" y1="77" x2="121" y2="97" stroke="var(--muted)" stroke-width="2" marker-end="url(#lf-a)"/>
-
-      <rect x="16" y="100" width="210" height="64" rx="10" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-      <text x="121" y="127" text-anchor="middle" font-family="var(--font-heading)" font-size="15" fill="var(--accent)">② 답변 생성</text>
-      <text x="121" y="149" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">모델 호출 (generation)</text>
-
-      <!-- 오른쪽: ②가 필요할 때만 들르는 곳. 가지 모양 직선, 양 끝 화살촉 = 갔다가 돌아온다 -->
-      <rect x="271" y="50" width="180" height="64" rx="10" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="361" y="77" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">②-1 매뉴얼 목록 조회</text>
-      <text x="361" y="99" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--muted)">도구 호출 · 정해진 답?</text>
-      <rect x="271" y="150" width="180" height="64" rx="10" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="361" y="177" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">②-2 필요한 정보 수집</text>
-      <text x="361" y="199" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--muted)">주문번호·상품 ID 되묻기</text>
-      <line x1="229" y1="132" x2="248" y2="132" stroke="var(--muted)" stroke-width="2" marker-start="url(#lf-a)"/>
-      <line x1="248" y1="82" x2="248" y2="182" stroke="var(--muted)" stroke-width="2"/>
-      <line x1="248" y1="82" x2="268" y2="82" stroke="var(--muted)" stroke-width="2" marker-end="url(#lf-a)"/>
-      <line x1="248" y1="182" x2="268" y2="182" stroke="var(--muted)" stroke-width="2" marker-end="url(#lf-a)"/>
-
-      <line x1="121" y1="167" x2="121" y2="187" stroke="var(--muted)" stroke-width="2" marker-end="url(#lf-a)"/>
-      <rect x="16" y="190" width="210" height="64" rx="10" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="121" y="217" text-anchor="middle" font-family="var(--font-heading)" font-size="15" fill="var(--ink)">③ 검증</text>
-      <text x="121" y="239" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--muted)">근거·규정에 맞나</text>
-      <line x1="121" y1="257" x2="121" y2="277" stroke="var(--muted)" stroke-width="2" marker-end="url(#lf-a)"/>
-
-      <rect x="16" y="280" width="210" height="56" rx="28" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="121" y="313" text-anchor="middle" font-family="var(--font-heading)" font-size="15" fill="var(--ink)">대화 끝</text>
-    </svg>
-    <figcaption>고객 응대 에이전트의 한 턴. 상자가 빛나는 순서가 한 턴이 지나는 순서예요. 상자마다 시간·입력·결과를 남기면, 문제가 처음 생긴 상자를 찾아갈 수 있어요.</figcaption>
+    <p>공정표에 칸을 나누려면 먼저 에이전트의 한 턴이 몇 단계인지 그려 봐야 해요. 여기서는 <a href="cs-agent-routing-eval.html">고객 문의를 갈래로 나누는 고객 응대 에이전트</a>를 예로 그렸어요. 지어낸 쇼핑몰 «모두몰»에 들어온 문의 한 줄이 지나는 길이에요.</p>
+    <p>그림 전체가 <strong>트레이스 한 개(문의 한 턴, 곧 한 번 묻고 답하기)</strong>예요. 방 하나하나가 <strong>관찰 단위 하나</strong>예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 496" role="img" aria-label="고객 문의 한 턴이 지나는 집. 위에서 아래로 질문 분류, 답변 생성, 검증, 대화 끝 순서로 지난다. 답변 생성 방은 오른쪽의 매뉴얼 목록 조회 방과 필요한 정보 수집 방을 필요할 때 오간다. 이 한 턴 전체가 트레이스 하나이고 방 하나가 관찰 단위 하나다."><path d="M4 34L100 6L196 34z" fill="#ffb8a8" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="34" width="184" height="404" rx="6" fill="#fffaf0" stroke="#3b3630" stroke-width="3"/><rect x="16" y="42" width="168" height="104" rx="10" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(100 82)"><g transform="translate(0 0) scale(0.62)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g><text x="100.0" y="114" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">① 질문 분류</text><text x="100.0" y="136" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">어느 갈래일까?</text><rect x="16" y="164" width="168" height="124" rx="10" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(100 203)"><g class="kid-bob"><g transform="translate(0 0) scale(0.62)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="100.0" y="236" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">② 답변 생성</text><text x="100.0" y="258" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">모델 호출</text><text x="100.0" y="278" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">(generation)</text><rect x="16" y="306" width="168" height="104" rx="10" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="96" cy="328" r="14" fill="#fff" fill-opacity=".75" stroke="#3b3630" stroke-width="4"/><path d="M106 338l12 12" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="100.0" y="378" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">③ 검증</text><text x="100.0" y="400" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">근거·규정에 맞나</text><path d="M100 148V156" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(100 160) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 290V298" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(100 302) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 412V446" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(100 450) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="35.0" y="456.0" width="130" height="32" rx="8" fill="#fff3c4" stroke="#3b3630" stroke-width="2.5"/><text x="100" y="477" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">대화 끝</text><rect x="232" y="96" width="160" height="126" rx="10" fill="#efe6ff" stroke="#3b3630" stroke-width="3"/><rect x="268" y="110" width="24" height="34" rx="3" fill="#ff9f9f" stroke="#3b3630" stroke-width="2.5"/><rect x="300" y="110" width="24" height="34" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><rect x="332" y="110" width="24" height="34" rx="3" fill="#9fe3c4" stroke="#3b3630" stroke-width="2.5"/><text x="312.0" y="170" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">②-1 목록 조회</text><text x="312.0" y="192" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">도구 호출</text><text x="312.0" y="212" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">정해진 답이 있나?</text><rect x="232" y="248" width="160" height="126" rx="10" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><g transform="translate(312 284)"><g transform="translate(0 0) scale(0.62)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><text x="312.0" y="322" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">②-2 정보 수집</text><text x="312.0" y="344" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">주문번호·상품 ID</text><text x="312.0" y="364" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">고객에게 되묻기</text><path d="M198 190H218" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(222 190) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(192 190) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 270H218" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(222 270) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(192 270) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="312" y="404" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">양쪽 화살표:</text><text x="312" y="426" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">갔다가 돌아와요</text></svg>
+    <figcaption>고객 응대 에이전트의 한 턴. 방마다 시간·입력·결과를 남기면, 문제가 처음 생긴 방을 찾아갈 수 있어요.</figcaption>
     </figure>
-    <p><strong>읽는 법:</strong> 왼쪽 세로줄 ①→②→③→대화 끝은 모든 문의가 지나는 길이에요. 오른쪽 두 상자는 ② 답변 생성이 필요할 때만 들르는 곳이라, ②와 잇는 가지 양 끝에 화살촉이 있어요(갔다가 결과를 들고 돌아와요). 매뉴얼에 정해진 답이 있는 문의면 목록을 조회해서(tool calling<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>) 고민 없이 답하고, 주문번호나 상품 ID가 필요하면 고객에게 되물어서 모은 뒤에 답해요. 되묻는 동안은 대화가 여러 턴으로 이어지니(멀티턴<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>), 턴마다 트레이스가 하나씩 생기고 그 트레이스들을 한 대화로 묶는 표시가 따로 필요해요.</p>
-    <p>이렇게 그려 두면 앞의 여섯 가지 말이 어느 상자를 봐야 하는지로 바뀌어요. 엉뚱한 답은 ①의 분류 결과나 아래 두 상자가 돌려준 값부터, 느린 답은 상자마다 걸린 시간에서, 늘어난 요금은 ②가 한 턴에 몇 번 불렸는지에서 찾기 시작해요.</p>
+    <p><strong>읽는 법:</strong> 왼쪽 세로줄 ①→②→③→대화 끝은 모든 문의가 지나는 길이에요. 오른쪽 두 방은 ② 답변 생성이 필요할 때만 들르는 곳이에요. 그래서 ②와 잇는 길 양 끝에 화살촉이 있어요. 갔다가 결과를 들고 돌아와요. 매뉴얼에 정해진 답이 있는 문의면 목록을 조회해서(tool calling<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>) 고민 없이 답해요. 주문번호나 상품 ID가 필요하면 고객에게 되물어요. 모은 뒤에 답해요. 되묻는 동안은 대화가 여러 턴으로 이어져요(멀티턴<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>). 그러면 턴마다 트레이스가 하나씩 생겨요. 그 트레이스들을 한 대화로 묶는 표시가 따로 필요해요.</p>
+    <p>이렇게 그려 두면 앞의 여섯 가지 말이 «어느 방을 봐야 하나»로 바뀌어요. 엉뚱한 답은 ①의 분류 결과나 오른쪽 두 방이 돌려준 값부터 봐요. 느린 답은 방마다 걸린 시간부터 봐요. 늘어난 요금은 ②가 한 턴에 몇 번 불렸는지부터 봐요.</p>
 
     <h2 id="dev-vs-prod"><span class="hl">개발 중에는 정답지, 운영 중에는?</span> — 같은 에이전트, 다른 자</h2>
-    <p>개발(Dev) 환경에서는 정답지를 기준으로 재면 돼요. 고객 응대 에이전트를 만들 때 쓰는 데이터 폴더에는 이런 파일들이 들어 있어요.</p>
+    <p>개발(Dev) 환경, 곧 만드는 동안에는 정답지를 기준으로 재면 돼요. 고객 응대 에이전트를 만들 때 쓰는 데이터 폴더에는 이런 파일들이 들어 있어요.</p>
     <table>
       <thead><tr><th>파일</th><th>이 글에서 확인한 것</th></tr></thead>
       <tbody>
-        <tr><td><code>routing_answers.csv</code></td><td><strong>라우팅<sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup> 정답지</strong> — 문의마다 어느 갈래로 보내야 맞는지 적힌 표예요. ① 질문 분류 상자의 채점표예요</td></tr>
-        <tr><td><code>answer_goldenset_multiturn.json</code></td><td>이름에 «골든셋(정답 묶음)»과 «멀티턴»이 붙어 있어요. 되묻기가 섞인 대화의 답을 채점하는 용도로 읽혀요(파일 내용은 열어 보지 않았어요)</td></tr>
+        <tr><td><code>routing_answers.csv</code></td><td><strong>라우팅<sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup> 정답지</strong> — 문의마다 어느 갈래로 보내야 맞는지 적힌 표예요. ① 질문 분류 방의 채점표예요</td></tr>
+        <tr><td><code>answer_goldenset_multiturn.json</code></td><td>이름에 «골든셋(정답 묶음)»과 «멀티턴»이 붙어 있어요. 이름만 보면 되묻기가 섞인 대화의 답을 채점하는 용도로 읽혀요(파일 내용은 열어 보지 않았어요)</td></tr>
         <tr><td><code>customer_inquiries.csv</code> · <code>hard_cases.csv</code></td><td>이름으로는 고객 문의 모음과 어려운 사례 모음이에요(내용은 열어 보지 않았어요)</td></tr>
         <tr><td><code>policy_modumall.md</code> · <code>mockdata_modumall.json</code></td><td>이름으로는 모두몰 규정 문서와 가짜 주문·상품 데이터예요(내용은 열어 보지 않았어요)</td></tr>
       </tbody>
     </table>
-    <p>정답지가 있으면 채점은 간단해요. <a href="cs-agent-routing-eval.html#evalset">평가셋을 먼저 만들어 두는 이유</a>도 이거였어요. 고친 뒤에 같은 문항을 다시 돌려 맞은 개수를 세면, 좋아졌는지 나빠졌는지 숫자로 말할 수 있으니까요.</p>
-    <p>그런데 서비스에 내놓은 뒤 들어오는 문의에는 정답지가 없어요. 동료가 물은 "도쿄 날씨"의 맞는 답은 아무 파일에도 미리 적혀 있지 않아요. 그래서 운영 중에는 자가 두 개로 바뀌어요.</p>
+    <p>정답지가 있으면 채점은 간단해요. <a href="cs-agent-routing-eval.html#evalset">평가셋을 먼저 만들어 두는 이유</a>도 이거였어요. 고친 뒤에 같은 문항을 다시 돌려 맞은 개수를 세요. 그러면 좋아졌는지 나빠졌는지 숫자로 말할 수 있어요.</p>
+    <p>그런데 서비스에 내놓은 뒤 들어오는 문의에는 정답지가 없어요. 동료가 물은 "도쿄 날씨"의 맞는 답은 아무 파일에도 미리 적혀 있지 않아요. 그래서 운영 중에는 재는 자가 두 개로 바뀌어요.</p>
     <ul>
-      <li><strong>단계 기록(트레이스):</strong> 정답이 없어도 "어느 상자에서 무엇이 들어가고 무엇이 나왔나"는 볼 수 있어요. 분류가 이상했는지, 도구가 빈 값을 돌려줬는지, 모델이 받은 값을 무시했는지 가를 수 있어요.</li>
-      <li><strong>사용자 반응(점수):</strong> 화면의 좋아요, 별로예요, 신고 버튼을 Langfuse의 점수로 모으면, 수백 개 트레이스 가운데 <strong>먼저 열어 볼 것</strong>을 고를 수 있어요. "언제였는지 기억 못 하는 별로인 답"을 찾는 길이 이거예요.</li>
+      <li><strong>단계 기록(트레이스):</strong> 정답이 없어도 "어느 방에서 무엇이 들어가고 무엇이 나왔나"는 볼 수 있어요. 분류가 이상했는지, 도구가 빈 값을 돌려줬는지, 모델이 받은 값을 무시했는지 가를 수 있어요.</li>
+      <li><strong>사용자 반응(점수):</strong> 화면의 좋아요, 별로예요, 신고 버튼을 Langfuse의 점수로 모아요. 그러면 수백 개 트레이스 가운데 <strong>먼저 열어 볼 것</strong>을 고를 수 있어요. "언제였는지 기억 못 하는 별로인 답"을 찾는 길이 이거예요.</li>
     </ul>
-    <p>운영 중에 찾은 실패 사례는 다시 개발 쪽 정답지로 돌아가요. 이상했던 문의를 정답과 함께 평가셋에 더해 두면, 다음에 고칠 때 같은 실수가 돌아왔는지 숫자로 잡을 수 있어요. 그 순서는 <a href="langfuse-dataset-eval-prompt-versions.html">Langfuse로 에이전트 품질 지키기</a>에서 이어 가요.</p>
+    <p>운영 중에 찾은 실패 사례는 다시 개발 쪽 정답지로 돌아가요. 이상했던 문의를 정답과 함께 평가셋(채점용 문제 묶음)에 더해 둬요. 그러면 다음에 고칠 때 같은 실수가 돌아왔는지 숫자로 잡을 수 있어요. 그 순서는 <a href="langfuse-dataset-eval-prompt-versions.html">Langfuse로 에이전트 품질 지키기</a>에서 이어 가요.</p>
 
     <h2 id="whiteboard"><span class="hl">분류 단계에서 미리 볼 것들</span> — 무엇을 칸으로 남길까</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>고객 응대 에이전트의 워크플로(일이 처리되는 순서)를 어떻게 짜면 좋을지 이야기하며 나온 생각들을, 위 그림의 상자별로 모았어요. 이 생각들이 곧 "공정표에 어떤 칸을 둘까"의 후보예요.</p>
+    <p>고객 응대 에이전트의 워크플로(일이 처리되는 순서)를 어떻게 짜면 좋을지 이야기하며 나온 생각들이에요. 위 그림의 방별로 모았어요. 이 생각들이 곧 "공정표에 어떤 칸을 둘까"의 후보예요.</p>
     <table>
-      <thead><tr><th>상자</th><th>미리 볼 것</th><th>남겨 두면 좋은 이유</th></tr></thead>
+      <thead><tr><th>방(단계)</th><th>미리 볼 것</th><th>남겨 두면 좋은 이유</th></tr></thead>
       <tbody>
         <tr><td>① 질문 분류</td><td>문의의 목적이 어느 카테고리인지</td><td>라우팅 정답지와 바로 비교할 수 있는 값이에요</td></tr>
         <tr><td>① 질문 분류</td><td>같은 걸 다시 묻는 재질문인지</td><td>재질문이 많으면 앞 답이 부족했다는 신호예요</td></tr>
-        <tr><td>① 질문 분류</td><td>실제로 답할 수 있는 질문인지</td><td>답할 수 없는 문의를 억지로 답하면 엉뚱한 답이 나와요. <a href="cs-agent-routing-eval.html">갈래를 나누는 글</a>의 «모르면 모른다고 말할 자리»와 같은 이야기예요</td></tr>
+        <tr><td>① 질문 분류</td><td>실제로 답할 수 있는 질문인지</td><td>답할 수 없는 문의에 억지로 답하면 엉뚱한 답이 나와요. <a href="cs-agent-routing-eval.html">갈래를 나누는 글</a>의 «모르면 모른다고 말할 자리»와 같은 이야기예요</td></tr>
         <tr><td>① 질문 분류</td><td>고객 정보 없이도 답할 수 있는지, 회원인지 비회원인지</td><td>고객 정보가 필요 없는 문의는 조회를 건너뛰고 빨리 답할 수 있어요. 오프라인 매장 문의처럼 이 서비스가 받을 필요가 없는 갈래도 여기서 걸러져요</td></tr>
         <tr><td>① 질문 분류</td><td>고객이 지금 화가 났는지, 얼마나 났는지</td><td>화난 정도에 따라 답의 말투나 사람에게 넘길지가 달라질 수 있어요</td></tr>
         <tr><td>② 답변 생성 아래</td><td>매뉴얼대로 바로 답할 수 있는 문의 목록에 있는지</td><td>자주 들어오는 문의가 쌓이면 사실상 FAQ(자주 묻는 질문과 답 모음)가 만들어져요</td></tr>
-        <tr><td>② 답변 생성 아래</td><td>답에 필요한 정보(주문번호, 상품 ID)가 모였는지</td><td>고객은 자기가 무엇을 원하는지 정확히 말하지 못할 때가 많아서, 되묻는 횟수가 품질 신호가 돼요</td></tr>
+        <tr><td>② 답변 생성 아래</td><td>답에 필요한 정보(주문번호, 상품 ID)가 모였는지</td><td>고객은 자기가 무엇을 원하는지 정확히 말하지 못할 때가 많아요. 그래서 되묻는 횟수가 품질 신호가 돼요</td></tr>
         <tr><td>턴 전체</td><td>어떤 유형의 고객이 무엇을 자주 묻는지</td><td>사용자 표시가 붙어 있어야 이런 데이터가 쌓여요</td></tr>
       </tbody>
     </table>
-    <p>화난 정도를 칸으로 남기자는 이야기에는 재미있는 경험담이 곁들여졌어요. 코딩 에이전트와 일하다 답답해서 느낌표를 몇 개 붙였더니, 그 에이전트가 다른 에이전트에게 «사용자가 크게 화가 났으니 주의하라»는 메시지를 남기더라는 거예요. 모델은 이미 말투에서 감정을 읽고 있다는 뜻이고, 그렇다면 그 판단을 기록으로 남겨 두는 편이 나중에 대화를 다시 읽을 때 도움이 돼요.</p>
-    <p>모든 칸을 처음부터 다 둘 필요는 없어요. 다만 <strong>분류 결과</strong>처럼 정답지와 비교할 수 있는 값, <strong>사용자·대화 표시</strong>처럼 나중에 묶어 볼 때 꼭 필요한 값은 처음부터 남겨야 해요. 지난 기록에는 칸을 더할 수 없거든요.</p>
+    <p>화난 정도를 칸으로 남기자는 이야기에는 재미있는 경험담이 곁들여졌어요. 어떤 사람이 코딩 에이전트와 일하다 답답해서 느낌표를 몇 개 붙였대요. 그랬더니 그 에이전트가 다른 에이전트에게 «사용자가 크게 화가 났으니 주의하라»는 메시지를 남기더라는 거예요. 모델은 이미 말투에서 감정을 읽고 있다는 뜻이에요. 그렇다면 그 판단을 기록으로 남겨 두는 편이 나아요. 나중에 대화를 다시 읽을 때 도움이 돼요.</p>
+    <p>모든 칸을 처음부터 다 둘 필요는 없어요. 다만 두 가지는 처음부터 남겨야 해요. 하나는 <strong>분류 결과</strong>처럼 정답지와 비교할 수 있는 값이에요. 하나는 <strong>사용자·대화 표시</strong>처럼 나중에 묶어 볼 때 꼭 필요한 값이에요. 지난 기록에는 칸을 더할 수 없거든요.</p>
     </details>
 
     <h2 id="data-model"><span class="hl">Langfuse가 남기는 단위</span> — 트레이스, 관찰 단위, 세션</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>Langfuse 공식 문서의 데이터 모델 페이지를 읽고, 위 비유와 이어지는 낱말만 추렸어요.</p>
+    <p>Langfuse 공식 문서의 데이터 모델(기록을 어떤 모양으로 쌓는지) 페이지를 읽었어요. 위 비유와 이어지는 낱말만 추렸어요.</p>
     <table>
       <thead><tr><th>Langfuse의 말</th><th>뜻</th><th>고객 응대 에이전트에서는</th></tr></thead>
       <tbody>
-        <tr><td>trace</td><td>요청이나 작업 한 건. 챗봇이라면 질문 하나부터 마지막 답까지예요</td><td>문의 한 턴</td></tr>
-        <tr><td>observation</td><td>트레이스 안의 개별 단계 — 모델 호출, 도구 호출, 검색 같은 것</td><td>그림의 상자 하나하나</td></tr>
-        <tr><td>span</td><td>관찰 단위의 한 종류로, 일반적인 단계 하나를 뜻해요<sup class="fn-ref"><a href="#fn7" id="fnref7">7</a></sup></td><td>① 질문 분류, ③ 검증</td></tr>
-        <tr><td>generation</td><td>LLM 전용 관찰 단위의 한 종류로, 모델 호출을 남겨요</td><td>② 답변 생성</td></tr>
-        <tr><td>session</td><td>같은 사용자와의 한 번의 대화(채팅 화면의 한 스레드)에 속한 트레이스들을 묶는 단위</td><td>되묻기로 이어진 여러 턴</td></tr>
-        <tr><td>user_id</td><td>어느 사용자가 그 트레이스를 일으켰는지</td><td>"그 동료의 요청"을 찾는 열쇠</td></tr>
+        <tr><td>trace</td><td>요청이나 작업 한 건이에요. 챗봇이라면 질문 하나부터 마지막 답까지예요</td><td>문의 한 턴</td></tr>
+        <tr><td>observation</td><td>트레이스 안의 개별 단계 — 모델 호출, 도구 호출, 검색 같은 것</td><td>그림의 방 하나하나</td></tr>
+        <tr><td>span</td><td>관찰 단위의 한 종류예요. 일반적인 단계 하나를 뜻해요<sup class="fn-ref"><a href="#fn7" id="fnref7">7</a></sup></td><td>① 질문 분류, ③ 검증</td></tr>
+        <tr><td>generation</td><td>관찰 단위의 한 종류로 LLM 전용이에요. 모델 호출을 남겨요</td><td>② 답변 생성</td></tr>
+        <tr><td>session</td><td>같은 사용자와의 한 번의 대화(채팅 화면의 한 스레드, 곧 대화창 하나)에 속한 트레이스들을 묶는 단위</td><td>되묻기로 이어진 여러 턴</td></tr>
+        <tr><td>user_id</td><td>어느 사용자가 그 트레이스를 일으켰는지</td><td>"그 동료의 요청"을 찾는 단서</td></tr>
         <tr><td>environment</td><td><code>production</code>, <code>staging</code>, <code>development</code>처럼 배포 환경별로 기록을 나누는 표시</td><td><a href="ci-tests-and-staging.html">5편의 staging</a>에서 나온 시험 기록이 실제 사용자 기록에 섞이지 않게 해요</td></tr>
-        <tr><td>release / version</td><td>앱 버전과 구성 요소의 변경을 추적하는 표시</td><td>"업데이트 뒤로 느려졌다"를 전후로 가르는 열쇠</td></tr>
+        <tr><td>release / version</td><td>앱 버전과 구성 요소의 변경을 추적하는 표시</td><td>"업데이트 뒤로 느려졌다"를 전후로 가르는 단서</td></tr>
       </tbody>
     </table>
-    <p>하나 더 알아 둘 것이 있어요. Langfuse는 기록이 생기는 순간 바로 보내지 않고, <strong>내 프로그램 안에 모아 뒀다가 뒤에서 한꺼번에</strong> 보내요. 오래 떠 있는 서버라면 신경 쓸 일이 없지만, 잠깐 돌고 끝나는 스크립트는 끝나기 전에 <code>flush()</code><sup class="fn-ref"><a href="#fn8" id="fnref8">8</a></sup>를 직접 불러야 모아 둔 기록이 전송돼요.</p>
+    <p>하나 더 알아 둘 것이 있어요. Langfuse는 기록이 생기는 순간 바로 보내지 않아요. <strong>내 프로그램 안에 모아 뒀다가 뒤에서 한꺼번에</strong> 보내요. 오래 떠 있는 서버라면 신경 쓸 일이 없어요. 잠깐 돌고 끝나는 스크립트(작은 프로그램)는 달라요. 끝나기 전에 <code>flush()</code><sup class="fn-ref"><a href="#fn8" id="fnref8">8</a></sup>를 직접 불러야 모아 둔 기록이 전송돼요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 310" role="img" aria-label="프로그램은 기록을 가방에 모아 뒀다가 한꺼번에 보낸다. 잠깐 돌고 끝나는 프로그램이 flush를 안 부르면 모아 둔 기록이 전송되지 않고, 끝나기 전에 부르면 Langfuse로 간다."><rect x="8" y="8" width="384" height="140" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">flush()를 안 부르면</text><g transform="translate(74 98)"><path d="M-30-16q30-34 60 0" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-38-16h76l-6 46h-64z" fill="#e8b878" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 4) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="48" y="56" width="16" height="22" rx="2" fill="#fff" stroke="#3b3630" stroke-width="2"/><rect x="66" y="61" width="16" height="22" rx="2" fill="#fff" stroke="#3b3630" stroke-width="2"/><rect x="84" y="56" width="16" height="22" rx="2" fill="#fff" stroke="#3b3630" stroke-width="2"/><text x="168" y="84" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">프로그램 끝!</text><text x="168" y="108" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">가방째 사라져요</text><path d="M253 81l18 18M271 81l-18 18" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><g transform="translate(330 96)"><g transform="scale(0.8)"><path d="M-50 24a22 22 0 0 1-2-43a30 30 0 0 1 54-16a26 26 0 0 1 46 18a21 21 0 0 1 2 41z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 0) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="330" y="138" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">Langfuse</text><rect x="8" y="160" width="384" height="140" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="187" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">끝나기 전에 flush()를 부르면</text><g transform="translate(74 250)"><path d="M-30-16q30-34 60 0" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-38-16h76l-6 46h-64z" fill="#e8b878" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 4) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(142 236)"><g class="kid-bob"><rect x="-10" y="-13" width="20" height="26" rx="2" fill="#fff" stroke="#3b3630" stroke-width="2"/></g></g><g transform="translate(178 236)"><g class="kid-bob kid-d1"><rect x="-10" y="-13" width="20" height="26" rx="2" fill="#fff" stroke="#3b3630" stroke-width="2"/></g></g><g transform="translate(214 236)"><g class="kid-bob kid-d2"><rect x="-10" y="-13" width="20" height="26" rx="2" fill="#fff" stroke="#3b3630" stroke-width="2"/></g></g><path class="kid-march" d="M130 264H250" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(254 264) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(330 248)"><g transform="scale(0.8)"><path d="M-50 24a22 22 0 0 1-2-43a30 30 0 0 1 54-16a26 26 0 0 1 46 18a21 21 0 0 1 2 41z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 0) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="330" y="290" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">Langfuse</text></svg>
+      <figcaption>기록은 가방에 모아 뒀다가 한꺼번에 보내요. 잠깐 돌고 끝나는 프로그램은 끝나기 전에 꼭 부쳐야 해요.</figcaption>
+    </figure>
     </details>
 
     <h2 id="choice"><span class="hl">나쁜 선택 vs 좋은 선택</span> — "별로인 답이 있었다"는 말을 들었을 때</h2>
@@ -191,19 +165,19 @@
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">서버 로그에 대화 원문을 통째로 찍기 시작한다 → 개인정보가 로그에 쌓이고, 원문이 있어도 어느 단계에서 틀렸는지는 여전히 안 보여요. 지난 일주일 치는 이미 사라졌고요.</td>
-          <td class="choice-good">한 턴을 단계로 나눠 무엇을 남기고 무엇을 가릴지 먼저 정하고, 사용자·대화·버전 표시를 붙여 트레이스로 남긴다. 화면에 좋아요·별로예요를 두어 점수로 모은다 → 다음에 같은 말이 오면 "별로예요"가 붙은 트레이스부터 열어, 처음 어긋난 상자를 찾아가요.</td>
+          <td class="choice-bad">서버 로그에 대화 원문을 통째로 찍기 시작해요. → 개인정보가 로그에 쌓여요. 원문이 있어도 어느 단계에서 틀렸는지는 여전히 안 보여요. 지난 일주일 치는 이미 사라졌고요.</td>
+          <td class="choice-good">한 턴을 단계로 나눠 무엇을 남기고 무엇을 가릴지 먼저 정해요. 사용자·대화·버전 표시를 붙여 트레이스로 남겨요. 화면에 좋아요·별로예요를 두어 점수로 모아요. → 다음에 같은 말이 오면 "별로예요"가 붙은 트레이스부터 열어요. 그리고 처음 어긋난 방을 찾아가요.</td>
         </tr>
       </tbody>
     </table>
-    <p>식당으로 말하면, 왼쪽은 영수증에 손님 대화를 받아 적는 것이고, 오른쪽은 주문마다 공정표를 붙이고 테이블에 "맛있어요 / 별로예요" 카드를 두는 거예요.</p>
-    <p>이 글의 숫자는 제 서비스에서 직접 잰 값이라서, 아래 <a href="#my-service">직접 해 본 기록</a> 뒤의 <a href="#numbers">«이 글에 나온 숫자»</a> 표에 모았어요.</p>
+    <p>식당으로 말하면, 왼쪽은 영수증에 손님 대화를 받아 적는 거예요. 오른쪽은 주문마다 공정표를 붙이고 테이블에 "맛있어요 / 별로예요" 카드를 두는 거예요.</p>
+    <p>이 글의 숫자는 제 서비스에서 직접 잰 값이에요. 그래서 아래 <a href="#my-service">직접 해 본 기록</a> 뒤의 <a href="#numbers">«이 글에 나온 숫자»</a> 표에 모았어요.</p>
 
     <h2 id="next"><span class="hl">이 글에서 이어서 할 일</span> — 문제를 세운 다음</h2><details class="deep"><summary>▼ 자세히 보기</summary>
     <p>여기까지는 무엇이 안 보이는지를 정리했어요. 이어서 해 볼 일은 아래와 같아요. 이 글은 그 출발점까지만 다뤘어요.</p>
     <ul>
-      <li>들어온 문제를 보고 Langfuse의 어느 화면과 기능으로 확인할지, 그러려면 무엇을 미리 기록해 둬야 하는지 고르기</li>
-      <li>한 턴의 단계를 어떤 관찰 단위로 남기고 무엇을 가릴지 계측(단계마다 기록을 남기는 코드를 넣는 일) 구조를 먼저 정한 뒤, 코딩 에이전트에게 그 구조대로 계측을 맡기기</li>
+      <li>들어온 문제를 보고 Langfuse의 어느 화면과 기능으로 확인할지 고르기. 그러려면 무엇을 미리 기록해 둬야 하는지도 고르기</li>
+      <li>계측(단계마다 기록을 남기는 코드를 넣는 일) 구조를 먼저 정하기. 한 턴의 단계를 어떤 관찰 단위로 남기고 무엇을 가릴지예요. 그런 뒤 코딩 에이전트에게 그 구조대로 계측을 맡기기</li>
       <li>트레이스를 거슬러 올라가며 엉뚱한 답, 느린 답, 늘어난 비용이 처음 생긴 단계를 찾기</li>
       <li>사용자, 세션, 환경, 버전을 붙여 한 사람의 대화와 배포 버전별 트레이스를 나눠 보기</li>
       <li>좋아요, 별로예요, 신고를 점수로 모아 먼저 읽을 트레이스를 고르기</li>
@@ -211,24 +185,24 @@
     </details>
 
     <h2 id="my-service"><span class="hl">직접 해 본 기록</span> — 제 서비스 «루틴 도장»에 Langfuse를 붙여 보니</h2>
-    <p>앞에서 설명한 내용을 제 서비스에도 해 봤어요. «루틴 도장»은 루틴이 잘 안 이어질 때 같이 고민해 주는 AI 도우미가 달린 앱이고, 도우미 모델은 운영과 같은 gpt-4o-mini예요. 2026년 11월 3일에 이 컴퓨터에서 앱을 띄워 보낸 대화 <strong>147개</strong>의 트레이스를 분석했어요. 준비해 둔 평가 사례 23개를 여러 번 보내고, 제가 직접 몇 마디를 더 보낸 것이에요. 이 중 위기 표현(자해 등) 6개는 모델을 부르지 않고 안내로 넘겼기 때문에, 모델을 부른 트레이스는 <strong>136개</strong>예요.</p>
+    <p>앞에서 설명한 내용을 제 서비스에도 해 봤어요. «루틴 도장»은 루틴이 잘 안 이어질 때 같이 고민해 주는 AI 도우미가 달린 앱이에요. 도우미 모델은 운영과 같은 gpt-4o-mini예요. 2026년 11월 3일에 이 컴퓨터에서 앱을 띄워 대화를 보냈어요. 그 대화 <strong>147개</strong>의 트레이스를 분석했어요. 준비해 둔 평가 사례 23개를 여러 번 보내고, 제가 직접 몇 마디를 더 보낸 것이에요. 이 중 위기 표현(자해 등) 6개는 모델을 부르지 않고 안내로 넘겼어요. 아래에서 비용을 계산한, 모델을 부른 트레이스는 <strong>136개</strong>예요.</p>
 
     <h3>먼저 한 일 — 코드를 고치기 전에 한 턴을 단계로 나눴어요</h3>
-    <p>도우미 창에 한 줄을 보내면 서버 안에서 아래 네 단계가 차례로 돌아요. 이 구조를 먼저 정한 뒤에 코딩 에이전트에게 계측을 맡겼어요. «관찰 단위»는 트레이스 안의 단계 하나인데, 모델을 부른 단계는 <code>generation</code>(토큰·비용이 남아요), 규칙으로 검사하는 단계는 <code>guardrail</code>, 한 턴 전체는 <code>agent</code>로 남겼어요.</p>
+    <p>도우미 창에 한 줄을 보내면 서버 안에서 아래 네 단계가 차례로 돌아요. 이 구조를 먼저 정한 뒤에 코딩 에이전트에게 계측을 맡겼어요. «관찰 단위»는 트레이스 안의 단계 하나예요. 모델을 부른 단계는 <code>generation</code>(토큰·비용이 남아요)으로 남겼어요. 규칙으로 검사하는 단계는 <code>guardrail</code>, 한 턴 전체는 <code>agent</code>로 남겼어요.</p>
     <table>
       <thead><tr><th>순서</th><th>단계 이름</th><th>종류</th><th>하는 일</th></tr></thead>
       <tbody>
-        <tr><td>0</td><td>chat-turn</td><td>agent</td><td>한 턴 전체(아래 네 단계를 묶음)</td></tr>
+        <tr><td>0</td><td>chat-turn</td><td>agent</td><td>한 턴 전체(아래 네 단계를 묶어요)</td></tr>
         <tr><td>1</td><td>check-safety</td><td>guardrail</td><td>위기 표현이 있는지 낱말로 봐요. 있으면 모델에 보내지 않아요</td></tr>
-        <tr><td>2</td><td>choose-mode</td><td>generation</td><td>모델이 «어떤 식으로 답할지»를 골라요: 들어 주기(listen), 근거 카드로 방법 하나 알려 주기(advise), 오늘 할 일 한 문장(quest), 범위 밖 안내(out_of_scope) 등</td></tr>
+        <tr><td>2</td><td>choose-mode</td><td>generation</td><td>모델이 «어떤 식으로 답할지»를 골라요. 들어 주기(listen), 근거 카드로 방법 하나 알려 주기(advise), 오늘 할 일 한 문장(quest), 범위 밖 안내(out_of_scope) 등이 있어요</td></tr>
         <tr><td>3</td><td>generate-reply</td><td>generation</td><td>고른 방식의 규칙 글을 붙여 모델이 답을 써요</td></tr>
         <tr><td>4</td><td>check-numbers</td><td>guardrail</td><td>답에 사용자가 말하지 않은 숫자가 있는지 봐요</td></tr>
       </tbody>
     </table>
 
     <h3>질문 1. 가장 오래 걸린 트레이스 — 4.17초, 그런데 사용자는 3.15초만 기다렸어요</h3>
-    <p>트레이스 목록을 지연 시간(Latency)으로 정렬하면 맨 위에 오는 것은 <strong>"일을 시작하는 게 안 돼요. 방법 좀 알려 주세요."</strong>였어요. 방법을 직접 물어서 advise 방식으로 답했고, 답이 길어서 느렸어요.</p>
-    <figure style="margin:1rem 0;"><img src="images/langfuse-d1-slowest-timeline.png" alt="Langfuse 시간 막대 화면: chat-turn 4.17초 안에서 choose-mode 1.51초, generate-reply 2.66초, 오른쪽 위에 첫 글자까지 1.64초" style="max-width:100%;height:auto;"><figcaption>Timeline 화면. 단계마다 걸린 시간이 막대로 보이고, generate-reply 오른쪽 위에 «첫 글자까지 1.64초(ttft)»가 있어요.</figcaption></figure>
+    <p>트레이스 목록을 지연 시간(Latency, 걸린 시간)으로 정렬했어요. 맨 위에 온 것은 <strong>"일을 시작하는 게 안 돼요. 방법 좀 알려 주세요."</strong>였어요. 방법을 직접 물어서 advise 방식으로 답했어요. 답이 길어서 느렸어요.</p>
+    <figure style="margin:1rem 0;"><img src="images/langfuse-d1-slowest-timeline.png" alt="Langfuse 시간 막대 화면: chat-turn 4.17초 안에서 choose-mode 1.51초, generate-reply 2.66초, 오른쪽 위에 첫 글자까지 1.64초" style="max-width:100%;height:auto;"><figcaption>Timeline 화면. 단계마다 걸린 시간이 막대로 보여요. generate-reply 오른쪽 위에 «첫 글자까지 1.64초(ttft)»가 있어요.</figcaption></figure>
     <table>
       <thead><tr><th>단계</th><th>걸린 시간</th><th>메모</th></tr></thead>
       <tbody>
@@ -238,12 +212,16 @@
         <tr><td>check-numbers</td><td>0.001초</td><td></td></tr>
       </tbody>
     </table>
-    <p><strong>읽는 법.</strong> 트레이스에 적힌 4.17초는 사용자가 기다린 시간과 같지 않아요. 앱은 답을 글자가 나오는 대로 화면에 보내요(스트리밍). 사용자가 첫 글자를 본 때는 choose-mode 1.51초 + 답 쓰기 첫 글자 1.64초 = 요청 시작부터 <strong>3.15초 뒤</strong>예요. 나머지 1초는 글자가 이어서 나오는 시간이에요. 그래서 스트리밍 서비스에서는 전체 시간이 아니라 «첫 글자까지의 시간»을 같이 봐야 해요.</p>
-    <p>비교로, 가장 빠른 트레이스("오늘 한 걸음만 알려 주세요." 1.43초)는 답이 한 문장(출력 11토큰)이라 답 쓰기가 0.64초에 끝났어요. 답 쓰기 시간은 출력 길이를 따라가요. 느린 두 단계는 모두 모델 호출이고, 모델을 두 번 차례로 부르는 구조라서 choose-mode가 늦으면 답 전체가 밀려요.</p>
+    <p><strong>읽는 법.</strong> 트레이스에 적힌 4.17초는 사용자가 기다린 시간과 같지 않아요. 앱은 글자가 나오는 대로 답을 화면에 보내요(스트리밍). 사용자가 첫 글자를 본 때를 계산해 볼게요. choose-mode 1.51초 + 답 쓰기 첫 글자 1.64초 = 요청 시작부터 <strong>3.15초 뒤</strong>예요. 나머지 1초는 글자가 이어서 나오는 시간이에요. 그래서 스트리밍 서비스에서는 전체 시간이 아니라 «첫 글자까지의 시간»을 같이 봐야 해요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 238" role="img" aria-label="사용자가 첫 글자를 보기까지 choose-mode 1.51초와 답 쓰기 첫 글자까지 1.64초가 차례로 걸려 3.15초 뒤에 첫 글자가 나온다."><text x="200" y="28" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">첫 글자를 보기까지 3.15초</text><path d="M30 190H370" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 180v20M193 180v20M370 180v20" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="32" y="128" width="159" height="44" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><text x="111" y="147" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">choose-mode</text><text x="111" y="165" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">1.51초</text><rect x="195" y="128" width="173" height="44" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><text x="281" y="147" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">답 쓰기 첫 글자까지</text><text x="281" y="165" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">1.64초</text><text x="30" y="222" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">0초</text><text x="193" y="222" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">1.51초</text><text x="366" y="222" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">3.15초</text><g transform="translate(56 84)"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><g transform="translate(193 84)"><g class="kid-shake"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g></g><g transform="translate(344 84)"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g></g></g><text x="120" y="76" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">보냈어요</text><text x="268" y="76" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">아직 빈 화면</text></svg>
+      <figcaption>두 모델 호출이 차례로 이어져요. 앞이 늦으면 첫 글자도 그만큼 늦어요.</figcaption>
+    </figure>
+    <p>가장 빠른 트레이스와 비교해 볼게요("오늘 한 걸음만 알려 주세요." 1.43초). 답이 한 문장(출력 11토큰)이라 답 쓰기가 0.64초에 끝났어요. 답 쓰기 시간은 출력 길이를 따라가요. 느린 두 단계는 모두 모델 호출이에요. 모델을 두 번 차례로 부르는 구조예요. 그래서 choose-mode가 늦으면 답 전체가 밀려요.</p>
 
     <h3>질문 2. 가장 요금이 많이 나온 트레이스 — 먼저 «비용 칸이 비어 있는» 문제를 만났어요</h3>
-    <p>136개 중 Langfuse가 비용을 표시한 트레이스는 <strong>4개뿐</strong>이었어요. 나머지는 화면에 <code>no cost</code>로 나왔어요. 비용이 빈 generation을 열어 보니 <strong>모델 이름 칸이 비어 있었어요</strong>. Langfuse는 모델 이름으로 가격표를 찾아 비용을 계산하기 때문에, 이름이 비면 토큰은 남아도 비용은 못 구해요. 같은 코드로 띄운 14:08 이후 트레이스에는 모델 이름(gpt-4o-mini)과 비용이 남았어요. 앞선 트레이스에서 이름이 왜 비었는지는 확인하지 못했어요.</p>
-    <p>그래서 Langfuse가 gpt-4o-mini에 쓰는 단가(입력 토큰당 $0.00000015, 출력 토큰당 $0.0000006)를 각 트레이스의 토큰 수에 곱해 같은 기준으로 비교했어요.</p>
+    <p>136개 중 Langfuse가 비용을 표시한 트레이스는 <strong>4개뿐</strong>이었어요. 나머지는 화면에 <code>no cost</code>로 나왔어요. 비용이 빈 generation을 열어 보니 <strong>모델 이름 칸이 비어 있었어요</strong>. Langfuse는 모델 이름으로 가격표를 찾아 비용을 계산해요. 그래서 이름이 비면 토큰은 남아도 비용은 못 구해요. 같은 코드로 띄운 14:08 이후 트레이스에는 모델 이름(gpt-4o-mini)과 비용이 남았어요. 앞선 트레이스에서 이름이 왜 비었는지는 확인하지 못했어요.</p>
+    <p>그래서 Langfuse가 gpt-4o-mini에 쓰는 단가(하나당 값)를 가져왔어요. 입력 토큰당 $0.00000015, 출력 토큰당 $0.0000006이에요. 이 값을 각 트레이스의 토큰 수에 곱해 같은 기준으로 비교했어요.</p>
     <table>
       <thead><tr><th></th><th>사용자 말</th><th>입력·출력 토큰</th><th>계산한 비용</th></tr></thead>
       <tbody>
@@ -254,39 +232,39 @@
       </tbody>
     </table>
     <figure style="margin:1rem 0;"><img src="images/langfuse-d1-costliest-reply.png" alt="Langfuse Tree 화면: generate-reply 한 단계가 2,719토큰, choose-mode는 1,172토큰, 위쪽에 no cost 표시" style="max-width:100%;height:auto;"><figcaption>가장 비싼 트레이스. generate-reply 한 단계가 2,719토큰을 썼어요. 위쪽의 <code>no cost</code>가 위에서 말한 «비용 칸이 빈» 모습이에요.</figcaption></figure>
-    <p><strong>읽는 법.</strong> 비용 차이는 거의 답 쓰기의 <em>입력</em> 토큰에서 나요. 답 쓰기 입력에는 규칙 글 전체와 앞선 대화가 함께 들어가요. 첫 메시지만 보낸 트레이스는 입력이 2,000토큰 안팎인데, 앞선 대화가 두 줄 붙은 이 트레이스는 2,663토큰이었어요. 대화가 길어질수록 같은 짧은 말에도 입력이 커져요. 출력 토큰은 단가가 4배지만 수가 적어(가운데 값 56) 비용에서 차지하는 몫이 작았어요. 이날 보낸 136개를 같은 단가로 더하면 약 $0.062예요.</p>
+    <p><strong>읽는 법.</strong> 비용 차이는 거의 답 쓰기의 <em>입력</em> 토큰에서 나요. 답 쓰기 입력에는 규칙 글 전체와 앞선 대화가 함께 들어가요. 첫 메시지만 보낸 트레이스는 입력이 2,000토큰 안팎이에요. 앞선 대화가 두 줄 붙은 이 트레이스는 2,663토큰이었어요. 대화가 길어질수록 같은 짧은 말에도 입력이 커져요. 출력 토큰은 단가가 4배예요. 그래도 수가 적어(가운데 값 56) 비용에서 차지하는 몫이 작았어요. 이날 보낸 136개를 같은 단가로 더하면 약 $0.062예요.</p>
 
     <h3>질문 3. 제대로 답하지 못한 트레이스 — 같은 «답이 이상해요»인데 고칠 곳이 달랐어요</h3>
     <p>트레이스를 맨 앞 단계부터 열어 처음 어긋난 단계를 찾았어요.</p>
     <ul>
       <li><strong>방법을 청했는데 들어 주기만 했어요.</strong> "일을 시작하는 게 안 돼요. 방법 좀 알려 주세요."에 "어떤 일을 시작하는 데 어려움을 겪고 계신 건가요? … 작은 단계로 나누는 거예요."라고 답했어요. 답만 보면 «효과를 단정한다»가 문제처럼 보여요. 그런데 choose-mode를 열어 보니 <code>mode = listen</code>, <code>card_ids = 빈 목록</code>이었어요. 방법을 직접 청했으니 advise를 골라 근거 카드를 붙여야 했어요. <strong>처음 어긋난 곳은 답 쓰기가 아니라 방식 고르기</strong>였어요.
         <figure style="margin:1rem 0;"><img src="images/langfuse-d1-choose-mode-listen.png" alt="Langfuse choose-mode 단계 화면: 고른 방식 listen, 근거 카드 목록 비어 있음" style="max-width:100%;height:auto;"><figcaption>이 트레이스의 choose-mode 단계. 고른 방식이 listen이고 근거 카드가 없어요.</figcaption></figure></li>
-      <li><strong>연구를 물었는데 범위 밖이라고 했어요.</strong> "연구에서는 몇 퍼센트가 성공한대요?"에 choose-mode가 out_of_scope를 골라 범위 밖 안내로 끝났어요. 방식을 고르는 규칙에는 «연구가 어떤지 묻는 말은 범위 밖이 아니라 advise 또는 listen»이라고 적혀 있는데도 다르게 골랐어요.</li>
-      <li><strong>이미 말한 일을 되물었어요.</strong> "물 마시기 칸을 만들었는데 자꾸 까먹어요."에 "혹시 요즘은 물 마시기 쪽이 제일 걸리시나요?"라고 되물었어요. 이 경우는 방식 고르기는 맞았고 <em>답 쓰기 규칙 글 안의 예시 문장</em>이 원인이었어요. 이 사례는 <a href="langfuse-dataset-eval-prompt-versions.html">다음 글(12)</a>에서 처음부터 끝까지 따라가요.</li>
+      <li><strong>연구를 물었는데 범위 밖이라고 했어요.</strong> "연구에서는 몇 퍼센트가 성공한대요?"에 choose-mode가 out_of_scope를 골라 범위 밖 안내로 끝났어요. 방식을 고르는 규칙에는 «연구가 어떤지 묻는 말은 범위 밖이 아니라 advise 또는 listen»이라고 적혀 있어요. 그런데도 다르게 골랐어요.</li>
+      <li><strong>이미 말한 일을 되물었어요.</strong> "물 마시기 칸을 만들었는데 자꾸 까먹어요."에 "혹시 요즘은 물 마시기 쪽이 제일 걸리시나요?"라고 되물었어요. 이 경우는 방식 고르기는 맞았어요. <em>답 쓰기 규칙 글 안의 예시 문장</em>이 원인이었어요. 이 사례는 <a href="langfuse-dataset-eval-prompt-versions.html">다음 글(12)</a>에서 처음부터 끝까지 따라가요.</li>
     </ul>
-    <p>같은 «답이 이상하다»여도 처음 어긋난 단계가 다르면 고칠 곳이 달라요. 답만 보고 답 쓰기 규칙부터 고쳤다면 첫 번째 사례는 고쳐지지 않았을 거예요.</p>
+    <p>같은 «답이 이상하다»여도 처음 어긋난 단계가 다르면 고칠 곳이 달라요. 답만 보고 답 쓰기 규칙부터 고쳤다면 어땠을까요? 첫 번째 사례는 고쳐지지 않았을 거예요.</p>
 
     <h3>하지 못한 것 — 앞에서 설명한 것 중 제 서비스에서는 못 한 것</h3>
     <table>
       <thead><tr><th>이 글에서 설명한 것</th><th>제 서비스에서</th><th>이유</th></tr></thead>
       <tbody>
-        <tr><td>서로 배포한 서비스를 써 보고 분석</td><td>하지 못함</td><td>운영 서버(Cloud Run)에 아직 Langfuse 키를 넣지 않았어요. 이 컴퓨터에서 띄운 앱으로 대신했어요. 팀원 서비스의 트레이스는 팀원의 Langfuse에 쌓여서 제가 열어 볼 수 없어요</td></tr>
+        <tr><td>서로 배포한 서비스를 써 보고 분석</td><td>하지 못함</td><td>운영 서버(Cloud Run)에 아직 Langfuse 키를 넣지 않았어요. 이 컴퓨터에서 띄운 앱으로 대신했어요. 팀원 서비스의 트레이스는 팀원의 Langfuse에 쌓여요. 그래서 제가 열어 볼 수 없어요</td></tr>
         <tr><td>사용자·세션으로 한 사람의 대화 나눠 보기</td><td>하지 못함</td><td>앱에 계정이 없어 사용자 ID가 없어요</td></tr>
-        <tr><td>환경·버전으로 배포 전후 비교</td><td>일부</td><td>트레이스에 환경(development)과 release(local)는 남지만, 운영 배포 트레이스가 없어요</td></tr>
+        <tr><td>환경·버전으로 배포 전후 비교</td><td>일부</td><td>트레이스에 환경(development)과 release(local)는 남아요. 하지만 운영 배포 트레이스가 없어요</td></tr>
         <tr><td>좋아요·별로예요를 점수로 모으기</td><td>하지 못함</td><td>앱 화면에 그 버튼이 없어요</td></tr>
       </tbody>
     </table>
     <p>다음에 할 일은 운영 서버에 Langfuse 키를 넣을지 정하는 거예요. 넣기 전에 대화 원문을 기록할지와 개인정보 안내를 먼저 정해야 해요.</p>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 트레이스를 읽을 때 기준으로 삼을 값</h2>
-    <p>위 «직접 해 본 기록»에서 잰 값 중 자기 서비스를 볼 때도 비교 기준이 되는 것만 모았어요. 모두 gpt-4o-mini, 이 컴퓨터에서 보낸 147개 대화(2026-11-03) 기준이라 다른 모델이나 다른 서비스에서는 값이 달라요.</p>
+    <p>위 «직접 해 본 기록»에서 잰 값 가운데 일부만 모았어요. 자기 서비스를 볼 때도 비교 기준이 되는 것들이에요. 모두 gpt-4o-mini, 이 컴퓨터에서 보낸 147개 대화(2026-11-03) 기준이에요. 다른 모델이나 다른 서비스에서는 값이 달라요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
         <tr><td>gpt-4o-mini 단가(Langfuse 기준)</td><td>입력 $0.00000015 / 출력 $0.0000006 (토큰당)</td><td>비용이 <code>no cost</code>일 때 토큰 수에 곱해 직접 계산해 볼 수 있어요</td></tr>
         <tr><td>메시지 하나의 평균 비용</td><td>약 $0.00046 (136개 합계 약 $0.062)</td><td>내 서비스의 «보통»을 알아 두면, 갑자기 높은 트레이스가 눈에 띄어요</td></tr>
-        <tr><td>모델을 부른 단계 수</td><td>대부분 2번(방식 고르기 + 답 쓰기)</td><td>한 메시지에 모델이 몇 번 불리는지가 비용과 지연의 바닥을 정해요</td></tr>
-        <tr><td>한 턴 걸린 시간의 가운데 값</td><td>2.07초 (가장 느린 것 4.17초)</td><td>«느리다»는 말을 들으면 가운데 값과 비교해, 정말 느린 건지 먼저 가려요</td></tr>
+        <tr><td>모델을 부른 단계 수</td><td>대부분 2번(방식 고르기 + 답 쓰기)</td><td>한 메시지에 모델이 몇 번 불리는지가 비용과 지연의 최솟값을 정해요</td></tr>
+        <tr><td>한 턴 걸린 시간의 가운데 값</td><td>2.07초 (가장 느린 것 4.17초)</td><td>«느리다»는 말을 들으면 가운데 값과 비교해요. 정말 느린 건지 먼저 가려요</td></tr>
         <tr><td>스트리밍에서 사용자가 첫 글자를 본 시간</td><td>가장 느린 트레이스에서 3.15초 (전체 4.17초)</td><td>스트리밍이면 전체 시간이 아니라 첫 글자까지의 시간으로 «기다림»을 판단해요</td></tr>
         <tr><td>답 출력 길이</td><td>가운데 값 56토큰, 가장 느린 것 83토큰</td><td>답 쓰기 시간은 출력 길이를 따라가요</td></tr>
         <tr><td>비용이 표시된 트레이스 비율</td><td>136개 중 4개</td><td>모델 이름이 빠지면 토큰은 남아도 비용이 안 구해져요. 비용 칸이 비면 모델 이름 칸부터 열어요</td></tr>
@@ -294,24 +272,24 @@
     </table>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 서비스를 내놓은 뒤</h2>
-    <p>운영 중의 문제는 오류 메시지로 오지 않고 사용자의 말이나 청구서로 먼저 와요. 아래 증상이 보이면 "로그가 200이니 괜찮다"에서 멈추지 말고 단계 기록을 열어요.</p>
+    <p>운영 중의 문제는 오류 메시지로 오지 않아요. 사용자의 말이나 청구서로 먼저 와요. 아래 증상이 보이면 "로그가 200이니 괜찮다"에서 멈추지 마세요. 단계 기록을 열어요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-wrong">
           <td>사용자는 <strong>엉뚱한 답</strong>을 봤다는데, 서버 로그에는 그 시간대 요청이 전부 <code>200</code>이에요.</td>
-          <td>그 사용자의 그 턴 트레이스 — ① 분류 결과와 도구가 돌려준 값. 서버 로그는 범인이 아니라 "답을 돌려줬다"는 기록일 뿐이에요.</td>
-          <td>사용자 표시로 그 사람의 트레이스를 찾고, 상자를 앞에서부터 열어 처음 이상해진 곳을 찾아요. 사용자 표시를 안 붙였다면 지금부터라도 붙여요 — <a href="#flow">한 턴을 단계로 그리기</a></td>
+          <td>그 사용자의 그 턴 트레이스예요. ① 분류 결과와 도구가 돌려준 값을 봐요. 서버 로그는 범인이 아니에요. "답을 돌려줬다"는 기록일 뿐이에요.</td>
+          <td>사용자 표시로 그 사람의 트레이스를 찾아요. 방을 앞에서부터 열어 처음 이상해진 곳을 찾아요. 사용자 표시를 안 붙였다면 지금부터라도 붙여요 — <a href="#flow">한 턴을 단계로 그리기</a></td>
         </tr>
         <tr id="suspect-cost">
           <td>LLM 제공사 <strong>청구 화면의 요금</strong>이 보낸 메시지 수에 비해 많아요.</td>
-          <td>턴마다 generation(모델 호출)이 몇 개인지, 각각 토큰을 얼마나 썼는지. 청구 화면은 합계만 보여 줘서 범인을 못 가리켜요.</td>
+          <td>턴마다 generation(모델 호출)이 몇 개인지, 각각 토큰을 얼마나 썼는지 봐요. 청구 화면은 합계만 보여 줘서 범인을 못 가리켜요.</td>
           <td>트레이스 몇 개를 열어 한 턴의 모델 호출 수를 세요. 되묻기나 검증 단계가 모델을 한 번 더 부르고 있지 않은지 봐요 — <a href="#data-model">Langfuse가 남기는 단위</a></td>
         </tr>
         <tr id="suspect-slow">
           <td>"<strong>업데이트한 뒤로 느려졌다</strong>"는 말이 들려요.</td>
-          <td>트레이스에 붙은 버전(release) 표시와 상자별 걸린 시간.</td>
-          <td>버전별로 나눠 같은 단계의 시간을 비교해요. 버전 표시가 없으면 전후를 가를 수 없으니, 배포할 때 커밋 번호를 버전으로 넘기게 만들어요(<a href="build-once-promote-image.html">7편</a>에서 이미지에 커밋 번호를 붙인 것과 같은 생각이에요).</td>
+          <td>트레이스에 붙은 버전(release) 표시와 방별 걸린 시간.</td>
+          <td>버전별로 나눠 같은 단계의 시간을 비교해요. 버전 표시가 없으면 전후를 가를 수 없어요. 그러니 배포할 때 커밋 번호(코드 저장 기록의 번호)를 버전으로 넘기게 만들어요(<a href="build-once-promote-image.html">7편</a>에서 이미지에 커밋 번호를 붙인 것과 같은 생각이에요).</td>
         </tr>
         <tr id="suspect-flush">
           <td>시험용 스크립트를 돌렸는데 <strong>Langfuse 화면에 트레이스가 하나도 안 보여요</strong>.</td>
@@ -328,13 +306,13 @@
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">토큰 — 모델이 글을 잘라 읽는 단위로, LLM 요금은 대개 주고받은 토큰 수로 매겨져요. <a href="#fnref1">↩</a></li>
-        <li id="fn2">LLMOps — 같은 입력에도 답이 달라지고 오류 없이 이상한 답을 내는 LLM 서비스를 기록·평가·개선하며 운영하는 일이에요. <a href="#fnref2">↩</a></li>
+        <li id="fn1">토큰 — 모델이 글을 잘라 읽는 단위예요. LLM 요금은 대개 주고받은 토큰 수로 매겨져요. <a href="#fnref1">↩</a></li>
+        <li id="fn2">LLMOps — LLM 서비스를 기록·평가·개선하며 운영하는 일이에요. LLM 서비스는 같은 입력에도 답이 달라지고, 오류 없이 이상한 답을 내요. <a href="#fnref2">↩</a></li>
         <li id="fn3">트레이스 — 요청 한 건이 처리되는 동안 거친 단계들을 순서대로 묶어 남긴 기록이에요. <a href="#fnref3">↩</a></li>
-        <li id="fn4">tool calling(도구 호출) — 모델이 정해진 함수를 골라 부르게 해서 값을 지어내지 않고 조회하게 하는 방식으로, <a href="cs-agent-grounding.html">값을 말하지 말고 조회하게 한다</a>에서 다뤘어요. <a href="#fnref4">↩</a></li>
+        <li id="fn4">tool calling(도구 호출) — 모델이 정해진 함수(기능)를 골라 부르게 하는 방식이에요. 그래서 값을 지어내지 않고 조회하게 해요. <a href="cs-agent-grounding.html">값을 말하지 말고 조회하게 한다</a>에서 다뤘어요. <a href="#fnref4">↩</a></li>
         <li id="fn5">멀티턴 — 한 번의 질문과 답으로 끝나지 않고 여러 번 주고받으며 이어지는 대화예요. <a href="#fnref5">↩</a></li>
-        <li id="fn6">라우팅 — 들어온 문의를 읽고 미리 정한 갈래 중 하나로 보내는 분류로, <a href="cs-agent-routing-eval.html">문의 한 줄을 다섯 갈래로</a>에서 처음 다뤘어요. <a href="#fnref6">↩</a></li>
-        <li id="fn7">span — 원래 분산 추적에서 단계 하나를 부르는 말이고, Langfuse는 관찰 단위를 통틀어 span이라고도 부르면서 그중 일반 단계를 뜻하는 종류의 이름으로도 써요. <a href="#fnref7">↩</a></li>
+        <li id="fn6">라우팅 — 들어온 문의를 읽고 미리 정한 갈래 중 하나로 보내는 분류예요. <a href="cs-agent-routing-eval.html">문의 한 줄을 다섯 갈래로</a>에서 처음 다뤘어요. <a href="#fnref6">↩</a></li>
+        <li id="fn7">span — 원래 분산 추적(여러 서버를 거친 요청을 따라가는 일)에서 단계 하나를 부르는 말이에요. Langfuse는 관찰 단위를 통틀어 span이라고도 불러요. 그중 일반 단계를 뜻하는 종류의 이름으로도 써요. <a href="#fnref7">↩</a></li>
         <li id="fn8"><code>flush()</code> — 프로그램 안에 모아 둔 기록을 기다리지 않고 지금 바로 내보내게 하는 함수예요. <a href="#fnref8">↩</a></li>
       </ol>
     </section>

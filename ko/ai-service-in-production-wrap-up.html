@@ -43,13 +43,17 @@
       <span class="post-nav-title">배포하는 동안 사용자는 오류를 봤을까 — Cloud Run으로 무중단 배포하기 (9)</span>
     </a>
 
-    <p>이 시리즈는 글 (1)~(9) 아홉 편을 따라 도장판 앱(칸이 열리는 루틴 도장 앱)과 예제 앱을 서비스로 내보내는 과정을 기록했어요. 서비스로 내보낸다는 건, 내 컴퓨터 밖의 서버(남들이 접속하는 컴퓨터)에 앱을 올려 누구나 쓰게 한다는 뜻이에요. 이 글은 아홉 편을 요약하는 글이 아니에요. 각 글이 <strong>같은 세 질문의 서로 다른 칸</strong>이었다는 걸 보여 주려고 다시 묶었어요.</p>
-    <p>순서는 이래요. 먼저 (1)~(9)편에서 다룬 것을 세 질문으로 <strong>정리</strong>해요. 다음으로 가장 가볍게 넘어갔던 «무중단이라고 부르는 기준»을 계산으로 <strong>확장</strong>해 봐요. 마지막으로 내 앱에 <strong>적용</strong>해서 비어 있는 곳을 적을게요.</p>
+    <p>이 시리즈는 글 (1)~(9) 아홉 편에 걸쳐 앱 두 가지를 서비스로 내보내는 과정을 기록했어요. 하나는 도장판 앱(칸이 열리는 루틴 도장 앱)이고, 하나는 예제 앱이에요. 서비스로 내보낸다는 건 앱을 내 컴퓨터 밖의 서버(남들이 접속하는 컴퓨터)에 올린다는 뜻이에요. 그러면 누구나 쓸 수 있어요. 이 글은 아홉 편을 요약하는 글이 아니에요. 각 글이 <strong>같은 세 질문의 서로 다른 칸</strong>이었다는 걸 보여 주려고 다시 묶었어요.</p>
+    <p>순서는 이래요. 먼저 (1)~(9)편에서 다룬 것을 세 질문으로 <strong>정리</strong>해요. 다음은 «무중단(멈추지 않음)이라고 부르는 기준»이에요. 가장 가볍게 넘어갔던 부분이라 계산으로 <strong>확장</strong>해 봐요. 마지막으로 내 앱에 <strong>적용</strong>해서 비어 있는 곳을 적을게요.</p>
 
     <h2 id="analogy"><span class="hl">비유로 먼저</span> — 밀키트 상자를 가맹점에 보내는 본사</h2>
-    <p>이 시리즈의 비유를 그대로 이어 갈게요. 본사(나)가 밀키트 상자를 만들어 가맹점(실제 서비스)에 보내요. 처음에는 사장이 상자를 직접 들고 갔지만, 지금은 <strong>배송 로봇</strong>이 가요.</p>
-    <p>보내기 전에 <strong>검수대</strong>에서 상자를 열어 봐요. <strong>시식 주방</strong>에서 맛을 본 뒤, 시식한 그 상자를 <strong>다시 포장하지 않고</strong> 보내요. 가맹점은 영업 중이어서, 새 상자는 뒤쪽 진열대에 먼저 차려 두고 <strong>손님 안내만 돌려요</strong>. 문제가 보이면 안내를 원래대로 돌려요.</p>
-    <p>컴퓨터에서는 이렇게 대응돼요. 아래 표에서 짝을 맞춰 보세요.</p>
+    <p>이 시리즈의 비유를 그대로 이어 갈게요. 본사(나)가 밀키트 상자를 만들어 가맹점(실제 서비스)에 보내요. 처음에는 사장이 상자를 직접 들고 갔어요. 지금은 <strong>배송 로봇</strong>이 일회용 출입증을 들고 가요.</p>
+    <p>보내기 전에 <strong>검수대</strong>에서 상자를 열어 봐요. 다음으로 <strong>시식 주방</strong>에서 맛을 봐요. 그리고 시식한 그 상자를 <strong>다시 포장하지 않고</strong> 보내요. 가맹점은 영업 중이에요. 그래서 새 상자는 뒤쪽 진열대에 먼저 차려 둬요. 그다음 <strong>손님 안내만 새 진열대로 돌려요</strong>. 문제가 보이면 안내를 원래대로 돌려요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 514" role="img" aria-label="배송 로봇이 일회용 출입증을 들고 밀키트 상자를 나른다. 시식 주방에서 맛을 본 그 상자를 그대로 보낸다. 가맹점에서는 새 진열대를 미리 차려 두고 손님 안내만 새 진열대로 돌린다. 문제가 보이면 안내를 옛 진열대로 돌린다."><rect x="8" y="8" width="384" height="132" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">① 로봇이 밀키트 상자를 날라요</text><g transform="translate(50 112)"><g class="kid-bob"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g></g><g transform="translate(76 84)"><rect x="0" y="0" width="50" height="42" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 12h50" stroke="#3b3630" stroke-width="2"/><g transform="translate(25.0 26.04) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="140" y="74" width="92" height="50" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="186" y="94" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">일회용</text><text x="186" y="114" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">출입증</text><path d="M172 74l14-18l14 18" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path class="kid-march" d="M246 106H300" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(304 106) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(346 104)"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><rect x="8" y="150" width="384" height="140" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="177" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">② 시식 주방에서 맛을 봐요</text><g transform="translate(70 228)"><g class="kid-shake"><g transform="translate(0 0) scale(1)"><path d="M-26-6h-8M26-6h8" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-26-14h52v22a10 10 0 0 1-10 10h-32a10 10 0 0 1-10-10z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><path d="M-30-14h60M0-14v-7" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(0 2) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><g transform="translate(126 226)"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><path d="M158 222H194" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(198 222) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(214 196)"><g class="kid-bob"><rect x="0" y="0" width="54" height="46" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 13h54" stroke="#3b3630" stroke-width="2"/><g transform="translate(27.0 28.52) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="326" y="212" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">맛본 그 상자</text><text x="326" y="234" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">그대로 보내요</text><text x="126" y="276" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">맛보는 중</text><rect x="8" y="300" width="384" height="206" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="327" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">③ 영업 중에는 안내만 돌려요</text><path d="M24 408H140M34 408v22M130 408v22" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(36 364)"><rect x="0" y="0" width="42" height="42" rx="5" fill="#d5dbe0" stroke="#3b3630" stroke-width="2.5"/><path d="M0 12h42" stroke="#3b3630" stroke-width="2"/><g transform="translate(21.0 26.04) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(86 364)"><rect x="0" y="0" width="42" height="42" rx="5" fill="#d5dbe0" stroke="#3b3630" stroke-width="2.5"/><path d="M0 12h42" stroke="#3b3630" stroke-width="2"/><g transform="translate(21.0 26.04) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="82" y="452" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">옛 진열대</text><path d="M258 408H376M268 408v22M366 408v22" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(270 364)"><rect x="0" y="0" width="42" height="42" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 12h42" stroke="#3b3630" stroke-width="2"/><g transform="translate(21.0 26.04) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(320 364)"><rect x="0" y="0" width="42" height="42" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 12h42" stroke="#3b3630" stroke-width="2"/><g transform="translate(21.0 26.04) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="317" y="452" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">새 진열대</text><g transform="translate(198 386)"><g class="kid-bob"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g></g><path d="M224 372H246" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(249 372) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="352" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">이쪽이에요</text><text x="198" y="428" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">안내하는 사람</text><text x="200" y="488" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">문제가 보이면 안내를 옛 진열대로 돌려요</text></svg>
+      <figcaption>상자는 하나 그대로예요. 바뀌는 것은 손님을 안내하는 방향이에요.</figcaption>
+    </figure>
+    <p>컴퓨터에서는 아래 표처럼 짝이 지어져요.</p>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
@@ -57,103 +61,46 @@
         <tr><td>배송 로봇과 일회용 출입증</td><td>GitHub Actions와 키 파일 없는 인증(WIF)<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup></td></tr>
         <tr><td>검수대</td><td>CI<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup> 테스트</td></tr>
         <tr><td>시식 주방과 가맹점</td><td>staging<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>과 production</td></tr>
-        <tr><td>시식한 상자를 그대로 보내기</td><td>이미지를 한 번만 만들어 다이제스트<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>로 승격</td></tr>
-        <tr><td>뒤쪽 진열대에 먼저 차려 두기</td><td>새 리비전<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>을 트래픽 0%로 배포</td></tr>
-        <tr><td>손님 안내를 새 진열대로 돌리기</td><td>트래픽 전환(블루그린)과 롤백</td></tr>
+        <tr><td>시식한 상자를 그대로 보내기</td><td>이미지(앱과 실행 환경을 통째로 묶은 꾸러미)를 한 번만 만들어 다이제스트<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>로 승격(시험한 그대로 다음 단계로 올리기)</td></tr>
+        <tr><td>뒤쪽 진열대에 먼저 차려 두기</td><td>새 리비전<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>을 트래픽(들어오는 요청) 0%로 배포</td></tr>
+        <tr><td>손님 안내를 새 진열대로 돌리기</td><td>트래픽 전환(블루그린, 옛것과 새것을 나란히 두고 길만 바꾸기)과 롤백(옛 버전으로 되돌리기)</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 배포는 패키징, CI 테스트, staging 확인, 트래픽 전환이 이어진 하나의 흐름이고, 이 흐름의 어느 단계에서든 «지금 무엇이 배포되고 있나»를 말할 수 있어야 해요.</p>
-    <p>다만 비유가 맞지 않는 점이 있어요. 가맹점 손님은 진열대 교체를 눈으로 보지만, 서비스 사용자는 교체가 일어났는지도 몰라요. 그래서 «사용자가 오류를 봤는지»는 눈이 아니라 숫자로 세어야 해요.</p>
+    <p><strong>핵심 한 줄:</strong> 배포는 패키징(묶기), CI 테스트, staging 확인, 트래픽 전환이 이어진 하나의 흐름이에요. 이 흐름의 어느 단계에서든 «지금 무엇이 배포되고 있나»를 말할 수 있어야 해요.</p>
+    <p>다만 비유가 맞지 않는 점이 있어요. 가맹점 손님은 진열대가 바뀌는 걸 눈으로 봐요. 서비스 사용자는 바뀌었는지도 몰라요. 그래서 «사용자가 오류를 봤는지»는 눈이 아니라 숫자로 세어야 해요.</p>
 
     <h2 id="flow"><span class="hl">전체 흐름</span> — 변경 하나가 지나가는 칸과 세 질문</h2>
-    <p>코드 변경 하나가 사용자에게 닿기까지 지나는 칸을 위에, 각 칸이 답해 주는 질문을 아래에 그렸어요. 칸 아래 숫자는 해당 글 번호예요.</p>
-    <figure>
-    <svg viewBox="0 0 760 330" role="img" aria-label="코드 변경이 머지, 테스트, 이미지 한 번 만들기, staging 확인, 0% 배포 후 전환 순서로 지나가고, 아래에 무엇이 나갔나, 사용자는 괜찮았나, 되돌릴 수 있나 세 질문이 있는 그림" style="width:100%;height:auto;">
-      <defs>
-        <marker id="wr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/></marker>
-      </defs>
-      <text x="8" y="22" font-family="var(--font-heading)" font-size="13" fill="var(--muted)">변경 하나가 지나가는 길</text>
-
-      <rect x="8" y="36" width="130" height="86" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="73" y="64" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">① 머지</text>
-      <text x="73" y="86" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">main에 합치면 로봇이</text>
-      <text x="73" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">일을 시작해요</text>
-      <text x="73" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">글 (4)</text>
-      <line x1="140" y1="79" x2="156" y2="79" stroke="var(--muted)" stroke-width="2" marker-end="url(#wr-a)"/>
-
-      <rect x="158" y="36" width="130" height="86" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="223" y="64" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">② 테스트</text>
-      <text x="223" y="86" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">깨진 코드는 여기서</text>
-      <text x="223" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">멈춰요</text>
-      <text x="223" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">글 (5)</text>
-      <line x1="290" y1="79" x2="306" y2="79" stroke="var(--muted)" stroke-width="2" marker-end="url(#wr-a)"/>
-
-      <rect x="308" y="36" width="130" height="86" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-      <text x="373" y="64" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">③ 이미지 한 번</text>
-      <text x="373" y="86" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">Dockerfile로 한 번만</text>
-      <text x="373" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">만들고 지문을 남겨요</text>
-      <text x="373" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">글 (6)·(7)</text>
-      <line x1="440" y1="79" x2="456" y2="79" stroke="var(--muted)" stroke-width="2" marker-end="url(#wr-a)"/>
-
-      <rect x="458" y="36" width="130" height="86" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="523" y="64" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">④ staging 확인</text>
-      <text x="523" y="86" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">시험 서버에서 먼저</text>
-      <text x="523" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">그 이미지를 돌려요</text>
-      <text x="523" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">글 (5)·(7)</text>
-      <line x1="590" y1="79" x2="606" y2="79" stroke="var(--muted)" stroke-width="2" marker-end="url(#wr-a)"/>
-
-      <rect x="608" y="36" width="144" height="86" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-      <text x="680" y="64" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">⑤ 0% 배포 후 전환</text>
-      <text x="680" y="86" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">확인한 뒤에만</text>
-      <text x="680" y="102" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">요청을 옮겨요</text>
-      <text x="680" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">글 (8)·(9)</text>
-
-      <text x="8" y="164" font-family="var(--font-heading)" font-size="13" fill="var(--muted)">그리고 각 칸이 답해 주는 세 질문</text>
-
-      <rect x="8" y="178" width="238" height="136" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="127" y="204" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">무엇이 나갔나</text>
-      <text x="127" y="230" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">화면의 커밋 번호 7자리</text>
-      <text x="127" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">이미지 다이제스트(sha256)</text>
-      <text x="127" y="270" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">감사 로그의 저장소·브랜치</text>
-      <text x="127" y="298" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">글 (4)·(7)에서 쌓은 증거</text>
-
-      <rect x="261" y="178" width="238" height="136" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="380" y="204" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">사용자는 괜찮았나</text>
-      <text x="380" y="230" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">테스트 9개 시나리오</text>
-      <text x="380" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">/health 프로브와 스모크 테스트</text>
-      <text x="380" y="270" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">요청 세기: 283건 중 0건 실패</text>
-      <text x="380" y="298" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">글 (5)·(9)에서 쌓은 증거</text>
-
-      <rect x="514" y="178" width="238" height="136" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="633" y="204" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">되돌릴 수 있나</text>
-      <text x="633" y="230" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">Revert PR로 main의 고장 치우기</text>
-      <text x="633" y="250" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">트래픽만 옛 리비전으로</text>
-      <text x="633" y="270" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">롤백 24초 · 버튼 한 번</text>
-      <text x="633" y="298" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">글 (4)·(7)·(9)에서 쌓은 증거</text>
-    </svg>
-    <figcaption>읽는 법: 위 칸은 변경이 지나가는 순서이고, 아래 세 상자는 그 칸들이 남기는 증거예요. 한 칸이 한 질문만 맡는 건 아니고, 같은 질문에 여러 칸이 증거를 보태요.</figcaption>
+    <p>코드 변경 하나가 사용자에게 닿기까지 지나는 칸을 첫 그림에 그렸어요. 괄호 안 숫자는 그 칸을 다룬 글 번호예요. 둘째 그림에는 칸들이 답해 주는 세 질문을 그렸어요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 408" role="img" aria-label="코드 변경이 머지, 테스트, 이미지 한 번 만들기, staging 확인, 0% 배포 후 전환 순서로 길을 따라 지나간다. 칸마다 그 일을 다룬 글 번호가 적혀 있다."><path d="M70 62H330V190H70V318H330" fill="none" stroke="#3b3630" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 62H330V190H70V318H330" fill="none" stroke="#fff3d6" stroke-width="28" stroke-linejoin="round" stroke-linecap="round"/><path class="kid-march" d="M70 62H330V190H70V318H330" fill="none" stroke="#d9b67a" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="16" width="160" height="106" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="16" cy="20" r="14" fill="#3b3630"/><text x="16" y="25.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><g transform="translate(40 26)"><rect x="0" y="0" width="34" height="32" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 9h34" stroke="#3b3630" stroke-width="2"/><g transform="translate(17.0 19.84) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M80 42H96" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(99 42) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="110" y="24" width="36" height="36" rx="6" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(128 40) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="92" y="90" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">머지</text><text x="92" y="111" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">글 (4)</text><rect x="228" y="16" width="160" height="106" rx="16" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><circle cx="232" cy="20" r="14" fill="#3b3630"/><text x="232" y="25.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><g transform="translate(290 60)"><g transform="translate(0 0) scale(0.55)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g><path d="M323 33l18 18M341 33l-18 18" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><text x="308" y="90" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">테스트</text><text x="308" y="111" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">글 (5)</text><rect x="228" y="154" width="160" height="106" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="232" cy="158" r="14" fill="#3b3630"/><text x="232" y="163.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><g transform="translate(284 162)"><g class="kid-bob"><rect x="0" y="0" width="48" height="42" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 12h48" stroke="#3b3630" stroke-width="2"/><g transform="translate(24.0 26.04) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="308" y="228" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">이미지 한 번</text><text x="308" y="249" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">글 (6)·(7)</text><rect x="12" y="154" width="160" height="106" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="16" cy="158" r="14" fill="#3b3630"/><text x="16" y="163.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">4</text><g transform="translate(74 198)"><g transform="translate(0 0) scale(0.5)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g><circle cx="112" cy="176" r="14" fill="#fff" fill-opacity=".75" stroke="#3b3630" stroke-width="4"/><path d="M122 186l12 12" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="92" y="228" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">staging 확인</text><text x="92" y="249" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">글 (5)·(7)</text><rect x="228" y="292" width="160" height="106" rx="16" fill="#efe6ff" stroke="#3b3630" stroke-width="3"/><circle cx="232" cy="296" r="14" fill="#3b3630"/><text x="232" y="301.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">5</text><g transform="translate(286 328)"><g transform="translate(0 0) scale(0.62)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><path d="M308 318H332" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(336 318) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="308" y="366" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">0% 배포 후 전환</text><text x="308" y="387" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">글 (8)·(9)</text><g transform="translate(62 318)"><g class="kid-bob"><g transform="translate(-24 -22)"><rect x="0" y="0" width="48" height="44" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 12h48" stroke="#3b3630" stroke-width="2"/><g transform="translate(24.0 27.28) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><text x="92" y="362" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">변경 하나가</text><text x="92" y="384" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">지나가요</text></svg>
+    <figcaption>읽는 법: 번호 순서대로 변경이 지나가요.</figcaption>
+    </figure>
+    <p>① 머지(내 변경을 main에 합치기)를 하면 로봇이 일을 시작해요. ② 깨진 코드는 테스트에서 멈춰요. ③ 이미지는 Dockerfile(이미지 만드는 순서를 적은 파일)로 한 번만 만들고 지문을 남겨요. ④ staging, 곧 시험 서버에서 먼저 그 이미지를 돌려요. ⑤ 확인한 뒤에만 사용자 요청을 새 버전으로 옮겨요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 438" role="img" aria-label="세 질문과 증거. 무엇이 나갔나에는 커밋 번호, 이미지 다이제스트, 감사 로그가 있다. 사용자는 괜찮았나에는 테스트 9개, 프로브와 스모크 테스트, 요청 283건 중 0건 실패가 있다. 되돌릴 수 있나에는 Revert PR, 트래픽 되돌리기, 롤백 24초가 있다."><rect x="8" y="8" width="384" height="134" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(28 52)"><g class="kid-bob"><rect x="0" y="0" width="56" height="48" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 13h56" stroke="#3b3630" stroke-width="2"/><g transform="translate(28.0 29.759999999999998) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="236" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">무엇이 나갔나</text><text x="106" y="61" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">화면의 커밋 번호 7자리</text><text x="106" y="82" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">이미지 다이제스트(sha256)</text><text x="106" y="103" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">감사 로그의 저장소·브랜치</text><text x="106" y="127" text-anchor="start" font-family="var(--font-body)" font-size="14" fill="#6b6257">글 (4)·(7)에서 쌓은 증거</text><rect x="8" y="152" width="384" height="134" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><g transform="translate(56 222)"><g class="kid-bob kid-d1"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g></g><text x="236" y="179" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">사용자는 괜찮았나</text><text x="106" y="205" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">테스트 9개 시나리오</text><text x="106" y="226" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">/health 프로브와 스모크 테스트</text><text x="106" y="247" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">요청 세기: 283건 중 0건 실패</text><text x="106" y="271" text-anchor="start" font-family="var(--font-body)" font-size="14" fill="#6b6257">글 (5)·(9)에서 쌓은 증거</text><rect x="8" y="296" width="384" height="134" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(56 360)"><circle r="22" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.1) scale(1.1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M84 392a40 40 0 0 1-54 2" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(28 390) rotate(200)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="236" y="323" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">되돌릴 수 있나</text><text x="106" y="349" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">Revert PR로 main의 고장 치우기</text><text x="106" y="370" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">트래픽만 옛 리비전으로</text><text x="106" y="391" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">롤백 24초 · 버튼 한 번</text><text x="106" y="415" text-anchor="start" font-family="var(--font-body)" font-size="14" fill="#6b6257">글 (4)·(7)·(9)에서 쌓은 증거</text></svg>
+      <figcaption>읽는 법: 세 상자는 위의 칸들이 남기는 증거예요. 한 칸이 한 질문만 맡는 건 아니에요. 같은 질문에 여러 칸이 증거를 보태요.</figcaption>
     </figure>
 
     <h2 id="organize"><span class="hl">정리</span> — 아홉 편, 아홉 키워드</h2>
-    <p>글 한 편을 키워드 하나로 줄였어요. 그리고 <strong>그 키워드가 막아 준 일</strong>과 <strong>도장판이나 예제 앱에서 제가 직접 본 값</strong>을 나란히 적었어요. 모르는 용어는 해당 글에서 풀어 놨어요. 자세한 과정도 각 글에 있어요. (1)~(3)편은 이 글에 옮길 수치를 이번에 다시 읽지 않아, 각 글의 소개 문장만 근거로 썼어요.</p>
+    <p>글 한 편을 키워드 하나로 줄였어요. 옆에는 두 가지를 적었어요. <strong>그 키워드가 막아 준 일</strong>과 <strong>도장판이나 예제 앱에서 제가 직접 본 값</strong>이에요. 모르는 용어는 해당 글에서 풀어 놨어요. 자세한 과정도 각 글에 있어요. (1)~(3)편은 이 글에 옮길 수치를 이번에 다시 읽지 않았어요. 그래서 각 글의 소개 문장만 근거로 썼어요.</p>
     <table>
       <thead><tr><th>글</th><th>키워드</th><th>막아 주는 일</th><th>내가 본 것</th></tr></thead>
       <tbody>
-        <tr><td><a href="ai-service-design-before-code.html">1. 설계</a></td><td>PRD(만들 것의 요구사항을 적은 문서) 한 장</td><td>누가·어떤 채널로·어떤 방식으로 쓰게 할지 정하기 전에 코드부터 짜는 일</td><td>코드 없이 프로토타입으로 먼저 검증한 뒤 아키텍처와 PRD 한 장으로 정리</td></tr>
-        <tr><td><a href="cloud-run-source-deploy-meaning.html">2. 첫 배포</a></td><td>리비전·시크릿</td><td>API 키(서비스를 쓸 때 내는 비밀 문자열)를 코드에 적어 두는 일</td><td>콘솔에서 단계를 찾아보고, 리비전 사이로 트래픽을 옮기고, 키를 Secret Manager(비밀 값을 따로 보관하는 Google Cloud 서비스)로 연결</td></tr>
-        <tr><td><a href="cloud-run-operating-ai-service.html">3. 운영</a></td><td>타임아웃·로그</td><td>서버 기록은 정상인데 사용자 답이 끊기는 일</td><td>요청·컨테이너·시스템 로그 세 종류에서 무슨 일이 있었는지 찾아 읽기</td></tr>
-        <tr><td><a href="github-actions-auto-deploy.html">4. 자동 배포</a></td><td>WIF</td><td>키 파일 유출, 배포 명령을 빼먹는 실수</td><td>서비스 계정 3개, 통과할 문 3개, 저장소 변수 5개. 일부러 고장 낸 PR #5는 새 리비전 00003이 시작을 못 했고 손님은 00002를 계속 받았어요</td></tr>
-        <tr><td><a href="ci-tests-and-staging.html">5. CI와 staging</a></td><td>필수 검사</td><td>깨진 코드와 시험 배포가 실제 서비스에 닿는 일</td><td>칸 열림 일정 테스트 9개. 일부러 깨뜨린 PR #9는 9개 중 3개가 실패했고, 직접 push는 GH006(보호된 브랜치에 바로 올릴 때 GitHub이 내는 오류 코드)으로 거절됐어요</td></tr>
-        <tr><td><a href="dockerfile-fixing-runtime-environment.html">6. Dockerfile</a></td><td>실행 환경 고정</td><td>"내 컴퓨터에서는 되는데 서버에서만 안 되는" 일</td><td>python:3.13-slim-bookworm 183MB에 OCR 레이어 94.9MB를 얹어 최종 385MB</td></tr>
+        <tr><td><a href="ai-service-design-before-code.html">1. 설계</a></td><td>PRD(만들 것의 요구사항을 적은 문서) 한 장</td><td>누가, 어떤 채널로, 어떤 방식으로 쓸지 정하기 전에 코드부터 짜는 일</td><td>코드 없이 프로토타입(시험용 견본)으로 먼저 검증했어요. 그다음 아키텍처(전체 구조)와 PRD 한 장으로 정리했어요</td></tr>
+        <tr><td><a href="cloud-run-source-deploy-meaning.html">2. 첫 배포</a></td><td>리비전·시크릿(비밀 값)</td><td>API 키(서비스를 쓸 때 내는 비밀 문자열)를 코드에 적어 두는 일</td><td>콘솔(웹 관리 화면)에서 단계를 찾아봤어요. 리비전 사이로 트래픽을 옮겼어요. 키는 Secret Manager(비밀 값을 따로 보관하는 Google Cloud 서비스)로 연결했어요</td></tr>
+        <tr><td><a href="cloud-run-operating-ai-service.html">3. 운영</a></td><td>타임아웃(기다려 주는 최대 시간)·로그(서버가 남기는 기록)</td><td>서버 기록은 정상인데 사용자 답이 끊기는 일</td><td>요청·컨테이너·시스템 로그 세 종류에서 무슨 일이 있었는지 찾아 읽었어요</td></tr>
+        <tr><td><a href="github-actions-auto-deploy.html">4. 자동 배포</a></td><td>WIF</td><td>키 파일 유출, 배포 명령을 빼먹는 실수</td><td>서비스 계정(사람 대신 프로그램이 쓰는 계정) 3개, 통과할 문 3개, 저장소 변수 5개. 일부러 고장 낸 PR(합치기 요청) #5에서는 새 리비전 00003이 시작을 못 했어요. 사용자는 00002를 계속 받았어요</td></tr>
+        <tr><td><a href="ci-tests-and-staging.html">5. CI와 staging</a></td><td>필수 검사</td><td>깨진 코드와 시험 배포가 실제 서비스에 닿는 일</td><td>칸 열림 일정 테스트 9개. 일부러 깨뜨린 PR #9는 9개 중 3개가 실패했어요. 직접 push(올리기)는 GH006(보호된 브랜치에 바로 올릴 때 GitHub이 내는 오류 코드)으로 거절됐어요</td></tr>
+        <tr><td><a href="dockerfile-fixing-runtime-environment.html">6. Dockerfile</a></td><td>실행 환경 고정</td><td>"내 컴퓨터에서는 되는데 서버에서만 안 되는" 일</td><td>python:3.13-slim-bookworm 183MB에 OCR(사진 속 글자 읽기) 레이어 94.9MB를 얹어 최종 385MB</td></tr>
         <tr><td><a href="build-once-promote-image.html">7. 이미지 한 번</a></td><td>다이제스트·승격</td><td>시험한 이미지와 내보낸 이미지가 달라지는 일</td><td>sha256 + 64자리 지문, slim 431MB 대 전체판 1.63GB(약 3.8배), 롤백 24초·복구 36초</td></tr>
-        <tr><td><a href="load-balancer-zero-downtime.html">8. 로드밸런서</a></td><td>blue/green·무상태</td><td>서버를 바꾸는 몇 초 동안 요청이 갈 곳이 없는 일, 전환하면 대화가 사라지는 일</td><td>nginx -t로 검사한 뒤 reload로 방향 전환. weight 3 : 1에서 150건 측정 결과 75% 대 25%</td></tr>
+        <tr><td><a href="load-balancer-zero-downtime.html">8. 로드밸런서</a></td><td>blue/green·무상태(서버가 기억을 안에 두지 않기)</td><td>서버를 바꾸는 몇 초 동안 요청이 갈 곳이 없는 일, 전환하면 대화가 사라지는 일</td><td>nginx(요청을 나눠 주는 프로그램) 설정을 nginx -t로 검사하고 reload로 방향을 바꿨어요. weight(나누는 비율) 3 : 1에서 150건을 재니 75% 대 25%였어요</td></tr>
         <tr><td><a href="cloud-run-zero-downtime-deploy.html">9. 무중단 배포</a></td><td>스타트업 프로브(새 서버가 시작을 마쳤는지 확인하는 설정)·0% 배포</td><td>준비 안 된 새 버전에 요청이 가는 일</td><td>기본 프로브 389건 중 71건 실패(배포 약 19초), /health 프로브 283건 중 0건(약 62초)</td></tr>
       </tbody>
     </table>
-    <p>이 표를 쓰면서 눈에 띈 건, 아홉 행이 <strong>모두 «증거를 남기는 방법»</strong>이라는 점이에요. 4번의 리비전 번호, 5번의 실패한 테스트 개수, 7번의 지문, 9번의 실패 건수가 그래요. 전부 «안전하다»는 말 대신 숫자로 보여 주는 방식이에요.</p>
+    <p>이 표를 쓰면서 눈에 띈 점이 있어요. 아홉 줄이 <strong>모두 «증거를 남기는 방법»</strong>이에요. 4번의 리비전 번호, 5번의 실패한 테스트 개수, 7번의 지문, 9번의 실패 건수가 그래요. 전부 «안전하다»는 말 대신 숫자로 보여 주는 방식이에요.</p>
 
     <h2 id="extend"><span class="hl">확장</span> — «무중단»에 숫자를 붙이면 하루에 몇 번 배포할 수 있나</h2>
-    <p>9번 글에서 가장 가볍게 지나간 건, 기본 프로브 실험의 실패 구간이 <strong>약 29초</strong>(15:11:07~15:11:36)였다는 사실이었어요. 29초가 길다고 해야 할지 짧다고 해야 할지 기준이 없었어요. 8번 글의 가용성 표가 그 기준이 돼요. 가용성은 서비스가 정상으로 답한 시간의 비율이에요. 1년에 허용되는 멈춤은 이렇게 계산돼요.</p>
+    <p>9번 글에서 가장 가볍게 지나간 사실이 있어요. 기본 프로브 실험에서 실패한 구간이 <strong>약 29초</strong>(15:11:07~15:11:36)였다는 거예요. 29초는 길까요, 짧을까요? 그때는 기준이 없었어요. 8번 글의 가용성 표가 그 기준이 돼요. 가용성은 서비스가 정상으로 답한 시간의 비율이에요. 1년에 허용되는 멈춤은 이렇게 계산돼요.</p>
     <table>
       <thead><tr><th>가용성 목표</th><th>1년에 허용되는 멈춤</th><th>계산</th></tr></thead>
       <tbody>
@@ -163,105 +110,113 @@
         <tr><td>99.999%</td><td>약 5분</td><td>8,760시간 × 0.001% ≈ 5.3분</td></tr>
       </tbody>
     </table>
-    <p>이제 «실패 구간 29초가 배포 한 번마다 생긴다»고 가정해 볼게요. <strong>이 계산은 제가 세운 가정이에요.</strong> 실제 측정이 아니에요. 29초 동안 모든 요청이 실패한 것으로 치는, 일부러 나쁘게 잡은(보수적인) 가정이에요. 측정에서는 전체 389건 중 71건, 약 18%가 실패했어요.</p>
+    <p>이제 «배포할 때마다 29초씩 실패한다»고 가정해 볼게요. <strong>이 계산은 제가 세운 가정이에요.</strong> 실제 측정이 아니에요. 29초 동안 모든 요청이 실패한 것으로 쳤어요. 일부러 나쁘게 잡은(보수적인) 가정이에요. 측정에서는 전체 389건 중 71건, 약 18%가 실패했어요.</p>
     <table>
       <thead><tr><th>배포 횟수</th><th>1년에 잃는 시간</th><th>99.9% 허용량(8.76시간) 대비</th></tr></thead>
       <tbody>
         <tr><td>하루 1번</td><td>29초 × 365 = 10,585초 ≈ 2.9시간</td><td>약 34%를 배포가 써요</td></tr>
-        <tr><td>하루 3번</td><td>약 8.8시간</td><td>허용량을 거의 다 써서, 다른 사고가 나면 바로 목표를 넘어요</td></tr>
+        <tr><td>하루 3번</td><td>약 8.8시간</td><td>허용량을 조금 넘겨요. 다른 사고가 없어도 목표를 못 지켜요</td></tr>
         <tr><td>하루 1번, /health 프로브</td><td>0초(측정에서 283건 중 0건 실패)</td><td>대신 배포 한 번이 약 43초 더 걸려요(약 19초 → 약 62초)</td></tr>
       </tbody>
     </table>
-    <p><strong>제가 얻은 해석</strong>은 이래요. 배포가 자동화되면 «하루에 몇 번 내보내나»가 늘어나요. 배포 한 번의 실패가 작아 보여도 횟수를 곱하면 가용성 예산(허용된 멈춤 시간)을 크게 갉아먹어요. 그래서 9번 글의 /health 프로브(새 서버가 준비됐는지 물어보는 확인 요청)는 «배포가 43초 늦어지는 대가»로 <strong>배포 횟수가 늘어도 예산을 쓰지 않는 구조</strong>를 사 오는 거예요. 이 해석은 계산에서 나온 추정이에요. 실제 서비스의 가용성은 사용자가 몰리는 시간대나 다른 장애까지 포함해 따로 재야 해요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 336" role="img" aria-label="1년 허용량 8.76시간을 담은 병 세 개. 배포마다 29초씩 실패한다고 가정하면 하루 1번은 약 2.9시간으로 34%쯤, 하루 3번은 약 8.8시간으로 병을 조금 넘긴다. 하루 1번이라도 /health 프로브를 쓰면 0초이고 대신 배포가 43초 늦어진다."><text x="200" y="28" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">병 하나 = 1년에 멈춰도 되는 8.76시간</text><rect x="20" y="70" width="96" height="156" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M22.5 172.0h91v42a10 10 0 0 1-10 10h-71a10 10 0 0 1-10-10z" fill="#ffb8a8"/><rect x="20" y="70" width="96" height="156" rx="14" fill="none" stroke="#3b3630" stroke-width="3"/><rect x="30" y="56" width="76" height="16" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><g transform="translate(68 142) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="152" y="70" width="96" height="156" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><g class="kid-blink"><path d="M154.5 75.25h91v139a10 10 0 0 1-10 10h-71a10 10 0 0 1-10-10z" fill="#ff9f9f"/></g><rect x="152" y="70" width="96" height="156" rx="14" fill="none" stroke="#3b3630" stroke-width="3"/><rect x="162" y="56" width="76" height="16" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><g transform="translate(200 142) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="284" y="70" width="96" height="156" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><rect x="294" y="56" width="76" height="16" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><g transform="translate(332 142) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="68" y="252" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">하루 1번</text><text x="68" y="275" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">약 2.9시간</text><text x="68" y="297" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">약 34%</text><text x="200" y="252" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">하루 3번</text><text x="200" y="275" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">약 8.8시간</text><text x="200" y="297" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">조금 넘어요</text><text x="332" y="252" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">하루 1번</text><text x="332" y="275" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">0초</text><text x="332" y="297" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">/health 프로브</text><text x="332" y="320" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">대신 43초 늦게</text><text x="122" y="322" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">배포마다 29초 실패한다면</text></svg>
+      <figcaption>병이 가득 차면 목표를 넘어요. 29초는 측정값이고, 배포마다 생긴다는 것은 제가 세운 가정이에요.</figcaption>
+    </figure>
+    <p><strong>제가 얻은 해석</strong>은 이래요. 배포가 자동화되면 «하루에 몇 번 내보내나»가 늘어나요. 배포 한 번의 실패는 작아 보여요. 그래도 횟수를 곱하면 가용성 예산(허용된 멈춤 시간)을 크게 갉아먹어요. 9번 글의 /health 프로브는 새 서버가 준비됐는지 물어보는 확인 요청이에요. 이걸 쓰면 배포가 43초 늦어져요. 그 대가로 <strong>배포 횟수가 늘어도 예산을 쓰지 않는 구조</strong>를 얻는 거예요. 이 해석은 계산에서 나온 추정이에요. 실제 서비스의 가용성은 사용자가 몰리는 시간대나 다른 장애까지 포함해 따로 재야 해요.</p>
 
     <h2 id="apply"><span class="hl">활용</span> — 내 앱(도장판)에 세 질문을 대 보기</h2>
-    <p>5번 글과 9번 글의 «비어 있는 곳», «해 보지 못한 것» 절에서 제가 스스로 적어 둔 한계를 세 질문 아래로 모았어요. 오른쪽 열의 <strong>다음 할 일</strong>은 지금 정한 제안이에요. 아직 하지 않았어요.</p>
+    <p>5번 글과 9번 글에는 «비어 있는 곳», «해 보지 못한 것»이라는 절이 있어요. 거기에 제가 스스로 적어 둔 한계를 세 질문 아래로 모았어요. 오른쪽 열의 <strong>다음 할 일</strong>은 지금 정한 제안이에요. 아직 하지 않았어요.</p>
     <table>
       <thead><tr><th>질문</th><th>지금 있는 증거</th><th>비어 있는 곳(글에 적은 것)</th><th>다음 할 일(제안)</th></tr></thead>
       <tbody>
         <tr>
           <td>무엇이 나갔나</td>
-          <td>화면 아래 커밋 7자리와 머지 기록 대조, 감사 로그의 저장소·브랜치</td>
-          <td>내 앱은 GitHub Pages가 저장소 전체를 공개해서 tests/와 package.json도 보여요. 공개 범위를 정리하지 않았어요.</td>
-          <td>공개 범위를 정리하고, 시험한 이미지의 지문을 배포 기록에 같이 남기는지 확인하기</td>
+          <td>화면 아래 커밋(코드 저장 기록) 번호 7자리와 머지 기록 대조, 감사 로그(누가 무엇을 했는지 남은 기록)의 저장소·브랜치</td>
+          <td>내 앱은 GitHub Pages(저장소를 웹페이지로 보여 주는 서비스)가 저장소 전체를 공개해요. 그래서 tests/와 package.json도 보여요. 공개 범위를 정리하지 않았어요.</td>
+          <td>공개 범위를 정리하기. 시험한 이미지의 지문을 배포 기록에 같이 남기는지 확인하기</td>
         </tr>
         <tr>
           <td>사용자는 괜찮았나</td>
           <td>9개 시나리오 테스트, /health·/version 확인, 요청 세기</td>
-          <td>프로브와 스모크 테스트(배포 뒤 핵심 주소만 빠르게 확인하는 테스트)는 /health와 /version만 봐서 앱의 답이 이상해졌는지는 몰라요. 도우미 답 품질은 사람이 같은 요청을 여러 번 보내 확인했고, 자동 평가는 없어요.</td>
+          <td>프로브와 스모크 테스트(배포 뒤 핵심 주소만 빠르게 확인하는 테스트)는 /health와 /version만 봐요. 그래서 앱의 답이 이상해졌는지는 몰라요. 도우미 답 품질은 사람이 같은 요청을 여러 번 보내 확인했어요. 자동 평가는 없어요.</td>
           <td>배포 뒤 대표 질문 몇 개를 보내 규칙을 어겼는지 세는 스크립트 하나 만들기</td>
         </tr>
         <tr>
           <td>되돌릴 수 있나</td>
-          <td>Revert PR, 롤백 24초, 롤백 워크플로(버튼 한 번)</td>
-          <td>내 앱 main에는 브랜치 보호가 없어서 테스트가 실패해도 합치기가 막히지 않아요. 롤백 워크플로 실행 중 요청 실패 수는 측정이 끊겨 확인하지 못했어요.</td>
-          <td>main에 필수 검사를 걸고, 롤백 중 요청 세기를 끊기지 않게 다시 재 보기</td>
+          <td>Revert PR(합친 변경을 되돌리는 요청), 롤백 24초, 롤백 워크플로(버튼 한 번)</td>
+          <td>내 앱 main에는 브랜치 보호가 없어요. 그래서 테스트가 실패해도 합치기가 막히지 않아요. 롤백 워크플로가 도는 동안 요청이 몇 건 실패했는지는 측정이 끊겨 확인하지 못했어요.</td>
+          <td>main에 필수 검사를 걸기. 롤백 중 요청 세기를 끊기지 않게 다시 재 보기</td>
         </tr>
       </tbody>
     </table>
-    <p>이 표를 만들고 보니 비어 있는 칸이 <strong>「사용자는 괜찮았나」에 몰려 있었어요.</strong> 자동 점검 도구는 «서비스가 떠 있는가»는 잘 봐요. 그런데 «답이 맞는가»는 사람이 보고 있다는 뜻이에요. 다음에 코딩 에이전트에게 맡길 일을 고른다면 이 칸이에요.</p>
+    <p>이 표를 만들고 보니 빈 곳이 <strong>「사용자는 괜찮았나」에 몰려 있었어요.</strong> 자동 점검 도구는 «서비스가 떠 있는가»는 잘 봐요. 그런데 «답이 맞는가»는 사람이 보고 있다는 뜻이에요. 다음에 코딩 에이전트에게 맡길 일을 고른다면 이 칸이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 364" role="img" aria-label="자동 점검 로봇은 서비스가 떠 있는지 잘 본다. 도우미의 답이 맞는지는 사람이 돋보기로 보고 있고 자동 평가는 없다."><rect x="8" y="8" width="384" height="168" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">서비스가 떠 있나?</text><g transform="translate(70 128)"><g class="kid-bob"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="70" y="164" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">자동 점검</text><path class="kid-march" d="M102 108H146" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(150 108) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="54" width="110" height="84" rx="10" fill="#3b3630" stroke="#3b3630" stroke-width="3"/><rect x="173" y="61" width="96" height="70" rx="5" fill="#fff" stroke="#3b3630" stroke-width="0"/><g transform="translate(221 96)"><circle r="20" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1.0) scale(1.0)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><path d="M303 98l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="332" y="138" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">잘 봐요</text><text x="221" y="160" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">/health · /version</text><rect x="8" y="188" width="384" height="168" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="215" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">답이 맞나?</text><g transform="translate(70 300)"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><text x="70" y="344" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">사람</text><path class="kid-march" d="M102 288H146" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(150 288) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="236" width="112" height="66" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="222.0" y="264.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">도우미의</text><text x="222.0" y="284.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">답</text><g class="kid-shake"><circle cx="292" cy="272" r="14" fill="#fff" fill-opacity=".75" stroke="#3b3630" stroke-width="4"/><path d="M302 282l12 12" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><text x="290" y="330" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">자동 평가는 없어요</text></svg>
+      <figcaption>떠 있는지는 로봇이 보고, 답이 맞는지는 아직 사람이 봐요.</figcaption>
+    </figure>
 
     <h2 id="choice"><span class="hl">나쁜 선택 vs 좋은 선택</span> — 배포가 끝난 뒤 "괜찮은가"를 확인할 때</h2>
-    <p>비유로 돌아가서, 가맹점 영업 중에 시작이 늦는 새 진열대로 안내를 돌렸다고 해 볼게요.</p>
+    <p>비유로 돌아가 볼게요. 가맹점이 영업 중인데, 준비가 늦는 새 진열대로 손님 안내를 돌렸다고 해 봐요.</p>
     <table class="choice-table">
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">배포 화면이 초록색이니 괜찮다고 보고 확인을 끝내요. → 기본 프로브는 포트가 열리자마자 통과시켜서, 30초 동안 503을 돌려주는 앱에 요청을 보냈고 389건 중 71건이 실패했어요. 배포 명령은 성공이었어요.</td>
+          <td class="choice-bad">배포 화면이 초록색이니 괜찮다고 보고 확인을 끝내요. → 기본 프로브는 포트(서버의 접속 창구 번호)가 열리자마자 통과시켜요. 그래서 30초 동안 503(아직 못 받는다는 오류)을 돌려주는 앱에 요청을 보냈어요. 389건 중 71건이 실패했어요. 그런데 배포 명령은 성공이었어요.</td>
           <td class="choice-good">배포하는 동안 같은 주소에 0.2초마다 요청을 보내 실패 건수를 세요. → /health 프로브로 바꿔 요청 283건 중 0건 실패를 확인했어요. 배포가 약 43초 더 걸린 값도 같이 남겼어요.</td>
         </tr>
       </tbody>
     </table>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 배포 방식을 고르거나 점검표를 만들 때 다시 보는 값</h2>
-    <p>앞의 각 글에서 직접 잰 값 가운데 다른 서비스에서도 기준으로 쓸 만한 것만 모았어요. 실험값은 한 번씩 잰 값이고 서비스마다 달라질 수 있어요. 가용성 계산은 이 글에서 제가 세운 가정 위의 값이에요.</p>
+    <p>앞의 글들에서 직접 잰 값을 모았어요. 그 가운데 다른 서비스에서도 기준으로 쓸 만한 것만 골랐어요. 실험값은 한 번씩 잰 값이에요. 서비스마다 달라질 수 있어요. 가용성 계산은 이 글에서 제가 세운 가정 위의 값이에요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
         <tr><td>기본 프로브 vs /health 프로브(시작이 30초 늦은 앱)</td><td>389건 중 71건 실패 vs 283건 중 0건</td><td>실패를 없앤 대가는 배포 시간(약 19초 → 약 62초)이에요. 배포 횟수가 많은 서비스일수록 이 교환이 이득이에요.</td></tr>
-        <tr><td>99.9% 가용성 목표</td><td>1년에 약 8.8시간 멈춤 허용</td><td>하루 3번 배포하면서 배포마다 29초 실패하면 이 허용량을 거의 다 써요(이 글의 가정).</td></tr>
-        <tr><td>한국 시간과 UTC(세계 표준시)의 시차</td><td>9시간</td><td>시간이 9의 배수 근처로 어긋나면 시간대부터 의심해요(5번 글의 시간대 버그).</td></tr>
-        <tr><td>서비스 계정 역할 분리 · WIF 문</td><td>3개 · 3개</td><td>배포용·빌드용·실행용으로 나누고, 거절되면 접수처·규칙표·출입 명단 순서로 확인해요.</td></tr>
-        <tr><td>롤백 / 복구 배포 시간</td><td>24초 / 36초</td><td>배포 명령이 걸린 시간만이고 원인을 찾는 시간은 빠졌어요. 한 번씩 잰 값이에요.</td></tr>
-        <tr><td>같은 이유로 이미지가 커지는 정도</td><td>431MB vs 1.63GB(약 3.8배)</td><td>FROM 한 줄 차이예요. 이 앱의 값이라 다른 서비스는 달라요.</td></tr>
+        <tr><td>99.9% 가용성 목표</td><td>1년에 약 8.8시간 멈춤 허용</td><td>하루 3번 배포하고 배포마다 29초씩 실패하면 이 허용량을 조금 넘겨요(이 글의 가정).</td></tr>
+        <tr><td>한국 시간과 UTC(세계 표준시)의 시차</td><td>9시간</td><td>시간이 9시간쯤 어긋나면 시간대부터 의심해요(5번 글의 시간대 버그).</td></tr>
+        <tr><td>서비스 계정 역할 분리 · WIF 문</td><td>3개 · 3개</td><td>계정은 배포용·빌드용·실행용으로 나눠요. 거절되면 접수처·규칙표·출입 명단 순서로 확인해요.</td></tr>
+        <tr><td>롤백 / 복구 배포 시간</td><td>24초 / 36초</td><td>배포 명령이 걸린 시간만 잰 값이에요. 원인을 찾는 시간은 빠졌어요. 한 번씩 잰 값이에요.</td></tr>
+        <tr><td>같은 이유로 이미지가 커지는 정도</td><td>431MB vs 1.63GB(약 3.8배)</td><td>FROM(바탕 이미지를 고르는 줄) 한 줄 차이예요. 이 앱의 값이라 다른 서비스는 달라요.</td></tr>
       </tbody>
     </table>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 배포가 끝났는데 안심이 안 될 때</h2>
-    <p>아홉 단계를 따라 만들어도 문제는 «증상»으로 먼저 와요. 이번 모듈에서 실제로 만난 증상만 골랐어요.</p>
+    <p>아홉 단계를 따라 만들어도 문제는 «증상»으로 먼저 보여요. 이번 모듈에서 실제로 만난 증상만 골랐어요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-green">
           <td>배포 워크플로는 <strong>초록색으로 끝났는데</strong> 배포 직후 사용자가 오류를 봤다고 해요.</td>
-          <td>Cloud Run 서비스의 스타트업 프로브(새 서버가 시작을 마쳤는지 확인하는 설정) 부분이에요. 포트(서버의 접속 창구 번호)만 보는 기본값인지, <code>/health</code> 주소인지 봐요</td>
+          <td>Cloud Run 서비스의 스타트업 프로브(새 서버가 시작을 마쳤는지 확인하는 설정) 부분이에요. 포트(서버의 접속 창구 번호)만 보는 기본값인지 봐요. 아니면 <code>/health</code> 주소를 보는지 확인해요</td>
           <td>배포하는 동안 요청을 0.2초마다 보내 실패 건수를 세요. 실패가 배포 직후 몇십 초에 몰려 있으면 프로브를 의심해요. 이번에는 389건 중 71건이었어요.</td>
         </tr>
         <tr id="suspect-pinned">
           <td>배포는 성공했는데 서비스 주소는 <strong>여전히 옛 버전</strong>을 보여 줘요.</td>
           <td>Cloud Run 서비스의 트래픽 설정(특정 리비전이나 태그에 고정돼 있는지)</td>
-          <td>트래픽 설정을 조회해 «가장 최근 리비전 100%»인지 봐요. 롤백이나 카나리(일부 사용자에게만 먼저 내보내기)를 한 번 하면 트래픽이 특정 리비전에 고정돼 새 리비전이 0%로 남을 수 있어요. 풀려면 <code>--to-latest</code>(트래픽을 가장 최근 리비전으로 되돌리는 옵션)를 써요.</td>
+          <td>트래픽 설정을 조회해 «가장 최근 리비전 100%»인지 봐요. 롤백이나 카나리(일부 사용자에게만 먼저 내보내기)를 한 번 하면 트래픽이 특정 리비전에 고정돼요. 그러면 새 리비전이 0%로 남을 수 있어요. 풀려면 <code>--to-latest</code>(트래픽을 가장 최근 리비전으로 되돌리는 옵션)를 써요.</td>
         </tr>
         <tr id="suspect-half">
           <td>테스트는 전부 통과했는데 <strong>실제 서비스에서는 AI가 규칙을 어겼어요.</strong></td>
           <td>테스트가 가짜 AI를 쓰는지, 실제 모델에 요청을 보내는지</td>
-          <td>가짜 AI를 쓴 테스트는 규칙이 프롬프트에 들어갔는지만 알아요. 5번 글에서는 같은 요청을 서비스에 4번 중 2번 → 8번 중 1번 → 12번 중 0번 규칙을 어겼다고 직접 보내 확인했어요. 표본이 작아서 «확인했다»는 기록이에요.</td>
+          <td>가짜 AI를 쓴 테스트는 규칙이 프롬프트(AI에게 주는 지시문)에 들어갔는지만 알아요. 5번 글에서는 같은 요청을 서비스에 직접 보내 확인했어요. 규칙을 어긴 횟수는 4번 중 2번 → 8번 중 1번 → 12번 중 0번이었어요. 표본(재 본 횟수)이 작아서 «확인했다»는 기록이에요.</td>
         </tr>
         <tr id="suspect-ci">
           <td>내 컴퓨터에서는 되는데 <strong>CI에서만 실패</strong>해요(<code>No module named 'app'</code>, 종료 코드 2).</td>
           <td><code>pytest.ini</code>(테스트 도구의 설정 파일)의 <code>pythonpath</code> 줄, 시간대가 들어가는 테스트</td>
-          <td>CI는 내 컴퓨터가 우연히 맞춰 주던 것(시간대, 실행 위치)을 걷어 내요. <code>pythonpath = .</code>를 확인하고, 시각이 9시간 어긋나면 UTC를 의심해요.</td>
+          <td>CI는 내 컴퓨터가 우연히 맞춰 주던 것(시간대, 실행 위치)을 걷어 내요. <code>pythonpath = .</code>를 확인해요. 시각이 9시간 어긋나면 UTC(세계 표준시)를 의심해요.</td>
         </tr>
       </tbody>
     </table>
 
     <h2 id="not-done"><span class="hl">확인 범위와 해 보지 못한 것</span></h2>
     <ul>
-      <li>이 글의 숫자는 앞의 네 편(4·5·8·9)과 두 편(6·7)에서 옮겼어요. (1)~(3)편은 이 글을 쓰며 본문을 다시 읽지 않았고, 표에는 각 글의 소개 문장만 적었어요.</li>
-      <li>가용성 계산은 제가 세운 가정(배포마다 실패 구간 29초, 그 시간 동안 모든 요청 실패, 하루 배포 횟수)에서 나온 산술이에요. 실제 서비스에 적용한 측정이 아니에요.</li>
-      <li>활용 표의 «다음 할 일»은 제안이고, 아직 하나도 하지 않았어요.</li>
-      <li>9번 글의 실험은 staging에서만 했고, production에서 승인과 전환까지 돌려 보지는 못했어요.</li>
-      <li>시각화는 위의 그림과 표로 대신했고, 화면 캡처는 싣지 않았어요.</li>
+      <li>이 글의 숫자는 앞의 네 편(4·5·8·9)과 두 편(6·7)에서 옮겼어요. (1)~(3)편은 이 글을 쓰며 본문을 다시 읽지 않았어요. 표에는 각 글의 소개 문장만 적었어요.</li>
+      <li>가용성 계산은 제가 세운 가정에서 나온 산술이에요. 가정은 배포마다 실패 구간 29초, 그 시간 동안 모든 요청 실패, 하루 배포 횟수예요. 실제 서비스에 적용한 측정이 아니에요.</li>
+      <li>활용 표의 «다음 할 일»은 제안이에요. 아직 하나도 하지 않았어요.</li>
+      <li>9번 글의 실험은 staging에서만 했어요. production에서 승인과 전환까지 돌려 보지는 못했어요.</li>
+      <li>시각화는 이 글의 그림과 표로 대신했어요. 화면 캡처는 싣지 않았어요.</li>
     </ul>
 
     <section class="footnotes">
@@ -269,8 +224,8 @@
         <li id="fn1">WIF(Workload Identity Federation) — 키 파일 대신 GitHub이 발급한 일회용 신분증으로 Google Cloud의 임시 권한을 받는 방식이에요. <a href="#fnref1">↩</a></li>
         <li id="fn2">CI(지속적 통합) — 코드를 합칠 때마다 서버가 테스트를 자동으로 돌리는 것이에요. <a href="#fnref2">↩</a></li>
         <li id="fn3">staging — 실제 서비스에 내보내기 전에 같은 방식으로 먼저 돌려 보는 시험용 서비스예요. <a href="#fnref3">↩</a></li>
-        <li id="fn4">다이제스트 — 이미지 내용에서 계산한 지문이라, <a href="build-once-promote-image.html">이미지를 한 번만 만들어 그대로 보내기</a>에서 «같은 이미지인가»를 증명하는 데 써요. <a href="#fnref4">↩</a></li>
-        <li id="fn5">리비전 — 배포할 때마다 만들어지는 이미지와 설정의 한 벌이고, <a href="cloud-run-source-deploy-meaning.html">Cloud Run에 소스를 배포한다는 것</a>에서 처음 다뤘어요. <a href="#fnref5">↩</a></li>
+        <li id="fn4">다이제스트 — 이미지 내용에서 계산한 지문이에요. <a href="build-once-promote-image.html">이미지를 한 번만 만들어 그대로 보내기</a>에서 «같은 이미지인가»를 증명하는 데 써요. <a href="#fnref4">↩</a></li>
+        <li id="fn5">리비전 — 배포할 때마다 만들어지는 이미지와 설정의 한 벌이에요. <a href="cloud-run-source-deploy-meaning.html">Cloud Run에 소스를 배포한다는 것</a>에서 처음 다뤘어요. <a href="#fnref5">↩</a></li>
       </ol>
     </section>
 

@@ -29,7 +29,7 @@
     <p class="post-date">2026. 10. 20.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">Cloud Run에 소스를 배포한다는 것은 코드 폴더를 Google에 넘기면, 코드와 파이썬 버전과 라이브러리를 한 묶음으로 포장해 서버에 올리고 공개 주소까지 붙여 주는 일이다.</p>
+    <p class="one-liner">Cloud Run에 소스를 배포한다는 것은, 코드 폴더를 Google에 넘기면 코드와 파이썬 버전과 라이브러리(가져다 쓰는 남의 코드)를 한 묶음으로 포장해 서버에 올리고 공개 주소까지 붙여 주는 일이다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -50,25 +50,29 @@
       <span class="post-nav-title">AI 기능을 서비스로 설계한다는 것 — 코딩 에이전트에게 맡기기 전에 정할 것 (1)</span>
     </a>
 
-    <p>내 컴퓨터에서만 돌던 앱을 동료에게 보여 주면 "나도 써 보게 주소 좀 줘"라는 말이 돌아와요. 그런데 줄 주소가 없어요. 앱은 내 컴퓨터 안에서만 돌아가고, 컴퓨터를 끄면 함께 멈춰요. <a href="ai-service-design-before-code.html">1편</a>에서 정한 설계(키는 서버에만, 데이터는 서버 밖에)도 일단 <strong>서버가 있어야</strong> 지킬 수 있어요. 이 글은 그 첫 단계, 코드를 서버에 올려 공개 주소를 만드는 일을 다뤄요. 서버를 직접 사지 않고 Google Cloud의 <strong>Cloud Run</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>을 쓰고, 오늘 제가 실제로 올린 아주 작은 앱의 로그를 따라가며 설명할게요.</p>
+    <p>내 컴퓨터에서만 돌던 앱을 동료에게 보여 준다고 해 봐요. 그러면 "나도 써 보게 주소 좀 줘"라는 말이 돌아와요. 그런데 줄 주소가 없어요. 앱은 내 컴퓨터 안에서만 돌아가요. 컴퓨터를 끄면 앱도 함께 멈춰요. <a href="ai-service-design-before-code.html">1편</a>에서 정한 설계(키는 서버에만, 데이터는 서버 밖에)도 일단 <strong>서버가 있어야</strong> 지킬 수 있어요. 이 글은 그 첫 단계를 다뤄요. 코드를 서버에 올려 공개 주소를 만드는 일이에요. 서버를 직접 사지 않고 Google Cloud의 <strong>Cloud Run</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>을 써요. 오늘 제가 아주 작은 앱을 실제로 올렸어요. 그 로그(프로그램이 남긴 기록)를 따라가며 설명할게요.</p>
 
     <h2 id="command"><span class="hl">명령 한 줄</span> — 폴더를 넘기면 서버가 돼요</h2>
-    <p>소스 배포는 터미널에서 <strong>gcloud</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>로 이 한 줄을 실행하는 것이 전부예요. 여기서 <strong>소스(source)</strong>는 내가 짠 코드가 든 폴더를 뜻해요.</p>
+    <p>소스 배포는 터미널(글자로 명령하는 창)에서 이 한 줄을 실행하는 것이 전부예요. <strong>gcloud</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>라는 도구로 실행해요. 여기서 <strong>소스(source)</strong>는 내가 짠 코드가 든 폴더를 뜻해요.</p>
     <p class="run-tag">실행: 로컬 터미널 <span class="run-tag-why">— 코드가 든 폴더(my-hello) 안에서 실행해요. 미리 gcloud 설치·로그인과 프로젝트 선택이 끝나 있어야 해요</span></p>
 <pre><code>gcloud run deploy hello --source . --region us-central1 --allow-unauthenticated</code></pre>
     <table>
       <thead><tr><th>부분</th><th>뜻</th></tr></thead>
       <tbody>
         <tr><td><code>gcloud run deploy hello</code></td><td><code>hello</code>라는 이름의 서비스를 Cloud Run에 배포해요</td></tr>
-        <tr><td><code>--source .</code></td><td>"지금 있는 폴더(<code>.</code>)의 코드를 올려라"예요. 이미지를 따로 만들어 올리는 게 아니라 <strong>폴더를 그대로</strong> 넘겨요</td></tr>
+        <tr><td><code>--source .</code></td><td>"지금 있는 폴더(<code>.</code>)의 코드를 올려라"예요. 이미지를 따로 만들어 올리는 게 아니에요. <strong>폴더를 그대로</strong> 넘겨요</td></tr>
         <tr><td><code>--region us-central1</code></td><td>서비스가 실행될 데이터센터 위치(리전<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>)예요</td></tr>
-        <tr><td><code>--allow-unauthenticated</code></td><td>로그인 없이 누구나 이 주소를 부를 수 있게 해요. 연습용 앱은 괜찮지만, 호출마다 AI 비용이 나가는 서비스라면 한도를 함께 걸어야 해요</td></tr>
+        <tr><td><code>--allow-unauthenticated</code></td><td>로그인 없이 누구나 이 주소를 부를 수 있게 해요. 연습용 앱은 괜찮아요. 하지만 호출마다 AI 비용이 나가는 서비스라면 한도를 함께 걸어야 해요</td></tr>
       </tbody>
     </table>
 
     <h2 id="analogy"><span class="hl">비유로 먼저</span> — 1편의 식당에서 포장 가게로</h2>
     <p class="deep-one"><strong>한 줄 정리</strong> 본사에 레시피 폴더만 보내면, 본사가 재료와 도구까지 한 상자로 포장해 가게를 열고 주소를 붙여 줘요.</p>
-    <p><a href="ai-service-design-before-code.html">1편</a>의 식당을 이어 쓸게요. 사장인 내가 요리사에게 가게를 맡기는 대신, 이번엔 <strong>본사에 레시피 폴더를 통째로 보내요.</strong> 본사는 레시피를 읽고 필요한 재료와 조리 도구를 알아서 맞춰 <strong>밀키트 상자</strong>로 포장하고, 그 상자를 가맹점에 보내 가게를 열어 주고, 가게 주소까지 붙여 줘요. 상자를 새로 보낼 때마다 본사는 "메뉴 개정판 N호"라는 기록을 남겨요. 어떤 상자를 쓰고 어떤 규칙으로 파는지까지 적은 기록이에요. 또 손님이 없으면 가게는 문을 닫고, 첫 손님이 오면 그제야 불을 켜느라 첫 주문이 늦어져요. 이게 소스 배포예요. 이미 포장한 상자를 내가 직접 만들어 보내는 방식도 있는데, 이건 아래에서 비교해요.</p>
+    <p><a href="ai-service-design-before-code.html">1편</a>의 식당을 이어 쓸게요. 1편에서는 사장인 내가 요리사에게 가게를 맡겼어요. 이번엔 <strong>본사에 레시피 폴더를 통째로 보내요.</strong> 본사는 레시피를 읽고, 필요한 재료와 조리 도구를 알아서 맞춰 <strong>밀키트 상자</strong>로 포장해요. 그 상자를 창고에 쌓아 두고, 가맹점에 보내 가게를 열어 줘요. 가게 주소까지 붙여 줘요. 상자를 새로 보낼 때마다 본사는 "메뉴 개정판 N호"라는 기록을 남겨요. 어떤 상자를 쓰고 어떤 규칙으로 파는지까지 적은 기록이에요. 가게가 불을 켜면 주방에서 조리를 해요. 손님이 없으면 가게는 문을 닫아요. 그러다 첫 손님이 오면 그제야 불을 켜느라 첫 주문이 늦어져요. 이게 소스 배포예요. 이미 포장한 상자를 내가 직접 만들어 보내는 방식도 있어요. 이건 아래에서 비교해요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 426" role="img" aria-label="위: 사장이 레시피 폴더를 본사에 보내면 포장 라인이 레시피, 재료, 조리 도구를 밀키트 한 상자에 담는다. 아래: 본사가 가게를 열고 가게 주소를 붙여 준다. 손님이 없으면 가게는 문을 닫는다."><rect x="8" y="8" width="384" height="214" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">본사가 포장해요</text><g transform="translate(44 90)"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><g transform="translate(70 62)"><path d="M0 0h48l14 14v38h-62z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M48 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><text x="31.0" y="45" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">레시피</text></g><path d="M80 76h28M80 86h34" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M142 88H168" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(172 88) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(206 104)"><g transform="translate(0 0) scale(0.8)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g></g><path d="M238 88H262" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(266 88) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(286 56)"><rect x="0" y="0" width="86" height="62" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 17h86" stroke="#3b3630" stroke-width="2"/><g transform="translate(43.0 38.44) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="329" y="138" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">밀키트 상자</text><text x="74" y="138" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">사장(나)</text><text x="206" y="138" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">포장 라인</text><rect x="26" y="154" width="106" height="30" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="79" y="174" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">레시피</text><rect x="144" y="154" width="106" height="30" rx="8" fill="#ffd9a8" stroke="#3b3630" stroke-width="2.5"/><text x="197" y="174" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">재료</text><rect x="262" y="154" width="106" height="30" rx="8" fill="#dfe9f2" stroke="#3b3630" stroke-width="2.5"/><text x="315" y="174" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">조리 도구</text><text x="200" y="208" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">셋을 한 상자에 담아요</text><path d="M200 224V238" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 243) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="246" width="384" height="172" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="273" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">가게를 열고 주소를 붙여 줘요</text><g transform="translate(34 290)"><rect x="0" y="2" width="92" height="62" rx="6" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><path d="M0.0 0h23.0v14q-11.5 10 -23.0 0z" fill="#e0483c" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M23.0 0h23.0v14q-11.5 10 -23.0 0z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M46.0 0h23.0v14q-11.5 10 -23.0 0z" fill="#e0483c" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M69.0 0h23.0v14q-11.5 10 -23.0 0z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(46.0 36) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="80" y="378" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">불 켜진 가게</text><text x="80" y="400" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">조리하는 중</text><g transform="translate(154 304)"><g class="kid-bob"><rect x="0" y="0" width="92" height="32" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><text x="46" y="22" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가게 주소</text></g></g><text x="200" y="378" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">누구나</text><text x="200" y="400" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">찾아와요</text><g transform="translate(274 290)"><rect x="0" y="2" width="92" height="62" rx="6" fill="#8d877e" stroke="#3b3630" stroke-width="3"/><path d="M0.0 0h23.0v14q-11.5 10 -23.0 0z" fill="#e0483c" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M23.0 0h23.0v14q-11.5 10 -23.0 0z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M46.0 0h23.0v14q-11.5 10 -23.0 0z" fill="#e0483c" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M69.0 0h23.0v14q-11.5 10 -23.0 0z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(46.0 36) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="320" y="378" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">손님이 없으면</text><text x="320" y="400" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">문을 닫아요</text></svg>
+      <figcaption>레시피만 보내면 포장부터 가게 주소까지 본사가 해 줘요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
@@ -82,69 +86,24 @@
         <tr><td>가게 주소</td><td>서비스 URL — 배포하면 붙는 공개 주소</td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 코드 폴더만 Cloud Run에 넘기면, buildpacks가 파이썬 버전과 라이브러리까지 컨테이너 이미지 하나로 묶어 서비스를 띄우고 공개 URL을 붙여 준다.</p>
-    <p>다만 여기서 비유가 끊기는 점이 있어요. 식당 상자는 한 번 포장하면 끝이지만, 배포는 <strong>할 때마다 새 상자와 새 개정판(리비전)이 쌓여요.</strong> 그래서 문제가 생기면 이전 개정판으로 되돌릴 수 있어요. 이건 아래에서 다시 볼게요.</p>
+    <p><strong>핵심 한 줄:</strong> 코드 폴더만 Cloud Run에 넘기면, buildpacks(폴더를 보고 이미지를 만드는 도구)가 파이썬 버전과 라이브러리까지 컨테이너 이미지 하나로 묶어요. 그러면 Cloud Run이 서비스를 띄우고 공개 URL(주소)을 붙여 줘요.</p>
+    <p>다만 비유가 안 맞는 점이 있어요. 식당 상자는 한 번 포장하면 끝이에요. 하지만 배포는 <strong>할 때마다 새 상자와 새 개정판(리비전)이 쌓여요.</strong> 그래서 문제가 생기면 이전 개정판으로 되돌릴 수 있어요. 이건 아래에서 다시 볼게요.</p>
 
     <h2 id="flow"><span class="hl">전체 흐름</span> — 코드 폴더가 공개 주소가 되기까지</h2>
-    <figure>
-    <svg class="flow-motion" viewBox="0 0 760 330" role="img" aria-label="코드 폴더가 빌드를 거쳐 컨테이너 이미지가 되고, 이미지는 Artifact Registry에 보관된다. 이미지와 설정이 리비전으로 기록되고, 리비전을 실행하는 인스턴스가 요청에 따라 켜지며, 서비스 주소가 붙는다. 요청이 없으면 인스턴스는 0개로 줄어든다.">
-      <defs>
-        <marker id="crs-arrow-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/>
-        </marker>
-        <marker id="crs-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/>
-        </marker>
-      </defs>
-      <!-- 1행 -->
-      <rect x="10" y="30" width="165" height="76" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="92" y="58" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--ink)">① 코드 폴더</text>
-      <text x="92" y="80" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">--source . 로 넘김</text>
-      <line x1="177" y1="68" x2="196" y2="68" stroke="var(--muted)" stroke-width="2" marker-end="url(#crs-arrow-m)"/>
-
-      <rect x="200" y="30" width="165" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="282" y="58" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">② 빌드</text>
-      <text x="282" y="80" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">Cloud Build + buildpacks</text>
-      <line x1="367" y1="68" x2="386" y2="68" stroke="var(--muted)" stroke-width="2" marker-end="url(#crs-arrow-m)"/>
-
-      <rect x="390" y="30" width="165" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="472" y="58" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">③ 이미지 보관</text>
-      <text x="472" y="80" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">Artifact Registry</text>
-      <line x1="557" y1="68" x2="576" y2="68" stroke="var(--muted)" stroke-width="2" marker-end="url(#crs-arrow-m)"/>
-
-      <rect x="580" y="30" width="170" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="665" y="58" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">④ 리비전 생성</text>
-      <text x="665" y="80" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">이미지 + 설정을 한 버전으로</text>
-      <path d="M665 108 V150 H472 V170" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#crs-arrow-m)"/>
-
-      <!-- 2행 -->
-      <rect x="390" y="174" width="165" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="472" y="202" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">⑤ 인스턴스</text>
-      <text x="472" y="224" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">요청이 오면 켜져서 처리</text>
-      <line x1="388" y1="212" x2="369" y2="212" stroke="var(--muted)" stroke-width="2" marker-end="url(#crs-arrow-m)"/>
-
-      <rect x="200" y="174" width="165" height="76" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="282" y="202" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--ink)">서비스 주소(URL)</text>
-      <text x="282" y="224" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">누구나 열 수 있는 공개 주소</text>
-
-      <!-- 인스턴스 0개 -->
-      <rect x="580" y="174" width="170" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
-      <text x="665" y="202" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">요청이 없으면</text>
-      <text x="665" y="224" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">인스턴스 0개 → 요금 없음</text>
-      <path d="M557 212 H576" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#crs-arrow-a)"/>
-
-      <!-- 되돌리기 -->
-      <path d="M665 252 V300 H282 V256" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#crs-arrow-a)"/>
-      <text x="470" y="294" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">문제가 생기면 이전 리비전으로 트래픽을 돌려요(롤백)</text>
-    </svg>
-    <figcaption>소스 배포가 안에서 하는 다섯 단계. 아래 표의 로그 줄이 이 순서대로 찍혀요.</figcaption>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 488" role="img" aria-label="코드 폴더가 빌드를 거쳐 컨테이너 이미지가 되고, 이미지는 Artifact Registry에 보관된다. 이미지와 설정이 리비전으로 기록되고, 리비전을 실행하는 인스턴스가 요청에 따라 켜지며, 서비스 주소가 붙는다. 요청이 없으면 인스턴스는 0개로 줄어들고 요금이 없다. 문제가 생기면 이전 리비전으로 트래픽을 돌린다(롤백)."><rect x="14" y="14" width="178" height="104" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="20" cy="22" r="14" fill="#3b3630"/><text x="20" y="27.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><path d="M80 28h18l6 8h26v26H80z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(105 48) scale(0.6)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="103.0" y="88" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">코드 폴더</text><text x="103.0" y="108" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">--source . 로 넘김</text><rect x="208" y="14" width="178" height="104" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="214" cy="22" r="14" fill="#3b3630"/><text x="214" y="27.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><g transform="translate(297 58) scale(0.58)"><g transform="translate(0 0)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g></g><text x="297.0" y="88" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">빌드</text><text x="297.0" y="108" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">Cloud Build + buildpacks</text><rect x="208" y="144" width="178" height="104" rx="16" fill="#efe6ff" stroke="#3b3630" stroke-width="3"/><circle cx="214" cy="152" r="14" fill="#3b3630"/><text x="214" y="157.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><g transform="translate(268 158)"><rect x="0" y="0" width="30" height="26" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 7h30" stroke="#3b3630" stroke-width="2"/></g><g transform="translate(298 158)"><rect x="0" y="0" width="30" height="26" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 7h30" stroke="#3b3630" stroke-width="2"/></g><g transform="translate(283 184)"><rect x="0" y="0" width="30" height="18" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 5h30" stroke="#3b3630" stroke-width="2"/></g><text x="297.0" y="218" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">이미지 보관</text><text x="297.0" y="238" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">Artifact Registry</text><rect x="14" y="144" width="178" height="104" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="20" cy="152" r="14" fill="#3b3630"/><text x="20" y="157.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">4</text><g transform="translate(84 154)"><path d="M0 0h24l14 14v28h-38z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M24 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(19.0 18.900000000000002) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="103.0" y="218" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">리비전 생성</text><text x="103.0" y="238" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">이미지 + 설정 한 묶음</text><rect x="14" y="274" width="178" height="104" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="20" cy="282" r="14" fill="#3b3630"/><text x="20" y="287.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">5</text><g transform="translate(103 306)"><g class="kid-bob"><circle r="19" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.9500000000000001) scale(0.95)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="103.0" y="348" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">인스턴스</text><text x="103.0" y="368" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">요청이 오면 켜져요</text><rect x="208" y="274" width="178" height="104" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(276 302)"><rect x="0" y="0" width="42" height="26" rx="6" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><path d="M-10 4L21.0 -34L52 4z" fill="#e0483c" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/></g><text x="297" y="348" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">서비스 주소(URL)</text><text x="297" y="368" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">누구나 열 수 있어요</text><path d="M194 66H200" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(204 66) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M297 120V135" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(297 139) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M207 196H199" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(196 196) rotate(180)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M103 250V265" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(103 269) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M194 326H200" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(204 326) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="kid-march" d="M62 380V402" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(62 406) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="412" width="178" height="64" rx="14" fill="#e6e1d8" stroke="#3b3630" stroke-width="3"/><circle cx="44" cy="444" r="15" fill="#e6e1d8" stroke="#3b3630" stroke-width="2.5"/><path d="M35 442q3 4 6 0M47 442q3 4 6 0" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="122" y="438" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">요청이 없으면</text><text x="122" y="462" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">0개, 요금 없음</text><rect x="208" y="412" width="178" height="64" rx="14" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="297" y="438" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">문제가 생기면</text><text x="297" y="462" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">이전 리비전으로</text><path class="kid-march" d="M388 444H394V261H152" fill="none" stroke="#e0483c" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(148 261) rotate(180)" fill="none" stroke="#e0483c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <figcaption>소스 배포가 안에서 하는 다섯 단계예요. 아래 표의 로그 줄이 이 순서대로 찍혀요.</figcaption>
     </figure>
-    <p><strong>읽는 법:</strong> 윗줄은 왼쪽에서 오른쪽으로 읽어요. ④에서 아랫줄로 내려와 ⑤ 인스턴스가 켜지고, 왼쪽으로 가서 서비스 주소가 붙어요. 점선은 일이 아니라 <strong>상태나 선택</strong>이에요. 요청이 없으면 인스턴스가 0개로 줄고, 문제가 생기면 트래픽을 이전 리비전으로 돌려요.</p>
+    <p><strong>읽는 법:</strong> ①부터 번호를 따라 읽어요. ④ 리비전이 만들어지면 ⑤ 인스턴스가 켜지고, 서비스 주소가 붙어요. 점선은 일이 아니라 <strong>상태나 선택</strong>이에요. 요청이 없으면 인스턴스가 0개로 줄어요. 문제가 생기면 트래픽(들어오는 요청의 흐름)을 이전 리비전으로 돌려요.</p>
 
     <h2 id="why-package"><span class="hl">왜 한 묶음으로 포장할까</span> — 서버에는 내 컴퓨터의 환경이 없어요</h2>
-    <p>내 컴퓨터에서 <code>main.py</code>가 도는 건 코드가 좋아서만이 아니에요. 그 컴퓨터에 파이썬이 깔려 있고, 코드가 쓰는 라이브러리도 이미 설치돼 있어서예요. 코드는 그 환경 위에서 돌고 있을 뿐이에요.</p>
-    <p>서버에는 그런 환경이 <strong>아무것도 없어요.</strong> 코드만 받으면 "어떤 파이썬으로, 어떤 라이브러리와 함께 돌려야 하는지"를 알 수 없어요. 서버마다 환경이 다르면 <strong>"내 컴퓨터에서는 되는데 서버에서는 안 된다"</strong>가 생기고요. 그래서 코드, 코드를 실행하는 파이썬(<strong>런타임</strong><sup class="fn-ref"><a href="#fn9" id="fnref9">9</a></sup>과 그 버전), 코드가 가져다 쓰는 라이브러리(<strong>의존성</strong><sup class="fn-ref"><a href="#fn10" id="fnref10">10</a></sup>)를 한 묶음으로 포장하면, 어디서 열어도 같은 환경으로 돌아요. Cloud Run은 그 묶음을 받아 그대로 실행만 해요.</p>
-    <p>이 포장이 실제로 쓰였다는 건 제 배포에서도 보여요. 제 컴퓨터의 파이썬은 3.14인데, 폴더의 <code>.python-version</code> 파일에는 3.13이라고 적어 뒀어요. 포장할 때 이 파일이 적용되니, 서버는 제 컴퓨터와 <strong>다른 버전</strong>으로 돌아요. 파일에 적지 않았다면 어느 버전이 쓰일지 제가 알 수 없었을 거예요.</p>
+    <p>내 컴퓨터에서 <code>main.py</code>가 도는 건 코드가 좋아서만이 아니에요. 그 컴퓨터에 파이썬이 깔려 있어요. 코드가 쓰는 라이브러리도 이미 설치돼 있어요. 코드는 그 환경 위에서 돌고 있을 뿐이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 342" role="img" aria-label="내 컴퓨터에서는 파이썬과 라이브러리가 코드를 받쳐 줘서 코드가 돈다. 서버에는 아무것도 없어서 코드만으로는 돌 수 없다. 그래서 코드와 파이썬과 라이브러리를 한 상자에 담아 보낸다."><rect x="8" y="8" width="184" height="236" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="100" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">내 컴퓨터</text><g transform="translate(70 52)"><g class="kid-bob"><path d="M0 0h46l14 14v52h-60z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M46 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(30.0 29.7) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="30.0" y="59" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">코드</text></g></g><rect x="28" y="128" width="144" height="38" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><text x="100" y="153" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">파이썬</text><rect x="28" y="166" width="144" height="38" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><text x="100" y="191" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">라이브러리</text><text x="100" y="230" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">받쳐 줘서 돌아요</text><rect x="208" y="8" width="184" height="236" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="300" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">서버</text><g transform="translate(270 66)"><g class="kid-shake"><path d="M0 0h46l14 14v52h-60z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M46 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(30.0 29.7) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="30.0" y="59" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">코드</text></g></g><path d="M228 144h144v60h-144z" fill="none" stroke="#3b3630" stroke-width="3" stroke-dasharray="6 8"/><text x="300" y="180" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">아무것도 없어요</text><text x="300" y="230" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">돌 수가 없어요</text><rect x="8" y="256" width="384" height="78" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(28 270)"><g class="kid-bob kid-d1"><rect x="0" y="0" width="66" height="50" rx="5" fill="#e8b878" stroke="#3b3630" stroke-width="2.5"/><path d="M0 14h66" stroke="#3b3630" stroke-width="2"/><g transform="translate(33.0 31.0) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="240" y="288" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">그래서 코드 + 파이썬 + 라이브러리를</text><text x="240" y="314" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">한 상자에 담아 보내요</text></svg>
+      <figcaption>코드는 혼자 도는 게 아니라 환경 위에서 돌아요.</figcaption>
+    </figure>
+    <p>서버에는 그런 환경이 <strong>아무것도 없어요.</strong> 코드만 받으면 "어떤 파이썬으로, 어떤 라이브러리와 함께 돌려야 하는지"를 알 수 없어요. 서버마다 환경이 다르면 <strong>"내 컴퓨터에서는 되는데 서버에서는 안 된다"</strong>가 생겨요. 그래서 세 가지를 한 묶음으로 포장해요. 첫째는 코드예요. 둘째는 코드를 실행하는 파이썬(<strong>런타임</strong><sup class="fn-ref"><a href="#fn9" id="fnref9">9</a></sup>과 그 버전)이에요. 셋째는 코드가 가져다 쓰는 라이브러리(<strong>의존성</strong><sup class="fn-ref"><a href="#fn10" id="fnref10">10</a></sup>)예요. 그러면 어디서 열어도 같은 환경으로 돌아요. Cloud Run은 그 묶음을 받아 그대로 실행만 해요.</p>
+    <p>이 포장이 실제로 쓰였다는 건 제 배포에서도 보여요. 제 컴퓨터의 파이썬은 3.14예요. 그런데 폴더의 <code>.python-version</code> 파일에는 3.13이라고 적어 뒀어요. 포장할 때 이 파일이 적용돼요. 그래서 서버는 제 컴퓨터와 <strong>다른 버전</strong>으로 돌아요. 파일에 적지 않았다면 어느 버전이 쓰일지 제가 알 수 없었을 거예요.</p>
 
     <h2 id="source-vs-image"><span class="hl">소스 배포와 이미지 배포</span> — 누가 포장하느냐의 차이</h2>
     <table>
@@ -160,29 +119,29 @@
 
     <h2 id="steps"><span class="hl">단계마다 남는 흔적</span> — 제 배포 로그와 콘솔에서 찾을 곳</h2>
     <p class="deep-one"><strong>한 줄 정리</strong> 이 표는 배포가 막혔을 때 어디서 끊겼는지 찾는 지도가 돼요.</p>
-    <p>제가 연습용 앱 <code>hello</code>를 처음 배포했을 때 터미널에 이런 줄이 순서대로 찍혔어요. 전체는 약 2분이 걸렸어요. 배포 명령 하나가 만든 흔적을 단계별로 찾아볼 수 있어요.</p>
+    <p>제가 연습용 앱 <code>hello</code>를 처음 배포했을 때, 터미널에 이런 줄이 순서대로 찍혔어요. 전체는 약 2분이 걸렸어요. 배포 명령 하나가 만든 흔적을 단계별로 찾아볼 수 있어요. 표의 콘솔은 Google Cloud를 브라우저로 다루는 관리 화면이에요.</p>
     <table>
       <thead><tr><th>로그에 찍힌 줄</th><th>일어난 일</th><th>콘솔에서 찾을 곳</th></tr></thead>
       <tbody>
         <tr><td><code>Creating Container Repository…done</code></td><td>이미지를 보관할 저장소 <code>cloud-run-source-deploy</code>를 만들었어요. 이 프로젝트에서 처음 소스 배포를 할 때만 한 번 나와요</td><td>Artifact Registry › 저장소 목록</td></tr>
         <tr><td><code>Uploading sources…done</code></td><td>폴더의 파일을 올렸어요</td><td>(터미널에서만 보여요)</td></tr>
-        <tr><td><code>Building Container…done</code></td><td>buildpacks가 폴더를 보고 파이썬과 라이브러리를 설치해 이미지로 만들었어요. 로그에서 가장 오래 걸린 줄이에요</td><td>Cloud Build › 기록(History). 리전을 <code>us-central1</code>로 맞춰야 보여요</td></tr>
+        <tr><td><code>Building Container…done</code></td><td>buildpacks가 폴더를 보고, 파이썬과 라이브러리를 설치해 이미지로 만들었어요. 로그에서 가장 오래 걸린 줄이에요</td><td>Cloud Build › 기록(History). 리전을 <code>us-central1</code>로 맞춰야 보여요</td></tr>
         <tr><td><code>Setting IAM Policy…done</code></td><td><code>--allow-unauthenticated</code> 때문에 "로그인 없이 호출 가능" 권한을 설정했어요</td><td>Cloud Run › 서비스 › 권한</td></tr>
         <tr><td><code>Creating Revision…done</code></td><td>이미지와 설정을 묶어 첫 리비전(<code>hello-00001-…</code>)을 만들었어요</td><td>Cloud Run › 서비스 › 리비전 탭</td></tr>
-        <tr><td><code>Routing traffic…done</code> → <code>Service URL: …</code></td><td>들어오는 요청의 100%를 이 리비전으로 보내고 공개 주소를 발급했어요</td><td>같은 화면의 리비전 탭(트래픽 칸), 인스턴스 수는 측정항목 탭, 요청 기록은 로그 탭</td></tr>
+        <tr><td><code>Routing traffic…done</code> → <code>Service URL: …</code></td><td>들어오는 요청의 100%를 이 리비전으로 보냈어요. 공개 주소도 발급했어요</td><td>같은 화면의 리비전 탭(트래픽 칸)이에요. 인스턴스 수는 측정항목 탭, 요청 기록은 로그 탭에서 봐요</td></tr>
       </tbody>
     </table>
-    <p>이 순서는 위 흐름도의 ②~⑤와 같아요. 배포가 막혔을 때 이 표가 <strong>어디서 끊겼는지 찾는 지도</strong>가 돼요. 빌드가 실패했다면 Cloud Build 기록을, 빌드는 됐는데 주소가 안 열리면 리비전과 로그 탭을 먼저 열어요.</p>
+    <p>이 순서는 위 흐름 그림의 ②~⑤와 같아요. 배포가 막혔을 때 이 표가 <strong>어디서 끊겼는지 찾는 지도</strong>가 돼요. 빌드(이미지로 만드는 일)가 실패했다면 Cloud Build 기록을 먼저 열어요. 빌드는 됐는데 주소가 안 열리면 리비전과 로그 탭을 먼저 열어요.</p>
     <p>다음은 처음 보는 말 몇 가지예요.</p>
     <ul>
-      <li><strong>buildpacks</strong> — 폴더 안 파일을 보고 "이건 파이썬 앱이네" 하고 알아내, 파이썬과 라이브러리를 설치해 이미지로 묶는 도구예요. 그래서 파일 이름이 정확해야 해요.</li>
-      <li><strong>리비전</strong> — 배포할 때마다 남는 버전이에요. 이미지뿐 아니라 환경변수, 요청 타임아웃, 인스턴스 수 같은 <strong>설정도 함께</strong> 기록돼요. 그래서 코드를 다시 빌드하지 않고 이전 리비전으로 되돌릴 수 있어요(롤백<sup class="fn-ref"><a href="#fn11" id="fnref11">11</a></sup>).</li>
-      <li><strong>인스턴스</strong> — 리비전을 지금 실행 중인 컨테이너예요. 요청이 많으면 늘고, 한동안 요청이 없으면 0개로 줄어 실행 요금이 나가지 않아요.</li>
-      <li><strong>콜드 스타트</strong> — 0개였다가 첫 요청이 와서 인스턴스를 새로 켜느라 첫 응답이 늦어지는 현상이에요. 그다음 요청부터는 빨라요.</li>
+      <li><strong>buildpacks</strong> — 폴더 안 파일을 보고 "이건 파이썬 앱이네" 하고 알아내는 도구예요. 그리고 파이썬과 라이브러리를 설치해 이미지로 묶어요. 그래서 파일 이름이 정확해야 해요.</li>
+      <li><strong>리비전</strong> — 배포할 때마다 남는 버전이에요. 이미지만 적는 게 아니에요. 환경변수, 요청 타임아웃, 인스턴스 수 같은 <strong>설정도 함께</strong> 기록돼요. 그래서 코드를 다시 빌드하지 않고 이전 리비전으로 되돌릴 수 있어요(롤백<sup class="fn-ref"><a href="#fn11" id="fnref11">11</a></sup>).</li>
+      <li><strong>인스턴스</strong> — 리비전을 지금 실행 중인 컨테이너예요. 요청이 많으면 늘어요. 한동안 요청이 없으면 0개로 줄어서 실행 요금이 나가지 않아요.</li>
+      <li><strong>콜드 스타트</strong> — 0개였다가 첫 요청이 오면 인스턴스를 새로 켜요. 그러느라 첫 응답이 늦어지는 현상이에요. 그다음 요청부터는 빨라요.</li>
     </ul>
 
     <h2 id="files"><span class="hl">폴더에 두는 파일 네 개</span> — buildpacks가 읽는 것들</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>연습용 <code>hello</code> 앱은 파일 네 개로 충분해요. 이 앱을 먼저 올리는 이유는, 처음부터 큰 서비스를 올리면 실패했을 때 원인이 <strong>배포 과정</strong>인지 <strong>코드</strong>인지 가리기 어렵기 때문이에요. 네 파일 모두 폴더 <strong>바로 아래</strong>에 둬요.</p>
+    <p>연습용 <code>hello</code> 앱은 파일 네 개로 충분해요. 이 작은 앱을 먼저 올리는 이유가 있어요. 처음부터 큰 서비스를 올리면 실패했을 때 가리기 어려워요. 원인이 <strong>배포 과정</strong>인지 <strong>코드</strong>인지요. 네 파일 모두 폴더 <strong>바로 아래</strong>에 둬요.</p>
     <p class="run-tag">실행: <code>my-hello/main.py</code>로 저장 <span class="run-tag-why">— Cloud Run에서 앱이 시작될 때 이 파일을 읽어요</span></p>
 <pre><code>from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
@@ -200,52 +159,52 @@ def health():
     <p class="run-tag">실행: <code>my-hello/requirements.txt</code>로 저장 <span class="run-tag-why">— buildpacks가 이 목록을 보고 라이브러리를 설치해요</span></p>
 <pre><code>fastapi&gt;=0.115
 uvicorn&gt;=0.30</code></pre>
-    <p><code>fastapi</code>는 앱의 틀이고, <code>uvicorn</code>은 그 앱을 실제로 켜서 요청을 받는 서버 프로그램이에요.</p>
+    <p><code>fastapi</code>는 앱의 틀이에요. <code>uvicorn</code>은 그 앱을 실제로 켜서 요청을 받는 서버 프로그램이에요.</p>
     <p class="run-tag">실행: <code>my-hello/Procfile</code>로 저장 <span class="run-tag-why">— 컨테이너가 켜질 때 이 줄의 명령으로 앱을 시작해요. 확장자 없이 대문자 P로 시작해요</span></p>
 <pre><code>web: uvicorn main:app --host 0.0.0.0 --port $PORT</code></pre>
     <table>
       <thead><tr><th>부분</th><th>뜻</th></tr></thead>
       <tbody>
         <tr><td><code>main:app</code></td><td><code>main.py</code> 파일 안의 <code>app</code>을 켜라는 뜻이에요(파일이름:앱이름). 둘 중 하나라도 바꾸면 앱을 못 찾아요</td></tr>
-        <tr><td><code>--host 0.0.0.0</code></td><td>컨테이너 밖에서 오는 요청도 받아요. <code>127.0.0.1</code>이면 컨테이너 안에서만 응답해서 바깥에서는 연결이 안 돼요</td></tr>
-        <tr><td><code>--port $PORT</code></td><td>포트를 숫자로 고정하지 않고, Cloud Run이 환경변수 <code>PORT</code>로 알려 주는 번호(기본 8080)를 써요</td></tr>
+        <tr><td><code>--host 0.0.0.0</code></td><td>컨테이너 밖에서 오는 요청도 받아요. <code>127.0.0.1</code>이면 컨테이너 안에서만 응답해요. 그래서 바깥에서는 연결이 안 돼요</td></tr>
+        <tr><td><code>--port $PORT</code></td><td>포트(요청이 들어오는 번호)를 숫자로 고정하지 않아요. Cloud Run이 환경변수 <code>PORT</code>로 알려 주는 번호(기본 8080)를 써요</td></tr>
       </tbody>
     </table>
     <p class="run-tag">실행: <code>my-hello/.python-version</code>으로 저장 <span class="run-tag-why">— buildpacks가 이 버전의 파이썬을 준비해요</span></p>
 <pre><code>3.13</code></pre>
-    <p>배포 전에는 Google 계정과 결제 정보(무료 체험), 프로젝트, gcloud 설치와 로그인이 필요하고, 소스 배포가 거치는 Cloud Run·Cloud Build·Artifact Registry 세 서비스의 API를 프로젝트에서 켜 둬야 해요. 먼저 내 컴퓨터에서 돌려 보고 싶다면 이렇게 해요.</p>
+    <p>배포 전에 준비할 것이 있어요. Google 계정과 결제 정보(무료 체험), 프로젝트, gcloud 설치와 로그인이 필요해요. 그리고 소스 배포는 Cloud Run·Cloud Build·Artifact Registry 세 서비스를 거쳐요. 이 셋의 API를 프로젝트에서 켜 둬야 해요. 먼저 내 컴퓨터에서 돌려 보고 싶다면 이렇게 해요.</p>
     <p class="run-tag">실행: 로컬 터미널 <span class="run-tag-why">— my-hello 폴더 안에서 실행하고, 끝낼 때는 Ctrl+C예요</span></p>
 <pre><code>python -m uvicorn main:app --port 8080</code></pre>
     <p>브라우저에서 <code>http://localhost:8080</code>을 열면 같은 화면이 나와요.</p></details>
 
     <h2 id="vs-vercel"><span class="hl">왜 Vercel이 아니라 Cloud Run일까</span> — 런타임을 누가 정하느냐</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>Vercel은 저장소를 연결하고 버튼을 누르면 주소가 생겨서 편해요. 화면(프론트엔드)만 있는 서비스라면 그렇게 올리면 돼요. 제가 배운 설명으로는 둘의 차이는 서버를 관리하느냐가 아니라 <strong>런타임과 의존성을 누가 정하느냐</strong>예요. 두 방식 모두 요청이 없으면 서버가 0개로 줄고, 요청이 늘면 알아서 늘려 주는 서버리스예요.</p>
+    <p>Vercel은 저장소를 연결하고 버튼을 누르면 주소가 생겨서 편해요. 화면(프론트엔드)만 있는 서비스라면 그렇게 올리면 돼요. 제가 배운 설명으로는, 둘의 차이는 서버를 관리하느냐가 아니에요. <strong>런타임과 의존성을 누가 정하느냐</strong>예요. 두 방식 모두 요청이 없으면 서버가 0개로 줄어요. 요청이 늘면 알아서 늘려 줘요. 이런 방식을 서버리스라고 해요.</p>
     <table>
       <thead><tr><th></th><th>Vercel</th><th>Cloud Run (소스·이미지 배포)</th></tr></thead>
       <tbody>
         <tr><td>내가 올리는 것</td><td>코드</td><td>코드 + 런타임 + 의존성(+ 시스템 패키지)을 묶은 이미지</td></tr>
         <tr><td>런타임·의존성</td><td>Vercel이 준비한 범위 안에서 골라요</td><td>내가 정해요(<code>.python-version</code>, <code>requirements.txt</code>)</td></tr>
         <tr><td>요청 타임아웃<sup class="fn-ref"><a href="#fn13" id="fnref13">13</a></sup></td><td>무료 플랜 함수는 최대 5분</td><td>기본 5분, 최대 60분까지 늘릴 수 있어요</td></tr>
-        <tr><td>배포 과정</td><td>빌드·버전·서버 수를 알아서 처리하고 과정을 보여 주지 않아요</td><td>이미지·리비전·인스턴스·트래픽·로그를 하나씩 보고 다뤄요</td></tr>
+        <tr><td>배포 과정</td><td>빌드·버전·서버 수를 알아서 처리해요. 과정은 보여 주지 않아요</td><td>이미지·리비전·인스턴스·트래픽·로그를 하나씩 보고 다뤄요</td></tr>
       </tbody>
     </table>
-    <p>AI 서비스에서 이 차이가 중요한 이유는 <strong>시간과 도구</strong>예요. 여러 문서를 읽고 정리하는 에이전트 작업은 5분을 넘기기 쉽고, 플랫폼이 준비해 두지 않은 프로그램이 필요할 때도 많아요. 실무에서는 <strong>프론트엔드는 Vercel에 두고 백엔드만 컨테이너로 올리는</strong> 구성도 흔해요. Cloud Run이 Vercel보다 낫다는 말이 아니에요. 대신 런타임과 의존성을 내가 정하니, 이미지에 빠진 게 있으면 원인도 내가 찾아야 해요. 이 두 서비스를 어떻게 나눠 쓰는지는 <a href="deploying-and-free-hosting.html">배포, 무료 호스팅, 집 컴퓨터를 서버로</a>와 <a href="my-harness-platform-and-provider.html">어디서 돌리고 무엇에 연결할까</a>에서도 이어 볼 수 있어요.</p></details>
+    <p>AI 서비스에서 이 차이가 중요한 이유는 <strong>시간과 도구</strong>예요. 여러 문서를 읽고 정리하는 에이전트 작업은 5분을 넘기기 쉬워요. 플랫폼이 준비해 두지 않은 프로그램이 필요할 때도 많아요. 실무에서는 <strong>프론트엔드(화면)는 Vercel에 두고 백엔드(화면 뒤의 서버)만 컨테이너로 올리는</strong> 구성도 흔해요. Cloud Run이 Vercel보다 낫다는 말이 아니에요. 런타임과 의존성을 내가 정하는 대신, 이미지에 빠진 게 있으면 원인도 내가 찾아야 해요. 이 두 서비스를 어떻게 나눠 쓰는지는 <a href="deploying-and-free-hosting.html">배포, 무료 호스팅, 집 컴퓨터를 서버로</a>와 <a href="my-harness-platform-and-provider.html">어디서 돌리고 무엇에 연결할까</a>에서도 이어 볼 수 있어요.</p></details>
 
     <h2 id="why-see"><span class="hl">AI가 대신 배포해 주는 시대에</span> — 왜 단계를 눈으로 볼까요</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>코딩 에이전트에게 "배포해 줘"라고 말하면 명령을 대신 실행해 주기도 해요. 그래도 단계를 알아야 하는 이유는, 손으로 매번 하기 위해서가 아니라 <strong>맡긴 결과를 검증하고 사고가 났을 때 원인을 찾으려면 지도가 머릿속에 있어야 해서</strong>예요.</p>
+    <p>코딩 에이전트(코드를 대신 짜 주는 AI)에게 "배포해 줘"라고 말하면 명령을 대신 실행해 주기도 해요. 그래도 단계를 알아야 해요. 손으로 매번 하기 위해서가 아니에요. <strong>맡긴 결과를 검증하고 사고가 났을 때 원인을 찾으려면 지도가 머릿속에 있어야 해서</strong>예요.</p>
     <ul>
-      <li><strong>실패했을 때 원인이 어디 있는지 알아요.</strong> 키 없이 배포하면 터미널은 "컨테이너가 포트에서 시작하지 못했다"고 하는데, 진짜 원인은 앱이 시작하자마자 "키가 없다"는 오류를 남기고 스스로 꺼진 것이에요. 메시지는 결과고 원인은 앞선 로그에 있어요. 이걸 모르면 에이전트가 멀쩡한 포트 설정을 고치자고 해도 알아채지 못해요. 자세한 과정은 아래 <a href="#secret">키는 서버로 따라가지 않아요</a>에서 봐요.</li>
-      <li><strong>위험한 지름길을 걸러요.</strong> 서비스 계정 키 파일을 만들거나 프로젝트 전체에 편집 권한을 주는 명령은 문제를 빨리 풀어 주기 때문에 에이전트가 지름길로 내놓기 쉬워요. 실행 전에 "이 명령이 무엇을 만들고, 바꾸고, 지우고, 공개하는가"를 읽는 일은 사람 몫이에요. 저도 오늘 배포 전에 "저장소가 새로 생기고 로그인 없는 공개 주소가 붙는다"를 읽고 승인했어요.</li>
-      <li><strong>에이전트에게 근거를 건네요.</strong> "안 돼요"만 말하면 에이전트는 짐작으로 고치기 시작하고 멀쩡한 곳을 바꾸기도 해요. 증상, 시각, 서비스와 리비전, 내가 찾은 로그 줄을 건네려면 그 부품이 무엇인지 알아야 해요.</li>
+      <li><strong>실패했을 때 원인이 어디 있는지 알아요.</strong> 키 없이 배포하면 터미널은 "컨테이너가 포트에서 시작하지 못했다"고 해요. 그런데 진짜 원인은 달라요. 앱이 시작하자마자 "키가 없다"는 오류를 남기고 스스로 꺼진 거예요. 메시지는 결과이고, 원인은 앞선 로그에 있어요. 이걸 모르면 에이전트가 멀쩡한 포트 설정을 고치자고 해도 알아채지 못해요. 자세한 과정은 아래 <a href="#secret">키는 서버로 따라가지 않아요</a>에서 봐요.</li>
+      <li><strong>위험한 지름길을 걸러요.</strong> 서비스 계정 키 파일을 만드는 명령이 있어요. 프로젝트 전체에 편집 권한을 주는 명령도 있어요. 이런 명령은 문제를 빨리 풀어 줘요. 그래서 에이전트가 지름길로 내놓기 쉬워요. 실행 전에 "이 명령이 무엇을 만들고, 바꾸고, 지우고, 공개하는가"를 읽는 일은 사람 몫이에요. 저도 오늘 배포 전에 "저장소가 새로 생기고 로그인 없는 공개 주소가 붙는다"를 읽고 승인했어요.</li>
+      <li><strong>에이전트에게 근거를 건네요.</strong> "안 돼요"만 말하면 에이전트는 짐작으로 고치기 시작해요. 멀쩡한 곳을 바꾸기도 해요. 그래서 증상, 시각, 서비스와 리비전, 내가 찾은 로그 줄을 건네요. 그러려면 그 부품이 무엇인지 알아야 해요.</li>
       <li><strong>되돌리는 수단을 알아요.</strong> 리비전과 트래픽이 롤백 수단이에요. 모르면 문제가 생길 때 코드를 고쳐 다시 빌드할 생각만 하게 돼요.</li>
-      <li><strong>다른 곳에서도 써요.</strong> 이미지·리비전·인스턴스·트래픽·로그는 AWS나 Azure 같은 다른 클라우드에도 거의 같은 이름으로 있어요. 반대로 다 숨겨 주는 곳은 편하지만 그 과정을 보여 주지 않아요.</li>
+      <li><strong>다른 곳에서도 써요.</strong> 이미지·리비전·인스턴스·트래픽·로그는 AWS나 Azure 같은 다른 클라우드(인터넷으로 빌려 쓰는 컴퓨터)에도 거의 같은 이름으로 있어요. 반대로 다 숨겨 주는 곳은 편하지만 그 과정을 보여 주지 않아요.</li>
     </ul></details>
 
     <h2 id="traffic"><span class="hl">리비전 사이로 트래픽 나누기</span> — 새 버전을 일부에게만 먼저 보여 줘요</h2>
-    <p>리비전은 한 번 만들면 바뀌지 않아서, 서비스에는 리비전이 여러 개 함께 남아 있어요. 요청을 어느 리비전이 받을지는 <strong>트래픽 설정</strong>이 정해요. 이 설정으로 요청을 비율로 나누는 일을 <strong>트래픽 분할</strong><sup class="fn-ref"><a href="#fn14" id="fnref14">14</a></sup>이라고 해요. 새 버전을 모두에게 한꺼번에 보여 주지 않고 일부에게만 먼저 보여 주면, 문제가 있어도 영향이 작게 끝나요.</p>
+    <p>리비전은 한 번 만들면 바뀌지 않아요. 그래서 서비스에는 리비전이 여러 개 함께 남아 있어요. 요청을 어느 리비전이 받을지는 <strong>트래픽 설정</strong>이 정해요. 이 설정으로 요청을 비율로 나누는 일을 <strong>트래픽 분할</strong><sup class="fn-ref"><a href="#fn14" id="fnref14">14</a></sup>이라고 해요. 새 버전을 모두에게 한꺼번에 보여 주지 않고 일부에게만 먼저 보여 줘요. 그러면 문제가 있어도 영향이 작게 끝나요.</p>
 
     <h3>설정만 바꿔서도 새 리비전이 생겨요</h3>
-    <p>리비전은 <strong>이미지와 설정을 함께</strong> 기록한 버전이라고 했죠. 그렇다면 이미지는 그대로 두고 설정만 바꿔도 새 리비전이 생겨야 해요. 앱이 시작할 때 읽는 설정값(<strong>환경변수</strong>) 하나를 읽어서 화면의 문구와 색을 바꾸도록 만들어 두고, 이 값만 바꿔 리비전을 하나 더 만들어 봤어요.</p>
+    <p>리비전은 <strong>이미지와 설정을 함께</strong> 기록한 버전이라고 했죠. 그렇다면 이미지는 그대로 두고 설정만 바꿔도 새 리비전이 생겨야 해요. 그래서 해 봤어요. 앱이 시작할 때 읽는 설정값(<strong>환경변수</strong>) 하나로 화면의 문구와 색이 바뀌도록 만들어 뒀어요. 그리고 이 값만 바꿔 리비전을 하나 더 만들어 봤어요.</p>
     <p class="run-tag">실행: 로컬 터미널 <span class="run-tag-why">— 다시 빌드하지 않고 설정(환경변수)만 바꿔 새 리비전을 만들어요. 서비스는 이미 배포돼 있어야 해요</span></p>
 <pre><code>gcloud run services update hello --region us-central1 --update-env-vars STAGE=second --tag second --no-traffic</code></pre>
     <table>
@@ -256,37 +215,16 @@ uvicorn&gt;=0.30</code></pre>
         <tr><td><code>--no-traffic</code></td><td>일반 주소의 트래픽은 이 리비전으로 보내지 않아요. 확인한 뒤에 옮기려는 거예요</td></tr>
       </tbody>
     </table>
-    <p>결과로 <code>has been deployed and is serving 0 percent of traffic</code>이 찍혔어요. 로그에는 <code>Creating Revision…done</code>만 나오고 <code>Building Container</code>는 나오지 않았어요. <strong>이미지는 그대로이고 설정만 달라진 새 리비전</strong>이 만들어진 거예요. 전용 주소로 열면 일반 주소와 다른 화면이 나와서, 같은 서비스 안에 화면이 다른 리비전 두 개를 동시에 놓고 볼 수 있었어요.</p>
+    <p>결과로 <code>has been deployed and is serving 0 percent of traffic</code>(트래픽을 0% 받는 중)이 찍혔어요. 로그에는 <code>Creating Revision…done</code>만 나왔어요. <code>Building Container</code>는 나오지 않았어요. <strong>이미지는 그대로이고 설정만 달라진 새 리비전</strong>이 만들어진 거예요. 전용 주소로 열면 일반 주소와 다른 화면이 나왔어요. 같은 서비스 안에 화면이 다른 리비전 두 개를 동시에 놓고 볼 수 있었어요.</p>
 
     <h3>비율로 나누고, 실제로 세어 보기</h3>
-    <figure>
-    <svg class="flow-motion" viewBox="0 0 760 250" role="img" aria-label="들어오는 요청이 두 리비전으로 나뉜다. 한 리비전에 50퍼센트, 다른 리비전에 50퍼센트를 보내도록 설정하면, 요청 하나하나가 따로 어느 쪽으로 갈지 정해진다.">
-      <defs>
-        <marker id="trf-arrow-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
-      <rect x="10" y="88" width="170" height="76" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="95" y="116" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--ink)">들어오는 요청</text>
-      <text x="95" y="138" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">한 번에 하나씩</text>
-
-      <rect x="360" y="20" width="390" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="555" y="48" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">리비전 A</text>
-      <text x="555" y="70" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">비율 50% — 첫 번째 화면</text>
-
-      <rect x="360" y="156" width="390" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="555" y="184" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">리비전 B</text>
-      <text x="555" y="206" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">비율 50% — 두 번째 화면</text>
-
-      <path d="M182 112 C 270 112 280 58 356 58" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#trf-arrow-m)"/>
-      <path d="M182 140 C 270 140 280 194 356 194" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#trf-arrow-m)"/>
-      <text x="272" y="244" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--accent)">요청 하나하나가 따로 추첨돼요</text>
-    </svg>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 352" role="img" aria-label="들어오는 요청이 두 리비전으로 나뉜다. 한 리비전에 50퍼센트, 다른 리비전에 50퍼센트를 보내도록 설정하면, 요청 하나하나가 따로 추첨되어 어느 쪽으로 갈지 정해진다."><text x="200" y="26" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">들어오는 요청</text><g transform="translate(116 54)"><g class="kid-bob"><circle r="17" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(172 54)"><g class="kid-bob kid-d1"><circle r="17" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(228 54)"><g class="kid-bob kid-d2"><circle r="17" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(284 54)"><g class="kid-bob"><circle r="17" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -0.8500000000000001) scale(0.85)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><path d="M200 78V92" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 97) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="102" width="192" height="96" rx="22" fill="#efe6ff" stroke="#3b3630" stroke-width="3"/><text x="200" y="128" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">하나씩 추첨해요</text><circle cx="200" cy="164" r="25" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><path d="M200 139a25 25 0 0 1 0 50z" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><g class="kid-shake"><path d="M200 164L212 148" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M130 202L106 226" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(102 230) rotate(135)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M270 202L294 226" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(298 230) rotate(45)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="238" width="184" height="106" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="100" y="264" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">리비전 A</text><g transform="translate(26 274)"><rect x="0" y="0" width="46" height="58" rx="12" fill="#3b3630" stroke="#3b3630" stroke-width="3"/><rect x="6" y="8" width="34" height="42" rx="6" fill="#fff" stroke="#3b3630" stroke-width="0"/></g><g transform="translate(49 302) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="128" y="300" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">비율 50%</text><text x="128" y="324" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">첫 번째 화면</text><rect x="208" y="238" width="184" height="106" rx="18" fill="#ffe3c4" stroke="#3b3630" stroke-width="3"/><text x="300" y="264" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">리비전 B</text><g transform="translate(226 274)"><rect x="0" y="0" width="46" height="58" rx="12" fill="#3b3630" stroke="#3b3630" stroke-width="3"/><rect x="6" y="8" width="34" height="42" rx="6" fill="#fff" stroke="#3b3630" stroke-width="0"/></g><g transform="translate(249 302) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><text x="328" y="300" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">비율 50%</text><text x="328" y="324" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">두 번째 화면</text></svg>
     <figcaption>같은 주소로 들어온 요청이 비율대로 두 리비전에 나뉘어요. 어느 쪽으로 갈지는 요청마다 따로 정해져요.</figcaption>
     </figure>
     <p class="run-tag">실행: 로컬 터미널 <span class="run-tag-why">— 값 전체를 큰따옴표로 감싸고, 쉼표 앞뒤에 공백을 넣지 않아요. PowerShell은 따옴표가 없으면 쉼표를 값 목록으로 읽어서 "정수가 아니다"라는 오류가 나요</span></p>
 <pre><code>gcloud run services update-traffic hello --region us-central1 --to-revisions "hello-00005-7t9=50,hello-00006-l7h=50"</code></pre>
-    <p>이 명령은 몇 번을 실행해도 <code>50% hello-00005-7t9</code>, <code>50% hello-00006-l7h</code>만 출력해요. 그건 <strong>설정</strong>이에요. 실제로 나뉘었는지는 <strong>주소로 요청을 여러 번 보내서</strong> 어느 화면이 나왔는지 세어 봐야 보여요. 직접 세어 봤어요.</p>
+    <p>이 명령은 몇 번을 실행해도 <code>50% hello-00005-7t9</code>, <code>50% hello-00006-l7h</code>만 출력해요. 그건 <strong>설정</strong>이에요. 실제로 나뉘었는지 보려면 <strong>주소로 요청을 여러 번 보내야</strong> 해요. 그리고 어느 화면이 나왔는지 세어 봐야 해요. 직접 세어 봤어요.</p>
     <table>
       <thead><tr><th>실험</th><th>설정</th><th>요청 수</th><th>결과</th></tr></thead>
       <tbody>
@@ -294,8 +232,8 @@ uvicorn&gt;=0.30</code></pre>
         <tr><td>B</td><td>리비전 둘에 50 · 50</td><td>20번</td><td>11 · 9번</td></tr>
       </tbody>
     </table>
-    <p>기대한 값(10 · 10 · 10, 10 · 10)과 정확히 같지는 않지만 가까워요. 요청마다 <strong>독립적으로 추첨</strong>하기 때문에 이 정도 차이는 자연스럽고, 요청을 늘릴수록 비율에 가까워져요. 한 번만 보내면 어느 쪽으로 갔는지만 알 뿐 비율은 알 수 없어요.</p>
-    <p><strong>주의:</strong> 화면 하나를 여는 데에도 요청이 여러 개 들어가요. 화면 본문을 받는 요청과, 그 화면이 서버의 값을 가져오는 요청이 <strong>따로 추첨</strong>될 수 있어요. 실제로 화면은 한 리비전에서 왔는데 그 안에 보인 "응답한 리비전"은 다른 리비전의 이름인 적이 있었어요. 새 버전과 옛 버전이 화면과 값을 따로 만드는 서비스라면, 나누는 동안 이 어긋남이 생길 수 있어요.</p>
+    <p>기대한 값(10 · 10 · 10, 10 · 10)과 정확히 같지는 않지만 가까워요. 요청마다 <strong>독립적으로 추첨</strong>하기 때문에 이 정도 차이는 자연스러워요. 요청을 늘릴수록 비율에 가까워져요. 한 번만 보내면 어느 쪽으로 갔는지만 알 수 있어요. 비율은 알 수 없어요.</p>
+    <p><strong>주의:</strong> 화면 하나를 여는 데에도 요청이 여러 개 들어가요. 화면 본문을 받는 요청이 있고, 그 화면이 서버의 값을 가져오는 요청이 있어요. 이 둘이 <strong>따로 추첨</strong>될 수 있어요. 실제로 그런 적이 있었어요. 화면은 한 리비전에서 왔는데, 그 안에 보인 "응답한 리비전"은 다른 리비전의 이름이었어요. 새 버전과 옛 버전이 화면과 값을 따로 만드는 서비스라면, 나누는 동안 이 어긋남이 생길 수 있어요.</p>
 
     <h3>되돌리기와 정리</h3>
     <table>
@@ -305,55 +243,17 @@ uvicorn&gt;=0.30</code></pre>
         <tr><td>복구 — 최신 리비전에 100%</td><td><code>update-traffic 서비스 --to-latest</code></td></tr>
       </tbody>
     </table>
-    <p>한 가지 더, 트래픽을 직접 지정해 두면 그 뒤에 새로 배포한 리비전은 <strong>트래픽을 자동으로 받지 않아요.</strong> 새 리비전이 0%로 만들어져서 일반 주소에는 아직 옛 화면이 나올 수 있어요. 새 버전이 맞게 올라갔는지는 전용 주소(<code>--tag</code>)로 먼저 확인하고, 트래픽은 따로 옮겨요.</p>
+    <p>한 가지 더 있어요. 트래픽을 직접 지정해 두면, 그 뒤에 새로 배포한 리비전은 <strong>트래픽을 자동으로 받지 않아요.</strong> 새 리비전이 0%로 만들어져요. 그래서 일반 주소에는 아직 옛 화면이 나올 수 있어요. 새 버전이 맞게 올라갔는지는 전용 주소(<code>--tag</code>)로 먼저 확인해요. 트래픽은 따로 옮겨요.</p>
 
     <h2 id="secret"><span class="hl">키는 서버로 따라가지 않아요</span> — <code>.env</code>와 Secret Manager</h2>
-    <p>AI 서비스는 시작할 때 LLM(대규모 언어 모델) 키를 확인해요. 내 컴퓨터에서는 키를 <code>.env</code> 파일에 적어 두면 앱이 그걸 읽어서 잘 돌아가요. 그런데 이 파일은 서버로 가지 않아요. 예제 AI 친구 앱(<strong>하루친구</strong>)으로 확인한 내용을 따라가 볼게요.</p>
-    <figure>
-    <svg class="flow-motion" viewBox="0 0 760 300" role="img" aria-label="위쪽 줄: 내 컴퓨터의 .env는 업로드에서 빠지고 Cloud Run 앱은 키가 없어 스스로 종료한다. 아래쪽 줄: Secret Manager의 시크릿에 읽기 권한을 하나만 주고 이름으로 연결하면 Cloud Run 앱이 시작에 성공한다.">
-      <defs>
-        <marker id="ksj-arrow-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/>
-        </marker>
-        <marker id="ksj-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/>
-        </marker>
-      </defs>
-      <text x="10" y="22" font-family="var(--font-heading)" font-size="13" fill="var(--muted)">키 없이 배포하면</text>
-      <rect x="10" y="32" width="215" height="76" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="117" y="60" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--ink)">① 내 컴퓨터</text>
-      <text x="117" y="82" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">.env 에 키가 있어요</text>
-      <line x1="227" y1="70" x2="266" y2="70" stroke="var(--muted)" stroke-width="2" marker-end="url(#ksj-arrow-m)"/>
-
-      <rect x="270" y="32" width="215" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="377" y="60" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">② 업로드</text>
-      <text x="377" y="82" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">.env 는 빠지고 코드만 가요</text>
-      <line x1="487" y1="70" x2="526" y2="70" stroke="var(--muted)" stroke-width="2" marker-end="url(#ksj-arrow-m)"/>
-
-      <rect x="530" y="32" width="220" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
-      <text x="640" y="60" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">③ Cloud Run 앱</text>
-      <text x="640" y="82" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">키가 없어 스스로 종료해요</text>
-
-      <text x="10" y="164" font-family="var(--font-heading)" font-size="13" fill="var(--muted)">키를 이름으로 연결하면</text>
-      <rect x="10" y="174" width="215" height="76" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="117" y="202" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--ink)">Secret Manager</text>
-      <text x="117" y="224" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">llm-api-key (값은 안 보여요)</text>
-      <line x1="227" y1="212" x2="266" y2="212" stroke="var(--muted)" stroke-width="2" marker-end="url(#ksj-arrow-m)"/>
-
-      <rect x="270" y="174" width="215" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="377" y="202" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">읽기 권한 1개</text>
-      <text x="377" y="224" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">그 시크릿 하나만</text>
-      <line x1="487" y1="212" x2="526" y2="212" stroke="var(--accent)" stroke-width="2" marker-end="url(#ksj-arrow-a)"/>
-
-      <rect x="530" y="174" width="220" height="76" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="640" y="202" text-anchor="middle" font-family="var(--font-heading)" font-size="14" fill="var(--accent)">Cloud Run 앱</text>
-      <text x="640" y="224" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">이름으로 읽어 시작에 성공해요</text>
-    </svg>
+    <p>AI 서비스는 시작할 때 LLM(대규모 언어 모델, 글을 읽고 답하는 AI) 키를 확인해요. 내 컴퓨터에서는 키를 <code>.env</code> 파일에 적어 둬요. 그러면 앱이 그걸 읽어서 잘 돌아가요. 그런데 이 파일은 서버로 가지 않아요. 예제 AI 친구 앱(<strong>하루친구</strong>)으로 확인한 내용을 따라가 볼게요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 400" role="img" aria-label="위쪽: 내 컴퓨터의 .env는 업로드에서 빠지고 Cloud Run 앱은 키가 없어 스스로 종료한다. 아래쪽: Secret Manager의 시크릿 llm-api-key에 읽기 권한을 하나만 주고 이름으로 연결하면 Cloud Run 앱이 시작에 성공한다."><rect x="8" y="8" width="384" height="186" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">키 없이 배포하면</text><rect x="36" y="58" width="76" height="54" rx="7" fill="#3b3630" stroke="#3b3630" stroke-width="3"/><rect x="42" y="64" width="64" height="40" rx="3" fill="#fff" stroke="#3b3630" stroke-width="0"/><path d="M74 112v8M56 121h36" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="58" r="14" fill="#3b3630"/><text x="28" y="63.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><g transform="translate(58 84) scale(0.72)"><g transform="translate(0 0)"><path d="M18-5H62V5H54V16H46V5H40V14H32V5H18z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle r="21" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="74" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">내 컴퓨터</text><text x="74" y="168" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">.env에 키가 있어요</text><path d="M124 90H148" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(152 90) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="166" cy="54" r="14" fill="#3b3630"/><text x="166" y="59.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><g transform="translate(174 62)"><path d="M0 0h36l14 14v44h-50z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M36 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(25.0 26.1) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="25.0" y="51" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">코드</text></g><text x="200" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">업로드</text><text x="200" y="168" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">.env는 빠져요</text><path d="M238 90H262" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(266 90) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="284" cy="54" r="14" fill="#3b3630"/><text x="284" y="59.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><g transform="translate(334 94)"><g class="kid-shake"><g transform="scale(0.72)"><path d="M-50 24a22 22 0 0 1-2-43a30 30 0 0 1 54-16a26 26 0 0 1 46 18a21 21 0 0 1 2 41z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 0) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><text x="330" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">앱</text><text x="330" y="168" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">키가 없어 꺼져요</text><rect x="8" y="206" width="384" height="186" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="233" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">키를 이름으로 연결하면</text><rect x="28" y="252" width="92" height="72" rx="10" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><circle cx="104" cy="288" r="7" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(54 288)"><path d="M18-5H62V5H54V16H46V5H40V14H32V5H18z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle r="21" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="74" y="348" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">Secret Manager</text><text x="74" y="370" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">값은 안 보여요</text><path d="M128 288H148" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(152 288) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="160" y="262" width="82" height="50" rx="10" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="201" y="283" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">읽기 권한</text><text x="201" y="303" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">1개</text><text x="201" y="348" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">그 시크릿</text><text x="201" y="370" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">하나만</text><path d="M250 288H268" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(273 288) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(334 291)"><g class="kid-bob"><g transform="scale(0.72)"><path d="M-50 24a22 22 0 0 1-2-43a30 30 0 0 1 54-16a26 26 0 0 1 46 18a21 21 0 0 1 2 41z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 0) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><text x="330" y="348" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">앱</text><text x="330" y="370" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">이름으로 읽어요</text></svg>
     <figcaption>위: 키 없이 배포하면 앱이 시작에서 멈춰요. 아래: 키를 이름으로만 연결하면 시작해요.</figcaption>
     </figure>
 
     <h3>키 없이 배포하면 — 같은 실패에 메시지가 둘</h3>
-    <p><code>.env</code>는 <code>.gitignore</code>와 <code>.gcloudignore</code>에 적혀 있어서 GitHub에도, 소스 배포 업로드에도 빠져요. 그래서 키 없이 배포하면 빌드는 되는데 마지막 단계에서 실패해요. 터미널과 로그가 말하는 내용은 달라요.</p>
+    <p><code>.env</code>는 <code>.gitignore</code>와 <code>.gcloudignore</code>(올리지 않을 파일 목록)에 적혀 있어요. 그래서 GitHub에도, 소스 배포 업로드에도 빠져요. 키 없이 배포하면 빌드는 되는데 마지막 단계에서 실패해요. 이때 터미널과 로그가 말하는 내용은 달라요.</p>
     <table>
       <thead><tr><th></th><th>내용</th><th>성격</th></tr></thead>
       <tbody>
@@ -366,22 +266,22 @@ uvicorn&gt;=0.30</code></pre>
 06:41:46  ERROR  LLM_API_KEY 환경변수가 없어 앱을 시작하지 않습니다.
 06:41:47  Container called exit(1).
 06:41:47  STARTUP TCP probe failed … on port 8080. The instance was not started.</code></pre>
-    <p>순서가 중요해요. <strong>앱이 먼저 꺼지고, 그 결과로 포트가 안 열린 거예요.</strong> 포트 메시지만 보고 포트를 고쳤다면 같은 실패가 반복됐을 거예요. 같은 구조의 앱이 앞서 멀쩡히 올라갔다는 것도 포트 설정이 원인이 아니라는 단서예요. 이 앱은 키가 없으면 일부러 시작하자마자 꺼지게 만들었어요. 그러면 실패한 리비전은 트래픽을 받지 않으니, 키 없는 서비스가 열려서 사용자에게 오류를 돌려주는 일이 없어요.</p>
+    <p>순서가 중요해요. <strong>앱이 먼저 꺼지고, 그 결과로 포트가 안 열린 거예요.</strong> 포트 메시지만 보고 포트를 고쳤다면 같은 실패가 반복됐을 거예요. 같은 구조의 앱이 앞서 멀쩡히 올라갔어요. 이것도 포트 설정이 원인이 아니라는 단서예요. 이 앱은 키가 없으면 일부러 시작하자마자 꺼지게 만들었어요. 그러면 실패한 리비전은 트래픽을 받지 않아요. 키 없는 서비스가 열려서 사용자에게 오류를 돌려주는 일이 없어요.</p>
 
     <h3>키를 이름으로만 연결하기</h3>
-    <p>서버에 키를 전달하는 곳이 <strong>Secret Manager</strong><sup class="fn-ref"><a href="#fn15" id="fnref15">15</a></sup>예요. 키 값은 이곳에 한 번 넣어 두고, 서비스에는 값이 아니라 <strong>이름</strong>만 알려 줘요.</p>
+    <p>서버에 키를 전달하는 곳이 <strong>Secret Manager</strong><sup class="fn-ref"><a href="#fn15" id="fnref15">15</a></sup>(비밀 값을 보관하는 서비스)예요. 키 값은 이곳에 한 번 넣어 둬요. 서비스에는 값이 아니라 <strong>이름</strong>만 알려 줘요.</p>
     <table>
       <thead><tr><th>순서</th><th>한 일</th><th>누가</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>콘솔의 Secret Manager에서 <code>llm-api-key</code>라는 이름으로 시크릿을 만들고 키 값을 넣어요</td><td>내가 직접. 명령이나 대화로 넣으면 키가 그 기록에 남아요</td></tr>
+        <tr><td>1</td><td>콘솔의 Secret Manager에서 <code>llm-api-key</code>라는 이름으로 시크릿(비밀 값)을 만들고 키 값을 넣어요</td><td>내가 직접 해요. 명령이나 대화로 넣으면 키가 그 기록에 남아요</td></tr>
         <tr><td>2</td><td>서비스가 실행될 때 쓰는 계정(서비스 계정<sup class="fn-ref"><a href="#fn16" id="fnref16">16</a></sup>)에 <strong>이 시크릿 하나</strong>만 읽을 수 있는 권한(<code>secretAccessor</code>)을 줘요</td><td>명령 실행</td></tr>
         <tr><td>3</td><td>서비스의 <code>LLM_API_KEY</code>가 이 시크릿의 최신 버전을 가리키게 설정해요</td><td>명령 실행</td></tr>
       </tbody>
     </table>
     <p class="run-tag">실행: 로컬 터미널 <span class="run-tag-why">— 설정만 바꾸므로 다시 빌드하는 deploy 대신 update를 써요. 시크릿과 권한(1, 2번)이 먼저 있어야 해요</span></p>
 <pre><code>gcloud run services update friend-agent --region us-central1 --update-secrets LLM_API_KEY=llm-api-key:latest</code></pre>
-    <p>연결하자 새 리비전이 만들어져 트래픽 100%를 받았고, 로그에는 <code>STARTUP TCP probe succeeded after 1 attempt</code>가 찍혔어요. 서비스 설정에는 키 값 대신 <code>LLM_API_KEY → llm-api-key : latest</code>만 남았어요.</p>
-    <p>"번거로우니 <code>--update-env-vars LLM_API_KEY=키값</code>으로 바로 넣자"는 유혹도 있어요. 앱은 어느 쪽이든 잘 도는데, 키가 <strong>어디에 남는지</strong>가 달라요.</p>
+    <p>연결하자 새 리비전이 만들어져 트래픽 100%를 받았어요. 로그에는 <code>STARTUP TCP probe succeeded after 1 attempt</code>(시작 확인이 한 번에 성공)가 찍혔어요. 서비스 설정에는 키 값 대신 <code>LLM_API_KEY → llm-api-key : latest</code>만 남았어요.</p>
+    <p>"번거로우니 <code>--update-env-vars LLM_API_KEY=키값</code>으로 바로 넣자"는 유혹도 있어요. 앱은 어느 쪽이든 잘 돌아요. 하지만 키가 <strong>어디에 남는지</strong>가 달라요.</p>
     <table>
       <thead><tr><th></th><th>환경변수에 값을 넣기</th><th>시크릿을 이름으로 연결하기</th></tr></thead>
       <tbody>
@@ -392,10 +292,10 @@ uvicorn&gt;=0.30</code></pre>
         <tr><td>키를 읽을 수 있는 쪽</td><td>프로젝트를 볼 수 있는 모든 사람</td><td>읽기 권한을 받은 계정만</td></tr>
       </tbody>
     </table>
-    <p>한계도 하나 있어요. 권한을 준 기본 서비스 계정은 같은 프로젝트의 다른 서비스도 함께 쓰는 계정이라, 그 서비스들도 이 시크릿을 읽을 수 있어요.</p>
+    <p>한계도 하나 있어요. 권한을 준 기본 서비스 계정은 같은 프로젝트의 다른 서비스도 함께 쓰는 계정이에요. 그래서 그 서비스들도 이 시크릿을 읽을 수 있어요.</p>
 
     <h3>서버에서도 같은 화면, 시간은 얼마나 걸릴까</h3>
-    <p>하루친구에는 한 번의 답이 어떻게 만들어졌는지 보여 주는 개발용 패널이 있어요. 같은 조건(새로 켠 서버, 첫 턴, 같은 날씨 질문, 도구 1개)으로 내 컴퓨터와 Cloud Run에서 한 번씩 쟀어요.</p>
+    <p>하루친구에는 한 번의 답이 어떻게 만들어졌는지 보여 주는 개발용 패널이 있어요. 이걸로 내 컴퓨터와 Cloud Run에서 한 번씩 쟀어요. 조건은 같아요(새로 켠 서버, 첫 턴, 같은 날씨 질문, 도구 1개). 턴은 내가 한 번 말하고 AI가 한 번 답하는 것이에요.</p>
     <table>
       <thead><tr><th>구간</th><th>내 컴퓨터</th><th>Cloud Run</th></tr></thead>
       <tbody>
@@ -405,7 +305,7 @@ uvicorn&gt;=0.30</code></pre>
         <tr><td>요청 전체</td><td><strong>5.7초</strong></td><td><strong>3.8초</strong></td></tr>
       </tbody>
     </table>
-    <p>서버가 더 빨랐지만 <strong>각각 한 번만 쟀고, 모델이 답하는 시간은 매번 달라서</strong> 서버가 더 빠르다고 말할 수는 없어요. 도구를 둘 쓴 내 컴퓨터의 한 턴은 7.2초였어요. 요청 타임아웃을 정할 때는 여러 번 재서 <strong>느린 쪽</strong>을 기준으로 삼는 것이 안전해요.</p>
+    <p>서버가 더 빨랐어요. 하지만 <strong>각각 한 번만 쟀고, 모델이 답하는 시간은 매번 달라요.</strong> 그래서 서버가 더 빠르다고 말할 수는 없어요. 도구를 둘 쓴 내 컴퓨터의 한 턴은 7.2초였어요. 요청 타임아웃을 정할 때는 여러 번 재요. 그중 <strong>느린 쪽</strong>을 기준으로 삼는 것이 안전해요.</p>
 
     <h2 id="choice"><span class="hl">나쁜 선택 vs 좋은 선택</span> — 요리사에게 가게를 열어 달라고 할 때</h2>
     <p>식당으로 치면 사장이 요리사에게 "가게 문 열어 줘"라고 맡기는 장면이에요. 아래는 상황을 가정한 예시예요.</p>
@@ -413,35 +313,35 @@ uvicorn&gt;=0.30</code></pre>
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">"이 앱 Cloud Run에 올려 줘"라고만 맡기고, 끝났다는 메시지만 보고 넘어간다 → 에이전트가 로그인 없는 공개 접근을 켜고 저장소를 만들었는데 모르고 지나간다. 폴더 안에 비밀 파일이 있어도 알아채지 못한다. 실패하면 터미널 메시지만 보고 멀쩡한 설정을 고친다</td>
-          <td class="choice-good">실행 전에 "이 명령이 무엇을 만들고 공개하는지"를 설명하게 하고, 서비스 이름·리전·공개 여부를 확인한 뒤 승인한다. 끝나면 콘솔에서 빌드·이미지·리비전·로그의 흔적을 직접 찾아본다 → 무엇이 생겼는지 알고, 실패해도 원인을 로그에서 찾는다</td>
+          <td class="choice-bad">"이 앱 Cloud Run에 올려 줘"라고만 맡겨요. 끝났다는 메시지만 보고 넘어가요 → 에이전트가 로그인 없는 공개 접근을 켜고 저장소를 만들었는데, 모르고 지나가요. 폴더 안에 비밀 파일이 있어도 알아채지 못해요. 실패하면 터미널 메시지만 보고 멀쩡한 설정을 고쳐요</td>
+          <td class="choice-good">실행 전에 "이 명령이 무엇을 만들고 공개하는지"를 설명하게 해요. 서비스 이름·리전·공개 여부를 확인한 뒤 승인해요. 끝나면 콘솔에서 빌드·이미지·리비전·로그의 흔적을 직접 찾아봐요 → 무엇이 생겼는지 알아요. 실패해도 원인을 로그에서 찾아요</td>
         </tr>
       </tbody>
     </table>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 배포 설정을 정할 때 다시 보는 값</h2>
-    <p>배포 설정을 정할 때 다시 보게 되는 기본값과 상한을 모았어요. 제가 이 글을 쓴 <strong>2026년 10월에 배운 값</strong>이라 바뀔 수 있으니, 정할 때는 각 서비스의 공식 문서로 한 번 더 확인해요.</p>
+    <p>배포 설정을 정할 때 다시 보게 되는 기본값과 상한(넘을 수 없는 값)을 모았어요. 제가 이 글을 쓴 <strong>2026년 10월에 배운 값</strong>이라 바뀔 수 있어요. 정할 때는 각 서비스의 공식 문서로 한 번 더 확인해요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>Cloud Run 요청 타임아웃</td><td>기본 5분 · 최대 60분</td><td>요청 하나가 이 시간을 넘으면 연결이 끊겨요. 오래 걸리는 AI 작업은 이 값을 넉넉히 정하거나 비동기(결과를 기다리지 않고 나중에 받는 방식)로 바꿔요</td></tr>
+        <tr><td>Cloud Run 요청 타임아웃</td><td>기본 5분 · 최대 60분</td><td>요청 하나가 이 시간을 넘으면 연결이 끊겨요. 오래 걸리는 AI 작업은 이 값을 넉넉히 정해요. 아니면 비동기(결과를 기다리지 않고 나중에 받는 방식)로 바꿔요</td></tr>
         <tr><td>Vercel 무료 플랜 함수 요청 타임아웃</td><td>최대 5분</td><td>여러 문서를 읽는 에이전트 작업이 5분을 넘기면 다른 방식을 찾아요</td></tr>
-        <tr><td>인스턴스 하나의 동시 처리 요청 수(동시성)</td><td>기본 80</td><td>요청이 이보다 많아지면 인스턴스가 늘어요. 늘어나는 수에는 상한을 걸어 둘 수 있어요</td></tr>
+        <tr><td>인스턴스 하나의 동시 처리 요청 수(동시성)</td><td>기본 80(vCPU 1개일 때)</td><td>요청이 이보다 많아지면 인스턴스가 늘어요. 늘어나는 수에는 상한을 걸어 둘 수 있어요</td></tr>
         <tr><td>인스턴스 최대 개수(설정이 없을 때)</td><td>100개까지</td><td>호출마다 비용이 나가는 서비스라면 처음부터 작게 제한해요. 이 설정은 다음 글에서 다뤄요</td></tr>
         <tr><td>요청이 없을 때의 인스턴스</td><td>0개</td><td>실행 요금이 안 나가는 대신 첫 요청에서 콜드 스타트가 생겨요</td></tr>
-        <tr><td>Google Cloud 무료 체험</td><td>가입 후 90일, 300달러 크레딧</td><td>기간이 끝난 뒤 직접 유료로 전환하지 않으면 자동 결제는 되지 않지만, 만들어 둔 서비스가 멈춰요</td></tr>
-        <tr><td>트래픽 분할 실험(리비전 둘에 50 · 50)</td><td>20번 중 11 · 9번</td><td>요청마다 따로 추첨해서 정확히 반반이 되지 않아요. 한 번에 보면 알 수 없고 여러 번 세어야 비율이 보여요</td></tr>
+        <tr><td>Google Cloud 무료 체험</td><td>가입 후 90일, 300달러 크레딧</td><td>기간이 끝난 뒤 직접 유료로 전환하지 않으면 자동 결제는 되지 않아요. 대신 만들어 둔 서비스가 멈춰요</td></tr>
+        <tr><td>트래픽 분할 실험(리비전 둘에 50 · 50)</td><td>20번 중 11 · 9번</td><td>요청마다 따로 추첨해서 정확히 반반이 되지 않아요. 한 번에 보면 알 수 없어요. 여러 번 세어야 비율이 보여요</td></tr>
         <tr><td>예제 앱의 한 번 답(날씨 질문, 도구 1개, 첫 턴)</td><td>내 컴퓨터 5.7초 · Cloud Run 3.8초</td><td>각각 한 번만 쟀어요. 도구를 둘 쓴 한 턴은 7.2초였어요. 타임아웃은 느린 쪽을 기준으로 정해요</td></tr>
         <tr><td>도구 고르기의 확신도 기준(하루친구)</td><td>기준 60%, 내 한 턴은 100%</td><td>패널에 «확신도 100%(기준 60%)»로 표시된 값이에요. 앱 설정이라 서비스마다 달라요</td></tr>
-        <tr><td>이미지 저장소의 무료 저장 공간</td><td>월 0.5GB</td><td>배포할 때마다 이미지가 쌓이니, 연습으로 쓴 서비스는 이미지(패키지)까지 지워요. 저장소 자체를 지우면 다른 서비스의 이미지도 사라져요</td></tr>
+        <tr><td>이미지 저장소의 무료 저장 공간</td><td>월 0.5GB</td><td>결제 계정에 묶인 프로젝트를 모두 합친 양이에요. 배포할 때마다 이미지가 쌓여요. 연습으로 쓴 서비스는 이미지(패키지)까지 지워요. 저장소 자체를 지우면 다른 서비스의 이미지도 사라져요</td></tr>
       </tbody>
     </table>
 
     <h2 id="my-service"><span class="hl">직접 해 본 기록</span> — «하루친구»를 내 PC에서 먼저 돌려 보고, Cloud Run에 올려 보니</h2>
-    <p>위 내용은 제가 따라 한 기록이에요. 앞에서 못 다룬 부분, 즉 <strong>올리기 전에 내 PC에서 한 대화</strong>와 <strong>화면 증거를 어떻게 얻었는지</strong>를 이어서 적어요. 하루친구는 날씨를 알려 주고 약속을 저장해 주는 AI 친구 서비스예요.</p>
+    <p>위 내용은 제가 따라 한 기록이에요. 여기서는 앞에서 못 다룬 부분을 이어서 적어요. <strong>올리기 전에 내 PC에서 한 대화</strong>와 <strong>화면 증거를 어떻게 얻었는지</strong>예요. 하루친구는 날씨를 알려 주고 약속을 저장해 주는 AI 친구 서비스예요.</p>
 
     <h3>올리기 전에 — 내 PC에서 앱을 켜고 대화해 보기</h3>
-    <p>먼저 내 PC에서 <code>uvicorn</code>(파이썬 웹 앱을 실행하는 프로그램)으로 앱을 켜고, <code>.env</code>에 적어 둔 키로 대화를 시험했어요. 대화 내용은 공개해도 되는 일상 대화로만 했어요.</p>
+    <p>먼저 내 PC에서 <code>uvicorn</code>(파이썬 웹 앱을 실행하는 프로그램)으로 앱을 켰어요. 그리고 <code>.env</code>에 적어 둔 키로 대화를 시험했어요. 대화 내용은 공개해도 되는 일상 대화로만 했어요.</p>
     <table>
       <thead><tr><th>제가 보낸 말</th><th>하루의 답</th></tr></thead>
       <tbody>
@@ -451,7 +351,7 @@ uvicorn&gt;=0.30</code></pre>
         <tr><td>고마워, 우산 챙길게</td><td>날씨와 함께 «우산 챙기기» 약속을 저장했어요</td></tr>
       </tbody>
     </table>
-    <p><strong>자연스러웠던 점.</strong> 반말 친구체와 이모지로 말했고, 이름과 취향을 한 번 말했더니 «이름: 지수 / 고양이 좋아함» 칩이 붙어 기억했어요. 날씨 답은 도구가 가져온 값과 일치했어요.</p>
+    <p><strong>자연스러웠던 점.</strong> 하루는 반말 친구체와 이모지로 말했어요. 이름과 취향을 한 번 말했더니 «이름: 지수 / 고양이 좋아함» 칩(작은 꼬리표)이 붙어 기억했어요. 날씨 답은 도구가 가져온 값과 일치했어요.</p>
 
     <h3>«이번 턴» 패널 — 답이 어떻게 만들어졌는지 보는 화면</h3>
     <p>위에서 말한 개발용 패널로 마지막 말(«고마워, 우산 챙길게») 한 턴을 열어 봤어요. 실제 사용자에게는 보이지 않는 화면이에요.</p>
@@ -465,10 +365,10 @@ uvicorn&gt;=0.30</code></pre>
         <tr><td>기억 정리까지 포함한 요청 전체</td><td>7.2초</td></tr>
       </tbody>
     </table>
-    <p><strong>왜 시간을 적어 두나.</strong> 이 값은 서버의 요청 시간 제한을 정할 때 비교 기준이 돼요. 도구를 둘 쓴 턴이 7초대였다는 것을 알면 제한을 너무 짧게 잡는 실수를 피해요(다음 글 «운영» 편에서 이어요). 저장소는 «서버 메모리(재배포하면 사라짐)»라서 이 대화와 약속은 서버를 끄면 사라져요.</p>
+    <p><strong>왜 시간을 적어 두나.</strong> 이 값은 서버의 요청 시간 제한을 정할 때 비교 기준이 돼요. 도구를 둘 쓴 턴이 7초대였다는 것을 알면, 제한을 너무 짧게 잡는 실수를 피해요(다음 글 «운영» 편에서 이어요). 저장소는 «서버 메모리(재배포하면 사라짐)»예요. 그래서 이 대화와 약속은 서버를 끄면 사라져요.</p>
 
     <h3>배포한 서버에서 같은 질문 하기</h3>
-    <p>시크릿을 연결한 뒤 Cloud Run에서 응답하는 주소로 날씨 질문을 한 번 보내 봤어요. 로컬과 똑같은 화면이 열렸고, 답도 같은 방식으로 왔어요. 서버 화면에도 «저장소: 서버 메모리(재배포하면 사라짐)»이 보였어요. 같은 코드가 같은 방식으로 동작한다는 뜻이에요.</p>
+    <p>시크릿을 연결한 뒤, Cloud Run에서 응답하는 주소로 날씨 질문을 한 번 보내 봤어요. 로컬(내 컴퓨터)과 똑같은 화면이 열렸어요. 답도 같은 방식으로 왔어요. 서버 화면에도 «저장소: 서버 메모리(재배포하면 사라짐)»이 보였어요. 같은 코드가 같은 방식으로 동작한다는 뜻이에요.</p>
     <table>
       <thead><tr><th>구간</th><th>로컬(4번째 턴, 도구 2개)</th><th>서버(1번째 턴, 도구 1개)</th></tr></thead>
       <tbody>
@@ -478,17 +378,17 @@ uvicorn&gt;=0.30</code></pre>
         <tr><td>기억 정리까지 포함한 요청 전체</td><td>7.2초</td><td>3.8초</td></tr>
       </tbody>
     </table>
-    <p><strong>읽는 법.</strong> 도구 개수와 턴 순서가 다른 두 턴이라, 서버가 더 빠르다고 말할 수는 없어요. 각각 한 번만 쟀고 모델 응답 시간은 매번 달라요. 요청 시간 제한을 정할 때는 여러 번 재서 느린 쪽(이 표에서는 7.2초)을 기준으로 삼아요.</p>
+    <p><strong>읽는 법.</strong> 도구 개수와 턴 순서가 다른 두 턴이에요. 그래서 서버가 더 빠르다고 말할 수는 없어요. 각각 한 번만 쟀고 모델 응답 시간은 매번 달라요. 요청 시간 제한을 정할 때는 여러 번 재서 느린 쪽(이 표에서는 7.2초)을 기준으로 삼아요.</p>
 
     <h3>캡처한 화면은 어디까지 «진짜»인가</h3>
     <ul>
       <li><strong>첫 배포 화면</strong>: 실제 Cloud Run에서 응답한 화면을 캡처했어요. 카드에 보이는 리비전 이름(<code>hello-00001-jez</code>)은 서버가 알려 준 값이에요.</li>
-      <li><strong>두 번째 배포 화면</strong>: 내 PC에서 같은 코드로 트레일러 화면을 재생해 초당 10장씩 캡처한 약 15초짜리 GIF예요. 실제 Cloud Run 리비전에서도 같은 화면이 응답했지만, 발표가 끝난 뒤 서비스를 삭제했어요. 더 부드러운 화면은 로컬에서 다시 찍었고, 그래서 카드의 리비전 칸은 «로컬 실행 중»으로 나와요.</li>
-      <li><strong>트래픽 나누기 그림</strong>: 설명용이에요. 점이 가는 순서는 예시일 뿐 직접 잰 결과가 아니에요. 직접 잰 것은 위 실험 표(30번, 20번)예요.</li>
+      <li><strong>두 번째 배포 화면</strong>: 내 PC에서 같은 코드로 트레일러 화면을 재생해, 초당 10장씩 캡처한 약 15초짜리 GIF예요. 실제 Cloud Run 리비전에서도 같은 화면이 응답했어요. 하지만 발표가 끝난 뒤 서비스를 삭제했어요. 더 부드러운 화면은 로컬에서 다시 찍었어요. 그래서 카드의 리비전 칸은 «로컬 실행 중»으로 나와요.</li>
+      <li><strong>트래픽 나누기 그림</strong>: 설명용이에요. 요청이 가는 순서는 예시일 뿐 직접 잰 결과가 아니에요. 직접 잰 것은 위 실험 표(30번, 20번)예요.</li>
     </ul>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 소스 배포가 막힐 때</h2>
-    <p>배포 문제는 터미널 메시지 한 줄로 먼저 보이는데, <strong>그 메시지가 원인을 말해 주지 않는 경우</strong>가 많아요. 아래 증상이 보이면 메시지를 고치려 들기 전에 이 자리를 열어 봐요.</p>
+    <p>배포 문제는 터미널 메시지 한 줄로 먼저 보여요. 그런데 <strong>그 메시지가 원인을 말해 주지 않는 경우</strong>가 많아요. 아래 증상이 보이면 메시지를 고치려 들기 전에 이 자리를 열어 봐요.</p>
     <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
       <li>"이 앱 Cloud Run에 올려 줘" — 올려진 것(저장소, 공개 접근)과 폴더 안 비밀 파일이 같이 올라가지 않았는지</li>
@@ -509,13 +409,13 @@ uvicorn&gt;=0.30</code></pre>
         </tr>
         <tr id="suspect-secret">
           <td>서버에서 <strong>키를 못 읽어요</strong>, 또는 키 값이 서비스 설정 화면에 그대로 보여요</td>
-          <td>서비스의 리비전 상세 › 컨테이너 › 변수 및 보안 비밀(Variables &amp; Secrets)이에요. <code>.env</code>는 서버로 가지 않으니 서버의 키는 따로 연결해야 해요</td>
+          <td>서비스의 리비전 상세 › 컨테이너 › 변수 및 보안 비밀(Variables &amp; Secrets)이에요. <code>.env</code>는 서버로 가지 않아요. 그러니 서버의 키는 따로 연결해야 해요</td>
           <td><code>LLM_API_KEY</code> 옆에 값 대신 시크릿 이름과 <code>latest</code>가 보이면 맞게 연결된 거예요. 값이 보이면 환경변수에 직접 넣은 거예요</td>
         </tr>
         <tr id="suspect-split">
           <td>트래픽을 나눠 놨는데 <strong>한 화면에서 버전이 섞여 보이거나 값이 비어 보여요</strong></td>
           <td>트래픽 설정(Cloud Run › 서비스 › 리비전 탭)과, 화면이 값을 가져오는 요청이 어느 리비전으로 갔는지예요</td>
-          <td>화면과 값을 따로 요청하는 구조면 요청마다 다른 리비전이 답할 수 있어요. 나누는 동안만 생기는 현상인지 보고, 전용 주소(<code>--tag</code>)로 리비전 하나만 먼저 열어 확인해요</td>
+          <td>화면과 값을 따로 요청하는 구조면 요청마다 다른 리비전이 답할 수 있어요. 나누는 동안만 생기는 현상인지 봐요. 전용 주소(<code>--tag</code>)로 리비전 하나만 먼저 열어 확인해요</td>
         </tr>
         <tr id="suspect-url">
           <td>배포는 성공했는데 <strong>주소를 열면 오류 화면이나 빈 화면</strong>이 나와요</td>
@@ -524,13 +424,13 @@ uvicorn&gt;=0.30</code></pre>
         </tr>
         <tr id="suspect-works-local">
           <td><strong>내 컴퓨터에서는 되는데 서버에서만 안 돼요</strong></td>
-          <td><code>requirements.txt</code>와 <code>.python-version</code>이에요. 목록에 없는 라이브러리는 내 컴퓨터에 우연히 깔려 있으면 통과하고, 서버에서 처음 터져요</td>
+          <td><code>requirements.txt</code>와 <code>.python-version</code>이에요. 목록에 없는 라이브러리도 내 컴퓨터에 우연히 깔려 있으면 통과해요. 그러다 서버에서 처음 오류가 나요</td>
           <td>새 가상환경을 만들어 <code>pip install -r requirements.txt</code>만 하고 앱을 실행해 봐요. 거기서 안 되면 목록이 빠진 거예요</td>
         </tr>
         <tr id="suspect-cold">
           <td>한동안 안 쓰다 열었더니 <strong>첫 응답만 느려요</strong></td>
           <td>Cloud Run › 서비스 › 측정항목 탭의 컨테이너 인스턴스 수 그래프예요</td>
-          <td>0에서 1로 올라오는 구간이 있으면 콜드 스타트예요. 고장이 아니고, 줄이는 방법은 요금과 맞바꾸는 설정이라 다음 글에서 다뤄요</td>
+          <td>0에서 1로 올라오는 구간이 있으면 콜드 스타트예요. 고장이 아니에요. 줄이는 방법은 요금과 맞바꾸는 설정이라 다음 글에서 다뤄요</td>
         </tr>
       </tbody>
     </table>
@@ -549,20 +449,20 @@ uvicorn&gt;=0.30</code></pre>
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">Cloud Run — Google Cloud가 제공하는 서비스로, 컨테이너 이미지를 받아 실행하고 공개 주소를 붙여 줘요. <a href="#fnref1">↩</a></li>
+        <li id="fn1">Cloud Run — Google Cloud가 제공하는 서비스예요. 컨테이너 이미지를 받아 실행하고 공개 주소를 붙여 줘요. <a href="#fnref1">↩</a></li>
         <li id="fn2">gcloud — 콘솔 화면에서 누르던 일을 터미널 명령으로 하게 해 주는 Google Cloud의 명령줄 도구예요. <a href="#fnref2">↩</a></li>
-        <li id="fn3">리전(region) — 서비스가 실제로 실행되는 데이터센터의 지역으로, 리전마다 요금이 달라요. <a href="#fnref3">↩</a></li>
-        <li id="fn4">buildpacks — 폴더 안 파일을 보고 무엇을 설치할지 스스로 정해 이미지를 만들어 주는 도구라서, 도커 파일을 따로 쓰지 않아도 돼요. <a href="#fnref4">↩</a></li>
-        <li id="fn5">컨테이너 이미지 — 코드와 파이썬 버전, 라이브러리를 한 묶음으로 포장한 꾸러미로, 플랫폼은 이 묶음을 그대로 실행해요. <a href="what-is-docker.html">도커란 무엇인가</a>에서 이미지와 컨테이너를 자세히 다뤘어요. <a href="#fnref5">↩</a></li>
-        <li id="fn6">리비전(revision) — 배포할 때마다 남는 버전으로, 어떤 이미지를 쓰는지와 환경변수·요청 타임아웃·인스턴스 수 같은 설정을 함께 기록해요. <a href="#fnref6">↩</a></li>
-        <li id="fn7">인스턴스 — 리비전의 이미지와 설정으로 지금 실행되면서 요청을 처리하는 컨테이너로, 요청이 없으면 0개로 줄어요. <a href="#fnref7">↩</a></li>
+        <li id="fn3">리전(region) — 서비스가 실제로 실행되는 데이터센터의 지역이에요. 리전마다 요금이 달라요. <a href="#fnref3">↩</a></li>
+        <li id="fn4">buildpacks — 폴더 안 파일을 보고 무엇을 설치할지 스스로 정해 이미지를 만들어 주는 도구예요. 그래서 도커 파일을 따로 쓰지 않아도 돼요. <a href="#fnref4">↩</a></li>
+        <li id="fn5">컨테이너 이미지 — 코드와 파이썬 버전, 라이브러리를 한 묶음으로 포장한 꾸러미예요. 플랫폼은 이 묶음을 그대로 실행해요. <a href="what-is-docker.html">도커란 무엇인가</a>에서 이미지와 컨테이너를 자세히 다뤘어요. <a href="#fnref5">↩</a></li>
+        <li id="fn6">리비전(revision) — 배포할 때마다 남는 버전이에요. 어떤 이미지를 쓰는지와 환경변수·요청 타임아웃·인스턴스 수 같은 설정을 함께 기록해요. <a href="#fnref6">↩</a></li>
+        <li id="fn7">인스턴스 — 리비전의 이미지와 설정으로 지금 실행되면서 요청을 처리하는 컨테이너예요. 요청이 없으면 0개로 줄어요. <a href="#fnref7">↩</a></li>
         <li id="fn8">콜드 스타트(cold start) — 꺼져 있던 인스턴스를 새로 켜느라 첫 응답이 늦어지는 현상이에요. <a href="#fnref8">↩</a></li>
-        <li id="fn9">런타임(runtime) — 내 코드를 읽고 실제로 실행해 주는 프로그램으로, 파이썬 코드라면 파이썬과 그 버전을 뜻해요. <a href="#fnref9">↩</a></li>
-        <li id="fn10">의존성(dependencies) — 내 코드가 가져다 쓰는 라이브러리로, <code>requirements.txt</code>에 목록으로 적어요. <a href="#fnref10">↩</a></li>
+        <li id="fn9">런타임(runtime) — 내 코드를 읽고 실제로 실행해 주는 프로그램이에요. 파이썬 코드라면 파이썬과 그 버전을 뜻해요. <a href="#fnref9">↩</a></li>
+        <li id="fn10">의존성(dependencies) — 내 코드가 가져다 쓰는 라이브러리예요. <code>requirements.txt</code>에 목록으로 적어요. <a href="#fnref10">↩</a></li>
         <li id="fn11">롤백(rollback) — 새 버전에 문제가 생겼을 때 이전 버전으로 되돌리는 일이에요. <a href="#fnref11">↩</a></li>
-        <li id="fn12">헬스 체크(health check) — 서비스가 살아 있는지 확인하려고 만들어 두는 주소로, 보통 <code>/health</code>에서 짧은 응답을 돌려줘요. <a href="#fnref12">↩</a></li>
-        <li id="fn13">요청 타임아웃(request timeout) — 요청 하나를 처리할 수 있는 최대 시간으로, 넘으면 플랫폼이 연결을 끊어요. <a href="#fnref13">↩</a></li>
-        <li id="fn14">트래픽 분할(traffic splitting) — 들어오는 요청을 비율로 나눠 여러 리비전에 보내는 설정으로, 새 버전을 일부에게만 먼저 보여 주는 카나리 배포의 바탕이에요. <a href="#fnref14">↩</a></li>
+        <li id="fn12">헬스 체크(health check) — 서비스가 살아 있는지 확인하려고 만들어 두는 주소예요. 보통 <code>/health</code>에서 짧은 응답을 돌려줘요. <a href="#fnref12">↩</a></li>
+        <li id="fn13">요청 타임아웃(request timeout) — 요청 하나를 처리할 수 있는 최대 시간이에요. 넘으면 플랫폼이 연결을 끊어요. <a href="#fnref13">↩</a></li>
+        <li id="fn14">트래픽 분할(traffic splitting) — 들어오는 요청을 비율로 나눠 여러 리비전에 보내는 설정이에요. 새 버전을 일부에게만 먼저 보여 주는 카나리 배포의 바탕이에요. <a href="#fnref14">↩</a></li>
         <li id="fn15">Secret Manager — API 키 같은 비밀 값을 암호화해 보관하고, 권한을 받은 계정만 읽게 해 주는 Google Cloud의 서비스예요. 서비스 설정에는 값이 아니라 이름만 연결해요. <a href="#fnref15">↩</a></li>
         <li id="fn16">서비스 계정(service account) — 사람이 아니라 프로그램이 쓰는 Google Cloud 계정이에요. 서비스가 실행되는 동안 이 계정의 권한으로 다른 서비스(예: 시크릿)를 읽어요. <a href="#fnref16">↩</a></li>
       </ol>
