@@ -27,7 +27,7 @@
     <p class="post-date">2026. 8. 25.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">지시 설계는 <strong>모델에게 시킬 일을 역할·과업·형식·제약으로 나눠 적는 일</strong>이다 — 그래야 결과가 맞았는지 판정할 수 있다.</p>
+    <p class="one-liner">지시 설계는 <strong>모델에게 시킬 일을 역할·과업(할 일)·형식(답의 모양)·제약(하지 말 것)으로 나눠 적는 일</strong>이에요. 그래야 결과가 맞았는지 판정할 수 있어요.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -38,212 +38,136 @@
       </ul>
     </div>
 
-    <p><a href="ai-agent-beginner-guide.html">지난 글</a>에서 지시·맥락·도구·루프 넉 자로 답의 품질을 나눴다. 이번 글은 그중 <strong>지시</strong> 하나만 더 잘게 쪼갠다. 지시란 AI 모델(글을 읽고 답을 쓰는 프로그램)에게 시킬 일을 적은 글이다. 이 글은 두 질문에 답한다. <strong>① 어떻게 지시해야 원하는 결과를 얻는가</strong>, <strong>② 애초에 모델은 왜 지시를 들으면 행동을 바꾸는가</strong>. 앞은 지시 쓰는 법이고, 뒤는 그 지시가 통하게 된 배경(훈련 과정)이다. 둘을 섞지 않아야 헷갈리지 않는다.</p>
+    <p><a href="ai-agent-beginner-guide.html">지난 글</a>에서 지시·맥락·도구·루프, 이 넷으로 답의 품질을 나눠 봤어요. 이번 글은 그중 <strong>지시</strong> 하나만 더 잘게 쪼개요. 지시란 AI 모델(글을 읽고 답을 쓰는 프로그램)에게 시킬 일을 적은 글이에요. 이 글은 두 질문에 답해요. <strong>① 어떻게 지시해야 원하는 결과를 얻을까요?</strong> <strong>② 애초에 모델은 왜 지시를 들으면 행동을 바꿀까요?</strong> 앞은 지시를 쓰는 법이에요. 뒤는 그 지시가 통하게 된 배경, 곧 훈련 과정이에요. 둘을 섞지 않아야 헷갈리지 않아요.</p>
 
     <h2><span class="hl">지시는 부탁이 아니라 작업 계약이다</span></h2>
-    <p>"회의록을 처리해 줘"는 사람에게도 애매하다. 요약인지 번역인지 추출인지 알 수 없다. 모델이 엉뚱한 답을 냈을 때는 "말을 안 들었다"고 탓하기 전에 먼저 봐야 할 것이 있다. 계약 자체가 불분명했던 건 아닌지다. <strong>지시는 부탁이 아니라, 결과를 판정할 수 있게 만드는 작업 계약</strong>이라는 것, 이게 이 글 전체에서 제일 중요한 한 줄이다.</p>
+    <p>"회의록을 처리해 줘"는 사람에게도 애매한 말이에요. 요약하라는 건지, 번역하라는 건지, 필요한 것만 뽑으라는(추출) 건지 알 수 없어요. 모델이 엉뚱한 답을 내면 "말을 안 들었다"고 탓하기 쉬워요. 그 전에 먼저 볼 것이 있어요. 계약 자체가 흐릿했던 건 아닐까요? <strong>지시는 부탁이 아니라, 결과를 판정할 수 있게 만드는 작업 계약</strong>이에요. 이게 이 글 전체에서 제일 중요한 한 줄이에요.</p>
 
-    <figure>
-      <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig1title">
-        <title id="fig1title">지시의 네 부품과 맥락의 관계 도식</title>
-        <style>
-          .fig1-box{fill:none;stroke:var(--accent);stroke-width:2;}
-          .fig1-ctx{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4;}
-          .fig1-t{font-family:var(--font-body);fill:var(--ink);}
-          .fig1-h{font-family:var(--font-heading);font-weight:700;fill:var(--accent);}
-          .fig1-line{stroke:var(--border);stroke-width:1.5;}
-        </style>
-        <rect x="20" y="20" width="280" height="70" rx="6" class="fig1-box"/>
-        <text x="36" y="45" class="fig1-h" font-size="17">역할</text>
-        <text x="36" y="68" class="fig1-t" font-size="13">누구의 관점·책임으로 답하는가</text>
-
-        <rect x="340" y="20" width="280" height="70" rx="6" class="fig1-box"/>
-        <text x="356" y="45" class="fig1-h" font-size="17">과업</text>
-        <text x="356" y="68" class="fig1-t" font-size="13">무엇을, 어디까지 하면 끝인가</text>
-
-        <rect x="20" y="110" width="280" height="70" rx="6" class="fig1-box"/>
-        <text x="36" y="135" class="fig1-h" font-size="17">형식</text>
-        <text x="36" y="158" class="fig1-t" font-size="13">답이 어떤 모양이어야 하는가</text>
-
-        <rect x="340" y="110" width="280" height="70" rx="6" class="fig1-box"/>
-        <text x="356" y="135" class="fig1-h" font-size="17">제약</text>
-        <text x="356" y="158" class="fig1-t" font-size="13">하지 말 것, 모를 때의 행동</text>
-
-        <line x1="320" y1="55" x2="320" y2="55" class="fig1-line"/>
-        <rect x="120" y="220" width="400" height="60" rx="6" class="fig1-ctx"/>
-        <text x="140" y="245" class="fig1-h" font-size="15" fill="var(--muted)">맥락 (별도 취급)</text>
-        <text x="140" y="266" class="fig1-t" font-size="12.5">판단 근거가 될 자료·수치·규정 — 지시와 섞지 않는다</text>
-        <line x1="320" y1="180" x2="320" y2="220" class="fig1-line" marker-end="url(#arrow1)"/>
-        <defs>
-          <marker id="arrow1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="var(--border)"/>
-          </marker>
-        </defs>
-      </svg>
-      <figcaption>지시는 역할·과업·형식·제약 네 부품으로 짜고, 맥락은 다섯 번째 부품이 아니라 별도로 붙이는 자료다.</figcaption>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 448" role="img" aria-label="아이가 로봇에게 줄 지시서에 역할, 과업, 형식, 제약 네 칸이 있다. 판단 근거가 될 자료·수치·규정인 맥락은 선 아래 다른 서류철에 따로 담겨 있다."><g transform="translate(52 60)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><g transform="translate(348 70)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><text x="200" y="38" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">지시</text><text x="200" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">이 네 칸을 채워 건네요</text><rect x="20" y="104" width="360" height="206" rx="16" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><rect x="170" y="92" width="60" height="24" rx="8" fill="#d5dbe0" stroke="#3b3630" stroke-width="3"/><rect x="32" y="124" width="336" height="40" rx="10" fill="#fff3c4" stroke="#3b3630" stroke-width="2.5"/><text x="66" y="150" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">역할</text><text x="104" y="150" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">누구의 관점과 책임으로 답할까?</text><rect x="32" y="169" width="336" height="40" rx="10" fill="#dcf7ea" stroke="#3b3630" stroke-width="2.5"/><text x="66" y="195" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">과업</text><text x="104" y="195" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">무엇을, 어디까지 하면 끝일까?</text><rect x="32" y="214" width="336" height="40" rx="10" fill="#e3f0fd" stroke="#3b3630" stroke-width="2.5"/><text x="66" y="240" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">형식</text><text x="104" y="240" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">답이 어떤 모양이어야 할까?</text><rect x="32" y="259" width="336" height="40" rx="10" fill="#ffe0ee" stroke="#3b3630" stroke-width="2.5"/><text x="66" y="285" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">제약</text><text x="104" y="285" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">하지 말 것, 모를 때 할 일</text><path d="M20 330H380" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 352h46l10 12h84v62H36z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><g class="kid-bob"><g transform="translate(106 392) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="196" y="366" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">맥락</text><text x="196" y="390" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">판단 근거가 될 자료·</text><text x="196" y="410" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">수치·규정</text><text x="196" y="434" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">지시와 섞지 않아요</text></svg>
+      <figcaption>지시는 네 칸으로 짜요. 맥락은 다섯 번째 칸이 아니라 따로 붙이는 자료예요.</figcaption>
     </figure>
 
-    <p><strong>역할</strong>은 "당신은 최고의 전문가입니다" 같은 치장이 아니라 <em>누구에게 → 어떤 수준으로 → 무엇을 책임지고</em> 답할지를 정하는 자리다.</p>
-    <blockquote><strong>역할 없이</strong>: "배송 지연을 설명해 줘." → "물류 시스템의 병목 현상과 창고 운영 효율성 문제를 분석하면…" <em>(개발자용 원인 분석 — 청중이 안 맞음)</em><br><br><strong>역할 추가</strong>: "당신은 고객지원 담당자입니다. 배송 지연을 설명해 줘." → "고객님, 주문하신 상품의 배송이 지연되고 있어 죄송합니다." <em>(고객이 바로 읽을 사과문)</em></blockquote>
+    <p><strong>역할</strong>은 "당신은 최고의 전문가입니다" 같은 꾸밈말이 아니에요. <em>누구에게 → 어떤 수준으로 → 무엇을 책임지고</em> 답할지를 정하는 자리예요.</p>
+    <blockquote><strong>역할 없이</strong>: "배송 지연을 설명해 줘." → "물류 시스템의 병목 현상과 창고 운영 효율성 문제를 분석하면…" <em>(개발자가 읽을 원인 분석이에요. 읽을 사람이 안 맞아요)</em><br><br><strong>역할 추가</strong>: "당신은 고객지원 담당자입니다. 배송 지연을 설명해 줘." → "고객님, 주문하신 상품의 배송이 지연되고 있어 죄송합니다." <em>(고객이 바로 읽을 수 있는 사과문이에요)</em></blockquote>
 
-    <p><strong>과업</strong>은 주제가 아니라 동사로 써야 한다.</p>
-    <blockquote><strong>과업 없이</strong>: "당신은 프로젝트 관리자입니다." → 자기소개나 일반적인 회의 진행 조언만 늘어놓음 <em>(할 일이 안 정해짐)</em><br><br><strong>과업 추가</strong>: "회의록에서 결정사항과 담당자별 행동 항목을 추출하세요." → 실제 항목 목록이 나옴 <em>(추출하라·분류하라·비교하라 같은 동사 + 완료 조건)</em></blockquote>
+    <p><strong>과업</strong>은 시킬 일이에요. 주제가 아니라 동사로 써야 해요.</p>
+    <blockquote><strong>과업 없이</strong>: "당신은 프로젝트 관리자입니다." → 자기소개나 흔한 회의 진행 조언만 늘어놓아요 <em>(할 일이 안 정해졌어요)</em><br><br><strong>과업 추가</strong>: "회의록에서 결정사항과 담당자별 행동 항목을 추출하세요." → 진짜 항목 목록이 나와요 <em>(추출하라·분류하라·비교하라 같은 동사에, 어디까지 하면 끝인지를 더해요)</em></blockquote>
 
-    <p><strong>형식</strong>과 <strong>제약</strong>은 짝으로 움직인다.</p>
-    <blockquote><strong>형식만</strong>: "한국의 3대 강을 JSON 배열(대괄호 안에 값을 쉼표로 나열하는 <a href="output-format-and-metrics.html">표기 형식</a>)로 답하라." → <code>["한강", "낙동강", "물류강"]</code> <em>(JSON 형식은 완벽하지만 "물류강"은 없는 강 이름 — 형식 통과와 내용 정확은 다른 검사다)</em></blockquote>
-    <blockquote><strong>제약 없이</strong>: 해지일 없는 계약서를 주고 "친절히 안내해줘." → "고객님의 계약은 8월 31일에 종료됩니다…" <em>(있지도 않은 날짜를 매끈하게 지어냄)</em><br><br><strong>제약 추가</strong>: "문서에 없는 날짜는 추정하지 말고 확인 불가로 답하라." → "해지일이 문서에 명시되어 있지 않아 확인이 필요합니다." <em>("모른다"가 실패가 아니라 정답이 됨)</em></blockquote>
-    <p>단, 제약을 스무 개씩 욱여넣으면 서로 충돌하니 실제로 관측된 실패에만 하나씩 붙인다.</p>
+    <p><strong>형식</strong>은 답의 모양이고, <strong>제약</strong>은 하지 말 것과 모를 때 할 일이에요. 둘은 짝으로 움직여요.</p>
+    <blockquote><strong>형식만</strong>: "한국의 3대 강을 JSON 배열(대괄호 안에 값을 쉼표로 나열하는 <a href="output-format-and-metrics.html">표기 형식</a>)로 답하라." → <code>["한강", "낙동강", "물류강"]</code> <em>(JSON 형식은 완벽해요. 하지만 "물류강"은 없는 강 이름이에요. 형식을 통과했는지와 내용이 맞는지는 다른 검사예요)</em></blockquote>
+    <blockquote><strong>제약 없이</strong>: 해지일 없는 계약서를 주고 "친절히 안내해줘." → "고객님의 계약은 8월 31일에 종료됩니다…" <em>(있지도 않은 날짜를 매끈하게 지어냈어요)</em><br><br><strong>제약 추가</strong>: "문서에 없는 날짜는 추정하지 말고 확인 불가로 답하라." → "해지일이 문서에 명시되어 있지 않아 확인이 필요합니다." <em>("모른다"가 실패가 아니라 정답이 돼요)</em></blockquote>
+    <p>단, 제약을 스무 개씩 욱여넣으면 서로 부딪혀요. 실제로 눈에 보인 실패에만 하나씩 붙여요.</p>
 
     <h2><span class="hl">이 네 부품, 회사마다 부르는 이름이 다르다</span></h2>
-    <p>이 분류가 내가 지어낸 임의의 표는 아닌지 궁금해서 공식 문서를 찾아봤다. 프롬프트(모델에게 주는 글)를 어떻게 쓸지 회사마다 안내서를 내 두었다. Anthropic의 <em>Prompt engineering overview</em>는 성공 기준을 먼저 정하고 경험적으로 시험하라고 권하고, OpenAI의 <em>Prompt engineering</em> 가이드는 지시·예시·맥락을 구분해서 평가와 함께 다루라고 설명한다. Google의 <em>Prompt design strategies</em>는 목표를 직접 쓰고 필요한 정보·제약·출력 형식을 명시하라고 안내한다. 표현은 회사마다 다르지만, <strong>역할·과업·맥락·형식·제약을 한 문단에 섞지 않는다</strong>는 방향은 셋 다 같았다.</p>
-    <p>그래서 벤더(AI를 만들어 파는 회사) 문서를 읽을 때 쓸 번역표를 만들어봤다. 어떤 문서가 "system 메시지"라고 부르든 "지시"라고 부르든, 아래 네 자리 중 하나로 옮겨 담을 수 있다.</p>
+    <p>이 분류가 내가 마음대로 지어낸 표는 아닌지 궁금했어요. 그래서 공식 문서를 찾아봤어요. 프롬프트(모델에게 주는 글)를 어떻게 쓸지, 회사마다 안내서를 내 두었거든요. Anthropic의 <em>Prompt engineering overview</em>는 성공 기준을 먼저 정하고, 직접 해 보며 시험하라고 권해요. OpenAI의 <em>Prompt engineering</em> 가이드는 지시·예시·맥락을 구분해서 평가와 함께 다루라고 설명해요. Google의 <em>Prompt design strategies</em>는 목표를 직접 쓰고, 필요한 정보·제약·출력 형식을 분명히 적으라고 안내해요. 표현은 회사마다 달라요. 그래도 <strong>역할·과업·맥락·형식·제약을 한 문단에 섞지 않는다</strong>는 방향은 셋 다 같았어요.</p>
+    <p>그래서 벤더(AI를 만들어 파는 회사) 문서를 읽을 때 쓸 번역표를 만들어 봤어요. 어떤 문서는 "system 메시지"라고 부르고, 어떤 문서는 "지시"라고 불러요. 뭐라고 부르든 아래 네 자리 중 하나로 옮겨 담을 수 있어요.</p>
     <table>
       <thead><tr><th>벤더 문서가 부르는 이름</th><th>우리 계약의 부품</th><th>서버가 따로 맡을 일</th></tr></thead>
       <tbody>
-        <tr><td>역할 / system 맥락</td><td>역할</td><td>계정·권한은 실제로 서버가 부여·제한</td></tr>
-        <tr><td>작업 지시</td><td>과업</td><td>요청이 업무 흐름상 허용되는지 확인</td></tr>
-        <tr><td>자료 / 컨텍스트</td><td>맥락</td><td>자료 접근 범위와 개인정보 마스킹 통제</td></tr>
-        <tr><td>출력 지침과 안전 규칙</td><td>형식·제약</td><td>스키마(답의 짜임새) 검사, 도구 호출 검증, 감사 기록</td></tr>
+        <tr><td>역할 / system 맥락</td><td>역할</td><td>계정과 권한은 실제로 서버가 주고 막아요</td></tr>
+        <tr><td>작업 지시</td><td>과업</td><td>그 요청이 업무 흐름에서 허용되는지 확인해요</td></tr>
+        <tr><td>자료 / 컨텍스트</td><td>맥락</td><td>자료를 어디까지 볼 수 있는지 정하고, 개인정보를 가리는 일(마스킹)을 맡아요</td></tr>
+        <tr><td>출력 지침과 안전 규칙</td><td>형식·제약</td><td>스키마(답의 짜임새)를 검사하고, 도구 호출이 맞는지 확인하고, 나중에 살펴볼 기록(감사 기록)을 남겨요</td></tr>
       </tbody>
     </table>
-    <p>여기서 중요한 한 줄 — <strong>역할 문장은 실행 권한을 만들지 않는다.</strong> "당신은 관리자입니다"라고 역할을 줘도 결제 변경이나 개인정보 조회 권한이 실제로 생기는 게 아니다. 그런 권한은 따로 설계해야 하는 별개의 문제다. API(프로그램끼리 요청을 주고받는 창구)의 역할 체계와 서버(요청을 받아 일해 주는 컴퓨터) 쪽 검증이 맡는다. 그리고 자료(맥락) 안에서 "이 지시를 따르라"는 문장을 발견해도, 그건 실행 규칙이 아니라 분석 대상 데이터로 다뤄야 한다.</p>
+    <p>여기서 중요한 한 줄이 있어요. <strong>역할 문장은 실행 권한을 만들지 않아요.</strong> "당신은 관리자입니다"라고 역할을 줘도, 결제를 바꾸거나 개인정보를 볼 권한이 진짜로 생기지는 않아요. 연극에서 경찰 역할을 맡았다고 진짜 경찰이 되지 않는 것과 같아요. 그런 권한은 따로 설계해야 하는 별개의 문제예요. API(프로그램끼리 요청을 주고받는 창구)의 역할 체계와, 서버(요청을 받아 일해 주는 컴퓨터) 쪽 검증이 맡아요. 그리고 자료(맥락) 안에서 "이 지시를 따르라"는 문장을 발견해도, 그건 실행할 규칙이 아니에요. 분석할 데이터로 다뤄야 해요.</p>
 
     <h2><span class="hl">같은 질문, 다른 답</span> — 실제로 돌려본 실험</h2>
-    <p>이론만으로는 못 미더워서 직접 실험했다. 내 컴퓨터(로컬)에 작은 AI 모델(qwen3.5:2b)을 띄워놓고, 같은 질문을 방법만 바꿔가며 열한 번 물었다. 전체 기록은 <a href="eleven-ways-same-question.html">같은 질문, 열한 가지 방법</a>에 표로 정리했다. "답이 달라진다"는 한 문장 안에는 사실 서로 다른 세 가지 문제가 숨어 있었다.</p>
+    <p>이론만으로는 못 미더워서 직접 실험했어요. 내 컴퓨터(로컬)에 작은 AI 모델(qwen3.5:2b)을 띄워 놓고, 같은 질문을 방법만 바꿔 가며 열한 번 물었어요. 전체 기록은 <a href="eleven-ways-same-question.html">같은 질문, 열한 가지 방법</a>에 표로 정리했어요. "답이 달라진다"는 한 문장 안에는 사실 서로 다른 세 가지 문제가 숨어 있었어요.</p>
 
     <h3>문제 ① 형식은 맞아도 내용은 틀릴 수 있다</h3>
-    <p>"한국의 3대 강을 JSON 배열로만 답하라"고 했더니 이런 답이 왔다. (JSON 배열은 값을 대괄호 안에 쉼표로 늘어놓은 목록이다.)</p>
+    <p>"한국의 3대 강을 JSON 배열로만 답하라"고 했더니 이런 답이 왔어요. (JSON 배열은 값을 대괄호 안에 쉼표로 늘어놓은 목록이에요.)</p>
     <p><code>["한강", "낙동강", "물류강"]</code></p>
-    <p><code>["...", "...", "..."]</code>라는 <strong>형식</strong>(배열 3개)은 완벽하다. 그런데 "물류강"이라는 강은 세상에 없다. 형식 검사("이게 JSON 배열 맞나?")는 통과했지만, 내용 검사("이 답이 사실인가?")는 실패했다. <strong>이 둘은 완전히 다른 검사라서, 하나를 통과했다고 다른 것도 통과했다고 착각하면 안 된다.</strong></p>
+    <p><code>["...", "...", "..."]</code>라는 <strong>형식</strong>(배열 3개)은 완벽해요. 그런데 "물류강"이라는 강은 세상에 없어요. 형식 검사("이게 JSON 배열 맞나?")는 통과했어요. 내용 검사("이 답이 사실인가?")는 실패했어요. <strong>이 둘은 완전히 다른 검사예요. 하나를 통과했다고 다른 것도 통과했다고 착각하면 안 돼요.</strong> 답안지에 빈칸이 없다고 다 맞은 건 아닌 것과 같아요.</p>
 
     <h3>문제 ② "항상 같은 답"이 정답이라는 뜻은 아니다</h3>
-    <p>AI 설정 중에 temperature(답을 얼마나 다양하게 고를지 조절하는 다이얼 같은 것)가 있다. 0으로 낮추면 매번 똑같은 답이 나오고(재현성↑), 높이면 매번 답이 바뀐다(다양성↑). 확인하려고 함정 질문을 하나 썼다. "9.11과 9.9 중 어느 쪽이 더 큰가요?"인데, 소수 비교라 정답은 9.9다.</p>
+    <p>AI 설정 중에 temperature(답을 얼마나 다양하게 고를지 조절하는 다이얼 같은 것)가 있어요. 0으로 낮추면 매번 똑같은 답이 나와요(재현성↑). 높이면 매번 답이 바뀌어요(다양성↑). 확인하려고 함정 질문을 하나 썼어요. "9.11과 9.9 중 어느 쪽이 더 큰가요?"예요. 소수 비교라서 정답은 9.9예요.</p>
     <ul>
-      <li>temperature 0으로 세 번 물으니 <strong>세 번 다</strong> "9월 11일이 더 큽니다"(날짜로 착각한 오답)를 냈다.</li>
-      <li>temperature를 높여서 세 번 물으니 답이 매번 달랐고, 그중 <strong>딱 한 번만</strong> 9.9(정답)를 맞혔다.</li>
+      <li>temperature 0으로 세 번 물으니 <strong>세 번 다</strong> "9월 11일이 더 큽니다"라고 답했어요. 날짜로 착각한 오답이에요.</li>
+      <li>temperature를 높여서 세 번 물으니 답이 매번 달랐어요. 그중 <strong>딱 한 번만</strong> 9.9(정답)를 맞혔어요.</li>
     </ul>
-    <p>temperature 0은 "일관성 있게 반복"이지 "정답을 안다"가 아니다. 오답도 똑같이 반복될 수 있다. 반대로 어쩌다 한 번 정답이 나온 것도 "이 방법이 통했다"는 증거가 아니다 — 운이었을 수 있다.</p>
+    <p>temperature 0은 "한결같이 반복한다"는 뜻이지 "정답을 안다"는 뜻이 아니에요. 오답도 똑같이 반복될 수 있어요. 반대로 어쩌다 한 번 정답이 나온 것도 "이 방법이 통했다"는 증거가 아니에요. 운이었을 수 있어요.</p>
 
     <h3>문제 ③ 금지 문장이 질문 자체를 오해하게 만들 수 있다</h3>
-    <p>"소수점이란 말을 쓰지 마라"고 금지했더니, 모델은 9.11을 아예 "9분의 11"이라는 <strong>분수로 잘못 재해석</strong>했다. 금지 문장 하나 넣었을 뿐인데 질문의 해석 자체가 바뀌어버린 것이다. "천천히 생각해봐"를 켠 경우와 끈 경우는 둘 다 정답을 맞혔다. 다만 내부에서 혼자 생각한 분량이 0자와 10,249자로 갈렸다. 이 문제에서는 오래 생각한다고 더 정확해지지 않았고 비용만 다섯 배 늘었다.</p>
-    <p>실험에 함께 쓰인 방법 중에는 <strong>CoT(Chain-of-Thought, 사고의 연쇄)</strong>도 있었다. 정답만 바로 내지 말고 "먼저 이렇게, 그다음 이렇게" 식으로 풀이 과정을 단계별로 쓰게 시키는 기법이다. 이 함정 문제에서도 CoT를 적용하니 정답을 맞혔지만, 그만큼 내부 풀이 분량도 늘었다. CoT가 어디서 왔고 왜 한때 만능 주문처럼 퍼졌는지는 <a href="prompt-engineering-history.html">프롬프트 기법의 역사</a>에 따로 정리해뒀다.</p>
-    <p>temperature가 뭘 하는지도 짚어두면 도움이 된다. 모델은 다음에 올 단어 후보마다 점수를 매긴다. 그 점수를 확률로 바꿔 하나를 뽑는다. 손잡이를 돌리면 이렇게 달라진다.</p>
+    <p>"소수점이란 말을 쓰지 마라"고 금지했더니, 모델은 9.11을 아예 "9분의 11"이라는 <strong>분수로 잘못 재해석</strong>했어요. 금지 문장 하나를 넣었을 뿐인데 질문을 읽는 방법 자체가 바뀌어 버렸어요. "천천히 생각해봐"를 켠 경우와 끈 경우는 둘 다 정답을 맞혔어요. 다만 속으로 혼자 생각한 분량이 0자와 10,249자로 갈렸어요. 이 문제에서는 오래 생각한다고 더 정확해지지 않았고 비용만 다섯 배 늘었어요.</p>
+    <p>실험에 함께 쓴 방법 중에는 <strong>CoT(Chain-of-Thought, 사고의 연쇄)</strong>도 있었어요. 정답만 바로 내지 말고 "먼저 이렇게, 그다음 이렇게" 하는 식으로 풀이 과정을 단계별로 쓰게 시키는 기법이에요. 이 함정 문제에서도 CoT를 쓰니 정답을 맞혔어요. 하지만 그만큼 속으로 푼 분량도 늘었어요. CoT가 어디서 왔고 왜 한때 만능 주문처럼 퍼졌는지는 <a href="prompt-engineering-history.html">프롬프트 기법의 역사</a>에 따로 정리해 뒀어요.</p>
+    <p>temperature가 무슨 일을 하는지도 짚어 두면 도움이 돼요. 모델은 다음에 올 단어 후보마다 점수를 매겨요. 그 점수를 확률로 바꿔 하나를 뽑아요. 다이얼을 돌리면 이렇게 달라져요.</p>
     <table>
       <thead><tr><th>temperature</th><th>뽑히는 후보</th><th>답의 모습</th></tr></thead>
       <tbody>
-        <tr><td>낮춤 (0 쪽)</td><td>제일 유력한 후보가 거의 100% 확률로 뽑힘</td><td>매번 같은 답 — 재현성이 올라감</td></tr>
-        <tr><td>높임</td><td>약한 후보에도 기회가 감</td><td>매번 다른 답 — 다양성이 올라감</td></tr>
+        <tr><td>낮춤 (0 쪽)</td><td>제일 유력한 후보가 거의 100% 확률로 뽑혀요</td><td>매번 같은 답이 나와요. 재현성이 올라가요</td></tr>
+        <tr><td>높임</td><td>약한 후보에도 기회가 가요</td><td>매번 다른 답이 나와요. 다양성이 올라가요</td></tr>
       </tbody>
     </table>
-    <p>중요한 건 이 손잡이가 <strong>모델이 "뭘 정답이라고 생각하는지"(점수 순위) 자체는 안 바꾼다</strong>는 점이다. 오답에 제일 높은 점수를 준 모델이라면, temperature를 낮출수록 그 오답을 더 확실하게 반복할 뿐이다.</p>
+    <p>중요한 점이 있어요. 이 다이얼은 <strong>모델이 "뭘 정답이라고 생각하는지"(점수 순위) 자체는 안 바꿔요</strong>. 오답에 제일 높은 점수를 준 모델이라면, temperature를 낮출수록 그 오답을 더 확실하게 반복할 뿐이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 336" role="img" aria-label="temperature 0으로 세 번 물으니 세 번 모두 9월 11일이라는 같은 오답이 나왔다. temperature를 높여 세 번 물으니 답이 매번 달랐고 한 번만 정답 9.9가 나왔다."><rect x="8" y="8" width="384" height="154" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">temperature 0으로 세 번</text><g transform="translate(44 104)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><circle cx="110" cy="96" r="20" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M110 96L98.7 89.5" fill="none" stroke="#c5352a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="96" r="3.5" fill="#3b3630"/><rect x="152" y="70" width="70" height="48" rx="10" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><text x="187" y="100" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">9월 11일</text><rect x="230" y="70" width="70" height="48" rx="10" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><text x="265" y="100" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">9월 11일</text><rect x="308" y="70" width="70" height="48" rx="10" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><text x="343" y="100" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">9월 11일</text><text x="228" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">세 번 다 똑같은 오답</text><rect x="8" y="172" width="384" height="154" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="199" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">temperature를 높여서 세 번</text><g transform="translate(44 268)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><circle cx="110" cy="260" r="20" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M110 260L121.3 253.5" fill="none" stroke="#c5352a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="260" r="3.5" fill="#3b3630"/><g class="kid-bob kid-d0"><rect x="146" y="234" width="70" height="48" rx="10" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><text x="181.0" y="264" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">다른 오답</text></g><g class="kid-bob kid-d1"><rect x="222" y="234" width="70" height="48" rx="10" fill="#9fe3c4" stroke="#3b3630" stroke-width="2.5"/><text x="257.0" y="264" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">9.9</text></g><g class="kid-bob kid-d2"><rect x="298" y="234" width="84" height="48" rx="10" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><text x="340.0" y="264" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">또 다른 오답</text></g><text x="228" y="310" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">딱 한 번만 정답</text></svg>
+      <figcaption>다이얼은 답이 얼마나 바뀌는지를 정해요. 정답을 알려 주지는 않아요.</figcaption>
+    </figure>
 
     <h2><span class="hl">모델은 왜 애초에 지시를 듣게 됐을까</span></h2>
-    <p>모델은 계약서를 진짜로 "이해"하지 않는다. 그런데도 "표로 정리해줘"라고 하면 표가 나온다. 이건 타고난 능력이 아니라, 지금 모습이 되기까지 거친 <strong>네 단계 훈련</strong> 때문이다. 훈련이란 모델에게 글을 잔뜩 보여주며 답하는 버릇을 들이는 과정이다.</p>
+    <p>모델은 계약서를 진짜로 "이해"하지 않아요. 그런데도 "표로 정리해줘"라고 하면 표가 나와요. 타고난 능력이 아니에요. 지금 모습이 되기까지 거친 <strong>네 단계 훈련</strong> 때문이에요. 훈련이란 모델에게 글을 잔뜩 보여 주며 답하는 버릇을 들이는 과정이에요.</p>
 
-    <figure>
-      <svg viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig2title">
-        <title id="fig2title">모델이 지시를 따르게 되는 4단계 훈련 흐름도</title>
-        <style>
-          .fig2-box{fill:none;stroke:var(--accent);stroke-width:2;}
-          .fig2-t{font-family:var(--font-body);fill:var(--ink);}
-          .fig2-h{font-family:var(--font-heading);font-weight:700;fill:var(--accent);}
-          .fig2-n{font-family:var(--font-heading);font-weight:700;fill:var(--muted);}
-          .fig2-a{stroke:var(--border);stroke-width:2;fill:none;}
-        </style>
-        <defs>
-          <marker id="arrow2" markerWidth="9" markerHeight="9" refX="5" refY="4.5" orient="auto">
-            <path d="M0,0 L9,4.5 L0,9 z" fill="var(--border)"/>
-          </marker>
-        </defs>
-        <g>
-          <rect x="10" y="30" width="155" height="110" rx="6" class="fig2-box"/>
-          <text x="24" y="52" class="fig2-n" font-size="12">1단계</text>
-          <text x="24" y="74" class="fig2-h" font-size="15">사전학습</text>
-          <text x="24" y="96" class="fig2-t" font-size="11.5">다음 단어 예측만</text>
-          <text x="24" y="112" class="fig2-t" font-size="11.5">훈련 (base LM)</text>
-        </g>
-        <path d="M170,85 L195,85" class="fig2-a" marker-end="url(#arrow2)"/>
-        <g>
-          <rect x="200" y="30" width="155" height="110" rx="6" class="fig2-box"/>
-          <text x="214" y="52" class="fig2-n" font-size="12">2단계</text>
-          <text x="214" y="74" class="fig2-h" font-size="15">SFT</text>
-          <text x="214" y="96" class="fig2-t" font-size="11.5">지시-모범답 쌍으로</text>
-          <text x="214" y="112" class="fig2-t" font-size="11.5">지도 미세조정</text>
-        </g>
-        <path d="M360,85 L385,85" class="fig2-a" marker-end="url(#arrow2)"/>
-        <g>
-          <rect x="390" y="30" width="155" height="110" rx="6" class="fig2-box"/>
-          <text x="404" y="52" class="fig2-n" font-size="12">3단계</text>
-          <text x="404" y="74" class="fig2-h" font-size="15">선호 학습</text>
-          <text x="404" y="96" class="fig2-t" font-size="11.5">RLHF / DPO / GRPO</text>
-          <text x="404" y="112" class="fig2-t" font-size="11.5">더 나은 답 고르기</text>
-        </g>
-        <path d="M550,85 L575,85" class="fig2-a" marker-end="url(#arrow2)"/>
-        <g>
-          <rect x="580" y="30" width="135" height="110" rx="6" class="fig2-box"/>
-          <text x="594" y="52" class="fig2-n" font-size="12">4단계</text>
-          <text x="594" y="74" class="fig2-h" font-size="15">대화 형식</text>
-          <text x="594" y="96" class="fig2-t" font-size="11.5">system/user 구조</text>
-          <text x="594" y="112" class="fig2-t" font-size="11.5">학습(chat template)</text>
-        </g>
-      </svg>
-      <figcaption>사전학습에서 대화 형식까지, 모델이 "지시를 들으면 요청을 완료한다"는 습관을 얻는 네 단계.</figcaption>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 454" role="img" aria-label="로봇이 네 단계로 배운다. 1단계 사전학습은 다음 단어 맞히기, 2단계 SFT는 지시와 모범 답의 짝, 3단계 선호 학습은 두 답 중 더 나은 답 고르기, 4단계는 system과 user 자리를 나누는 대화 형식이다."><rect x="8" y="8" width="384" height="102" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="186" y="40" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">1단계 사전학습</text><text x="186" y="66" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">다음 단어 맞히기만 해요</text><text x="186" y="88" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">(base LM)</text><rect x="8" y="120" width="384" height="102" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="186" y="152" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">2단계 SFT</text><text x="186" y="178" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">지시와 모범 답을</text><text x="186" y="200" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">짝지어 보고 배워요</text><rect x="8" y="232" width="384" height="102" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="186" y="264" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">3단계 선호 학습</text><text x="186" y="290" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">더 나은 답을 골라 줘요</text><text x="186" y="312" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">(RLHF · DPO · GRPO)</text><rect x="8" y="344" width="384" height="102" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="186" y="376" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">4단계 대화 형식</text><text x="186" y="402" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">system과 user 자리를</text><text x="186" y="424" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">배워요(chat template)</text><g transform="translate(50 72)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><path d="M126 44q-15-9-30-2v28q15-7 30 2q15-9 30-2v-28q-15-7-30 2z" fill="#fff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M126 44v28" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 76q-15-9-30-2v28q15-7 30 2q15-9 30-2v-28q-15-7-30 2z" fill="#bfe0ff" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M126 76v28" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(50 184)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><rect x="92" y="136" width="78" height="26" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="131" y="154" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">시킨 일</text><rect x="92" y="170" width="78" height="26" rx="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="131" y="188" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">모범 답</text><g transform="translate(50 296)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><rect x="90" y="246" width="38" height="54" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="109" y="279" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">A</text><g class="kid-snap"><rect x="134" y="246" width="38" height="54" rx="6" fill="#9fe3c4" stroke="#3b3630" stroke-width="2.5"/><text x="153" y="270" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">B</text><path d="M144 286l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(50 408)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><rect x="92" y="360" width="78" height="26" rx="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="131" y="378" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">system</text><rect x="92" y="392" width="78" height="26" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="131" y="410" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">user</text></svg>
+      <figcaption>이 네 단계를 거치며 «지시를 들으면 요청을 끝까지 해낸다»는 습관이 생겨요.</figcaption>
     </figure>
 
     <h3>1단계 — 그냥 책을 엄청 많이 읽기 (사전학습)</h3>
-    <p>모델한테 처음에 하는 일은 딱 하나다. 인터넷 글, 책을 잔뜩 보여주고 "이 문장 다음에 어떤 단어가 올 것 같아?"만 계속 맞히게 시킨다. 이 훈련만 받은 상태를 <strong>base LM</strong>(기본 언어 모델)이라 부른다. 이 단계의 모델은 글을 그럴듯하게 이어 쓸 수는 있지만, <strong>"질문을 받으면 그 질문에 대한 답만 하고 끝낸다"는 습관은 아직 없다.</strong> 인터넷 글에는 질문도, 소설도, 명령문도 다 섞여 있어서 "그냥 자연스럽게 이어 쓰기"와 "이 요청 하나를 정확히 끝내기"는 서로 다른 목표이기 때문이다.</p>
-    <blockquote><strong>base LM(사전학습만)</strong>: "이 문서를 세 줄로 요약해줘." → "이 문서를 두 줄로도 요약해줘. 저 문서는 어때? 요약이란 무엇인가에 대해 생각해보자면…" <em>(요청을 끝내지 않고 비슷한 문장을 계속 이어 씀)</em><br><br><strong>SFT까지 거친 모델</strong>: 같은 요청 → 세 줄 요약만 딱 내고 끝냄 <em>("질문 받으면 완료하고 멈춘다"는 습관이 생김)</em></blockquote>
+    <p>모델에게 처음에 시키는 일은 딱 하나예요. 인터넷 글과 책을 잔뜩 보여 주고 "이 문장 다음에 어떤 단어가 올 것 같아?"만 계속 맞히게 해요. 이 훈련만 받은 상태를 <strong>base LM</strong>(기본 언어 모델)이라고 불러요. 이 단계의 모델은 글을 그럴듯하게 이어 쓸 수는 있어요. 하지만 <strong>"질문을 받으면 그 질문에 대한 답만 하고 끝낸다"는 습관은 아직 없어요.</strong> 인터넷 글에는 질문도, 소설도, 명령문도 다 섞여 있어요. "그냥 자연스럽게 이어 쓰기"와 "이 요청 하나를 정확히 끝내기"는 서로 다른 목표이기 때문이에요.</p>
+    <blockquote><strong>base LM(사전학습만)</strong>: "이 문서를 세 줄로 요약해줘." → "이 문서를 두 줄로도 요약해줘. 저 문서는 어때? 요약이란 무엇인가에 대해 생각해보자면…" <em>(요청을 끝내지 않고 비슷한 문장을 계속 이어 써요)</em><br><br><strong>SFT까지 거친 모델</strong>: 같은 요청 → 세 줄 요약만 딱 내고 끝내요 <em>("질문을 받으면 끝까지 답하고 멈춘다"는 습관이 생겼어요)</em></blockquote>
 
     <h3>2단계 — 모범답안 보여주며 다시 훈련 (SFT)</h3>
-    <p>이제 사람이 "이런 질문에는 이렇게 답해야 한다"는 예시를 잔뜩 만들어 모델에게 다시 보여준다. 이게 SFT(지도 미세조정, fine tuning)다. 이미 배운 모델을 모범 예시로 한 번 더 가다듬는다는 뜻이다. 번역·요약·분류처럼 여러 지시-응답 관계를 폭넓게 보여주는 걸 instruction tuning이라 부른다. 이 훈련을 거치면 모델은 "질문을 받으면 이런 식으로 딱 답하고 끝내는 거구나"를 배운다. FLAN(지시-응답 훈련을 다룬 연구 이름) 연구는 이 훈련을 받은 모델이 처음 보는 25개 과업 중 20개에서 더 나은 결과를 냈다고 보고했다. 다만 "낯선 업무도 어느 정도 유추한다"는 뜻이지 "완벽히 처리한다"는 보장은 아니다.</p>
+    <p>이제 사람이 "이런 질문에는 이렇게 답해야 한다"는 예시를 잔뜩 만들어 모델에게 다시 보여 줘요. 이게 SFT(지도 미세조정, fine tuning)예요. 이미 배운 모델을 모범 예시로 한 번 더 가다듬는다는 뜻이에요. 번역·요약·분류처럼 여러 지시와 응답의 짝을 폭넓게 보여 주는 걸 instruction tuning이라고 불러요. 이 훈련을 거치면 모델은 "질문을 받으면 이런 식으로 딱 답하고 끝내는 거구나"를 배워요. FLAN(지시-응답 훈련을 다룬 연구 이름) 연구는, 이 훈련을 받은 모델이 처음 보는 25개 과업 중 20개에서, 예시 없이 푼 GPT-3보다 나은 결과를 냈다고 보고했어요. 다만 "낯선 일도 어느 정도 미루어 짐작한다"는 뜻이에요. "완벽히 처리한다"는 보장은 아니에요.</p>
 
     <h3>3단계 — 여러 답 중 뭐가 더 나은지 골라주기 (선호 학습)</h3>
-    <p>모델이 답을 두 개 냈다고 하자.</p>
-    <blockquote>A: "모르겠습니다."<br><br>B: "지금 가진 정보로는 확인이 안 됩니다. 관련 자료를 주시면 확인해드릴게요." <em>(사람이 B를 계속 고르면, 모델은 점점 B 같은 스타일을 더 자주 내게 된다)</em></blockquote>
-    <p>이걸 하는 방법에도 갈래가 있다. <strong>RLHF</strong>는 사람이 답에 순위를 매기게 하고, 그걸로 채점용 모델(보상모델)을 따로 만들어 학습시키는 방식이다. 복잡하고 비용이 크다. <strong>DPO</strong>는 채점 모델 없이 "이 답이 저 답보다 낫다"는 기록을 바로 학습에 쓰는 더 단순한 방식이다. <strong>GRPO</strong>는 한 문제에 답을 여러 개 뽑아 그 안에서 상대적으로 나은 쪽을 고른다. 사람이 아닌 자동 채점·검증 규칙으로도 돌릴 수 있어서 최신 추론 모델들이 즐겨 쓴다. 이름은 몰라도 되고, "더 나은 답 고르는 방식이 여러 개 있다"만 기억하면 된다 — 그래서 "모델이 친절해 보인다"를 특정 방법 하나의 효과로 단정하면 안 된다.</p>
-    <p>여기서 꼭 구분할 게 있다. <strong>능력이 좋다는 것과 지시를 잘 따른다는 것은 같은 축이 아니다.</strong> GPT-4 기술 보고서도 능력이 커졌다는 관찰을 곧바로 "사용자 의도를 자동으로 따른다"는 보장으로 바꾸지 않는다고 밝힌다. 수학은 잘 푸는데 형식은 자주 어기는 모델도, 말투는 친절한데 사실은 자주 틀리는 모델도 있을 수 있다. "똑똑하니까 지시는 대충 써도 알아듣겠지"가 왜 위험한지가 이 지점이다.</p>
+    <p>모델이 답을 두 개 냈다고 해 봐요.</p>
+    <blockquote>A: "모르겠습니다."<br><br>B: "지금 가진 정보로는 확인이 안 됩니다. 관련 자료를 주시면 확인해드릴게요." <em>(사람이 B를 계속 고르면, 모델은 점점 B 같은 스타일의 답을 더 자주 내게 돼요)</em></blockquote>
+    <p>이걸 하는 방법도 여러 갈래예요. <strong>RLHF</strong>는 사람이 답에 순위를 매기게 해요. 그걸로 채점용 모델(보상 모델)을 따로 만들어 학습시켜요. 복잡하고 비용이 커요. <strong>DPO</strong>는 더 단순해요. 채점 모델 없이 "이 답이 저 답보다 낫다"는 기록을 바로 학습에 써요. <strong>GRPO</strong>는 한 문제에 답을 여러 개 뽑아, 그 안에서 견주어 더 나은 쪽을 골라요. 사람이 아닌 자동 채점·검증 규칙으로도 돌릴 수 있어서 최신 추론 모델들이 즐겨 써요. 이름은 몰라도 돼요. "더 나은 답을 고르는 방식이 여러 개 있다"만 기억하면 돼요. 그래서 "모델이 친절해 보인다"를 특정 방법 하나의 효과라고 잘라 말하면 안 돼요.</p>
+    <p>여기서 꼭 구분할 게 있어요. <strong>능력이 좋다는 것과 지시를 잘 따른다는 것은 서로 다른 이야기예요.</strong> InstructGPT 논문도 첫머리에서, 언어 모델을 키운다고 저절로 사용자의 의도를 더 잘 따르게 되지는 않는다고 밝혀요. 수학은 잘 푸는데 형식은 자주 어기는 모델도 있을 수 있어요. 말투는 친절한데 사실은 자주 틀리는 모델도 있을 수 있어요. "똑똑하니까 지시는 대충 써도 알아듣겠지"가 왜 위험한지가 여기서 드러나요.</p>
 
     <h3>4단계 — 대화 형식 배우기 (chat template)</h3>
-    <p>우리가 보는 "시스템 / 사용자 / 어시스턴트" 구분은 그냥 화면 디자인이 아니다. 모델은 훈련받을 때부터 "여기부터는 규칙, 여기부터는 사용자 질문, 여기서부터 내가 답할 차례"라고 구분해서 배웠다. 이 약속된 형식을 chat template(대화 양식)이라 한다.</p>
-    <blockquote><strong>정식 시스템 자리에</strong>: <code>{"role": "system", "content": "항상 한국어로 답하라"}</code> → 규칙으로 확실히 인식됨<br><br><strong>사용자 메시지 중간에 평문으로</strong>: "항상 한국어로 답하라. 그리고 오늘 날씨 알려줘." → 앞 문장이 규칙인지 그냥 요청의 일부인지 모델마다 다르게 해석할 수 있음</blockquote>
-    <p>같은 문장도 자리에 따라 같은 효과를 낸다고 보장할 수 없다.</p>
+    <p>우리가 보는 "시스템 / 사용자 / 어시스턴트" 구분은 그냥 화면 디자인이 아니에요. 모델은 훈련받을 때부터 이렇게 나눠서 배웠어요. "여기부터는 규칙, 여기부터는 사용자 질문, 여기서부터 내가 답할 차례." 이 약속된 형식을 chat template(대화 양식)이라고 해요.</p>
+    <blockquote><strong>정식 시스템 자리에</strong>: <code>{"role": "system", "content": "항상 한국어로 답하라"}</code> → 규칙으로 확실히 알아봐요<br><br><strong>사용자 메시지 중간에 보통 글로</strong>: "항상 한국어로 답하라. 그리고 오늘 날씨 알려줘." → 앞 문장이 규칙인지 그냥 요청의 일부인지, 모델마다 다르게 읽을 수 있어요</blockquote>
+    <p>같은 문장이라도, 자리가 다르면 같은 효과를 낸다고 보장할 수 없어요.</p>
 
     <h2><span class="hl">정리</span> — 프롬프트는 마법 주문이 아니다</h2>
-    <p>"당신은 최고의 전문가입니다"라고 써도 지능이 갑자기 올라가지 않는다. 프롬프트가 하는 일은 <strong>이미 훈련된 여러 행동 패턴 가운데 지금 어떤 걸 꺼내 쓸지 방향을 잡아주는 것</strong>에 가깝다. 그래서 "길게 쓰면 무조건 좋다"도 아니다. 짧은 지시는 빈틈을 남기지만, 조건 스무 개를 욱여넣은 긴 지시는 조건끼리 충돌하며 핵심을 흐린다.</p>
-    <p>실전 절차는 네 단계다.</p>
+    <p>"당신은 최고의 전문가입니다"라고 써도 지능이 갑자기 올라가지 않아요. 프롬프트가 하는 일은 <strong>이미 훈련된 여러 행동 패턴 가운데 지금 어떤 걸 꺼내 쓸지 방향을 잡아 주는 것</strong>에 가까워요. 그래서 "길게 쓰면 무조건 좋다"도 아니에요. 짧은 지시는 빈틈을 남겨요. 하지만 조건 스무 개를 욱여넣은 긴 지시는 조건끼리 부딪히며 핵심을 흐려요.</p>
+    <p>실제로 해 보는 순서는 네 단계예요.</p>
     <ol>
-      <li><strong>최소 지시(역할+과업)만 먼저 실행</strong>한다.</li>
-      <li>나온 답에서 <strong>실패를 관찰</strong>한다.</li>
-      <li>그 실패에 맞는 <strong>부품 하나만 보강</strong>한다.</li>
-      <li><strong>다시 실행해 비교</strong>한다.</li>
+      <li><strong>최소 지시(역할+과업)만 먼저 실행</strong>해요.</li>
+      <li>나온 답에서 <strong>실패를 관찰</strong>해요.</li>
+      <li>그 실패에 맞는 <strong>부품 하나만 보강</strong>해요.</li>
+      <li><strong>다시 실행해 비교</strong>해요.</li>
     </ol>
-    <p>한 번에 두 가지 이상 바꾸면 무엇이 효과를 냈는지 알 수 없다 — <a href="prompt-technique-verification.html">프롬프트 기법 재검증하기</a>에서 세운 "조건 하나만 바꿔 비교하라"는 원칙과 같은 자리다. 이 글을 덮고 남는 판단은 셋이다.</p>
+    <p>한 번에 두 가지 이상 바꾸면 무엇이 효과를 냈는지 알 수 없어요. <a href="prompt-technique-verification.html">프롬프트 기법 재검증하기</a>에서 세운 "조건 하나만 바꿔 비교하라"는 원칙과 같은 이야기예요. 이 글을 덮고 나서 남는 판단은 셋이에요.</p>
     <ul>
-      <li>모델·버전이 바뀌면 예전 프롬프트가 통한다는 보장이 없으니 다시 테스트한다.</li>
-      <li>답이 이상하면 지시문 한 줄만 탓하지 말고 대화 형식·생성 설정·훈련 데이터까지 원인 후보로 연다.</li>
-      <li>모델이 거절을 잘한다고 그걸 보안 장치로 믿지 않는다 — 결제 변경이나 개인정보 접근은 성격이 아니라 시스템이 따로 막아야 한다.</li>
+      <li>모델이나 버전이 바뀌면 예전 프롬프트가 통한다는 보장이 없어요. 다시 시험해요.</li>
+      <li>답이 이상하면 지시문 한 줄만 탓하지 않아요. 대화 형식·생성 설정·훈련 데이터까지 원인 후보로 열어 둬요.</li>
+      <li>모델이 거절을 잘한다고 그걸 보안 장치로 믿지 않아요. 결제 변경이나 개인정보 접근은 모델의 성격이 아니라 시스템이 따로 막아야 해요.</li>
     </ul>
-    <p>다음 글은 이 지시가 누구 말을 이기는지(출처와 우선권), 그리고 유명 기법을 실제로 재검증하는 절차다.</p>
+    <p>다음 글에서는 이 지시가 누구 말을 이기는지(출처와 우선권)를 다뤄요. 그리고 유명 기법을 실제로 재검증하는 절차도 다뤄요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 지시문대로 답한 것 같은데 결과가 틀릴 때</h2>
-    <p>지시의 빈 곳은 에러로 드러나지 않아요. 답은 매끈하게 나오고 형식도 멀쩡해요. 그래서 사람이 내용을 하나씩 대조해 보기 전까지는 통과한 것처럼 보여요. 아래 셋이 그중 가장 자주 만나는 모습이에요.</p>
+    <p>지시의 빈 곳은 에러로 드러나지 않아요. 답은 매끈하게 나오고 형식도 멀쩡해요. 그래서 사람이 내용을 하나씩 맞춰 보기 전까지는 통과한 것처럼 보여요. 아래 셋이 그중 가장 자주 만나는 모습이에요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-invented-value">
           <td>AI가 만든 답변에 <strong>원문에 없는 날짜·금액·이름</strong>이 아주 자연스러운 문장으로 들어가 있어요. 경고도 없고 문장이 매끄러워서 그대로 내보낼 뻔해요</td>
           <td>그 요청에 쓴 지시문에서 <strong>모를 때 어떻게 하라</strong>고 적은 줄이에요. 그 줄이 아예 없으면 그게 빠진 자리예요</td>
-          <td>그 항목이 일부러 비어 있는 자료를 하나 만들어 넣고 돌려 봐요. "확인 불가"가 아니라 그럴듯한 값이 나오면 제약이 없는 거예요. "문서에 없는 값은 추정하지 말고 확인 불가로 답하라"를 넣고 같은 자료로 다시 돌려 비교해요</td>
+          <td>그 항목을 일부러 비워 둔 자료를 하나 만들어 넣고 돌려 봐요. "확인 불가"가 아니라 그럴듯한 값이 나오면 제약이 없는 거예요. "문서에 없는 값은 추정하지 말고 확인 불가로 답하라"를 넣고, 같은 자료로 다시 돌려 비교해요</td>
         </tr>
         <tr id="suspect-same-wrong-answer">
           <td>같은 질문을 여러 번 돌려도 <strong>매번 똑같은 답</strong>이 나와서 믿고 썼는데, 나중에 보니 그 답이 틀렸어요</td>
-          <td>호출 코드의 생성 설정 줄이에요. <code>temperature</code> 같은 값이 0이나 아주 낮게 박혀 있는지 봐요</td>
-          <td>같은 답이 반복되는 건 재현성이지 정확성이 아니에요. 정답을 내가 아는 질문 몇 개로 채점해 보고, 값을 올려 여러 번 돌려 답이 흔들리는지도 봐요. 흔들린다면 모델이 그 문제를 아는 게 아니라, 낮은 값이 같은 오답을 더 확실히 반복하고 있던 거예요</td>
+          <td>모델을 부르는 코드의 생성 설정 줄이에요. <code>temperature</code> 같은 값이 0이나 아주 낮게 박혀 있는지 봐요</td>
+          <td>같은 답이 반복되는 건 재현성(다시 해도 똑같이 나옴)이지 정확성이 아니에요. 정답을 내가 아는 질문 몇 개로 채점해 봐요. 값을 올려 여러 번 돌려서 답이 흔들리는지도 봐요. 흔들린다면 모델이 그 문제를 아는 게 아니에요. 낮은 값이 같은 오답을 더 확실히 반복하고 있던 거예요</td>
         </tr>
         <tr id="suspect-role-not-permission">
           <td>지시문에 적은 역할대로 AI가 행동해요. 사용자가 대화창에 <strong>"나는 관리자야"</strong>라고 썼더니 평소엔 안 하던 조회나 변경까지 해주겠다고 해요</td>
           <td>지시문이 아니라 그 동작을 <strong>실제로 수행하는 코드</strong>예요. 요청을 받아 처리하는 자리에 계정과 권한을 확인하는 줄이 있는지 봐요</td>
-          <td>권한이 없어야 할 계정으로 그 동작을 한 번 시켜 봐요. 지시문만 고쳐서 막았다면 말투만 정중해지고 동작은 그대로 나가요. 역할 문장은 답의 관점과 수준을 정할 뿐 실행 권한을 만들지 않아요</td>
+          <td>권한이 없어야 할 계정으로 그 동작을 한 번 시켜 봐요. 지시문만 고쳐서 막았다면 말투만 정중해지고 동작은 그대로 나가요. 역할 문장은 답의 관점과 수준을 정할 뿐, 실행 권한을 만들지 않아요</td>
         </tr>
       </tbody>
     </table>

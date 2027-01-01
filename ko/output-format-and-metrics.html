@@ -27,7 +27,7 @@
     <p class="post-date">2026. 8. 26.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">출력 형식은 다른 프로그램이 AI 답을 받도록 약속한 <strong>인터페이스</strong>이며, 형식이 맞아도 내용은 따로 채점해야 한다.</p>
+    <p class="one-liner">출력 형식은 다른 프로그램이 AI 답을 받도록 미리 정한 <strong>인터페이스</strong>(주고받는 약속)예요. 형식이 맞아도 내용은 따로 채점해야 해요.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -45,83 +45,65 @@
 
     <hr>
 
-    <p><a href="instruction-priority-and-testing.html">지난 글</a>에서 지시안 A·B·C를 비교하려면 "통과냐 실패냐"를 미리 정해야 한다고 했다. 이번 글은 그 채점을 실제로 어떻게 하는지 — 답의 모양을 어떻게 약속하고, 그 약속이 지켜졌는지를 뭘로 재는지를 다룬다.</p>
+    <p><a href="instruction-priority-and-testing.html">지난 글</a>에서 지시안 A·B·C를 비교하려면 "통과냐 실패냐"를 미리 정해야 한다고 했어요. 이번 글은 그 채점을 실제로 어떻게 하는지 다뤄요. 답의 모양은 어떻게 약속할까요? 그 약속이 지켜졌는지는 무엇으로 잴까요?</p>
 
     <h2><span class="hl">답도 인터페이스다</span> — 모양을 먼저 약속한다</h2>
-    <p>사람이 읽고 끝나는 답이면 자연스러운 문장으로 충분하다. 그런데 그 답을 표에 저장하거나 다른 프로그램에 넘긴다면, 답은 문장이기 전에 <strong>인터페이스</strong>(프로그램끼리 주고받기로 미리 약속한 형식)다. "회의록에서 행동 항목과 담당자, 기한을 알려주세요"라고만 하면 어떤 날은 "민수가 맡습니다", 어떤 날은 "담당자: 민수"가 나온다. 사람은 뜻을 짐작하지만 프로그램은 어느 칸에 뭘 넣을지 판정할 수 없다.</p>
+    <p>사람이 읽고 끝나는 답이면 자연스러운 문장으로 충분해요. 그런데 그 답을 표에 저장하거나 다른 프로그램에 넘긴다면, 답은 문장이기 전에 <strong>인터페이스</strong>(프로그램끼리 주고받기로 미리 약속한 형식)예요. "회의록에서 행동 항목과 담당자, 기한을 알려주세요"라고만 해 봐요. 어떤 날은 "민수가 맡습니다"가 나오고, 어떤 날은 "담당자: 민수"가 나와요. 사람은 뜻을 짐작해요. 하지만 프로그램은 어느 칸에 뭘 넣을지 판정할 수 없어요.</p>
 
-    <p>여기서부터 나오는 용어 몇 개를 종이 신청서에 빗대면 쉬워진다. 이 글에서 신청서는 AI가 내놓는 답이고, 접수 담당자는 그 답을 읽어 들이는 프로그램이다.</p>
+    <p>여기서부터 나오는 용어 몇 개는 종이 신청서에 빗대면 쉬워져요. 이 글에서 신청서는 AI가 내놓는 답이에요. 접수 담당자는 그 답을 읽어 들이는 프로그램이에요.</p>
     <table>
       <thead><tr><th>용어</th><th>신청서로 말하면</th></tr></thead>
       <tbody>
-        <tr><td><strong>스키마(schema)</strong></td><td>양식 그 자체 — "이름 칸, 나이 칸"이 미리 인쇄된 종이</td></tr>
-        <tr><td><strong>필드(field)</strong></td><td>그 양식 안의 칸 하나하나</td></tr>
-        <tr><td><strong>자료형(type)</strong></td><td>칸에 뭐가 들어가야 하는지의 규칙("이름 칸엔 글자만, 나이 칸엔 숫자만")</td></tr>
-        <tr><td><strong>JSON</strong></td><td>이 양식을 컴퓨터끼리 주고받기 편하게 쓰는 표기법. <code>{"이름": "김철수", "나이": 20}</code>처럼 칸 이름과 값을 중괄호·콜론으로 짝짓는다</td></tr>
-        <tr><td><strong>파싱(parsing)</strong></td><td>접수 담당자가 신청서를 보고 컴퓨터에 옮겨 적는 작업. 양식대로 쓰였으면 문제없이 옮기지만, 칸을 무시하고 낙서했다면 못 알아본다(파싱 실패)</td></tr>
+        <tr><td><strong>스키마(schema)</strong></td><td>양식 그 자체예요. "이름 칸, 나이 칸"이 미리 인쇄된 종이예요</td></tr>
+        <tr><td><strong>필드(field)</strong></td><td>그 양식 안의 칸 하나하나예요</td></tr>
+        <tr><td><strong>자료형(type)</strong></td><td>칸에 뭐가 들어가야 하는지 정한 규칙이에요("이름 칸엔 글자만, 나이 칸엔 숫자만")</td></tr>
+        <tr><td><strong>JSON</strong></td><td>이 양식을 컴퓨터끼리 주고받기 편하게 쓰는 표기법이에요. <code>{"이름": "김철수", "나이": 20}</code>처럼 칸 이름과 값을 중괄호·콜론으로 짝지어요</td></tr>
+        <tr><td><strong>파싱(parsing)</strong></td><td>접수 담당자가 신청서를 보고 컴퓨터에 옮겨 적는 일이에요. 양식대로 쓰였으면 문제없이 옮겨요. 칸을 무시하고 낙서했다면 못 알아봐요(파싱 실패)</td></tr>
       </tbody>
     </table>
 
-    <p>그래서 필드 이름, 값의 종류, 빈값 표현까지 미리 정한다.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 416" role="img" aria-label="접수 로봇이 신청서를 컴퓨터에 옮긴다. 양식대로 쓴 신청서는 파싱 성공, 낙서한 신청서는 파싱 실패다. 물류강이라고 적은 신청서는 모양이 맞아 파싱은 성공하지만 없는 강이다."><rect x="8" y="8" width="384" height="128" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">양식대로 쓴 신청서</text><rect x="24" y="42" width="112" height="84" rx="6" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="32" y="70" text-anchor="start" font-family="var(--font-body)" font-size="13" fill="#3b3630">이름</text><rect x="66" y="53" width="62" height="25" rx="4" fill="#fff" stroke="#3b3630" stroke-width="2"/><text x="97.0" y="71" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">김철수</text><text x="32" y="104" text-anchor="start" font-family="var(--font-body)" font-size="13" fill="#3b3630">나이</text><rect x="66" y="87" width="62" height="25" rx="4" fill="#fff" stroke="#3b3630" stroke-width="2"/><text x="97.0" y="105" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">20</text><path class="kid-march" d="M146 84H196" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(206 84) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(246 104)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="284" y="82" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">옮겼어요!</text><text x="284" y="106" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">파싱 성공</text><rect x="8" y="144" width="384" height="128" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="171" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">칸을 무시한 신청서</text><rect x="24" y="178" width="112" height="84" rx="6" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M44 206q8-14 16 0t16 0t16 0t16 0" fill="none" stroke="#c5352a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 226q8-14 16 0t16 0t16 0t16 0" fill="none" stroke="#c5352a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 246q8-14 16 0t16 0t16 0t16 0" fill="none" stroke="#c5352a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path class="kid-march" d="M146 220H196" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(206 220) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(246 240)"><g class="kid-shake"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="284" y="218" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">못 읽어요</text><text x="284" y="242" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">파싱 실패</text><rect x="8" y="280" width="384" height="128" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="307" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">모양만 맞는 신청서</text><rect x="24" y="314" width="112" height="84" rx="6" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="32" y="342" text-anchor="start" font-family="var(--font-body)" font-size="13" fill="#3b3630">강1</text><rect x="66" y="325" width="62" height="25" rx="4" fill="#fff" stroke="#3b3630" stroke-width="2"/><text x="97.0" y="343" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">한강</text><text x="32" y="376" text-anchor="start" font-family="var(--font-body)" font-size="13" fill="#3b3630">강2</text><rect x="66" y="359" width="62" height="25" rx="4" fill="#fff" stroke="#3b3630" stroke-width="2"/><text x="97.0" y="377" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">물류강</text><path class="kid-march" d="M146 356H196" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(206 356) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(246 376)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="284" y="342" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">파싱 성공</text><text x="284" y="366" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">그런데</text><text x="284" y="390" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">없는 강!</text></svg>
+      <figcaption>접수 담당자는 모양만 봐요. 내용이 진짜인지는 따로 살펴야 해요.</figcaption>
+    </figure>
+    <p>그래서 칸(필드) 이름, 값의 종류, 비어 있을 때 쓰는 표시까지 미리 정해요.</p>
     <p><code>{"task": "...", "owner": "민수 또는 null", "due_date": "금요일 또는 null", "evidence": "근거 문장"}</code></p>
-    <p>담당자나 기한이 원문에 없으면 억지로 채우지 않고 <code>null</code>(값이 없다는 표시)로 쓴다는 약속이 핵심이다. 그런데 여기서 자주 하는 착각이 있다. <strong>"JSON으로 답해주세요"라고 부탁하는 것과, 실제로 그 형식을 강제하는 것은 다르다.</strong></p>
+    <p>담당자나 기한이 원문에 없으면 억지로 채우지 않아요. <code>null</code>(값이 없다는 표시)로 쓴다는 약속이 핵심이에요. 그런데 여기서 자주 하는 착각이 있어요. <strong>"JSON으로 답해주세요"라고 부탁하는 것과, 실제로 그 형식을 강제하는 것은 달라요.</strong></p>
     <ul>
-      <li><strong>부탁(자연어 요청)</strong>: "JSON으로, 이 필드들 넣어서 답해줘" — 탐색 단계엔 충분하지만 유효한 JSON이나 필수 필드를 보장하지 않는다.</li>
-      <li><strong>JSON mode</strong>: 파싱 가능한 JSON 객체는 보장하지만, 정해둔 필드가 다 있는지까지는 보장 안 한다.</li>
-      <li><strong>strict schema(구조화 출력)</strong>: 필드·자료형·필수값을 API 차원에서 강제한다. 그래도 <strong>사실이 맞는지는 강제 못 한다.</strong></li>
+      <li><strong>부탁(보통 말로 하는 요청)</strong>: "JSON으로, 이 필드들 넣어서 답해줘"라고 말해요. 이것저것 시험해 보는 단계엔 충분해요. 하지만 올바른 JSON이 나온다거나 꼭 있어야 할 필드가 다 있다는 보장은 없어요.</li>
+      <li><strong>JSON mode</strong>: 파싱할 수 있는 JSON 객체(한 덩어리)는 보장해요. 하지만 정해 둔 필드가 다 있는지까지는 보장하지 않아요.</li>
+      <li><strong>strict schema(구조화 출력)</strong>: 필드·자료형·필수값을 API(프로그램끼리 요청을 주고받는 창구)가 강제해요. 그래도 <strong>사실이 맞는지는 강제하지 못해요.</strong></li>
     </ul>
-    <p>validator(형식 검사 프로그램)는 쉼표 빠진 객체, 없는 필수 필드, 잘못된 자료형을 잡아낸다. 하지만 <code>evidence</code>에 적힌 문장이 회의록에 실제로 있는지, 담당자를 지어낸 건 아닌지는 validator가 모른다. <strong>형식에 딱 맞는 거짓말</strong>도 있을 수 있다는 뜻이다.</p>
-    <p>"한국의 3대 강을 JSON 배열로 답하라"고 했더니 <code>["한강", "낙동강", "물류강"]</code>이 돌아온 사례로 이 구분을 다시 보자. <code>물류강</code>은 문자열 자료형 규칙에 완벽히 맞는 값이라 프로그램은 이 셋을 문제없이 목록으로 옮겨 담는다 — <strong>파싱은 성공했다.</strong> 그런데 "물류강"은 실제로 존재하는 강이 아니다. 이건 파싱의 문제가 아니라 <strong>내용(사실)의 문제</strong>다. 파싱은 "모양이 약속대로인가"만 보고, 내용 검사는 "그 안의 내용이 진짜인가"를 본다.</p>
+    <p>validator(형식 검사 프로그램)는 쉼표 빠진 객체, 없는 필수 필드, 잘못된 자료형을 잡아내요. 하지만 <code>evidence</code>에 적힌 문장이 회의록에 실제로 있는지는 몰라요. 담당자를 지어낸 건 아닌지도 몰라요. <strong>형식에 딱 맞는 거짓말</strong>도 있을 수 있다는 뜻이에요.</p>
+    <p>"한국의 3대 강을 JSON 배열로 답하라"고 했더니 <code>["한강", "낙동강", "물류강"]</code>이 돌아온 일이 있었어요. 이 사례로 둘을 다시 구분해 봐요. <code>물류강</code>은 "글자를 넣는다"는 자료형 규칙에 완벽히 맞는 값이에요. 프로그램은 이 셋을 문제없이 목록으로 옮겨 담아요. <strong>파싱은 성공했어요.</strong> 그런데 "물류강"은 실제로 있는 강이 아니에요. 이건 파싱의 문제가 아니라 <strong>내용(사실)의 문제</strong>예요. 파싱은 "모양이 약속대로인가"만 봐요. 내용 검사는 "그 안의 내용이 진짜인가"를 봐요.</p>
 
-    <p><strong>실무에서는</strong> 이 문제가 코드를 생성하는 AI 도구에서 더 위험하게 나타난다. AI가 짜준 코드가 <code>import fast-json-utils</code>처럼 실제로 없는 패키지(남이 만들어 둔 코드 꾸러미) 이름을 그럴듯하게 지어내는 경우가 보고된 적이 있다. 코드 문법은 완벽해서 파싱·실행 시도까지는 문제없이 넘어간다. 문제는 그 패키지가 실제로 없다는 점이다. 더 심각한 사례도 보고됐다. 공격자들이 AI가 자주 지어내는 그 <strong>가짜 패키지 이름을 미리 선점해서 악성코드(컴퓨터를 해치는 프로그램)를 심어두는</strong> 것이다("slopsquatting"이라 불린다). 문법(형식) 검사를 통과했다고 그 코드를 안전하다고 믿으면 안 되는 이유가 여기 있다 — 사람이든 별도 검사 도구든, 내용까지 한 번 더 확인해야 한다.</p>
+    <p><strong>실무에서는</strong> 이 문제가 코드를 만드는 AI 도구에서 더 위험하게 나타나요. AI가 짜 준 코드가 <code>import fast-json-utils</code>처럼 실제로 없는 패키지(남이 만들어 둔 코드 꾸러미) 이름을 그럴듯하게 지어내는 경우가 보고된 적이 있어요. 코드 문법은 완벽해서 파싱과 실행 시도까지는 문제없이 넘어가요. 문제는 그 패키지가 실제로 없다는 점이에요. 더 심각한 사례도 보고됐어요. 공격자들이 AI가 자주 지어내는 그 <strong>가짜 패키지 이름을 먼저 차지해서 악성코드(컴퓨터를 해치는 프로그램)를 심어 두는</strong> 거예요("slopsquatting"이라고 불러요). 그래서 문법(형식) 검사를 통과했다고 그 코드를 안전하다고 믿으면 안 돼요. 사람이든 별도 검사 도구든, 내용까지 한 번 더 확인해야 해요.</p>
 
     <h2 id="metrics"><span class="hl">답을 재는 자</span> — 평가지표는 목적에 맞게 고른다</h2>
-    <p>지표(점수를 매기는 기준) 하나가 정확성·형식·유용성·안전성을 다 재지는 못한다. 자 하나로 길이와 무게를 동시에 잴 수 없는 것과 같다. 아래 순서로 물어보면 지표를 고를 수 있다.</p>
+    <p>지표(점수를 매기는 기준) 하나가 정확성·형식·유용성·안전성을 다 재지는 못해요. 자 하나로 길이와 무게를 동시에 잴 수 없는 것과 같아요. 아래 순서로 물어보면 지표를 고를 수 있어요.</p>
 
-    <figure>
-      <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig1title">
-        <title id="fig1title">평가지표를 고르는 3단계 질문 흐름도</title>
-        <style>
-          .m-box{stroke:var(--accent);stroke-width:2;fill:none;}
-          .m-t{font-family:var(--font-body);fill:var(--ink);font-size:13px;}
-          .m-h{font-family:var(--font-heading);font-weight:700;fill:var(--accent);font-size:14px;}
-          .m-a{stroke:var(--border);stroke-width:2;fill:none;}
-        </style>
-        <defs>
-          <marker id="ma" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto">
-            <path d="M0,0 L9,4.5 L0,9 z" fill="var(--border)"/>
-          </marker>
-        </defs>
-        <rect x="15" y="10" width="610" height="50" rx="6" class="m-box"/>
-        <text x="30" y="30" class="m-h">① 결정적으로 채점 가능한가?</text>
-        <text x="30" y="50" class="m-t">코드가 테스트를 통과하는가, JSON이 스키마에 맞는가 → 이진 판정 / exact match</text>
-        <path d="M320,60 L320,80" class="m-a" marker-end="url(#ma)"/>
-        <rect x="15" y="84" width="610" height="50" rx="6" class="m-box"/>
-        <text x="30" y="104" class="m-h">② 참조 답과 비교해야 하는가?</text>
-        <text x="30" y="124" class="m-t">항목 집합이면 F1, 번역이면 BLEU, 요약이면 ROUGE, 코드면 pass@k</text>
-        <path d="M320,134 L320,154" class="m-a" marker-end="url(#ma)"/>
-        <rect x="15" y="158" width="610" height="50" rx="6" class="m-box"/>
-        <text x="30" y="178" class="m-h">③ 참조 답 없이 열린 품질을 보는가?</text>
-        <text x="30" y="198" class="m-t">유용성·문체처럼 규칙으로 안 닫히면 → LLM-as-judge + 사람 표본 검토</text>
-        <rect x="15" y="212" width="610" height="38" rx="6" class="m-box" style="stroke:var(--muted);stroke-dasharray:5 4;"/>
-        <text x="30" y="235" class="m-t" fill="var(--muted)">perplexity는 이 셋 중 어디에도 안 씀 — 모델의 "확신"만 잴 뿐, 정답 여부는 못 잰다</text>
-      </svg>
-      <figcaption>지표는 비용 순서이기도 하다 — 자동 판정이 제일 싸고, 사람 판단이 제일 비싸다.</figcaption>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 450" role="img" aria-label="지표를 고르는 세 질문. 1번 규칙으로 딱 채점할 수 있으면 이진 판정이나 exact match, 2번 참조 답과 비교하면 F1, BLEU, ROUGE, pass@k, 3번 참조 답 없이 품질을 보면 LLM-as-judge와 사람 표본 검토. perplexity는 확신만 재므로 셋 어디에도 쓰지 않는다."><rect x="8" y="8" width="384" height="118" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="32" cy="35" r="14" fill="#3b3630"/><text x="32" y="40.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><text x="54" y="41" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">규칙으로 딱 채점할 수 있나요?</text><text x="118" y="67" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">코드가 테스트를 통과했나,</text><text x="118" y="87" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">JSON이 스키마에 맞나</text><text x="118" y="111" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">→ 이진 판정 / exact match</text><rect x="8" y="134" width="384" height="106" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="32" cy="161" r="14" fill="#3b3630"/><text x="32" y="166.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><text x="54" y="167" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">참조 답과 비교해야 하나요?</text><text x="118" y="193" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">항목 묶음은 F1, 번역은 BLEU,</text><text x="118" y="213" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">요약은 ROUGE, 코드는 pass@k</text><rect x="8" y="248" width="384" height="122" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="32" cy="275" r="14" fill="#3b3630"/><text x="32" y="280.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><text x="54" y="281" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">참조 답 없이 품질을 보나요?</text><text x="118" y="307" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">쓸모나 글투처럼 규칙으로</text><text x="118" y="327" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">딱 못 정하는 것</text><text x="118" y="351" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">→ LLM-as-judge + 사람 표본 검토</text><path d="M36 92L58 100L80 70" fill="none" stroke="#3b3630" stroke-width="0.1" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="54" width="58" height="58" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M50 78l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="59" y="105" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">1 / 0</text><g transform="translate(28 184)"><path d="M0 0h20l14 14v30h-34z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M20 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><g transform="translate(72 184)"><path d="M0 0h20l14 14v30h-34z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M20 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><g transform="translate(45 211) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(89 211) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(40 338) scale(.72)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><g transform="translate(86 338) scale(.72)"><g transform="translate(0 0)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="8" y="378" width="384" height="64" rx="18" fill="#e6e1d8" stroke="#3b3630" stroke-width="3"/><circle cx="40" cy="410" r="20" fill="#e6e1d8" stroke="#3b3630" stroke-width="2.5"/><path d="M31 408q3 4 6 0M43 408q3 4 6 0" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="72" y="404" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">perplexity는 셋 중 어디에도 안 써요.</text><text x="72" y="428" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">확신만 재고, 맞았는지는 못 재요.</text></svg>
+      <figcaption>위에서 아래로 갈수록 비싸요. 자동 판정이 제일 싸고, 사람 판단이 제일 비싸요.</figcaption>
     </figure>
 
-    <p><strong>이진 판정 / exact match</strong>는 미리 정한 조건을 지키면 1, 아니면 0인 채점이다. 정답이 하나로 고정된 분류, JSON 형식 준수처럼 값싸고 재현 가능하지만, 표현만 다른 옳은 답도 0점 처리한다.</p>
-    <p><strong>F1</strong>은 항목 여러 개를 뽑아야 하는 과업(글에서 이름·기관명 같은 것을 뽑는 개체 추출 등)에 쓴다. 손으로 한 번 계산해보면 감이 온다. 읽기만 해도 돼요. 뉴스에서 기관명을 뽑는 모델이 있다고 하자. 실제 기관명은 12개인데 모델이 10개를 뽑았고, 그중 8개가 맞았다.</p>
+    <p><strong>이진 판정 / exact match</strong>는 미리 정한 조건을 지키면 1점, 아니면 0점인 채점이에요. 정답이 하나로 고정된 분류나, JSON 형식을 지켰는지 볼 때 써요. 값싸고, 다시 해도 같은 점수가 나와요. 대신 표현만 다른 옳은 답도 0점으로 처리해요.</p>
+    <p><strong>F1</strong>은 항목 여러 개를 뽑아야 하는 과업에 써요. 글에서 이름·기관명 같은 것을 뽑는 일(개체 추출)이 그래요. 손으로 한 번 계산해 보면 감이 와요. 읽기만 해도 돼요. 뉴스에서 기관명을 뽑는 모델이 있다고 해 봐요. 실제 기관명은 12개예요. 모델이 10개를 뽑았고, 그중 8개가 맞았어요.</p>
     <ul>
       <li><strong>정밀도(precision)</strong> = 뽑은 것 중 맞은 비율 = 8/10 = <strong>0.80</strong></li>
       <li><strong>재현율(recall)</strong> = 실제 정답 중 찾아낸 비율 = 8/12 ≈ <strong>0.67</strong></li>
       <li><strong>F1</strong>(두 값의 조화평균) = 2×(0.80×0.67)/(0.80+0.67) ≈ <strong>0.73</strong></li>
     </ul>
-    <p>정밀도만 보면 "엉뚱한 걸 얼마나 섞었는지"는 보여도 "얼마나 놓쳤는지"는 안 보인다. 재현율은 그 반대다. 그래서 둘을 같이 봐야 한다 — 암 진단처럼 놓치면 안 되는 일은 재현율을, 스팸 차단처럼 오탐이 위험한 일은 정밀도를 먼저 본다.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 334" role="img" aria-label="그물로 10개를 건졌는데 물고기가 8마리, 장화가 2개다. 그물 밖에 물고기 4마리가 남아 있다. 정밀도는 10개 중 8로 0.80, 재현율은 물고기 12마리 중 8로 약 0.67이다."><rect x="8" y="8" width="384" height="216" rx="20" fill="#bfe0ff" stroke="#3b3630" stroke-width="3"/><text x="132" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">모델이 건진 10개</text><text x="328" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">놓친 4개</text><path d="M24 50H242V150Q242 206 133 206Q24 206 24 150z" fill="#fff" fill-opacity=".75" stroke="#3b3630" stroke-width="3" stroke-dasharray="7 5"/><g transform="translate(62 82)"><g class="kid-bob kid-d0"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g></g><g transform="translate(112 82)"><g class="kid-bob kid-d1"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g></g><g transform="translate(162 82)"><g class="kid-bob kid-d2"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g></g><g transform="translate(212 82)"><g class="kid-bob kid-d0"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g></g><g transform="translate(62 122)"><g class="kid-bob kid-d1"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g></g><g transform="translate(112 122)"><g class="kid-bob kid-d2"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g></g><g transform="translate(162 122)"><g class="kid-bob kid-d0"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g></g><g transform="translate(212 122)"><g class="kid-bob kid-d1"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g></g><path d="M90 163h13v14l12 4v8h-25z" fill="#b9a58c" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M150 163h13v14l12 4v8h-25z" fill="#b9a58c" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><g transform="translate(298 96)"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g><g transform="translate(356 96)"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g><g transform="translate(298 158)"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g><g transform="translate(356 158)"><path d="M-16 0q14-15 30 0q-16 15-30 0z" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15 0l-10-8v16z" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6" cy="-2" r="2.2" fill="#3b3630"/></g><rect x="8" y="234" width="188" height="92" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="102" y="260" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">정밀도</text><text x="102" y="284" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">건진 10개 중 물고기 8</text><text x="102" y="312" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">8/10 = 0.80</text><rect x="204" y="234" width="188" height="92" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="298" y="260" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">재현율</text><text x="298" y="284" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">물고기 12마리 중 8</text><text x="298" y="312" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">8/12 ≈ 0.67</text></svg>
+      <figcaption>물고기는 진짜 기관명, 장화는 잘못 뽑은 것이에요.</figcaption>
+    </figure>
+    <p>정밀도만 보면 "엉뚱한 걸 얼마나 섞었는지"는 보여도 "얼마나 놓쳤는지"는 안 보여요. 재현율은 그 반대예요. 그래서 둘을 같이 봐야 해요. 암 진단처럼 놓치면 안 되는 일은 재현율을 먼저 봐요. 스팸 차단처럼 멀쩡한 걸 잘못 잡으면(오탐) 위험한 일은 정밀도를 먼저 봐요.</p>
 
-    <p>이 둘이 헷갈리는 이유는 분자가 같고 <strong>분모만 다르기</strong> 때문이다. 결과를 네 칸(맞게 찾음·헛짚음·놓침·맞게 걸러냄)에 나눠 담은 표를 <a href="confusion-matrix-and-metrics.html">혼동 행렬</a>이라 하는데, 그 네 칸 위에서 보면 정밀도는 세로로, 재현율은 가로로 나누는 것이라 한눈에 갈린다. 정확도까지 셋을 그림으로 갈라 둔 글을 따로 썼다.</p>
+    <p>이 둘이 헷갈리는 까닭은 분자(나누어지는 수)가 같고 <strong>분모(나누는 수)만 다르기</strong> 때문이에요. 결과를 네 칸(맞게 찾음·헛짚음·놓침·맞게 걸러냄)에 나눠 담은 표를 <a href="confusion-matrix-and-metrics.html">혼동 행렬</a>이라고 해요. 그 네 칸 위에서 보면 정밀도는 세로로, 재현율은 가로로 나눠요. 그래서 한눈에 갈려요. 정확도까지 셋을 그림으로 갈라 둔 글을 따로 썼어요.</p>
 
     <h3 id="macro">카테고리가 여러 개면 — micro/macro/weighted</h3>
-    <p>카테고리가 하나가 아니라 여럿이면(문의를 "배송/환불/기술"처럼 여러 갈래로 나누는 경우), F1을 카테고리별로 각각 구한 다음 그걸 다시 하나로 합쳐야 한다. 그런데 합치는 방법이 세 가지다. <strong>어떤 방법을 썼는지 안 밝히면 같은 결과로도 완전히 다른 숫자가 나온다.</strong> 사과 90개·바나나 8개·포도 2개짜리 데이터에서 카테고리별 F1이 이렇게 나왔다고 해보자.</p>
+    <p>카테고리(묶음)가 하나가 아니라 여럿일 때가 있어요. 문의를 "배송/환불/기술"처럼 여러 갈래로 나누는 경우예요. 이때는 F1을 카테고리별로 각각 구한 다음, 그걸 다시 하나로 합쳐야 해요. 그런데 합치는 방법이 세 가지예요. <strong>어떤 방법을 썼는지 안 밝히면 같은 결과로도 완전히 다른 숫자가 나와요.</strong> 사과 90개·바나나 8개·포도 2개짜리 데이터가 있다고 해 봐요. 카테고리별 F1은 이렇게 나왔어요.</p>
     <table>
       <thead><tr><th>카테고리</th><th>개수</th><th>F1</th></tr></thead>
       <tbody>
@@ -131,172 +113,137 @@
       </tbody>
     </table>
     <ul>
-      <li><strong>macro</strong>: 카테고리마다 똑같은 비중으로 평균 → (0.95+0.50+0.00)÷3 ≈ <strong>0.48</strong>. 포도를 아예 못 맞힌 게 그대로 드러난다.</li>
-      <li><strong>weighted</strong>: 카테고리 등장 빈도만큼 가중치를 줘서 평균 → (0.95×90+0.50×8+0.00×2)÷100 ≈ <strong>0.90</strong>. 포도 실패가 거의 안 보인다.</li>
-      <li><strong>micro</strong>: 카테고리 구분 없이 전체 건수를 다 합쳐서 한 번에 계산 → 역시 <strong>0.90</strong> 근처. 개수가 가장 많은 사과 성적에 좌우된다.</li>
+      <li><strong>macro</strong>: 카테고리마다 똑같은 비중으로 평균을 내요 → (0.95+0.50+0.00)÷3 ≈ <strong>0.48</strong>. 포도를 아예 못 맞힌 게 그대로 드러나요.</li>
+      <li><strong>weighted</strong>: 카테고리가 나온 개수만큼 무게를 더 줘서 평균을 내요 → (0.95×90+0.50×8+0.00×2)÷100 ≈ <strong>0.90</strong>. 포도 실패가 거의 안 보여요.</li>
+      <li><strong>micro</strong>: 카테고리를 나누지 않고 전체 건수를 다 합쳐서 한 번에 계산해요 → 역시 <strong>0.90</strong> 근처예요. 개수가 가장 많은 사과 성적에 좌우돼요.</li>
     </ul>
-    <p>같은 모델, 같은 데이터인데 어떤 평균을 썼는지에 따라 0.48이 나올 수도 0.90이 나올 수도 있다. weighted나 micro만 보고 "F1 0.90, 우수함"이라고 보고하면, 가장 희귀한 카테고리(포도)를 100% 놓치고 있다는 사실이 완전히 가려진다. 희귀 질병 진단이나 사기 거래 탐지처럼 <strong>희귀 카테고리가 오히려 제일 중요한 실무</strong>에서는 이 차이가 치명적이다. 드문 카테고리 성능도 놓치지 않으려면 macro를 쓴다. 흔한 카테고리 위주의 전반적 체감을 보려면 weighted나 micro를 쓴다. 어느 쪽이든 <strong>보고할 때 반드시 어떤 평균을 썼는지 같이 적어야</strong> 다른 사람이 그 숫자를 믿고 비교할 수 있다.</p>
-    <p><strong>BLEU/ROUGE</strong>는 번역·요약에서 참조 답(사람이 써 둔 정답 문장)과 문장이 얼마나 겹치는지 세는 지표다. 둘 다 "조각이 얼마나 겹치는지"를 잰다는 점은 같지만, 재는 방향은 반대다. BLEU는 내가 낸 문장의 조각 중 참조와 겹치는 비율(정밀도 관점)이라 번역 평가에 쓴다. ROUGE는 참조 문장의 조각 중 내가 건져낸 비율(재현율 관점)이라 요약 평가에 쓴다. 요약을 아주 길게 쓰면 참조 조각을 우연히라도 더 많이 포함하게 된다. 그래서 ROUGE 점수가 부풀려질 수 있다.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 398" role="img" aria-label="macro는 사과, 바나나, 포도를 같은 크기 칸에 담아 평균 0.48이 나오고 포도의 0점이 보인다. weighted는 90개, 8개, 2개만큼 칸 크기가 달라 평균 0.90이 나오고 포도의 0점이 가려진다."><rect x="8" y="8" width="384" height="186" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">macro: 셋 다 똑같은 무게</text><rect x="28" y="50" width="104" height="104" rx="14" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(80 88)"><path d="M0 -22q2-8 8-10" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle r="22" fill="#ff8f8f" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(1.1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="80" y="126" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">사과</text><text x="80" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">0.95</text><rect x="148" y="50" width="104" height="104" rx="14" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(200 88)"><path d="M0 -22v-6" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(1.1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="200" y="126" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">바나나</text><text x="200" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">0.50</text><rect x="268" y="50" width="104" height="104" rx="14" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(320 88)"><path d="M0 -22q2-8 8-10" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle r="22" fill="#b694f0" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(1.1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="320" y="126" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">포도</text><text x="320" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">0.00</text><text x="200" y="181" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">평균 0.48 → 포도 실패가 보여요</text><rect x="8" y="204" width="384" height="186" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="232" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">weighted: 개수만큼 무게를 줘요</text><rect x="20" y="246" width="290" height="104" rx="14" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(165 284)"><path d="M0 -26q2-8 8-10" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle r="26" fill="#ff8f8f" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(1.3)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="165" y="338" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">사과 90개 · 0.95</text><rect x="316" y="246" width="36" height="104" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(334 284)"><path d="M0 -11v-6" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle r="11" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/></g><text x="334" y="338" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">8개</text><rect x="358" y="246" width="24" height="104" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(370 284)"><path d="M0 -7q2-8 8-10" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle r="7" fill="#b694f0" stroke="#3b3630" stroke-width="3"/></g><text x="370" y="338" text-anchor="middle" font-family="var(--font-subhead)" font-size="13" fill="#3b3630">2</text><text x="200" y="377" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">평균 0.90 → 포도 실패가 가려져요</text></svg>
+      <figcaption>micro도 사과 성적에 끌려가서 0.90 근처가 나와요. 칸의 너비는 눈으로 보기 쉽게 어림했어요.</figcaption>
+    </figure>
+    <p>같은 모델, 같은 데이터예요. 그런데 어떤 평균을 썼는지에 따라 0.48이 나올 수도, 0.90이 나올 수도 있어요. weighted나 micro만 보고 "F1 0.90, 우수함"이라고 보고했다고 해 봐요. 그러면 가장 드문 카테고리(포도)를 100% 놓치고 있다는 사실이 완전히 가려져요. 희귀 질병 진단이나 사기 거래 탐지처럼 <strong>드문 카테고리가 오히려 제일 중요한 일</strong>에서는 이 차이가 치명적이에요. 드문 카테고리 성능도 놓치지 않으려면 macro를 써요. 흔한 카테고리 위주로 전체 느낌을 보려면 weighted나 micro를 써요. 어느 쪽이든 <strong>보고할 때 어떤 평균을 썼는지 반드시 같이 적어야</strong> 해요. 그래야 다른 사람이 그 숫자를 믿고 비교할 수 있어요.</p>
+    <p><strong>BLEU/ROUGE</strong>는 번역·요약에서 쓰는 지표예요. 참조 답(사람이 써 둔 정답 문장)과 문장이 얼마나 겹치는지 세요. 둘 다 "조각이 얼마나 겹치는지"를 재지만, 재는 방향은 반대예요. BLEU는 내가 낸 문장의 조각 중 참조와 겹치는 비율(정밀도 관점)이에요. 번역 평가에 써요. ROUGE는 참조 문장의 조각 중 내가 건져낸 비율(재현율 관점)이에요. 요약 평가에 써요. 요약을 아주 길게 쓰면 참조 조각을 우연히라도 더 많이 담게 돼요. 그래서 ROUGE 점수가 부풀려질 수 있어요.</p>
 
     <h3>BLEU와 ROUGE-L — 겹침을 판정하는 방식이 다르다</h3>
-    <p>"조각이 겹쳤다"고 인정하는 기준도 서로 다르다. BLEU는 n개의 단어가 순서 그대로 <strong>연속</strong>으로 붙어 있는 조각(n-gram)이 겹쳐야 겹친 걸로 친다. 그래서 "매트 위에 앉았다"에서 "위"라는 단어 하나만 빠져도 그 단어가 낀 조합 전체가 깨져 점수가 크게 떨어진다. 반면 ROUGE-L은 <strong>최장 공통 부분열(LCS, 순서만 지키며 이어 붙일 수 있는 가장 긴 단어 묶음)</strong>을 쓴다. 순서만 지키면 중간에 다른 단어가 끼어도 인정한다. 결국 "어순이 조금 흐트러졌을 때 얼마나 너그러운가"가 두 지표의 실질적인 차이다.</p>
+    <p>"조각이 겹쳤다"고 쳐 주는 기준도 서로 달라요. BLEU는 단어 n개가 순서 그대로 <strong>연속</strong>으로 붙어 있는 조각(n-gram)이 겹쳐야 해요. 그래서 "매트 위에 앉았다"에서 "위"라는 단어 하나만 빠져도, 그 단어가 낀 조합 전체가 깨져 점수가 크게 떨어져요. ROUGE-L은 <strong>최장 공통 부분열(LCS, 순서만 지키며 이어 붙일 수 있는 가장 긴 단어 묶음)</strong>을 써요. 순서만 지키면 중간에 다른 단어가 끼어도 쳐 줘요. 결국 "말의 순서가 조금 흐트러졌을 때 얼마나 너그러운가"가 두 지표의 실질적인 차이예요.</p>
     <table>
       <thead><tr><th></th><th>BLEU (n-gram)</th><th>ROUGE-L (LCS)</th></tr></thead>
       <tbody>
-        <tr><td>겹침 판정 방식</td><td>연속된 n개 단어가 그대로 이어져야 함</td><td>순서만 유지하면 됨, 연속 불필요</td></tr>
-        <tr><td>중간에 다른 단어가 끼면</td><td>그 조합이 깨져서 감점</td><td>영향 없음</td></tr>
+        <tr><td>겹침 판정 방식</td><td>연속된 단어 n개가 그대로 이어져야 해요</td><td>순서만 지키면 돼요. 연속이 아니어도 돼요</td></tr>
+        <tr><td>중간에 다른 단어가 끼면</td><td>그 조합이 깨져서 점수가 깎여요</td><td>순서만 맞으면 겹친 것으로 쳐 줘요. 다만 군더더기 단어까지 세는 방식(정밀도를 함께 보는 방식)에서는 점수가 조금 낮아질 수 있어요</td></tr>
         <tr><td>주로 쓰이는 과업</td><td>번역</td><td>요약</td></tr>
       </tbody>
     </table>
-    <p>두 지표가 진짜로 공유하는 건 더 근본적인 한계다. 어느 쪽도 문장을 뜻으로 바꿔 비교하지 않고, 잘게 자른 조각이 겹치는지만 센다. 이 표면 비교는 정반대 방향으로 두 가지 오류를 낳는다.</p>
+    <p>두 지표에는 더 근본적인 한계가 똑같이 있어요. 어느 쪽도 문장을 뜻으로 바꿔 비교하지 않아요. 잘게 자른 조각이 겹치는지만 세요. 이렇게 겉모습만 비교하면 정반대 방향으로 두 가지 오류가 생겨요.</p>
     <ul>
-      <li><strong>과소평가</strong>: 뜻이 같아도 동의어를 쓰거나("기쁘다"↔"행복하다") 어순이 바뀌면 조각이 안 겹친다. 점수가 부당하게 낮아진다.</li>
-      <li><strong>과대평가</strong>: 단어 대부분이 겹쳐도 "있다"↔"없다"처럼 부정어 하나만 바뀌면 뜻이 정반대가 된다. 그런데 점수는 오히려 높게 나온다.</li>
+      <li><strong>과소평가(너무 낮게 매김)</strong>: 뜻이 같아도 비슷한말을 쓰거나("기쁘다"↔"행복하다") 말의 순서가 바뀌면 조각이 안 겹쳐요. 점수가 억울하게 낮아져요.</li>
+      <li><strong>과대평가(너무 높게 매김)</strong>: 단어 대부분이 겹쳐도 "있다"↔"없다"처럼 부정하는 말 하나만 바뀌면 뜻이 정반대가 돼요. 그런데 점수는 오히려 높게 나와요.</li>
     </ul>
-    <p>그래서 판결문 요약처럼 사실 정확성이 생명인 곳에서 ROUGE 점수만 보고 검수·배포하면 위험하다. BLEU를 하나 더 얹어도 같은 표면 비교라 이 위험은 없어지지 않는다. 진짜 필요한 건 임베딩(문장을 뜻이 담긴 숫자 묶음으로 바꾸는 방법)으로 뜻을 비교하는 BERTScore 같은 의미 기반 지표를 보조로 쓰는 것이다. 또는 사람이 핵심 내용이 원문과 일치하는지 직접 대조해야 한다.</p>
+    <p>그래서 판결문 요약처럼 사실이 맞는 게 생명인 곳에서 ROUGE 점수만 보고 검수·배포하면 위험해요. BLEU를 하나 더 얹어도 똑같이 겉모습만 비교하니 이 위험은 없어지지 않아요. 진짜 필요한 건 BERTScore 같은 의미 기반 지표를 함께 쓰는 거예요. 임베딩(문장을 뜻이 담긴 숫자 묶음으로 바꾸는 방법)으로 뜻을 비교하는 지표예요. 아니면 핵심 내용이 원문과 일치하는지 사람이 직접 맞춰 봐야 해요.</p>
     <h3>1-gram부터 4-gram까지, 직접 세어보면</h3>
-    <p>참조 문장 "고양이 가 매트 위 에 앉았다"(6조각)와 후보 문장 "고양이 가 매트 에 앉았다"(5조각, "위"가 빠짐)를 놓고 n을 1부터 4까지 늘려가며 직접 세어보면 왜 n이 커질수록 점수가 민감하게 떨어지는지 눈으로 보인다. 후보 문장의 n-gram(n개씩 이어 붙인 단어 조각)을 하나씩 만들었다. 참조 문장에도 똑같은 조합이 있으면 초록(일치), 없으면 빨강(불일치)으로 표시했다. 읽기만 해도 돼요.</p>
+    <p>참조 문장은 "고양이 가 매트 위 에 앉았다"(6조각)예요. 후보 문장은 "고양이 가 매트 에 앉았다"(5조각, "위"가 빠짐)예요. n을 1부터 4까지 늘려 가며 직접 세어 봐요. 그러면 왜 n이 커질수록 점수가 민감하게 떨어지는지 눈으로 보여요. 후보 문장의 n-gram(n개씩 이어 붙인 단어 조각)을 하나씩 만들었어요. 참조 문장에도 똑같은 조합이 있으면 초록(일치), 없으면 빨강(불일치)으로 표시했어요. 읽기만 해도 돼요.</p>
 
     <div style="margin:14px 0;">
-      <p style="margin-bottom:4px;"><strong>1-gram</strong> — 조각을 하나씩 본다. 5개 중 5개가 참조에도 있다 → 정밀도 5/5 = <strong>1.00</strong></p>
+      <p style="margin-bottom:4px;"><strong>1-gram</strong>: 조각을 하나씩 봐요. 5개 중 5개가 참조에도 있어요 → 정밀도 5/5 = <strong>1.00</strong></p>
       <p style="margin:0;">
         <span class="ngram ng-hit">고양이</span><span class="ngram ng-hit">가</span><span class="ngram ng-hit">매트</span><span class="ngram ng-hit">에</span><span class="ngram ng-hit">앉았다</span>
       </p>
     </div>
 
     <div style="margin:14px 0;">
-      <p style="margin-bottom:4px;"><strong>2-gram</strong> — 두 조각을 붙여서 본다. "매트-에"는 참조에 없는 조합(참조엔 "매트-위"가 있음)이라 여기서 처음 빨간불이 켜진다 → 3/4 = <strong>0.75</strong></p>
+      <p style="margin-bottom:4px;"><strong>2-gram</strong>: 두 조각을 붙여서 봐요. "매트-에"는 참조에 없는 조합이에요(참조엔 "매트-위"가 있어요). 여기서 처음 빨간불이 켜져요 → 3/4 = <strong>0.75</strong></p>
       <p style="margin:0;">
         <span class="ngram ng-hit">고양이-가</span><span class="ngram ng-hit">가-매트</span><span class="ngram ng-miss">매트-에</span><span class="ngram ng-hit">에-앉았다</span>
       </p>
     </div>
 
     <div style="margin:14px 0;">
-      <p style="margin-bottom:4px;"><strong>3-gram</strong> — 세 조각씩 묶는다. "위" 하나가 빠진 여파가 옆 조합까지 번져서 두 개가 한꺼번에 빨간불이 된다 → 1/3 ≈ <strong>0.33</strong></p>
+      <p style="margin-bottom:4px;"><strong>3-gram</strong>: 세 조각씩 묶어요. "위" 하나가 빠진 영향이 옆 조합까지 번져서 두 개가 한꺼번에 빨간불이 돼요 → 1/3 ≈ <strong>0.33</strong></p>
       <p style="margin:0;">
         <span class="ngram ng-hit">고양이-가-매트</span><span class="ngram ng-miss">가-매트-에</span><span class="ngram ng-miss">매트-에-앉았다</span>
       </p>
     </div>
 
     <div style="margin:14px 0;">
-      <p style="margin-bottom:4px;"><strong>4-gram</strong> — 네 조각씩 묶으면 후보 문장 안의 모든 조합이 "위"가 빠진 자리를 지나가 버려서, 하나도 안 남는다 → 0/2 = <strong>0.00</strong></p>
+      <p style="margin-bottom:4px;"><strong>4-gram</strong>: 네 조각씩 묶으면 후보 문장 안의 모든 조합이 "위"가 빠진 자리를 지나가요. 그래서 하나도 안 남아요 → 0/2 = <strong>0.00</strong></p>
       <p style="margin:0;">
         <span class="ngram ng-miss">고양이-가-매트-에</span><span class="ngram ng-miss">가-매트-에-앉았다</span>
       </p>
     </div>
 
-    <p>실제 BLEU 점수는 이 네 정밀도(1.00 · 0.75 · 0.33 · 0.00)를 기하평균으로 묶는다. 그런데 기하평균(숫자들을 곱해서 만드는 평균)은 하나라도 0이면 전체가 0이 되어버린다. 단어 하나 빠졌다고 BLEU가 통째로 0이 되는 건 너무 가혹하다. 그래서 실무에서는 0을 아주 작은 값으로 올려주는 <strong>smoothing</strong>(0을 살짝 끌어올리는 보정)을 얹어서 쓴다. 정리하면 두 가지다. 단어 하나가 빠졌을 뿐인데 n이 커질수록 점수가 가파르게 무너진다. 그리고 그 틈을 실무에서는 보정으로 메운다. 그래서 BLEU 점수를 볼 때는 "n을 몇까지 봤는지"와 "smoothing을 썼는지"를 같이 확인해야 한다.</p>
+    <p>실제 BLEU 점수는 이 네 정밀도(1.00 · 0.75 · 0.33 · 0.00)를 기하평균으로 묶어요. 그런데 기하평균(숫자들을 곱해서 만드는 평균)은 하나라도 0이면 전체가 0이 되어 버려요. 단어 하나 빠졌다고 BLEU가 통째로 0이 되는 건 너무 가혹해요. 그래서 실무에서는 0을 아주 작은 값으로 올려 주는 <strong>smoothing</strong>(0을 살짝 끌어올리는 보정)을 얹어서 써요. 정리하면 두 가지예요. 첫째, 단어 하나가 빠졌을 뿐인데 n이 커질수록 점수가 가파르게 무너져요. 둘째, 그 틈을 실무에서는 보정으로 메워요. 그래서 BLEU 점수를 볼 때는 "n을 몇까지 봤는지"와 "smoothing을 썼는지"를 같이 확인해야 해요.</p>
 
-    <p><strong>perplexity</strong>(혼란도)는 모델이 다음 단어를 얼마나 안 놀라워하는지 재는 내부 지표다. <a href="instruction-design-basics.html">이전 글</a>에서 temperature(답의 무작위성을 조절하는 값) 0으로 낮춰도 오답을 자신 있게 반복하는 걸 봤는데, perplexity가 딱 그 얘기다. <strong>확신하는 답이 곧 맞는 답은 아니다.</strong> 그래서 프롬프트 품질 비교에 이 지표를 쓰면 안 된다.</p>
-    <p><strong>pass@k</strong>는 코드 문제에서 후보 k개 중 적어도 하나가 테스트(코드가 맞게 도는지 확인하는 검사)를 통과할 확률이다. k를 늘리면 점수도 대체로 오르므로, pass@1과 pass@10은 다른 조건의 점수다 — 몇 개까지 비교했는지 꼭 같이 적어야 한다.</p>
+    <p><strong>perplexity</strong>(혼란도)는 모델이 다음 단어를 얼마나 안 놀라워하는지 재는 내부 지표예요. <a href="instruction-design-basics.html">이전 글</a>에서 temperature(답을 얼마나 다양하게 고를지 정하는 값)를 0으로 낮춰도 오답을 자신 있게 반복하는 걸 봤어요. perplexity가 딱 그 이야기예요. <strong>확신하는 답이 곧 맞는 답은 아니에요.</strong> 그래서 프롬프트(AI에게 주는 글) 품질을 비교할 때 이 지표를 쓰면 안 돼요.</p>
+    <p><strong>pass@k</strong>는 코드 문제에 쓰는 지표예요. 후보 k개 중 적어도 하나가 테스트(코드가 맞게 도는지 확인하는 검사)를 통과할 확률이에요. k를 늘리면 점수도 대체로 올라요. 그래서 pass@1과 pass@10은 다른 조건의 점수예요. 몇 개까지 비교했는지 꼭 같이 적어야 해요.</p>
 
     <h3>"후보"란 정확히 무엇인가</h3>
-    <p>한 문제에 대해 모델이 <strong>독립적으로</strong> 내놓은 완성된 답 하나하나가 후보다. 예를 들어 "리스트를 정렬하는 함수를 짜라"는 문제 하나를 모델에게 k=5번 다시 물어 서로 다른 코드 5개를 받았다면, 이 5개 각각이 후보다. 채점은 이렇게 한다.</p>
+    <p>한 문제에 대해 모델이 <strong>독립적으로</strong>(앞의 답에 기대지 않고) 내놓은 완성된 답 하나하나가 후보예요. 예를 들어 "리스트를 정렬하는 함수를 짜라"는 문제 하나를 모델에게 k=5번 다시 물었다고 해 봐요. 서로 다른 코드 5개를 받았다면, 이 5개 각각이 후보예요. 채점은 이렇게 해요.</p>
     <ul>
-      <li>5개 중 하나라도 테스트를 통과하면 그 문제는 성공(1), 전부 실패하면 실패(0)로 채점한다.</li>
-      <li>이를 여러 문제에 걸쳐 평균 낸 게 pass@k 점수다.</li>
+      <li>5개 중 하나라도 테스트를 통과하면 그 문제는 성공(1)이에요. 전부 실패하면 실패(0)예요.</li>
+      <li>이걸 여러 문제에 걸쳐 평균 낸 게 pass@k 점수예요.</li>
     </ul>
-    <p>단, 실제로는 k개만 한 번 뽑아보는 게 아니다. 문제당 훨씬 많은 후보(보통 n=200개)를 미리 뽑아둔다. 그중 몇 개가 통과했는지를 바탕으로 "k개를 무작위로 뽑았을 때 적어도 하나가 통과할 확률"을 통계 공식으로 추정한다. k개만 한 번 뽑으면 운에 따라 점수가 들쭉날쭉해지기 때문이다.</p>
+    <p>단, 실제로는 k개만 한 번 뽑아 보고 끝내지 않아요. 문제마다 훨씬 많은 후보(보통 n=200개)를 미리 뽑아 둬요. 그중 몇 개가 통과했는지를 바탕으로 "k개를 무작위로 뽑았을 때 적어도 하나가 통과할 확률"을 통계 공식으로 추정해요. k개만 한 번 뽑으면 운에 따라 점수가 들쭉날쭉해지기 때문이에요.</p>
 
     <h3>temperature가 pass@k 곡선의 모양을 결정한다</h3>
-    <p>여기서 <strong>temperature</strong>(모델이 다음 단어를 고를 때 확률을 얼마나 극단적으로 쓸지 조절하는 값)가 중요해진다. temperature가 0에 가까우면 모델이 매번 같은 토큰(글자 조각)을 거의 확정적으로 고른다. 그래서 후보를 몇 개 뽑든 사실상 같은 답을 반복하는 셈이 된다. k를 늘려도 pass@k가 거의 안 오르고 평평하다(pass@1≈pass@10). temperature를 높이면 매번 다른 토큰을 고를 확률이 커져서 후보마다 서로 다른 경로를 타게 된다. k를 늘릴수록 그중 하나가 정답에 걸릴 기회가 늘어나 pass@k가 계속 오른다.</p>
-    <figure class="chart">
-      <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-pk-title">
-        <title id="fig-pk-title">temperature가 pass@k 곡선의 기울기를 결정하는 과정</title>
-        <style>
-          .pk-ax{ stroke:var(--muted); stroke-width:1.2; }
-          .pk-lbl{ font-family:var(--font-body); font-size:11px; fill:var(--muted); }
-          .pk-lgd{ font-family:var(--font-body); font-size:11px; fill:var(--ink); }
-        </style>
-        <defs>
-          <marker id="pk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
-          </marker>
-        </defs>
-        <text x="15" y="15" class="pk-lbl">확률분포 (원인)</text>
-        <line x1="35" y1="20" x2="35" y2="150" class="pk-ax"/>
-        <line x1="35" y1="150" x2="255" y2="150" class="pk-ax"/>
-        <text x="5" y="30" class="pk-lbl">확률</text>
-        <text x="180" y="168" class="pk-lbl">후보 단어들</text>
-        <path d="M35,145 C85,145 115,30 135,30 C155,30 185,145 255,145" fill="none" stroke="#2B5FA5" stroke-width="2.5"/>
-        <path d="M35,125 C85,100 115,90 135,88 C155,90 185,100 255,125" fill="none" stroke="#8A5A12" stroke-width="2.5"/>
-        <rect x="35" y="185" width="10" height="10" fill="#2B5FA5"/>
-        <text x="50" y="194" class="pk-lgd">temp 낮음(뾰족)</text>
-        <rect x="150" y="185" width="10" height="10" fill="#8A5A12"/>
-        <text x="165" y="194" class="pk-lgd">temp 높음(평평)</text>
-
-        <line x1="275" y1="85" x2="405" y2="85" stroke="var(--muted)" stroke-width="2" marker-end="url(#pk-arrow)"/>
-        <text x="280" y="75" class="pk-lbl">k를 늘렸을 때</text>
-        <text x="280" y="105" class="pk-lbl">곡선 기울기 결정</text>
-
-        <text x="420" y="15" class="pk-lbl">pass@k 곡선 (결과)</text>
-        <line x1="440" y1="20" x2="440" y2="150" class="pk-ax"/>
-        <line x1="440" y1="150" x2="660" y2="150" class="pk-ax"/>
-        <text x="410" y="30" class="pk-lbl">pass@k</text>
-        <text x="600" y="168" class="pk-lbl">k(후보 개수)</text>
-        <path d="M440,120 C480,118 550,116 660,113" fill="none" stroke="#2B5FA5" stroke-width="2.5"/>
-        <path d="M440,140 C480,95 550,55 660,25" fill="none" stroke="#8A5A12" stroke-width="2.5"/>
-        <rect x="440" y="185" width="10" height="10" fill="#2B5FA5"/>
-        <text x="455" y="194" class="pk-lgd">temp 낮음 → 거의 평평</text>
-        <rect x="440" y="203" width="10" height="10" fill="#8A5A12"/>
-        <text x="455" y="212" class="pk-lgd">temp 높음 → 계속 상승</text>
-      </svg>
-      <figcaption>같은 temperature 값이 왼쪽 분포 모양과 오른쪽 곡선 기울기를 동시에 만든다</figcaption>
+    <p>여기서 <strong>temperature</strong>(모델이 다음 단어를 고를 때 확률을 얼마나 극단적으로 쓸지 조절하는 값)가 중요해져요. temperature가 0에 가까우면 모델이 매번 같은 토큰(AI가 글을 읽는 작은 조각)을 거의 확정적으로 골라요. 그래서 후보를 몇 개 뽑든 사실상 같은 답을 반복하는 셈이에요. k를 늘려도 pass@k가 거의 안 오르고 평평해요(pass@1≈pass@10). temperature를 높이면 매번 다른 토큰을 고를 확률이 커져요. 후보마다 서로 다른 길을 타게 돼요. k를 늘릴수록 그중 하나가 정답에 걸릴 기회가 늘어나 pass@k가 계속 올라요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 420" role="img" aria-label="temperature가 낮으면 확률이 한 후보에 뾰족하게 몰려 같은 답 가만 다섯 번 나오고 pass@k 곡선이 거의 평평하다. 높으면 확률이 평평하게 퍼져 서로 다른 답 다섯 개가 나오고 pass@k 곡선이 계속 올라간다."><rect x="8" y="8" width="384" height="198" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">temperature 낮음</text><rect x="118" y="46" width="40" height="32" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><text x="138" y="68" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가</text><rect x="170" y="46" width="40" height="32" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><text x="190" y="68" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가</text><rect x="222" y="46" width="40" height="32" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><text x="242" y="68" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가</text><rect x="274" y="46" width="40" height="32" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><text x="294" y="68" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가</text><rect x="326" y="46" width="40" height="32" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><text x="346" y="68" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가</text><text x="28" y="68" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">뽑은 후보</text><path d="M34 92V158H170" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 92V158H362" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 154C78 154 88 98 102 98S126 154 166 154" fill="none" stroke="#2b5fa5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 136C260 134 310 133 358 131" fill="none" stroke="#2b5fa5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="102" y="188" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">확률이 뾰족해요</text><text x="294" y="188" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">거의 평평해요</text><text x="44" y="106" text-anchor="start" font-family="var(--font-body)" font-size="13" fill="#3b3630">확률</text><text x="234" y="106" text-anchor="start" font-family="var(--font-body)" font-size="13" fill="#3b3630">pass@k</text><text x="338" y="152" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">k →</text><rect x="8" y="214" width="384" height="198" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="242" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">temperature 높음</text><rect x="118" y="252" width="40" height="32" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><text x="138" y="274" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가</text><rect x="170" y="252" width="40" height="32" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="2.5"/><text x="190" y="274" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">나</text><rect x="222" y="252" width="40" height="32" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><text x="242" y="274" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">다</text><rect x="274" y="252" width="40" height="32" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="294" y="274" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">라</text><rect x="326" y="252" width="40" height="32" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="2.5"/><text x="346" y="274" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">마</text><text x="28" y="274" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">뽑은 후보</text><path d="M34 298V364H170" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 298V364H362" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 346C68 330 84 326 102 326S136 330 166 346" fill="none" stroke="#8a5a12" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 356C258 328 306 310 358 303" fill="none" stroke="#8a5a12" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="102" y="394" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">확률이 평평해요</text><text x="294" y="394" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">계속 올라가요</text><text x="44" y="312" text-anchor="start" font-family="var(--font-body)" font-size="13" fill="#3b3630">확률</text><text x="234" y="312" text-anchor="start" font-family="var(--font-body)" font-size="13" fill="#3b3630">pass@k</text><text x="338" y="358" text-anchor="middle" font-family="var(--font-body)" font-size="13" fill="#3b3630">k →</text></svg>
+      <figcaption>왼쪽은 다음 단어가 뽑힐 확률, 오른쪽은 k를 늘릴 때의 점수예요. 실제로 잰 값이 아니라 모양만 그렸어요.</figcaption>
     </figure>
-    <p>즉 같은 temperature 하나가 왼쪽 분포 모양과 오른쪽 곡선 기울기를 동시에 결정하는 원인이다. 다만 temperature를 무한정 올리면 개별 후보 하나하나의 품질(pass@1)이 떨어질 수 있어서 무조건 높다고 좋은 게 아니다 — temperature가 아래에서 볼 "고정할 것 ② 같은 실행 조건"에 꼭 들어가야 하는 이유가 여기 있다.</p>
-    <p><strong>LLM-as-judge</strong>(AI를 채점관으로 쓰는 방법)는 강한 모델에게 채점 기준표를 주고 다른 모델의 답을 채점시키는 방법이다. 참조 답이 없을 때 1차 신호로 쓸 순 있지만, 답이 놓인 순서나 장황한 답을 선호하는 편향이 있어서 <strong>사람 표본 검토와 함께</strong> 써야 한다.</p>
+    <p>즉 같은 temperature 하나가 두 가지를 동시에 결정해요. 단어가 뽑힐 확률의 모양과, k를 늘릴 때 점수가 오르는 정도예요. 다만 temperature를 끝없이 올리면 후보 하나하나의 품질(pass@1)이 떨어질 수 있어요. 무조건 높다고 좋은 게 아니에요. 그래서 temperature가 아래에서 볼 "고정할 것 ② 같은 실행 조건"에 꼭 들어가야 해요.</p>
+    <p><strong>LLM-as-judge</strong>(AI를 채점관으로 쓰는 방법)는 강한 모델에게 채점 기준표를 주고 다른 모델의 답을 채점시키는 방법이에요. 참조 답이 없을 때 첫 번째 신호로 쓸 수는 있어요. 하지만 답이 놓인 순서에 흔들리거나 길게 늘어놓은 답을 좋아하는 편향(한쪽으로 쏠린 버릇)이 있어요. 그래서 <strong>사람이 일부를 직접 보는 검토(표본 검토)와 함께</strong> 써야 해요.</p>
 
     <h2><span class="hl">고정하지 않으면 숫자는 거짓말한다</span></h2>
-    <p>여기까지 본 지표들 — F1의 micro/macro/weighted, BLEU의 n-gram, pass@k의 k — 을 관통하는 원칙이 하나 있다. <strong>어떤 지표를 쓰든, 숫자 두 개를 비교하려면 그 전에 반드시 고정해둬야 하는 조건이 셋 있다.</strong> 이 셋을 안 고정하면 나온 숫자 차이가 진짜 지시(프롬프트)의 효과인지, 아니면 그냥 조건이 달라져서 생긴 차이인지 구분할 수 없다.</p>
+    <p>여기까지 여러 지표를 봤어요. F1에는 micro/macro/weighted가, BLEU에는 n-gram이, pass@k에는 k가 있었어요. 이 모두를 꿰뚫는 원칙이 하나 있어요. <strong>어떤 지표를 쓰든, 숫자 두 개를 비교하려면 그 전에 반드시 고정해 둬야 하는 조건이 셋 있어요.</strong> 이 셋을 고정하지 않으면 숫자 차이가 왜 났는지 구분할 수 없어요. 진짜 지시(프롬프트)의 효과일 수도 있고, 그냥 조건이 달라져서 생긴 차이일 수도 있어요.</p>
     <table>
       <thead><tr><th>고정할 것</th><th>구체적으로</th><th>안 고정하면 생기는 일</th></tr></thead>
       <tbody>
-        <tr><td>① 같은 시험 입력</td><td>같은 문제 세트, 같은 데이터로 시험</td><td>지시안 A는 쉬운 문제로, B는 어려운 문제로 시험하면 점수 차이는 지시가 아니라 난이도 차이다</td></tr>
-        <tr><td>② 같은 실행 조건</td><td>temperature, 후보 개수(k), 디코딩(답을 한 글자 조각씩 골라 가는 방식) 설정 등</td><td>앞서 본 pass@1과 pass@10을 그대로 비교하면 안 되는 문제가 정확히 이 조건을 안 고정해서 생긴다</td></tr>
-        <tr><td>③ 같은 판정 규칙</td><td>micro/macro/weighted, brevity penalty(너무 짧은 답을 깎는 보정)·smoothing 같은 채점 방식</td><td>규칙이 다르면 똑같은 답을 채점해도 다른 점수가 나온다</td></tr>
+        <tr><td>① 같은 시험 입력</td><td>같은 문제 세트, 같은 데이터로 시험해요</td><td>지시안 A는 쉬운 문제로, B는 어려운 문제로 시험하면 점수 차이는 지시가 아니라 난이도 차이예요</td></tr>
+        <tr><td>② 같은 실행 조건</td><td>temperature, 후보 개수(k), 디코딩(답을 한 글자 조각씩 골라 가는 방식) 설정 등이에요</td><td>앞에서 pass@1과 pass@10을 그대로 비교하면 안 된다고 했어요. 바로 이 조건을 고정하지 않아서 생기는 문제예요</td></tr>
+        <tr><td>③ 같은 판정 규칙</td><td>micro/macro/weighted, brevity penalty(너무 짧은 답을 깎는 보정)·smoothing 같은 채점 방식이에요</td><td>규칙이 다르면 똑같은 답을 채점해도 다른 점수가 나와요</td></tr>
       </tbody>
     </table>
-    <p><strong>셋 중 하나라도 안 고정하면, 숫자의 차이는 지시의 효과가 아니라 조건 차이일 수 있다.</strong> 그래서 실험 하나를 보고할 때는 점수 하나만 적지 말고, 이 세 조건을 같이 적어야 한다.</p>
+    <p><strong>셋 중 하나라도 고정하지 않으면, 숫자의 차이는 지시의 효과가 아니라 조건 차이일 수 있어요.</strong> 그래서 실험 하나를 보고할 때는 점수 하나만 적지 말고, 이 세 조건을 같이 적어야 해요.</p>
 
     <h2><span class="hl">정리</span> — 평균 하나만 남기지 않는다</h2>
-    <p>형식 준수(파싱 성공, 필수 필드)와 내용 정확성(사실 여부)은 <strong>서로 다른 검사</strong>다. 하나로 합치면 "JSON 모양은 잡혔는데 근거는 지어냈다" 같은 변화를 놓친다. 그래서 보고할 때는 시험 사례 수, 정규화 규칙(비교 전에 표기를 통일하는 규칙), 지표의 분자·분모까지 남겨야 다른 사람이 재현할 수 있다 — 이것도 결국 위 세 조건을 구체적으로 적으라는 말과 같다.</p>
+    <p>형식을 지켰는지(파싱 성공, 필수 필드)와 내용이 정확한지(사실 여부)는 <strong>서로 다른 검사</strong>예요. 하나로 합치면 "JSON 모양은 잡혔는데 근거는 지어냈다" 같은 변화를 놓쳐요. 그래서 보고할 때는 시험 사례 수, 정규화 규칙(비교 전에 표기를 통일하는 규칙), 지표의 분자·분모까지 남겨야 해요. 그래야 다른 사람이 똑같이 해 볼 수 있어요. 이것도 결국 위 세 조건을 구체적으로 적으라는 말과 같아요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 검사도 점수도 통과했는데 뭔가 틀렸을 때</h2>
-    <p>이 글의 함정은 전부 같은 모양이다. <strong>검사는 통과했는데 내용은 틀렸다.</strong> 그래서 증상도 "에러가 났다"가 아니라 "에러가 안 났는데 결과가 이상하다"로 온다. 아래 표는 그 이상함을 어디서부터 열어 볼지 적은 것이다.</p>
+    <p>이 글의 함정은 전부 같은 모양이에요. <strong>검사는 통과했는데 내용은 틀렸어요.</strong> 그래서 증상도 "에러가 났다"가 아니라 "에러가 안 났는데 결과가 이상하다"로 와요. 아래 표는 그 이상함을 어디서부터 열어 볼지 적은 거예요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-valid-but-false">
-          <td>파싱도 성공하고 필드도 다 차 있는데, 저장된 값 중에 <strong>원문에 없는 이름·날짜가 섞여</strong> 있다. 에러는 하나도 안 난다</td>
-          <td>결과를 그대로 저장하는 코드다. 스키마 정의나 validator는 범인이 아니다 — 그쪽은 제 일(모양 검사)을 다 한 상태다</td>
-          <td><code>evidence</code>처럼 근거를 담는 필드의 값을 원문에서 문자열 그대로 찾아본다. 못 찾는 값이 하나라도 있으면 형식이 아니라 내용의 문제이니, 내용 검사를 형식 검사와 <strong>따로</strong> 하나 더 둔다</td>
+          <td>파싱도 성공하고 필드도 다 차 있어요. 그런데 저장된 값 중에 <strong>원문에 없는 이름·날짜가 섞여</strong> 있어요. 에러는 하나도 안 나요</td>
+          <td>결과를 그대로 저장하는 코드예요. 스키마 정의나 validator는 범인이 아니에요. 그쪽은 제 일(모양 검사)을 다 했어요</td>
+          <td><code>evidence</code>처럼 근거를 담는 필드의 값을 원문에서 글자 그대로 찾아봐요. 못 찾는 값이 하나라도 있으면 형식이 아니라 내용의 문제예요. 내용 검사를 형식 검사와 <strong>따로</strong> 하나 더 둬요</td>
         </tr>
         <tr id="suspect-fake-package">
-          <td>AI가 짜준 코드를 돌리려는데 <strong>설치 단계에서 그 패키지를 못 찾는다</strong>고 멈춘다. 또는 실행하자마자 그 모듈이 없다는 오류가 난다. 코드 자체는 문법 오류가 하나도 없다</td>
-          <td>파일 맨 위의 <code>import</code>·<code>require</code> 줄과, <code>package.json</code>·<code>requirements.txt</code>의 의존성 목록이다</td>
-          <td>그 이름을 공식 배포처(npm·PyPI)에서 직접 검색한다. 아예 없으면 지어낸 이름이다. 있는데 최근에 만들어졌고 내려받은 수가 거의 없으면 <strong>가짜 이름을 선점한 것</strong>일 수 있으니(slopsquatting) 설치하지 말고 멈춘다</td>
+          <td>AI가 짜 준 코드를 돌리려는데 <strong>설치 단계에서 그 패키지를 못 찾는다</strong>고 멈춰요. 또는 실행하자마자 그 모듈(가져다 쓰는 코드 묶음)이 없다는 오류가 나요. 코드 자체는 문법 오류가 하나도 없어요</td>
+          <td>파일 맨 위의 <code>import</code>·<code>require</code> 줄과, <code>package.json</code>·<code>requirements.txt</code>의 의존성 목록(이 코드가 가져다 쓰는 패키지 목록)이에요</td>
+          <td>그 이름을 공식 배포처(npm·PyPI)에서 직접 검색해요. 아예 없으면 지어낸 이름이에요. 있는데 최근에 만들어졌고 내려받은 수가 거의 없으면 <strong>누가 가짜 이름을 먼저 차지한 것</strong>일 수 있어요(slopsquatting). 설치하지 말고 멈춰요</td>
         </tr>
         <tr id="suspect-f1-average">
-          <td>보고서에는 <strong>F1 0.90</strong>으로 적혀 있는데, 실제로 써보면 드문 분류(사기 거래, 희귀 문의)는 한 건도 못 잡는다</td>
-          <td>점수를 계산하는 코드에서 micro·macro·weighted 중 무엇을 골랐는지 적힌 줄이다. 모델이나 데이터가 아니다</td>
-          <td>같은 결과를 macro로 한 번 더 계산해 두 숫자를 나란히 놓는다. 0.48과 0.90처럼 크게 벌어지면 희귀 분류를 통째로 놓치고 있다는 뜻이다. 보고할 때는 어떤 평균을 썼는지 숫자 옆에 같이 적는다</td>
+          <td>보고서에는 <strong>F1 0.90</strong>으로 적혀 있는데, 실제로 써 보면 드문 분류(사기 거래, 희귀 문의)는 한 건도 못 잡아요</td>
+          <td>점수를 계산하는 코드에서 micro·macro·weighted 중 무엇을 골랐는지 적힌 줄이에요. 모델이나 데이터가 아니에요</td>
+          <td>같은 결과를 macro로 한 번 더 계산해 두 숫자를 나란히 놓아요. 0.48과 0.90처럼 크게 벌어지면 드문 분류를 통째로 놓치고 있다는 뜻이에요. 보고할 때는 어떤 평균을 썼는지 숫자 옆에 같이 적어요</td>
         </tr>
         <tr id="suspect-overlap-not-meaning">
-          <td>요약·번역 점수는 높은데 <strong>사람이 읽어 보면 뜻이 반대</strong>거나 핵심이 빠져 있다. 반대로 잘 쓴 것 같은 답이 점수는 낮게 나오기도 한다</td>
-          <td>채점 코드가 쓰는 지표다. BLEU인지 ROUGE인지, n을 몇까지 보는지, smoothing을 걸었는지를 본다</td>
-          <td>점수가 높은 답 몇 개를 골라 원문과 한 문장씩 대조한다. "있다"가 "없다"로 바뀐 사례가 나오면 채점 코드의 버그가 아니라 <strong>표면 비교의 한계</strong>다. BERTScore 같은 의미 기반 지표를 보조로 얹거나, 사람이 표본을 직접 본다</td>
+          <td>요약·번역 점수는 높은데 <strong>사람이 읽어 보면 뜻이 반대</strong>거나 핵심이 빠져 있어요. 반대로 잘 쓴 것 같은 답이 점수는 낮게 나오기도 해요</td>
+          <td>채점 코드가 쓰는 지표예요. BLEU인지 ROUGE인지, n을 몇까지 보는지, smoothing을 걸었는지를 봐요</td>
+          <td>점수가 높은 답 몇 개를 골라 원문과 한 문장씩 맞춰 봐요. "있다"가 "없다"로 바뀐 사례가 나오면 채점 코드의 버그가 아니라 <strong>겉모습만 비교하는 방법의 한계</strong>예요. BERTScore 같은 의미 기반 지표를 함께 쓰거나, 사람이 일부를 직접 봐요</td>
         </tr>
       </tbody>
     </table>
-    <p>네 줄 중 두 번째는 증상이 빨리 와서 그나마 낫다. 나머지 셋은 <strong>아무 일도 안 일어나는 게 증상</strong>이라, 숫자를 처음 보고하기 전에 한 번씩 열어 보는 편이 낫다.</p>
+    <p>네 줄 중 두 번째는 증상이 빨리 와서 그나마 나아요. 나머지 셋은 <strong>아무 일도 안 일어나는 게 증상</strong>이에요. 숫자를 처음 보고하기 전에 한 번씩 열어 보는 편이 나아요.</p>
 
-    <p>여기서 다룬 지표들을 문답으로 하나씩 다시 짚어보고 싶다면 아래 노트도 함께 보면 좋다.</p>
+    <p>여기서 다룬 지표들을 문답으로 하나씩 다시 짚어 보고 싶다면 아래 노트도 함께 보면 좋아요.</p>
     <a class="post-nav" href="study-evaluation-metrics.html">
       <span class="post-nav-label">문답으로 복습</span>
       <span class="post-nav-title">평가지표 정리 노트</span>
     </a>
 
-    <p>형식과 지표까지 준비됐다면, 이제 실제 답이 실패했을 때 <strong>그 실패에 이름을 붙이고 최소한으로 고치는 법</strong>이 남는다. 다음 글에서 이어간다.</p>
+    <p>형식과 지표까지 준비됐다면, 이제 실제 답이 실패했을 때 <strong>그 실패에 이름을 붙이고 최소한으로 고치는 법</strong>이 남아요. 다음 글에서 이어 가요.</p>
 
     <a class="post-nav" href="instruction-failure-types.html">
       <span class="post-nav-label">다음 편 →</span>
