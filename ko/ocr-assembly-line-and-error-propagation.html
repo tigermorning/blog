@@ -27,7 +27,7 @@
     <p class="post-date">2026. 8. 10.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">OCR은 <strong>이미지 속 글자를 찾아 텍스트로 읽어 내는 기술</strong>이다 — 전처리·검출·인식·레이아웃 분석 순서라 앞 단계 오류가 뒤로 번진다.</p>
+    <p class="one-liner">OCR은 <strong>이미지 속 글자를 찾아 텍스트로 읽어 내는 기술</strong>이다 — 전처리·검출·인식·레이아웃 분석 순서로 일해서, 앞 단계의 오류가 뒤로 번진다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -45,87 +45,119 @@
 
     <hr>
 
-    <p>찍는 방법도 종이 모양도 제각각인 문서를 읽으려면 문제를 잘게 쪼개야 했어요. 그래서 OCR(사진 속 글자를 컴퓨터가 읽는 글자로 바꾸는 기술)은 하나의 알고리즘이 아니라, 여러 단계를 이어 붙인 파이프라인(앞 단계 결과를 다음 단계가 받는 처리 줄)이 됐어요. 자동차 공장의 조립 라인을 떠올려 보세요. 각 정거장은 자기 일만 하고 결과물을 다음 정거장으로 넘겨요.</p>
+    <p>문서는 찍는 방법도 종이 모양도 제각각이에요. 이런 문서를 읽으려면 문제를 잘게 쪼개야 했어요. 그래서 OCR(사진 속 글자를 컴퓨터가 읽는 글자로 바꾸는 기술)은 하나의 알고리즘(문제를 푸는 순서)이 아니라, 여러 단계를 이어 붙인 파이프라인(앞 단계 결과를 다음 단계가 받는 처리 줄)이 됐어요. 자동차 공장의 조립 라인을 떠올려 보세요. 각 정거장은 자기 일만 하고 결과물을 다음 정거장으로 넘겨요.</p>
 
     <h2><span class="hl">1번 정거장, 전처리</span> — 눈에 안 띄지만 여기서 다 망가진다</h2>
-    <p>들어오는 건 원본 이미지, 나가는 건 뒤 단계가 다루기 쉽게 정리된 이미지예요. 여기서 하는 일은 크게 세 가지예요.</p>
+    <p>전처리는 본격적으로 읽기 전에 이미지를 다듬는 일이에요. 원본 이미지가 들어오면, 뒤 단계가 다루기 쉽게 정리된 이미지가 나가요. 여기서 하는 일은 크게 세 가지예요.</p>
     <table>
       <thead><tr><th>하는 일</th><th>어떻게 하나</th><th>어긋나면</th></tr></thead>
       <tbody>
-        <tr><td><strong>기울기 보정(deskew)</strong></td><td>이미지를 여러 각도로 조금씩 돌려 보면서, 가로 방향으로 검은 픽셀(화면을 이루는 작은 점) 개수를 세요. 글자 줄과 가로축이 정확히 나란해지는 각도에서는 "글자가 빽빽한 줄"과 "완전히 빈 줄"이 뚜렷하게 번갈아 나타나요</td><td>복합기에 종이를 밀어 넣을 때 1도만 삐뚤어져도, A4 한 장 폭 210밀리미터를 가로지르는 동안 글자 줄이 위아래로 3.7밀리미터쯤 어긋나요 — 본문 글자 한 줄 높이에 맞먹는 값이에요</td></tr>
-        <tr><td><strong>이진화(binarization)</strong></td><td>회색조 이미지의 각 픽셀을 검정 아니면 흰색, 둘 중 하나로 정해요. 고전적인 방법은 1979년 오츠 노부유키가 제안한 방식이에요. 페이지 전체에 하나의 경계값(검정과 흰색을 가르는 밝기 기준)을 써요. 실무에서는 픽셀 주변의 작은 창 안에서만 경계값을 따로 계산하는 적응형 방식을 써요</td><td>구겨진 채로 스캔된 영수증처럼 한쪽에 조명 반사가 있으면, 그 구역의 글자는 전부 흰색으로 판정되어 사라져요</td></tr>
-        <tr><td><strong>잡음 제거</strong></td><td>이미지의 잡음(얼룩, 점 같은 불필요한 흔적)을 지워요</td><td>세게 지우면 글자의 가느다란 획도 같이 지워져요. 한글의 받침 ㅡ, 숫자 1의 세리프, 마침표와 쉼표가 대표적인 희생자예요. 마침표 하나가 사라지면 1.5가 15가 돼요 — 열 배 차이예요</td></tr>
+        <tr><td><strong>기울기 보정(deskew)</strong></td><td>이미지를 여러 각도로 조금씩 돌려 봐요. 그때마다 가로 방향으로 검은 픽셀(화면을 이루는 작은 점)이 몇 개인지 세요. 글자 줄이 가로로 반듯해지는 각도에서는 "글자가 빽빽한 줄"과 "완전히 빈 줄"이 뚜렷하게 번갈아 나타나요</td><td>복합기에 종이를 밀어 넣을 때 1도만 삐뚤어졌다고 해 봐요. A4 한 장 폭 210밀리미터를 가로지르는 동안 글자 줄이 위아래로 3.7밀리미터쯤 어긋나요. 본문 글자 한 줄 높이에 맞먹는 값이에요</td></tr>
+        <tr><td><strong>이진화(binarization)</strong></td><td>회색조(흰색부터 검정까지 회색 단계로만 된) 이미지의 픽셀을 하나하나 검정 아니면 흰색으로 정해요. 고전적인 방법은 1979년 오츠 노부유키가 제안했어요. 페이지 전체에 경계값(검정과 흰색을 가르는 밝기 기준) 하나를 써요. 실무에서는 적응형 방식을 써요. 픽셀 주변의 작은 창 안에서만 경계값을 따로 계산하는 방식이에요</td><td>구겨진 채로 스캔한 영수증처럼 한쪽에 조명이 반사될 때가 있어요. 그러면 그 구역의 글자는 전부 흰색으로 판정되어 사라져요</td></tr>
+        <tr><td><strong>잡음 제거</strong></td><td>이미지의 잡음(얼룩, 점 같은 불필요한 흔적)을 지워요</td><td>세게 지우면 글자의 가느다란 획도 같이 지워져요. 한글 모음 ㅡ, 숫자 1의 세리프(글자 끝에 달린 작은 획), 마침표와 쉼표가 대표적인 희생자예요. 마침표 하나가 사라지면 1.5가 15가 돼요. 열 배 차이예요</td></tr>
       </tbody>
     </table>
-    <p>잡음 제거는 조용히 위험해요. 전처리가 지운 획은 <strong>처음부터 없던 획</strong>이 돼요. 이후 어느 단계에서도 되살릴 수 없어요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 222" role="img" aria-label="글자 줄이 반듯하면 가로줄마다 센 검은 점 수가 많다가 없다가를 뚜렷하게 되풀이한다. 기울면 점이 여러 줄에 퍼져 수가 비슷비슷해진다."><rect x="8" y="8" width="188" height="206" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="102" y="34" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">반듯할 때</text><rect x="22" y="48" width="106" height="112" rx="5" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="rotate(0 75 104)"><path d="M34 68h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 86h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 104h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 122h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 140h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M136 50V158" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="137" y="64.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="67.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="82.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="85.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="100.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="103.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="118.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="121.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="136.5" width="48.0" height="3" fill="#e0483c"/><rect x="137" y="139.5" width="48.0" height="3" fill="#e0483c"/><rect x="204" y="8" width="188" height="206" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="298" y="34" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">기울었을 때</text><rect x="218" y="48" width="106" height="112" rx="5" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="rotate(9 271 104)"><path d="M230 68h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 86h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 104h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 122h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 140h82" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M332 50V158" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="333" y="58.5" width="8.2" height="3" fill="#e0483c"/><rect x="333" y="61.5" width="18.7" height="3" fill="#e0483c"/><rect x="333" y="64.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="67.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="70.5" width="21.1" height="3" fill="#e0483c"/><rect x="333" y="73.5" width="10.5" height="3" fill="#e0483c"/><rect x="333" y="76.5" width="8.2" height="3" fill="#e0483c"/><rect x="333" y="79.5" width="18.7" height="3" fill="#e0483c"/><rect x="333" y="82.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="85.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="88.5" width="21.1" height="3" fill="#e0483c"/><rect x="333" y="91.5" width="10.5" height="3" fill="#e0483c"/><rect x="333" y="94.5" width="8.2" height="3" fill="#e0483c"/><rect x="333" y="97.5" width="18.7" height="3" fill="#e0483c"/><rect x="333" y="100.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="103.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="106.5" width="21.1" height="3" fill="#e0483c"/><rect x="333" y="109.5" width="10.5" height="3" fill="#e0483c"/><rect x="333" y="112.5" width="8.2" height="3" fill="#e0483c"/><rect x="333" y="115.5" width="18.7" height="3" fill="#e0483c"/><rect x="333" y="118.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="121.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="124.5" width="21.1" height="3" fill="#e0483c"/><rect x="333" y="127.5" width="10.5" height="3" fill="#e0483c"/><rect x="333" y="130.5" width="8.2" height="3" fill="#e0483c"/><rect x="333" y="133.5" width="18.7" height="3" fill="#e0483c"/><rect x="333" y="136.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="139.5" width="25.8" height="3" fill="#e0483c"/><rect x="333" y="142.5" width="21.1" height="3" fill="#e0483c"/><rect x="333" y="145.5" width="10.5" height="3" fill="#e0483c"/><text x="102" y="182" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">빽빽, 텅 빔, 빽빽</text><text x="298" y="182" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">다 비슷비슷</text><text x="102" y="204" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#2f8f63">이 각도가 맞아요!</text><text x="298" y="204" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#c5352a">더 돌려 봐요</text></svg>
+      <figcaption>빨간 막대는 그 높이에 있는 검은 점의 수예요. 잘 보이게 많이 기울여 그렸어요.</figcaption>
+    </figure>
+    <p>잡음 제거는 조용히 위험해요. 전처리가 지운 획은 <strong>처음부터 없던 획</strong>이 돼요. 그 뒤 어느 단계에서도 되살릴 수 없어요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 152" role="img" aria-label="잡음 제거 지우개가 1.5에서 점을 지워 15가 된다."><rect x="8" y="8" width="150" height="112" rx="12" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="83" y="82" text-anchor="middle" font-family="var(--font-subhead)" font-size="56" fill="#3b3630">1.5</text><text x="83" y="142" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">원래 글자</text><rect x="242" y="8" width="150" height="112" rx="12" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="317" y="82" text-anchor="middle" font-family="var(--font-subhead)" font-size="56" fill="#3b3630">15</text><text x="317" y="142" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">열 배가 됐어요</text><path d="M170 92h52" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(230 92) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(200 48)"><g class="kid-shake"><g transform="rotate(-14)"><rect x="-28" y="-20" width="56" height="40" rx="9" fill="#ff9f9f" stroke="#3b3630" stroke-width="3"/><rect x="-28" y="-20" width="18" height="40" rx="6" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(9 0) scale(0.9)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g></g><text x="200" y="118" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">쓱쓱</text></svg>
+      <figcaption>지우개는 점이 얼룩인지 소수점인지 몰라요.</figcaption>
+    </figure>
 
     <h2><span class="hl">2·3번 정거장, 검출과 인식</span></h2>
-    <p>2번 정거장 <strong>검출</strong>은 "여기부터 여기까지 글자가 있다"는 좌표 목록을 만들어요. 방해하는 것이 많아요. 표의 테두리 선은 아주 굵고 긴 검은 획이라서 글자 검출기를 헷갈리게 해요. 도장은 글자 위에 겹쳐 찍혀서 그 영역을 하나의 얼룩으로 만들어요. 밑줄은 위의 글자와 붙어 버려요. 딥러닝이 들어오면서 검출은 크게 나아졌어요. CNN(사진을 보는 데 쓰는 신경망)이 이미지를 통째로 훑어 "각 픽셀이 글자 영역에 속할 확률"을 예측해요. 대표적인 DBNet은 이진화 과정까지 신경망 안에 넣어서, 기울어지거나 휘어진 글자도 잡아냈어요. 그래도 성격은 그대로였어요 — 이 단계가 놓친 영역은 다음 단계에 아예 전달되지 않아요.</p>
-    <p>3번 정거장 <strong>인식</strong>은 잘라 낸 이미지 조각을 문자열(글자들의 줄)로 바꿔요. 세대마다 발상이 달랐어요.</p>
+    <p>2번 정거장 <strong>검출</strong>은 "여기부터 여기까지 글자가 있다"는 좌표 목록을 만들어요. 그런데 방해하는 것이 많아요.</p>
+    <ul>
+      <li>표의 테두리 선은 아주 굵고 긴 검은 획이에요. 그래서 글자 검출기를 헷갈리게 해요.</li>
+      <li>도장은 글자 위에 겹쳐 찍혀요. 그 영역을 하나의 얼룩으로 만들어요.</li>
+      <li>밑줄은 위의 글자와 붙어 버려요.</li>
+    </ul>
+    <p>딥러닝이 들어오면서 검출은 크게 나아졌어요. CNN(사진을 보는 데 쓰는 신경망)이 이미지를 통째로 훑어요. 그리고 "각 픽셀이 글자 영역에 속할 확률"을 예측해요. 대표적인 DBNet은 이진화 과정까지 신경망 안에 넣었어요. 그래서 기울어지거나 휘어진 글자도 잡아냈어요. 그래도 성격은 그대로였어요. 이 단계가 놓친 영역은 다음 단계에 아예 전달되지 않아요.</p>
+    <p>3번 정거장 <strong>인식</strong>은 잘라 낸 이미지 조각을 문자열(글자들의 줄)로 바꿔요. 세대마다 생각이 달랐어요.</p>
     <table>
       <thead><tr><th>세대</th><th>방식</th></tr></thead>
       <tbody>
-        <tr><td>첫 세대</td><td>템플릿 매칭 (미리 저장해 둔 글자 모양과 겹쳐 보며 가장 닮은 것을 고름)</td></tr>
-        <tr><td>두 번째 세대</td><td>"닫힌 고리가 몇 개인가" 같은 특징 추출 방식(8은 고리 둘, 6은 하나, 1은 없음)</td></tr>
-        <tr><td>세 번째 세대</td><td>글자를 하나씩 잘라 내는 일 자체를 포기했어요. 손글씨는 글자끼리 이어져 있어요. 한글은 자모가 모여 하나의 네모를 이루는데 그 경계가 일정하지 않아요. 2015년의 <strong>CRNN</strong> 구조는 줄 이미지를 통째로 받았어요. 먼저 CNN이 가로 방향 특징을 뽑아요. 그다음 양방향 LSTM(앞뒤 글을 함께 보며 읽는 신경망)이 좌우 문맥을 반영해요. 마지막으로 CTC라는 손실 함수(틀린 정도를 재는 규칙)가, 어느 픽셀 구간이 어느 글자인지 사람이 알려 주지 않아도 학습하게 만들었어요</td></tr>
+        <tr><td>첫 세대</td><td>템플릿 매칭이에요. 미리 저장해 둔 글자 모양과 겹쳐 보고 가장 닮은 것을 골라요</td></tr>
+        <tr><td>두 번째 세대</td><td>특징을 뽑는 방식이에요. "닫힌 고리가 몇 개인가" 같은 걸 봐요(8은 고리 둘, 6은 하나, 1은 없음)</td></tr>
+        <tr><td>세 번째 세대</td><td>글자를 하나씩 잘라 내는 일 자체를 포기했어요. 손글씨는 글자끼리 이어져 있어요. 한글은 자모(ㄱ, ㅏ 같은 낱자)가 모여 네모 하나를 이루는데, 그 경계가 일정하지 않아요. 2015년의 <strong>CRNN</strong> 구조는 줄 이미지를 통째로 받았어요. 먼저 CNN이 가로 방향으로 특징을 뽑아요. 그다음 양방향 LSTM(앞뒤 글을 함께 보며 읽는 신경망)이 좌우 문맥을 반영해요. 마지막은 CTC라는 손실 함수(틀린 정도를 재는 규칙)예요. 이 덕분에 어느 픽셀 구간이 어느 글자인지 사람이 알려 주지 않아도 학습할 수 있었어요</td></tr>
       </tbody>
     </table>
-    <p>글자 경계라는 골칫거리를 학습 문제 안으로 넣어 버린 셈이에요.</p>
+    <p>글자를 어디서 자를지는 골칫거리였어요. 그걸 사람이 풀지 않고 모델이 배울 문제 안으로 넣어 버린 셈이에요.</p>
 
     <h2><span class="hl">4번 정거장, 레이아웃 분석</span> — 가장 자주 무너지는 곳</h2>
-    <p>들어오는 건 좌표가 붙은 문자열 목록, 나가는 건 표 같은 구조예요. 앞 단계까지 나온 결과물은 대략 이렇게 생겼어요.</p>
+    <p>레이아웃은 글과 표가 종이 위에 놓인 모양이에요. 이 정거장에는 좌표가 붙은 문자열 목록이 들어와요. 나가는 건 표 같은 구조예요. 앞 단계까지 나온 결과물은 대략 이렇게 생겼어요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 직접 실행하는 코드 아니에요</span></p>
     <p>아래는 OCR이 내놓는 결과의 모양을 보여 주는 예시예요. 읽기만 해도 돼요. 괄호 안은 글자가 있던 위치(가로 x, 세로 y)예요.</p>
     <pre>(x=112, y=340) "계약 금액"
 (x=318, y=340) "32,000,000"
 (x=112, y=372) "부가세"
 (x=318, y=372) "3,200,000"</pre>
-    <p>사람이 보면 곧바로 항목과 값 두 쌍이 보여요. 기계에게는 여덟 개의 숫자와 네 개의 문자열이 있을 뿐이에요. 이걸 표로 되살리려면 "y좌표가 비슷하면 같은 행" 같은 규칙을 세워야 해요. 그런데 문서가 조금만 복잡해지면 이 규칙은 무너져요. <strong>셀 병합</strong>이 대표적이에요 — 왼쪽 칸 하나가 오른쪽 두 행에 걸쳐 있으면, y좌표 기준으로는 그 항목명이 어느 행에도 정확히 맞지 않아요. <strong>선 없는 표</strong>는 더 어려워요. 테두리 없이 여백만으로 열을 구분한 표에는 기계가 기준으로 삼을 선이 아예 없어요. 이 문제는 지금도 활발한 연구 주제예요. 벤치마크(공통 시험) 결과를 보면, 단순한 표와 복잡한 표 사이의 점수 차이가 좀처럼 좁혀지지 않아요.</p>
+    <p>사람이 보면 곧바로 항목과 값 두 쌍이 보여요. 기계에게는 여덟 개의 숫자와 네 개의 문자열이 있을 뿐이에요. 이걸 표로 되살리려면 "y좌표가 비슷하면 같은 행" 같은 규칙을 세워야 해요. 그런데 문서가 조금만 복잡해지면 이 규칙은 무너져요.</p>
+    <p><strong>셀 병합</strong>이 대표적이에요. 왼쪽 칸 하나가 오른쪽 두 행에 걸쳐 있는 표를 떠올려 봐요. y좌표로 따지면 그 항목 이름은 어느 행에도 정확히 맞지 않아요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 206" role="img" aria-label="왼쪽 칸 하나가 오른쪽 두 행에 걸쳐 있다. 왼쪽 칸의 높이는 두 행의 중간이라 어느 행에도 맞지 않는다."><rect x="8" y="40" width="150" height="128" rx="14" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(83 84) scale(1.3)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><text x="83" y="124" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">왼쪽 칸 하나</text><text x="83" y="148" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">난 어느 줄이지?</text><rect x="232" y="40" width="160" height="60" rx="14" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="312" y="76" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">오른쪽 첫째 행</text><rect x="232" y="108" width="160" height="60" rx="14" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="312" y="144" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">오른쪽 둘째 행</text><path d="M162 104H226" stroke="#e0483c" stroke-width="4" stroke-dasharray="7 6"/><g transform="translate(194 92)"><g class="kid-bob"><text x="0" y="0" text-anchor="middle" font-family="var(--font-subhead)" font-size="30" fill="#e0483c">?</text></g></g><text x="200" y="24" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">y좌표가 비슷하면 같은 행이라고 했는데…</text><text x="200" y="194" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">왼쪽 칸의 높이는 두 행의 딱 중간이에요</text></svg>
+      <figcaption>병합된 칸은 높이만 보고는 짝을 못 찾아요.</figcaption>
+    </figure>
+    <p><strong>선 없는 표</strong>는 더 어려워요. 테두리 없이 여백만으로 열을 나눈 표예요. 기계가 기준으로 삼을 선이 아예 없어요. 이 문제는 지금도 활발한 연구 주제예요. 벤치마크(공통 시험) 결과를 보면, 단순한 표와 복잡한 표의 점수 차이가 좀처럼 좁혀지지 않아요.</p>
 
     <h2><span class="hl">오류는 사라지지 않고 쌓인다</span></h2>
-    <p>조립 라인 구조에는 근본적인 성질이 있었어요. 앞 단계의 실패는 뒤 단계가 만회하지 못한 채 그대로 넘어갈 수 있어요. 간단히 가정해 볼게요. 네 단계가 모두 같은 문서 단위로 측정돼요. 앞 단계를 통과한 문서의 98%를 다음 단계가 성공해요. 그러면 문서 하나가 네 단계를 모두 무사히 통과할 비율은 0.98의 네제곱, 약 92.2%예요. 실제로는 정확도를 그냥 곱할 수는 없어요. 그래도 작은 실패가 이어질 수 있다는 점을 보여 주는 모형으로는 쓸 만했어요. 이걸 <strong>오류 전파(error propagation)</strong>라고 불러요.</p>
-    <p>더 곤란한 건 오류가 그냥 쌓이는 게 아니라 모양을 바꾸면서 번진다는 거였어요. 순서대로 볼게요. 먼저 전처리에서 기울기 보정을 1도 잘못해요. 그러면 검출 단계에서 줄 상자가 두 줄에 걸쳐요. 인식 단계는 두 줄이 섞인 이미지를 받아 뒤죽박죽인 문자열을 내놓아요. 레이아웃 단계는 그 문자열의 y좌표를 믿고 엉뚱한 행에 놓아요. 처음의 1도가 마지막에는 "계약 금액이 3,200,000원"이라는 결과로 나타나요. 마지막 단계에서 이 결과를 보는 사람은 최초 원인이 기울기 보정이었다는 걸 알 방법이 없었어요. 이 구조 때문에 전통 OCR 파이프라인에서는 <strong>중간 산출물을 남기는 일</strong>이 실무의 핵심 기술이 됐어요. 단계마다 좌표와 신뢰도를 기록해두면, 결과가 이상할 때 어느 정거장에서 어긋났는지 역추적할 수 있으니까요. 감사 추적이 필요한 업무에서 전통 OCR이 여전히 선택되는 이유가 여기 있었어요 — 틀리지 않아서가 아니라, 왜 틀렸는지 되짚을 수 있어서예요.</p>
+    <p>조립 라인에는 타고난 성질이 하나 있었어요. 앞 단계가 실패하면, 뒤 단계가 만회하지 못한 채 그대로 넘어갈 수 있어요. 간단히 가정해 볼게요. 네 단계를 모두 같은 문서 단위로 재요. 그리고 단계마다, 앞 단계를 통과한 문서의 98%가 성공해요. 그러면 문서 하나가 네 단계를 모두 무사히 통과할 비율은 0.98의 네제곱(네 번 곱한 값), 약 92.2%예요. 실제로는 정확도를 그냥 곱할 수는 없어요. 그래도 작은 실패가 이어질 수 있다는 점을 보여 주는 데는 쓸 만했어요. 이걸 <strong>오류 전파(error propagation)</strong>라고 불러요.</p>
+    <p>더 곤란한 점이 있었어요. 오류는 그냥 쌓이기만 하지 않고, 모양을 바꾸면서 번졌어요. 순서대로 볼게요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 402" role="img" aria-label="전처리가 1도 삐뚤게 넘기면 검출 상자가 두 줄에 걸치고, 인식된 글자가 뒤섞이고, 레이아웃이 엉뚱한 행에 놓아 계약 금액이 3,200,000으로 나온다."><rect x="8" y="8" width="384" height="86" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><g transform="translate(42 60)"><g class="kid-bob kid-d0"><g transform="scale(0.72)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="80" y="44" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">전처리</text><text x="80" y="70" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">1도 삐뚤게 넘겨요</text><path d="M200 95v12" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="108" width="384" height="86" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(42 160)"><g class="kid-bob kid-d1"><g transform="scale(0.72)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="80" y="144" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">검출</text><text x="80" y="170" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">상자가 두 줄에 걸쳐요</text><path d="M200 195v12" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="208" width="384" height="86" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(42 260)"><g class="kid-bob kid-d2"><g transform="scale(0.72)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="80" y="244" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">인식</text><text x="80" y="270" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">글자가 뒤섞여요</text><path d="M200 295v12" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="308" width="384" height="86" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><g transform="translate(42 360)"><g class="kid-bob kid-d0"><g transform="scale(0.72)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="80" y="344" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">레이아웃</text><text x="80" y="370" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">엉뚱한 행에 놓아요</text><rect x="252" y="16" width="126" height="70" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="rotate(4 315 51)"><path d="M265 40h100M265 62h100" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="252" y="116" width="126" height="70" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g transform="rotate(4 315 151)"><path d="M265 140h100M265 162h100" fill="none" stroke="#6d665c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="260" y="136" width="110" height="26" rx="3" fill="none" stroke="#e0483c" stroke-width="3" stroke-dasharray="6 4"/><rect x="252" y="216" width="126" height="70" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><g class="kid-shake"><text x="262" y="248" font-family="var(--font-subhead)" font-size="17" fill="#3b3630" transform="rotate(-12 262 248)">계</text><text x="283" y="262" font-family="var(--font-subhead)" font-size="17" fill="#3b3630" transform="rotate(14 283 262)">가</text><text x="303" y="244" font-family="var(--font-subhead)" font-size="17" fill="#3b3630" transform="rotate(8 303 244)">약</text><text x="324" y="264" font-family="var(--font-subhead)" font-size="17" fill="#3b3630" transform="rotate(-10 324 264)">부</text><text x="348" y="250" font-family="var(--font-subhead)" font-size="17" fill="#3b3630" transform="rotate(16 348 250)">세</text></g><rect x="252" y="316" width="126" height="70" rx="6" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="315" y="342" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">계약 금액</text><text x="315" y="370" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#c5352a">3,200,000</text></svg>
+      <figcaption>실수가 모양을 바꾸며 넘어가요. 맨 끝만 봐서는 처음 실수를 알 수 없어요. 기울기는 잘 보이게 크게 그렸어요.</figcaption>
+    </figure>
+    <ol>
+      <li>전처리에서 기울기 보정을 1도 잘못해요.</li>
+      <li>검출 단계에서 줄 상자가 두 줄에 걸쳐요.</li>
+      <li>인식 단계는 두 줄이 섞인 이미지를 받아요. 그래서 뒤죽박죽인 문자열을 내놓아요.</li>
+      <li>레이아웃 단계는 그 문자열의 y좌표를 믿고 엉뚱한 행에 놓아요.</li>
+    </ol>
+    <p>처음의 1도가 마지막에는 "계약 금액이 3,200,000원"이라는 결과로 나타나요. 마지막 단계에서 이 결과만 보는 사람은 최초 원인이 기울기 보정이었다는 걸 알 방법이 없었어요.</p>
+    <p>이 구조 때문에 전통 OCR 파이프라인에서는 <strong>중간 산출물(단계마다 나온 결과)을 남기는 일</strong>이 실무의 핵심 기술이 됐어요. 단계마다 좌표와 신뢰도(얼마나 확신하는지 매긴 점수)를 기록해 둬요. 그러면 결과가 이상할 때 어느 정거장에서 어긋났는지 거꾸로 따라갈 수 있어요. 감사 추적(누가 무엇을 어떻게 처리했는지 되짚는 일)이 필요한 업무에서 전통 OCR이 여전히 선택되는 이유도 여기 있었어요. 틀리지 않아서가 아니라, 왜 틀렸는지 되짚을 수 있어서예요.</p>
 
     <h2><span class="hl">한국어 문서가 특히 어려운 이유</span></h2>
-    <p>지금까지의 어려움 위에 한글 문서에는 세 가지가 더 얹혀요.</p>
+    <p>한글 문서에는 지금까지 본 어려움 위에 세 가지가 더 얹혀요.</p>
     <table>
       <thead><tr><th>이유</th><th>무슨 일이 생기나</th></tr></thead>
       <tbody>
-        <tr><td>글자 종류가 압도적으로 많아요</td><td>알파벳 인식기는 대소문자와 숫자, 기호를 합쳐 백 개 남짓만 구별하면 돼요. 한글은 현대 국어에서 만들 수 있는 음절 블록만 1만 1172자예요(초성 19개, 중성 21개, 종성 28개를 곱한 수). 실무에서 자주 쓰이는 건 2천 자 남짓이지만, 인식기가 학습 중에 한 번도 못 본 음절이 나올 확률은 알파벳보다 훨씬 높아요</td></tr>
-        <tr><td>글자 안에 구조가 있어요</td><td>'강'과 '캉'은 초성에 가로획 하나가 더 있느냐로 갈리고, '믿'과 '민'은 받침 획 하나 차이예요. 전처리에서 가느다란 획 하나가 지워지면 다른 글자가 돼요</td></tr>
+        <tr><td>글자 종류가 압도적으로 많아요</td><td>알파벳 인식기는 대소문자와 숫자, 기호를 합쳐 백 개 남짓만 구별하면 돼요. 한글은 현대 국어에서 만들 수 있는 음절 블록('강'처럼 한 덩어리로 쓰는 글자)만 1만 1172자예요(초성 19개, 중성 21개, 종성 28개를 곱한 수). 실무에서 자주 쓰이는 건 2천 자 남짓이에요. 그래도 인식기가 학습 중에 한 번도 못 본 음절이 나올 확률은 알파벳보다 훨씬 높아요</td></tr>
+        <tr><td>글자 안에 구조가 있어요</td><td>'강'과 '캉'은 초성에 가로획 하나가 더 있느냐로 갈려요. '믿'과 '민'은 받침 획 하나 차이예요. 전처리에서 가느다란 획 하나가 지워지면 다른 글자가 돼요</td></tr>
         <tr><td>한자와 영문이 섞여요</td><td>법률 문서와 오래된 공문서에는 한자가 남아 있고, 기술 문서에는 영문 약어와 단위가 박혀 있어요</td></tr>
       </tbody>
     </table>
-    <p>OCR이 글자를 정확히 읽었다고 해서 문서를 이해한 건 아니었어요. 결과를 평평한 텍스트 한 줄로 내보내면 제목·본문·표의 행과 열 같은 위치 관계가 사라져요. 그렇다고 OCR이 항상 좌표를 버리는 건 아니에요. Tesseract(오래된 무료 OCR 도구)의 TSV·hOCR 출력이나 PaddleOCR의 원시 결과는 글자와 상자 좌표를 함께 남겨요. 좌표를 버리는 건 OCR 자체가 아니라, 글만 평평하게 뽑는 출력 방식이었어요. 다음 글에서는 문서 쪽 길을 마치고, 사진에서 위치와 경계를 찾는 완전히 다른 길로 넘어갈게요.</p>
+    <p>OCR이 글자를 정확히 읽었다고 해서 문서를 이해한 건 아니었어요. 결과를 평평한 텍스트 한 줄로 내보내면 위치 관계가 사라져요. 제목인지 본문인지, 표의 몇 행 몇 열인지를 알 수 없게 돼요. 그렇다고 OCR이 항상 좌표를 버리는 건 아니에요. Tesseract(오래된 무료 OCR 도구)의 TSV·hOCR 출력이나 PaddleOCR의 원시 결과(가공하기 전 결과)는 글자와 상자 좌표를 함께 남겨요. 좌표를 버리는 건 OCR 자체가 아니라, 글만 평평하게 뽑는 출력 방식이었어요. 문서 쪽 길은 여기서 마쳐요. 다음 글에서는 사진에서 위치와 경계를 찾는, 완전히 다른 길로 넘어갈게요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — OCR 결과의 숫자나 칸이 어긋날 때</h2>
-    <p>OCR 오류는 마지막 표에서 발견되지만, 원인은 대개 <strong>앞쪽 정거장</strong>에 있어요. 틀린 모양을 보면 어느 정거장부터 열어 볼지 좁힐 수 있어요. 여기서 막히는 게 정상이에요. 숫자가 몇 배로 튀면 전처리를, 줄이 밀리면 기울기를, 특정 표만 틀어지면 레이아웃을 먼저 봐요.</p>
+    <p>OCR 오류는 마지막 표에서 발견돼요. 하지만 원인은 대개 <strong>앞쪽 정거장</strong>에 있어요. 틀린 모양을 보면 어느 정거장부터 열어 볼지 좁힐 수 있어요. 여기서 막히는 게 정상이에요. 숫자가 몇 배로 튀면 전처리를 먼저 봐요. 줄이 밀리면 기울기를, 특정 표만 틀어지면 레이아웃을 먼저 봐요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-decimal-lost">
           <td>OCR 결과 숫자가 원문보다 <strong>정확히 10배·100배</strong> 커져 있어요(1.5가 15로). 소수점이나 쉼표, 가느다란 받침이 빠진 글자가 같이 보여요</td>
           <td>인식 모델보다 <strong>전처리를 거친 중간 이미지</strong>예요. 잡음 제거·이진화 뒤의 이미지를 파일로 저장해 그 숫자 자리를 확대해 봐요</td>
-          <td>중간 이미지에서 점이 이미 없으면 전처리가 지운 거예요. 잡음 제거 강도를 낮추거나 끄고 같은 페이지를 다시 돌려 점이 살아나는지 봐요. 금액이라면 합계·부가세 검산으로 먼저 걸러요</td>
+          <td>중간 이미지에서 점이 이미 없으면 전처리가 지운 거예요. 잡음 제거 강도를 낮추거나 끄고 같은 페이지를 다시 돌려요. 점이 살아나는지 봐요. 금액이라면 합계·부가세 검산(다시 계산해 맞춰 보기)으로 먼저 걸러요</td>
         </tr>
         <tr id="suspect-skew-shift">
           <td>항목 이름과 값이 <strong>한 줄씩 밀려</strong> 붙어요. 계약 금액 칸에 바로 아래 줄 숫자가 들어가요. 워드에서 만든 PDF는 멀쩡하고 스캔본에서만 그래요</td>
-          <td>스캔 이미지의 <strong>기울기</strong>예요. 원본 이미지를 열어 글자 줄이 수평인지 보고, 검출 단계가 만든 줄 상자를 이미지 위에 그려 두 줄에 걸친 상자가 있는지 봐요</td>
+          <td>스캔 이미지의 <strong>기울기</strong>예요. 원본 이미지를 열어 글자 줄이 수평인지 봐요. 그리고 검출 단계가 만든 줄 상자를 이미지 위에 그려, 두 줄에 걸친 상자가 있는지 봐요</td>
           <td>기울기 보정(deskew)을 켜거나 종이를 반듯하게 다시 스캔해 같은 페이지를 돌려요. 값이 제자리로 돌아오면 기울기였어요. 들어온 숫자가 원문의 다른 줄에 있는지부터 가르는 방법은 <a href="value-vs-location-two-requests.html#suspect-wrong-field">값과 위치 편</a>과 같아요</td>
         </tr>
         <tr id="suspect-table-layout">
           <td>글자는 다 맞게 읽혔는데, <strong>특정 표에서만</strong> 값이 옆 행이나 옆 열로 들어가요</td>
-          <td>그 표의 <strong>모양</strong>이에요. 여러 행에 걸친 병합 셀이 있는지, 테두리 선 없이 여백만으로 열을 나눴는지 봐요. 전처리나 인식은 대개 범인이 아니에요</td>
-          <td>레이아웃 단계가 매긴 행·열 번호를 원본 위에 그려 틀어진 칸을 찾아요. 같은 서식이 반복된다면 그 서식만 칸 위치를 따로 지정하거나, 사람이 확인하는 단계를 넣어요</td>
+          <td>그 표의 <strong>모양</strong>이에요. 여러 행에 걸친 병합 셀이 있는지 봐요. 테두리 선 없이 여백만으로 열을 나눴는지도 봐요. 전처리나 인식은 대개 범인이 아니에요</td>
+          <td>레이아웃 단계가 매긴 행·열 번호를 원본 위에 그려 틀어진 칸을 찾아요. 같은 서식이 반복된다면 그 서식만 칸 위치를 따로 지정해요. 아니면 사람이 확인하는 단계를 넣어요</td>
         </tr>
         <tr id="suspect-no-trace">
           <td>OCR이 넘긴 텍스트부터 틀린 건 알았는데, <strong>어느 정거장에서 틀렸는지</strong> 몰라요. AI에게 물으면 매번 다른 원인을 추측해요</td>
           <td>파이프라인이 <strong>단계마다 무엇을 남기는지</strong>예요. 전처리 이미지, 검출 좌표, 인식 문자열과 신뢰도, 레이아웃 결과가 파일로 저장되는지 봐요</td>
-          <td>틀린 문서 한 장만 단계별 산출물을 전부 저장하게 돌려요. 원문과 처음 어긋나는 정거장이 원인이고, 그 뒤의 어긋남은 대개 거기서 번진 거예요</td>
+          <td>틀린 문서 한 장만, 단계별 산출물을 전부 저장하게 돌려요. 원문과 처음 어긋나는 정거장이 원인이에요. 그 뒤의 어긋남은 대개 거기서 번진 거예요</td>
         </tr>
       </tbody>
     </table>
-    <p>네 번째 줄이 나머지 셋의 전제예요. 중간 산출물이 없으면 앞의 세 확인을 할 재료가 없어서, 결과가 틀린 뒤가 아니라 <strong>처음 파이프라인을 만들 때</strong> 저장하게 해 두는 편이 싸요.</p>
+    <p>네 번째 줄이 되어 있어야 나머지 셋도 할 수 있어요. 중간 산출물이 없으면 앞의 세 가지를 확인할 재료가 없거든요. 결과가 틀린 뒤에 만들지 말고, <strong>처음 파이프라인을 만들 때</strong> 저장하게 해 두는 편이 싸요.</p>
     <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 — Claude Code 등 <span class="run-tag-why">— OCR 코드가 있는 프로젝트 폴더에서</span></p>
     <p>아래 글은 코드가 아니라 AI에게 보내는 부탁이에요. 붙여 넣으면 OCR 처리 단계를 찾아 표로 정리해 줘요. 직접 해 보세요.</p>
     <pre><code>이 프로젝트의 OCR 처리 흐름을 단계별로 찾아서 표로 보여 줘. 아직 코드는 고치지 마.
