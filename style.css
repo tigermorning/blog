@@ -309,46 +309,28 @@ main li {
   margin-bottom: 0.5rem;
 }
 
-/* 본문에 이미 쓰인 강조 태그를 크레용 손그림으로 꾸민다. 137개 글을
-   안 건드리고 기존 <strong>/<em> 위에 자동으로 입혀진다.
-
-   노란 형광펜도 <em>의 동그라미와 같은 두 가지 이유로 어긋나 있었다.
-   (1) 절대 위치 가상 요소(::before)로 그려서, <strong>이 줄바꿈되면 인라인
-       요소의 컨테이닝 블록이 0폭으로 무너져 형광펜이 아예 사라졌고,
-   (2) 한 줄에 들어가도 SVG 기본값 preserveAspectRatio='xMidYMid meet'이 비율을
-       지키느라 납작하게 눌려서 취소선처럼 보였다.
-   그래서 <strong> 자신의 배경에 얹고 box-decoration-break:clone으로 줄마다 다시
-   그린다. 크레용 모양은 선이 아니라 칠(fill)이라 preserveAspectRatio='none'으로
-   늘여도 굵기가 일그러지지 않는다. */
-main strong {
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  /* 한글 글자는 em 상자 안에서 아래쪽에 앉기 때문에, 형광펜 띠를 살짝 내려야
-     글자 띠 한가운데에 온다. 세로 padding은 인라인 요소의 줄 높이를 바꾸지
-     않으므로(줄 간격 1.85 안에서만 부푼다) 문단 모양에는 영향이 없다. */
-  padding: 0.06em 0 0.16em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='26' viewBox='0 0 220 26' preserveAspectRatio='none'%3E%3Cpath d='M2 8 L22 4 L42 9 L62 3 L82 8 L102 4 L122 9 L142 3 L162 8 L182 4 L202 9 L218 5 L218 15 L200 19 L182 14 L164 20 L146 15 L128 21 L110 16 L92 22 L74 17 L56 21 L38 16 L20 20 L2 17 Z' fill='%23ffd94a' opacity='0.85'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+/* 강조표시: 스프레이 크레용으로 둘러 그린 동그라미. 양 끝(테두리 자리)과 가운데(반복)를 따로 그려서
+   글자가 길어져도 알갱이가 늘어나지 않고, 줄이 바뀌면 동그라미가 다음 줄로 이어진다. */
+:root {
+  --spray-red: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX////lICvD0xzXAAAAAXRSTlMAQObYZgAAALhJREFUeNo90LtNwwAYBODP5winiMBlCqSMkoyCaFghBRKMkjEo2SQp6XAVWcjyT+PkqpPuodOx4C03tkFTYSO8Cj38Fl1VHIgBqt45T9s4tT9hQo3SIA++aAvqIh10M4GsZ9JPZBhJPxCXRbUfbj4jOazJgIzIFuob5wH76zIo/sjhRBzvBaslazcR7aeY0U1EyLohHGnrKjOoWWhe+KgxaHiqoq2KFTRzYV/YncNzH8aCR2jun/oHzxA+r0NX3JQAAAAASUVORK5CYII=") left / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX////lICvD0xzXAAAAAXRSTlMAQObYZgAAAMFJREFUeNo9z71RAlEUBeDv3bejBgiEBAaWYAE6Qh8WYQdWYEmOaws2gIGBiTOGD1n2GqyQnZnzD1TELeIA+Ul8zZFjLxQCZP5MKLjgIVN9t96UMnqbiFzqA2sus1W/7ij50dG/4H7AogW6oAk6KC2Yd8f4USCCOFW2A2oGswyWZVrFeQbyqBvGoDvZ1GAl8I3tUMhdxSbQV9SqbEsI1+EKZ4sUbpL6eui7Ybq/FzwLlmSuyCTsCA1PDftHDDD7H+gPkRs/65WWltIAAAAASUVORK5CYII=") right / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABIAQMAAADyAurJAAAABlBMVEX////lICvD0xzXAAAAAXRSTlMAQObYZgAAAkdJREFUeNrtlcFLVFEUxn9vxt4TGjNayCsFR+gPmFqEC2smKmgRtI02TbuggshIW9h7SehGomXQRtvU0kXQItRnSCNtLNoIpc8oHAVjJgzm6Tzf12IcHcfoD4j5bc6557uXcw8X7gd7Ma12z3QBXI7eI1apWm4l2kaQ7PpG2wH30NS15bvERmvPeuZVPbbNrtUP2SAzyliMRZtmlpq7Z2KQ8BYdOVJeWitJCvuIFsed/NpGeX2gw5o8oipTlYB8OXlJ66HTqtApqJYCUpSWJOVU1l4ciUqWrqlGNTmqZ1OSClIkR369HDhfCo586XPkSNo7N9HKaOZT8U1xqVx893pCIJWlOWlDkrS23AnG0LlpN9mW4laW8Pn88KTv3g58Z05aeg8Qs41xTAAedHIsYXdnmU/PRXe2e9ikqu0s4xmpboCmRLbu/YgRsgKzQCLkXyRo0KBBg/+Bk4CJCd7f1FgE0Eqc41zZp1bcLZ42Oq8PfZ/33BrJeEoqiYfXfFOFdCGSJtYfncjEt+WWJy33PXJdP1pUtady7pcbB8PFTvV0+lGAXyrLrzpJWT8Dw8Vw506n5UsO/q7NlLSlgrSaPdgup0+SZGj/NL+LHbvfPeARQbDtRTDTUV2w42Npbam0z/NirABQXLD1cbC+TdgUUJy9GMZLbCbHX1hbuzuKh93orJGbfjlz6fzbwQz2CgwkTmWApeRmfnkMveLCsJllx7Zsa+RMQeFC0J/duMFDG+J7ullfey7n+71e6Mey7frLGCMYLvQCmPAHowKsOL5C1wEAAAAASUVORK5CYII=") left / auto 100% repeat-x padding-box;
+  --spray-blue: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX///8rdOCKgyT1AAAAAXRSTlMAQObYZgAAALhJREFUeNo90LtNwwAYBODP5winiMBlCqSMkoyCaFghBRKMkjEo2SQp6XAVWcjyT+PkqpPuodOx4C03tkFTYSO8Cj38Fl1VHIgBqt45T9s4tT9hQo3SIA++aAvqIh10M4GsZ9JPZBhJPxCXRbUfbj4jOazJgIzIFuob5wH76zIo/sjhRBzvBaslazcR7aeY0U1EyLohHGnrKjOoWWhe+KgxaHiqoq2KFTRzYV/YncNzH8aCR2jun/oHzxA+r0NX3JQAAAAASUVORK5CYII=") left / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX///8rdOCKgyT1AAAAAXRSTlMAQObYZgAAAMFJREFUeNo9z71RAlEUBeDv3bejBgiEBAaWYAE6Qh8WYQdWYEmOaws2gIGBiTOGD1n2GqyQnZnzD1TELeIA+Ul8zZFjLxQCZP5MKLjgIVN9t96UMnqbiFzqA2sus1W/7ij50dG/4H7AogW6oAk6KC2Yd8f4USCCOFW2A2oGswyWZVrFeQbyqBvGoDvZ1GAl8I3tUMhdxSbQV9SqbEsI1+EKZ4sUbpL6eui7Ybq/FzwLlmSuyCTsCA1PDftHDDD7H+gPkRs/65WWltIAAAAASUVORK5CYII=") right / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABIAQMAAADyAurJAAAABlBMVEX///8rdOCKgyT1AAAAAXRSTlMAQObYZgAAAkdJREFUeNrtlcFLVFEUxn9vxt4TGjNayCsFR+gPmFqEC2smKmgRtI02TbuggshIW9h7SehGomXQRtvU0kXQItRnSCNtLNoIpc8oHAVjJgzm6Tzf12IcHcfoD4j5bc6557uXcw8X7gd7Ma12z3QBXI7eI1apWm4l2kaQ7PpG2wH30NS15bvERmvPeuZVPbbNrtUP2SAzyliMRZtmlpq7Z2KQ8BYdOVJeWitJCvuIFsed/NpGeX2gw5o8oipTlYB8OXlJ66HTqtApqJYCUpSWJOVU1l4ciUqWrqlGNTmqZ1OSClIkR369HDhfCo586XPkSNo7N9HKaOZT8U1xqVx893pCIJWlOWlDkrS23AnG0LlpN9mW4laW8Pn88KTv3g58Z05aeg8Qs41xTAAedHIsYXdnmU/PRXe2e9ikqu0s4xmpboCmRLbu/YgRsgKzQCLkXyRo0KBBg/+Bk4CJCd7f1FgE0Eqc41zZp1bcLZ42Oq8PfZ/33BrJeEoqiYfXfFOFdCGSJtYfncjEt+WWJy33PXJdP1pUtady7pcbB8PFTvV0+lGAXyrLrzpJWT8Dw8Vw506n5UsO/q7NlLSlgrSaPdgup0+SZGj/NL+LHbvfPeARQbDtRTDTUV2w42Npbam0z/NirABQXLD1cbC+TdgUUJy9GMZLbCbHX1hbuzuKh93orJGbfjlz6fzbwQz2CgwkTmWApeRmfnkMveLCsJllx7Zsa+RMQeFC0J/duMFDG+J7ullfey7n+71e6Mey7frLGCMYLvQCmPAHowKsOL5C1wEAAAAASUVORK5CYII=") left / auto 100% repeat-x padding-box;
+  --spray-green: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX///8fnVWdVmYfAAAAAXRSTlMAQObYZgAAALhJREFUeNo90LtNwwAYBODP5winiMBlCqSMkoyCaFghBRKMkjEo2SQp6XAVWcjyT+PkqpPuodOx4C03tkFTYSO8Cj38Fl1VHIgBqt45T9s4tT9hQo3SIA++aAvqIh10M4GsZ9JPZBhJPxCXRbUfbj4jOazJgIzIFuob5wH76zIo/sjhRBzvBaslazcR7aeY0U1EyLohHGnrKjOoWWhe+KgxaHiqoq2KFTRzYV/YncNzH8aCR2jun/oHzxA+r0NX3JQAAAAASUVORK5CYII=") left / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX///8fnVWdVmYfAAAAAXRSTlMAQObYZgAAAMFJREFUeNo9z71RAlEUBeDv3bejBgiEBAaWYAE6Qh8WYQdWYEmOaws2gIGBiTOGD1n2GqyQnZnzD1TELeIA+Ul8zZFjLxQCZP5MKLjgIVN9t96UMnqbiFzqA2sus1W/7ij50dG/4H7AogW6oAk6KC2Yd8f4USCCOFW2A2oGswyWZVrFeQbyqBvGoDvZ1GAl8I3tUMhdxSbQV9SqbEsI1+EKZ4sUbpL6eui7Ybq/FzwLlmSuyCTsCA1PDftHDDD7H+gPkRs/65WWltIAAAAASUVORK5CYII=") right / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABIAQMAAADyAurJAAAABlBMVEX///8fnVWdVmYfAAAAAXRSTlMAQObYZgAAAkdJREFUeNrtlcFLVFEUxn9vxt4TGjNayCsFR+gPmFqEC2smKmgRtI02TbuggshIW9h7SehGomXQRtvU0kXQItRnSCNtLNoIpc8oHAVjJgzm6Tzf12IcHcfoD4j5bc6557uXcw8X7gd7Ma12z3QBXI7eI1apWm4l2kaQ7PpG2wH30NS15bvERmvPeuZVPbbNrtUP2SAzyliMRZtmlpq7Z2KQ8BYdOVJeWitJCvuIFsed/NpGeX2gw5o8oipTlYB8OXlJ66HTqtApqJYCUpSWJOVU1l4ciUqWrqlGNTmqZ1OSClIkR369HDhfCo586XPkSNo7N9HKaOZT8U1xqVx893pCIJWlOWlDkrS23AnG0LlpN9mW4laW8Pn88KTv3g58Z05aeg8Qs41xTAAedHIsYXdnmU/PRXe2e9ikqu0s4xmpboCmRLbu/YgRsgKzQCLkXyRo0KBBg/+Bk4CJCd7f1FgE0Eqc41zZp1bcLZ42Oq8PfZ/33BrJeEoqiYfXfFOFdCGSJtYfncjEt+WWJy33PXJdP1pUtady7pcbB8PFTvV0+lGAXyrLrzpJWT8Dw8Vw506n5UsO/q7NlLSlgrSaPdgup0+SZGj/NL+LHbvfPeARQbDtRTDTUV2w42Npbam0z/NirABQXLD1cbC+TdgUUJy9GMZLbCbHX1hbuzuKh93orJGbfjlz6fzbwQz2CgwkTmWApeRmfnkMveLCsJllx7Zsa+RMQeFC0J/duMFDG+J7ullfey7n+71e6Mey7frLGCMYLvQCmPAHowKsOL5C1wEAAAAASUVORK5CYII=") left / auto 100% repeat-x padding-box;
+  --spray-orange: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX////uehA+2a/MAAAAAXRSTlMAQObYZgAAALhJREFUeNo90LtNwwAYBODP5winiMBlCqSMkoyCaFghBRKMkjEo2SQp6XAVWcjyT+PkqpPuodOx4C03tkFTYSO8Cj38Fl1VHIgBqt45T9s4tT9hQo3SIA++aAvqIh10M4GsZ9JPZBhJPxCXRbUfbj4jOazJgIzIFuob5wH76zIo/sjhRBzvBaslazcR7aeY0U1EyLohHGnrKjOoWWhe+KgxaHiqoq2KFTRzYV/YncNzH8aCR2jun/oHzxA+r0NX3JQAAAAASUVORK5CYII=") left / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX////uehA+2a/MAAAAAXRSTlMAQObYZgAAAMFJREFUeNo9z71RAlEUBeDv3bejBgiEBAaWYAE6Qh8WYQdWYEmOaws2gIGBiTOGD1n2GqyQnZnzD1TELeIA+Ul8zZFjLxQCZP5MKLjgIVN9t96UMnqbiFzqA2sus1W/7ij50dG/4H7AogW6oAk6KC2Yd8f4USCCOFW2A2oGswyWZVrFeQbyqBvGoDvZ1GAl8I3tUMhdxSbQV9SqbEsI1+EKZ4sUbpL6eui7Ybq/FzwLlmSuyCTsCA1PDftHDDD7H+gPkRs/65WWltIAAAAASUVORK5CYII=") right / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABIAQMAAADyAurJAAAABlBMVEX////uehA+2a/MAAAAAXRSTlMAQObYZgAAAkdJREFUeNrtlcFLVFEUxn9vxt4TGjNayCsFR+gPmFqEC2smKmgRtI02TbuggshIW9h7SehGomXQRtvU0kXQItRnSCNtLNoIpc8oHAVjJgzm6Tzf12IcHcfoD4j5bc6557uXcw8X7gd7Ma12z3QBXI7eI1apWm4l2kaQ7PpG2wH30NS15bvERmvPeuZVPbbNrtUP2SAzyliMRZtmlpq7Z2KQ8BYdOVJeWitJCvuIFsed/NpGeX2gw5o8oipTlYB8OXlJ66HTqtApqJYCUpSWJOVU1l4ciUqWrqlGNTmqZ1OSClIkR369HDhfCo586XPkSNo7N9HKaOZT8U1xqVx893pCIJWlOWlDkrS23AnG0LlpN9mW4laW8Pn88KTv3g58Z05aeg8Qs41xTAAedHIsYXdnmU/PRXe2e9ikqu0s4xmpboCmRLbu/YgRsgKzQCLkXyRo0KBBg/+Bk4CJCd7f1FgE0Eqc41zZp1bcLZ42Oq8PfZ/33BrJeEoqiYfXfFOFdCGSJtYfncjEt+WWJy33PXJdP1pUtady7pcbB8PFTvV0+lGAXyrLrzpJWT8Dw8Vw506n5UsO/q7NlLSlgrSaPdgup0+SZGj/NL+LHbvfPeARQbDtRTDTUV2w42Npbam0z/NirABQXLD1cbC+TdgUUJy9GMZLbCbHX1hbuzuKh93orJGbfjlz6fzbwQz2CgwkTmWApeRmfnkMveLCsJllx7Zsa+RMQeFC0J/duMFDG+J7ullfey7n+71e6Mey7frLGCMYLvQCmPAHowKsOL5C1wEAAAAASUVORK5CYII=") left / auto 100% repeat-x padding-box;
+  --spray-purple: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX///+LT+BvSZatAAAAAXRSTlMAQObYZgAAALhJREFUeNo90LtNwwAYBODP5winiMBlCqSMkoyCaFghBRKMkjEo2SQp6XAVWcjyT+PkqpPuodOx4C03tkFTYSO8Cj38Fl1VHIgBqt45T9s4tT9hQo3SIA++aAvqIh10M4GsZ9JPZBhJPxCXRbUfbj4jOazJgIzIFuob5wH76zIo/sjhRBzvBaslazcR7aeY0U1EyLohHGnrKjOoWWhe+KgxaHiqoq2KFTRzYV/YncNzH8aCR2jun/oHzxA+r0NX3JQAAAAASUVORK5CYII=") left / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAABIAQMAAACtE2WAAAAABlBMVEX///+LT+BvSZatAAAAAXRSTlMAQObYZgAAAMFJREFUeNo9z71RAlEUBeDv3bejBgiEBAaWYAE6Qh8WYQdWYEmOaws2gIGBiTOGD1n2GqyQnZnzD1TELeIA+Ul8zZFjLxQCZP5MKLjgIVN9t96UMnqbiFzqA2sus1W/7ij50dG/4H7AogW6oAk6KC2Yd8f4USCCOFW2A2oGswyWZVrFeQbyqBvGoDvZ1GAl8I3tUMhdxSbQV9SqbEsI1+EKZ4sUbpL6eui7Ybq/FzwLlmSuyCTsCA1PDftHDDD7H+gPkRs/65WWltIAAAAASUVORK5CYII=") right / auto 100% no-repeat border-box, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABIAQMAAADyAurJAAAABlBMVEX///+LT+BvSZatAAAAAXRSTlMAQObYZgAAAkdJREFUeNrtlcFLVFEUxn9vxt4TGjNayCsFR+gPmFqEC2smKmgRtI02TbuggshIW9h7SehGomXQRtvU0kXQItRnSCNtLNoIpc8oHAVjJgzm6Tzf12IcHcfoD4j5bc6557uXcw8X7gd7Ma12z3QBXI7eI1apWm4l2kaQ7PpG2wH30NS15bvERmvPeuZVPbbNrtUP2SAzyliMRZtmlpq7Z2KQ8BYdOVJeWitJCvuIFsed/NpGeX2gw5o8oipTlYB8OXlJ66HTqtApqJYCUpSWJOVU1l4ciUqWrqlGNTmqZ1OSClIkR369HDhfCo586XPkSNo7N9HKaOZT8U1xqVx893pCIJWlOWlDkrS23AnG0LlpN9mW4laW8Pn88KTv3g58Z05aeg8Qs41xTAAedHIsYXdnmU/PRXe2e9ikqu0s4xmpboCmRLbu/YgRsgKzQCLkXyRo0KBBg/+Bk4CJCd7f1FgE0Eqc41zZp1bcLZ42Oq8PfZ/33BrJeEoqiYfXfFOFdCGSJtYfncjEt+WWJy33PXJdP1pUtady7pcbB8PFTvV0+lGAXyrLrzpJWT8Dw8Vw506n5UsO/q7NlLSlgrSaPdgup0+SZGj/NL+LHbvfPeARQbDtRTDTUV2w42Npbam0z/NirABQXLD1cbC+TdgUUJy9GMZLbCbHX1hbuzuKh93orJGbfjlz6fzbwQz2CgwkTmWApeRmfnkMveLCsJllx7Zsa+RMQeFC0J/duMFDG+J7ullfey7n+71e6Mey7frLGCMYLvQCmPAHowKsOL5C1wEAAAAASUVORK5CYII=") left / auto 100% repeat-x padding-box;
 }
-
-/* 강조 문장을 감싸는 크레용 동그라미. 예전에는 절대 위치 가상 요소로 그렸는데
-   두 가지 이유로 글자와 상관없는 자리에 찍혔다.
-   (1) <em>이 줄바꿈되면 인라인 요소의 컨테이닝 블록이 0폭으로 무너져서
-       동그라미가 줄 사이 빈자리에 떨어졌고,
-   (2) 한 줄에 들어가도 SVG 기본값 preserveAspectRatio='xMidYMid meet'이 비율을
-       지키느라 상자 가운데에 작은 타원만 그려서 엉뚱한 몇 글자만 감쌌다.
-   그래서 h1/.hl과 같은 방식으로 <em> 자신의 배경에 얹고 box-decoration-break:
-   clone으로 줄마다 자기 글자 폭만큼 다시 그린다. preserveAspectRatio='none'으로
-   상자에 맞춰 늘이되, 그러면 선 굵기까지 눌리므로 vector-effect=
-   'non-scaling-stroke'로 굵기를 고정한다. 세로 여백은 줄 간격(line-height 1.85)
-   안에서만 부풀도록 0.32em으로 잡아 위아래 줄을 침범하지 않고, 가로 여백은 두지
-   않아 문단의 글자 위치가 그대로 유지된다. */
+main strong,
 main em {
-  font-style: italic;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  padding: 0.32em 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='70' viewBox='0 0 160 70' preserveAspectRatio='none'%3E%3Cpath d='M5 34 C1 12 38 2 80 3 C126 4 158 13 155 33 C152 55 106 68 76 67 C38 66 3 56 7 36' fill='none' stroke='%23ff5a5f' stroke-width='3.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  border: 0 solid transparent;
+  border-width: 0 0.78em;
+  margin: 0 -0.04em 0 -0.26em;
+  padding: 0.16em 0 0.24em;
+  background: var(--spray-red);
 }
+main em { font-style: normal; background: var(--spray-purple); }
+main :is(p, li, tr, dd):nth-of-type(5n+2) strong { background: var(--spray-blue); }
+main :is(p, li, tr, dd):nth-of-type(5n+3) strong { background: var(--spray-green); }
+main :is(p, li, tr, dd):nth-of-type(5n+4) strong { background: var(--spray-orange); }
+main :is(p, li, tr, dd):nth-of-type(5n) strong { background: var(--spray-purple); }
 
 main code {
   font-family: 'Consolas', 'Menlo', monospace;
@@ -1519,6 +1501,8 @@ details[open] > summary .tree-toggle-icon {
 .why-read .why-card strong {
   background: none;
   padding: 0;
+  border: 0;
+  margin: 0;
   margin-bottom: 0.15rem;
   font-family: var(--font-subhead);
   font-weight: var(--font-subhead-weight, 400);
