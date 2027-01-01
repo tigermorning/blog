@@ -45,34 +45,38 @@
 
     <hr>
 
-    <p><a href="how-ai-learns-from-data.html">앞 글에서</a> 학습을 "예측 → 오차 → 조정"의 반복이라고 했는데, 말로만 들으면 여전히 막연했어요. 그래서 실제로 가장 작은 학습을 직접 돌려봤어요. 파라미터<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>가 weight 하나, bias 하나뿐인 가장 작은 모델에게 데이터만 줘요. 그러고 규칙을 스스로 찾게 하는 거예요. weight는 입력에 곱하는 숫자이고, bias는 마지막에 더하는 숫자예요. 이 글에서는 "기울기"와 "절편"이라고도 불러요.</p>
+    <p><a href="how-ai-learns-from-data.html">앞 글에서</a> 학습은 "예측 → 오차 → 조정"의 반복이라고 했어요. 그런데 말로만 들으면 여전히 막연했어요. 그래서 실제로 가장 작은 학습을 직접 돌려 봤어요. 파라미터<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>가 weight 하나, bias 하나뿐인 가장 작은 모델이에요. 이 모델에게 데이터만 줘요. 그러고 규칙을 스스로 찾게 해요. weight는 입력에 곱하는 숫자이고, bias는 마지막에 더하는 숫자예요. 이 글에서는 "기울기"와 "절편"이라고도 불러요.</p>
 
     <h2><span class="hl">torch, 두 개념만 알면 충분했어요</span></h2>
     <p><strong>torch(PyTorch)</strong>는 딥러닝에서 가장 널리 쓰는 파이썬 라이브러리(미리 만들어 둔 코드 묶음)예요. 지금 필요한 건 두 가지뿐이었어요.</p>
     <table>
       <thead><tr><th>개념</th><th>뜻</th><th>이 실습에서 하는 일</th></tr></thead>
       <tbody>
-        <tr><td><a href="turning-data-into-numbers.html">텐서(tensor)</a></td><td>숫자 배열</td><td>같은 코드가 CPU에서도 GPU에서도(둘 다 계산을 해 주는 부품이에요) 그대로 돌아요. 데이터를 어느 장치(device)에 올리느냐만 바꿔 주면 돼요</td></tr>
-        <tr><td>autograd(자동 미분)</td><td>torch가 계산 과정을 속으로 기억해 두는 기능</td><td><code>loss.backward()</code> 한 줄이면 "각 파라미터가 오차에 얼마나 기여했는지"를 알아서 계산해요. 이 값이 기울기(gradient)예요. <a href="how-ai-learns-from-data.html">앞서 말한</a> 역전파(오차를 거꾸로 되짚는 계산)를 torch가 대신 해 주는 셈이에요</td></tr>
+        <tr><td><a href="turning-data-into-numbers.html">텐서(tensor)</a></td><td>숫자 배열이에요</td><td>같은 코드가 CPU에서도 GPU에서도 그대로 돌아요(둘 다 계산을 해 주는 부품이에요). 데이터를 어느 장치(device)에 올리느냐만 바꿔 주면 돼요</td></tr>
+        <tr><td>autograd(자동 미분)</td><td>torch가 계산 과정을 속으로 기억해 두는 기능이에요</td><td><code>loss.backward()</code> 한 줄이면 "각 파라미터가 오차에 얼마나 기여했는지"를 알아서 계산해요. 이 값이 기울기(gradient)예요. <a href="how-ai-learns-from-data.html">앞서 말한</a> 역전파(오차를 거꾸로 되짚는 계산)를 torch가 대신 해 주는 셈이에요</td></tr>
       </tbody>
     </table>
 
     <h2><span class="hl">카페 매출을 예측해보기</span> — 네 단계</h2>
-    <p>작은 카페를 연다고 해봤어요. 하루 방문객 수를 보면 그날 매출을 얼추 예측하고 싶은데, 가진 건 지난 30일치 (방문객 수, 매출) 기록뿐이에요. 방문객이 많은 날은 매출도 높으니 둘 사이에 대략 직선 관계가 있을 것 같아요. 하지만 정확한 식은 몰라요. 손님이 얼마를 쓰는지, 기본 매출은 얼마인지 모르니까요. 이 관계식을 데이터만 보고 모델이 찾게 해보는 거예요.</p>
-    <p>할 일은 네 단계였어요. 데이터는 숨은 규칙 <strong>매출 = 2 × 방문객 + 1</strong>(매출 단위는 만원이라고 해볼게요)으로 만들었어요. 여기에 날마다 조금씩 다른 잡음(어긋나게 섞은 무작위 값)을 더했어요. 모델은 이 '2'와 '1'을 전혀 모른 채 출발해요.</p>
+    <p>작은 카페를 연다고 해 봤어요. 하루 방문객 수를 보면 그날 매출을 얼추 예측하고 싶어요. 가진 건 지난 30일치 (방문객 수, 매출) 기록뿐이에요. 방문객이 많은 날은 매출도 높아요. 그러니 둘 사이에 대략 직선 관계가 있을 것 같아요. 하지만 정확한 식은 몰라요. 손님이 얼마를 쓰는지, 기본 매출은 얼마인지 모르니까요. 이 관계식을 모델이 데이터만 보고 찾게 해 보는 거예요.</p>
+    <p>할 일은 네 단계였어요. 데이터는 숨은 규칙 <strong>매출 = 2 × 방문객 + 1</strong>로 만들었어요(매출 단위는 만원이라고 해 볼게요). 여기에 날마다 조금씩 다른 잡음(어긋나게 섞은 무작위 값)을 더했어요. 모델은 이 '2'와 '1'을 전혀 모른 채 출발해요.</p>
     <table>
       <thead><tr><th>단계</th><th>하는 일</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>숨은 직선 규칙에서 나온 데이터를 만든다</td></tr>
-        <tr><td>2</td><td>그 데이터를 눈으로 본다</td></tr>
-        <tr><td>3</td><td>모델에게 규칙을 안 알려준 채 스스로 찾게 한다 (예측 → 오차 → 조정)</td></tr>
-        <tr><td>4</td><td>찾은 규칙과 줄어든 오차를 그래프로 확인한다</td></tr>
+        <tr><td>1</td><td>숨은 직선 규칙에서 나온 데이터를 만들어요</td></tr>
+        <tr><td>2</td><td>그 데이터를 눈으로 봐요</td></tr>
+        <tr><td>3</td><td>모델에게 규칙을 안 알려 준 채 스스로 찾게 해요 (예측 → 오차 → 조정)</td></tr>
+        <tr><td>4</td><td>찾은 규칙과 줄어든 오차를 그래프로 확인해요</td></tr>
       </tbody>
     </table>
 
     <h2><span class="hl">학습시키기</span> — 경사하강이 실제로 하는 일</h2>
-    <p>여기가 핵심이었어요. weight·bias를 엉뚱한 값(0)에서 출발시켜 예측 → 오차 → 조정을 600번 반복해요. 이 반복이 경사하강<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>이에요.</p>
-    <p>아래 코드는 두 숫자 <code>w</code>(weight)와 <code>b</code>(bias)를 0에서 시작해요. 그다음 "예측하기 → 오차 재기 → 기울기 구하기 → 값 조금 고치기"를 600번 되풀이해요. 직접 해 보고 싶으면 Colab(웹 브라우저에서 파이썬 코드를 돌리는 구글 서비스)에서 실행하고, 읽기만 해도 괜찮아요. 한 줄씩 다 이해하지 못해도 돼요. 여기서 막히는 게 정상이에요.</p>
+    <p>여기가 핵심이었어요. weight와 bias를 엉뚱한 값(0)에서 출발시켜요. 그리고 예측 → 오차 → 조정을 600번 반복해요. 이 반복이 경사하강<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 404" role="img" aria-label="로봇 앞에 손잡이가 둘 있다. 곱하는 숫자 w와 더하는 숫자 b가 처음엔 모두 0이다. 600번 고친 뒤에는 2.07과 0.79가 되어 숨은 정답 2와 1에 가까워진다."><rect x="8" y="8" width="384" height="142" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">출발할 때</text><g transform="translate(58 106)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g><circle cx="166" cy="80" r="26" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M166 80v-18" transform="rotate(0 166 80)" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><text x="200" y="74" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">w</text><text x="200" y="96" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">0</text><text x="170" y="132" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">곱하기</text><circle cx="286" cy="80" r="26" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M286 80v-18" transform="rotate(0 286 80)" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><text x="320" y="74" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">b</text><text x="320" y="96" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">0</text><text x="290" y="132" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">더하기</text><path class="kid-march" d="M200 156V180" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 188) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="218" y="178" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">600번 고쳐요</text><rect x="8" y="198" width="384" height="142" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="226" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">600번 뒤</text><g transform="translate(58 296)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><circle cx="166" cy="270" r="26" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M166 270v-18" transform="rotate(50 166 270)" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><text x="200" y="264" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">w</text><text x="200" y="286" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">2.07</text><text x="170" y="322" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">곱하기</text><circle cx="286" cy="270" r="26" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M286 270v-18" transform="rotate(25 286 270)" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><text x="320" y="264" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">b</text><text x="320" y="286" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">0.79</text><text x="290" y="322" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">더하기</text><rect x="8" y="352" width="384" height="44" rx="14" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="380" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">숨은 정답은 2와 1이에요</text></svg>
+      <figcaption>로봇은 숨은 규칙을 몰라요. 틀린 정도를 보고 손잡이 두 개를 조금씩 돌렸어요.</figcaption>
+    </figure>
+    <p>아래 코드는 두 숫자 <code>w</code>(weight)와 <code>b</code>(bias)를 0에서 시작해요. 그다음 "예측하기 → 오차 재기 → 기울기 구하기 → 값 조금 고치기"를 600번 되풀이해요. 직접 해 보고 싶으면 Colab(웹 브라우저에서 파이썬 코드를 돌리는 구글 서비스)에서 실행해요. 읽기만 해도 괜찮아요. 한 줄씩 다 이해하지 못해도 돼요. 여기서 막히는 게 정상이에요.</p>
     <p class="run-tag">실행: Colab <span class="run-tag-why">— torch 설치 번거로움 없이 바로 실행 가능</span></p>
     <pre>w = torch.zeros(1, 1, requires_grad=True)
 b = torch.zeros(1, requires_grad=True)
@@ -89,53 +93,62 @@ for step in range(600):
         w -= lr * w.grad             # 경사하강: 기울기 반대 방향으로 한 걸음
         b -= lr * b.grad
         w.grad.zero_(); b.grad.zero_()</pre>
-    <p>실행하면 마지막에 <strong>학습된 규칙: 매출 = 2.07 × 방문객 + 0.79</strong>처럼 두 숫자가 출력됐어요. 이 값이 숨은 정답(2, 1)에 가까웠어요. 아무도 규칙을 알려주지 않았는데, 데이터만으로 규칙을 찾아낸 거예요. 결과를 그래프로 보면 흩어진 점들 한가운데를 빨간 직선이 지나가요. 오차(loss)는 급히 떨어졌다가 평평해져요.</p>
+    <p>실행하면 마지막에 <strong>학습된 규칙: 매출 = 2.07 × 방문객 + 0.79</strong>처럼 두 숫자가 나왔어요. 숨은 정답(2, 1)에 가까운 값이에요. 아무도 규칙을 알려 주지 않았는데, 데이터만으로 규칙을 찾아낸 거예요. 결과를 그래프로 보면 흩어진 점들 한가운데를 빨간 직선이 지나가요. 오차(loss)는 급히 떨어졌다가 평평해져요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 266" role="img" aria-label="하루 기록을 나타내는 노란 점 30개가 오른쪽 위로 흩어져 있고, 그 한가운데를 빨간 직선이 지나간다."><rect x="8" y="8" width="384" height="250" rx="18" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M52 30V214H374" fill="none" stroke="#3b3630" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="97" cy="178" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="108" cy="175" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="113" cy="177" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="130" cy="184" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="137" cy="162" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="143" cy="159" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="148" cy="149" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="157" cy="169" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="172" cy="160" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="181" cy="137" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="184" cy="145" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="197" cy="147" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="207" cy="119" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="213" cy="131" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="221" cy="112" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="229" cy="104" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="242" cy="123" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="247" cy="101" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="259" cy="104" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="268" cy="107" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="272" cy="89" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="282" cy="85" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="286" cy="76" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="301" cy="64" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="302" cy="76" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="313" cy="69" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="324" cy="58" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="338" cy="49" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="341" cy="44" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><circle cx="351" cy="41" r="6" fill="#ffd84d" stroke="#3b3630" stroke-width="2"/><path d="M74 205L370 37" fill="none" stroke="#e0483c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="214" y="242" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">방문객 →</text><text x="62" y="46" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">매출 ↑</text><text x="372" y="160" text-anchor="end" font-family="var(--font-body)" font-size="15" fill="#3b3630">점 = 하루 기록</text><text x="372" y="186" text-anchor="end" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">빨간 선 = 찾은 규칙</text></svg>
+      <figcaption>점은 잡음 때문에 조금씩 흩어져 있어요. 모델은 그 한가운데를 지나는 선을 찾았어요. (모양만 보여 주는 그림이에요)</figcaption>
+    </figure>
     <table>
-      <thead><tr><th>학습된 값</th><th>업무 언어로 읽으면</th></tr></thead>
+      <thead><tr><th>학습된 값</th><th>가게 일로 읽으면</th></tr></thead>
       <tbody>
         <tr><td>기울기 약 2.07</td><td>방문객이 100명 늘면 매출이 약 207만원 늘어요 (숨은 정답은 2)</td></tr>
         <tr><td>절편 약 0.8</td><td>방문객이 0명인 날에도 잡히는 기본 매출(배달·포장 매출) 정도예요 (숨은 정답은 1)</td></tr>
       </tbody>
     </table>
-    <p>절편이 기울기보다 정답에서 더 흔들리는 이유는 아래 <a href="#suspect-intercept-wobble">이럴 때 의심하세요</a>에서 다뤄요.</p>
+    <p>절편은 기울기보다 정답에서 더 흔들려요. 그 이유는 아래 <a href="#suspect-intercept-wobble">이럴 때 의심하세요</a>에서 다뤄요.</p>
 
     <h2><span class="hl">거대 언어 모델과 다른 점은 오직 규모</span></h2>
-    <p>거대 언어 모델도 이 카페 실습과 다르지 않았어요. 방식은 똑같이 "예측 → 오차 → 조정"의 반복이고, 다른 점은 오직 규모예요.</p>
+    <p>거대 언어 모델(글을 쓰는 아주 큰 AI)도 이 카페 실습과 다르지 않았어요. 방식은 똑같이 "예측 → 오차 → 조정"의 반복이에요. 배우는 방식만 놓고 보면 다른 점은 오직 규모예요. 모델 안의 구조는 훨씬 복잡해요.</p>
     <table>
       <thead><tr><th></th><th>카페 실습</th><th>거대 언어 모델</th></tr></thead>
       <tbody>
         <tr><td>weight·bias 개수</td><td>2개</td><td>수십억~수천억 개</td></tr>
-        <tr><td>예측하는 것</td><td>숫자 하나(매출)</td><td>다음 토큰의 확률분포<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup></td></tr>
-        <tr><td>갱신 루프</td><td>손으로 직접 씀</td><td>실무에서는 <code>torch.nn.Linear</code>·<code>torch.optim.SGD</code> 같은 도구로 줄여 씀</td></tr>
+        <tr><td>예측하는 것</td><td>숫자 하나(매출)</td><td>다음 토큰(글을 잘게 자른 조각)의 확률분포<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup></td></tr>
+        <tr><td>값을 고치는 반복(갱신 루프)</td><td>손으로 직접 써요</td><td>실무에서는 <code>torch.nn.Linear</code>·<code>torch.optim.SGD</code> 같은 도구로 줄여 써요</td></tr>
       </tbody>
     </table>
-    <p>굳이 손으로 쓴 이유는 경사하강이 실제로 무엇을 하는지 한 번 보기 위해서였어요. 이 작은 학습을 웹 전체 규모의 글로 돌린 것이 바로 모델의 <strong>사전학습(pretraining, 본격적으로 쓰기 전에 먼저 크게 배우는 단계)</strong>이에요. 다음 글에서는 "매출"처럼 연속된 숫자가 아니라 "어느 쪽인가"를 고르는 분류 문제, softmax와 MNIST 손글씨 분류를 볼게요.</p>
+    <p>굳이 손으로 쓴 이유가 있어요. 경사하강이 실제로 무엇을 하는지 한 번 보기 위해서였어요. 이 작은 학습을 웹 전체 규모의 글로 돌린 것이 바로 모델의 <strong>사전학습(pretraining, 본격적으로 쓰기 전에 먼저 크게 배우는 단계)</strong>이에요. 다음 글에서는 분류 문제를 볼게요. "매출"처럼 연속된 숫자를 맞히는 게 아니라 "어느 쪽인가"를 고르는 문제예요. softmax와 MNIST 손글씨 분류로 봐요.</p>
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">파라미터(parameter) — 학습하면서 조금씩 고쳐지는 모델 안의 숫자들로, 이 실습에서는 weight와 bias 둘이에요. <a href="#fnref1">↩</a></li>
-        <li id="fn2">경사하강(gradient descent) — 오차를 "언덕"으로 보고, 기울기의 반대 방향으로 한 걸음씩 내려가며 오차가 가장 낮은 곳을 찾는 방법이에요(<a href="how-ai-learns-from-data.html">앞 글</a>에서 소개했어요). <a href="#fnref2">↩</a></li>
-        <li id="fn3">확률분포 — 가능한 후보마다 확률을 하나씩 매겨 전부 더하면 1이 되게 한 것으로, <a href="softmax-and-mnist-classification.html">다음 글</a>의 softmax가 만들어 내요. <a href="#fnref3">↩</a></li>
+        <li id="fn1">파라미터(parameter) — 학습하면서 조금씩 고쳐지는 모델 안의 숫자들이에요. 이 실습에서는 weight와 bias 둘이에요. <a href="#fnref1">↩</a></li>
+        <li id="fn2">경사하강(gradient descent) — 오차를 "언덕"으로 보고, 기울기의 반대 방향으로 한 걸음씩 내려가는 방법이에요. 그렇게 오차가 가장 낮은 곳을 찾아요(<a href="how-ai-learns-from-data.html">앞 글</a>에서 소개했어요). <a href="#fnref2">↩</a></li>
+        <li id="fn3">확률분포 — 가능한 후보마다 확률을 하나씩 매긴 거예요. 전부 더하면 1이 돼요. <a href="softmax-and-mnist-classification.html">다음 글</a>의 softmax가 만들어 내요. <a href="#fnref3">↩</a></li>
       </ol>
     </section>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 학습시킨 결과가 이상해 보일 때</h2>
-    <p>학습 코드는 틀려도 에러를 잘 안 내요. 끝까지 돌고 숫자도 나와요. 그래서 "이게 잘된 건가?"를 판단할 자리를 미리 알아 두면, 멀쩡한 걸 고치거나 망가진 걸 넘기는 일이 줄어요.</p>
+    <p>학습 코드는 틀려도 에러를 잘 안 내요. 끝까지 돌고 숫자도 나와요. 그래서 "이게 잘된 건가?"를 판단할 자리를 미리 알아 두면 좋아요. 멀쩡한 걸 고치거나 망가진 걸 그냥 넘기는 일이 줄어요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-intercept-wobble">
-          <td>기울기는 정답에 가까운데 <strong>절편만</strong> 눈에 띄게 벗어나 있어요(정답 1인데 0.79 같은 식으로요). 같은 코드를 다시 돌릴 때마다 절편 값이 꽤 달라지기도 해요</td>
+          <td>기울기는 정답에 가까운데 <strong>절편만</strong> 눈에 띄게 벗어나 있어요(정답은 1인데 0.79가 나오는 식이에요). 같은 코드를 다시 돌릴 때마다 절편 값이 꽤 달라지기도 해요</td>
           <td>학습 코드보다 <strong>데이터</strong>예요. 입력값(여기서는 방문객 수)이 어느 범위에 몰려 있는지 봐요</td>
-          <td>절편은 입력이 0일 때의 값인데, 데이터의 중심이 0에서 멀수록 그 먼 지점을 추정하는 일이라 잡음에 더 흔들려요. 입력에서 평균을 빼고 다시 돌려 봐요 — 흔들림이 줄어들면 버그가 아니라 원래 그런 거예요</td>
+          <td>절편은 입력이 0일 때의 값이에요. 그래서 데이터에서 떨어진 지점을 추정하는 일이 돼요. 데이터의 중심이 0에서 멀수록 잡음에 더 흔들려요. 입력에서 평균을 빼고 다시 돌려 봐요. 흔들림이 줄어들면 버그가 아니라 원래 그런 거예요</td>
         </tr>
         <tr id="suspect-rewritten-loop">
-          <td>손으로 쓴 루프를 <code>nn.Linear</code>·<code>optim.SGD</code>로 바꿔 달라고 했더니, 같은 데이터·같은 반복 수인데 결과가 달라요. 값이 거의 안 움직이거나 몇 걸음 만에 <code>nan</code>(숫자가 아니라는 표시)으로 터져요</td>
-          <td>바뀐 루프 안의 세 줄이에요 — 기울기를 0으로 지우는 줄, 한 걸음 내딛는 줄, 그리고 학습률 값이요</td>
-          <td>이 도구들이 대신해 주는 건 손으로 쓴 <code>w -= lr * w.grad</code>와 <code>w.grad.zero_()</code>예요. 기울기를 지우는 줄이 빠지면 매 걸음 기울기가 쌓여서 발산(값이 걷잡을 수 없이 커짐)하고, 학습률이 커도 비슷하게 터져요. 한 걸음마다 손실 값(오차)을 찍어 보면 처음부터 커지는지, 어느 순간부터 급히 커지는지가 보여요</td>
+          <td>손으로 쓴 루프(반복 코드)를 <code>nn.Linear</code>·<code>optim.SGD</code>로 바꿔 달라고 했어요. 그런데 같은 데이터·같은 반복 수인데 결과가 달라요. 값이 거의 안 움직이거나, 몇 걸음 만에 <code>nan</code>(숫자가 아니라는 표시)으로 터져요</td>
+          <td>바뀐 루프 안의 세 줄이에요. 기울기를 0으로 지우는 줄, 한 걸음 내딛는 줄, 그리고 학습률(한 걸음의 크기) 값이에요</td>
+          <td>이 도구들이 대신해 주는 건 손으로 쓴 <code>w -= lr * w.grad</code>와 <code>w.grad.zero_()</code>예요. 기울기를 지우는 줄이 빠지면 매 걸음 기울기가 쌓여서 발산해요(값이 걷잡을 수 없이 커져요). 학습률이 커도 비슷하게 터져요. 한 걸음마다 손실 값(오차)을 찍어 봐요. 처음부터 커지는지, 어느 순간부터 급히 커지는지가 보여요</td>
         </tr>
       </tbody>
     </table>
+
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 230" role="img" aria-label="기록을 나타내는 점이 오른쪽에 몰려 있다. 그 점들을 지나는 선 셋은 오른쪽에서는 거의 겹치지만 왼쪽 끝, 방문객 0명 자리에서는 크게 벌어진다."><rect x="8" y="8" width="384" height="214" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><path d="M60 30V190H380" fill="none" stroke="#3b3630" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 190v8" fill="none" stroke="#3b3630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="62" y="211" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">방문객 0명</text><circle cx="270" cy="96" r="7" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><circle cx="286" cy="76" r="7" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><circle cx="300" cy="92" r="7" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><circle cx="316" cy="66" r="7" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><circle cx="330" cy="80" r="7" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><circle cx="344" cy="58" r="7" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><circle cx="286" cy="100" r="7" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><circle cx="322" cy="90" r="7" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><path d="M60 142L370 62" fill="none" stroke="#e0483c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 172L370 55" fill="none" stroke="#e0483c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 114L370 69" fill="none" stroke="#e0483c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M46 112v62M40 120l6-9 6 9M40 166l6 9 6-9" fill="none" stroke="#3b3630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="74" y="54" text-anchor="start" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">여기가 많이 흔들려요</text><path class="kid-march" d="M110 64L82 94" fill="none" stroke="#c5352a" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(76 100) rotate(135)" fill="none" stroke="#c5352a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="302" y="132" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">기록은 여기 몰려</text><text x="302" y="152" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">있어요</text><text x="302" y="211" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">방문객이 많은 날</text></svg>
+      <figcaption>기록이 모인 곳에서는 선이 거의 같아요. 멀리 떨어진 0명 자리에서는 조금만 기울어도 값이 크게 달라져요.</figcaption>
+    </figure>
 
     <a class="post-nav" href="softmax-and-mnist-classification.html">
       <span class="post-nav-label">다음 편 →</span>

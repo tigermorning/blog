@@ -27,7 +27,7 @@
     <p class="post-date">2026. 8. 7.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">LLM 실행 경로는 공개 클라우드, 클라우드 사업자의 <strong>조직 전용 환경</strong>, 내 장비의 세 갈래다.</p>
+    <p class="one-liner">LLM(글을 읽고 쓰는 큰 AI 모델)을 돌리는 곳은 세 가지다. 공개 클라우드, 클라우드 사업자가 만들어 주는 <strong>조직 전용 환경</strong>, 내 장비다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -45,29 +45,37 @@
 
     <hr>
 
-    <p><a href="running-local-llm-with-ollama.html">직접 돌려봤으니</a> 이제 비교할 자격이 생겼어요. 실습을 하면서 저는 두 가지 감정을 번갈아 느꼈어요. 하나는 "이게 정말 내 컴퓨터 안에서 도는구나" 하는 놀라움이고, 다른 하나는 "그런데 이걸로 진짜 일을 시킬 수 있나" 하는 의심이었어요. 둘 다 정확한 반응이었어요.</p>
+    <p><a href="running-local-llm-with-ollama.html">직접 돌려봤으니</a> 이제 비교할 자격이 생겼어요. 실습을 하면서 저는 두 가지 마음을 번갈아 느꼈어요. 하나는 "이게 정말 내 컴퓨터 안에서 도는구나" 하는 놀라움이에요. 다른 하나는 "그런데 이걸로 진짜 일을 시킬 수 있나" 하는 의심이에요. 둘 다 정확한 반응이었어요.</p>
 
     <h2><span class="hl">갈래는 둘이 아니라 셋이다</span></h2>
-    <p>이 글은 LLM(글을 읽고 쓰는 큰 AI 모델)을 어디에서 돌릴지를 따져 봐요. 많은 사람이 이 문제를 "로컬이냐 API냐"라는 두 갈래로 놓고 시작해요. 로컬은 내 컴퓨터 안에서 돌리는 것이고, API(프로그램끼리 부탁을 주고받는 창구)는 남의 서버에 부탁하는 거예요. 그런데 그렇게 두 갈래로만 보면, 규제 산업(법이나 규칙이 엄격한 분야)에서 실제로 가장 많이 쓰이는 세 번째 갈래가 통째로 빠져요.</p>
-    <p>첫째는 <strong>공개 클라우드 API</strong>예요. 모델 제공사가 운영하는 공용 인프라(컴퓨터와 네트워크 같은 기반 설비)에 인터넷으로 요청(HTTP 요청)을 보내고 답을 받아요.</p>
-    <p>둘째는 <strong>관리형 프라이빗 배포</strong>예요. 클라우드 사업자가 자기 인프라 위에 조직 전용 환경을 열어주고, 그 안에서만 모델이 돌게 하는 방식이에요(Microsoft Foundry, Amazon Bedrock, Google Vertex AI가 대표적이에요). 물리적으로는 남의 데이터센터예요. 하지만 데이터가 처리되는 리전(데이터센터가 있는 지역)이 계약으로 고정돼요. 프롬프트(AI에게 보내는 글)가 모델 학습에 쓰이지 않는다는 것도 문서로 보장돼요.</p>
-    <p>셋째는 <strong>로컬 또는 온프레미스</strong>(회사가 직접 운영하는 서버실에서 돌리는 방식)예요. 제가 앞 편에서 Ollama로 직접 해본 그것, 또는 그것의 서버실 버전이에요.</p>
+    <p>이 글은 LLM(글을 읽고 쓰는 큰 AI 모델)을 어디에서 돌릴지를 따져 봐요. 많은 사람이 이 문제를 "로컬이냐 API냐"라는 두 갈래로 놓고 시작해요. 로컬은 내 컴퓨터 안에서 돌리는 거예요. API(프로그램끼리 부탁을 주고받는 창구)는 남의 서버에 부탁하는 거예요. 그런데 이렇게 둘로만 보면 세 번째 갈래가 통째로 빠져요. 규제 산업(법이나 규칙이 엄격한 분야)에서 실제로 가장 많이 쓰이는 갈래인데도요.</p>
+    <p>첫째는 <strong>공개 클라우드 API</strong>예요. 인터넷으로 요청(HTTP 요청)을 보내고 답을 받아요. 요청이 가는 곳은 모델 제공사가 운영하는 공용 인프라예요. 인프라는 컴퓨터와 네트워크 같은 기반 설비예요.</p>
+    <p>둘째는 <strong>관리형 프라이빗 배포</strong>예요. 클라우드 사업자가 자기 인프라 위에 우리 조직만 쓰는 환경을 열어 줘요. 모델은 그 안에서만 돌아요(Microsoft Foundry, Amazon Bedrock, Google Vertex AI가 대표적이에요). 물리적으로는 남의 데이터센터예요. 하지만 데이터를 처리하는 리전(데이터센터가 있는 지역)이 계약으로 고정돼요. 프롬프트(AI에게 보내는 글)를 모델 학습에 쓰지 않는다는 것도 문서로 보장돼요.</p>
+    <p>셋째는 <strong>로컬 또는 온프레미스</strong>예요. 온프레미스는 회사가 직접 운영하는 서버실에서 돌리는 방식이에요. 제가 앞 편에서 Ollama로 직접 해 본 그것, 또는 그것의 서버실 버전이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 420" role="img" aria-label="모델을 돌리는 세 곳. 공개 클라우드는 여럿이 쓰는 공용 컴퓨터, 전용 환경은 클라우드 사업자의 건물 안에 우리 조직만 쓰는 방, 로컬과 온프레미스는 내 장비다."><rect x="8" y="8" width="384" height="124" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(28 56)"><rect x="0" y="0" width="92" height="62" rx="6" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><path d="M-10 4L46.0 -34L102 4z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(74 101)"><g class="kid-bob"><g transform="scale(0.8)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g></g></g></g><g transform="translate(160 98)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(200 98)"><g class="kid-bob kid-d1"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="312" y="48" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">① 공개 클라우드</text><text x="312" y="73" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">여럿이 함께 쓰는</text><text x="312" y="94" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">공용 컴퓨터</text><rect x="8" y="142" width="384" height="136" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><rect x="26" y="164" width="150" height="96" rx="8" fill="#e6e1d8" stroke="#3b3630" stroke-width="3"/><rect x="36" y="174" width="18" height="18" rx="3" fill="#fff3c4" stroke="#3b3630" stroke-width="2.5"/><rect x="36" y="202" width="18" height="18" rx="3" fill="#fff3c4" stroke="#3b3630" stroke-width="2.5"/><rect x="36" y="230" width="18" height="18" rx="3" fill="#fff3c4" stroke="#3b3630" stroke-width="2.5"/><rect x="66" y="176" width="98" height="78" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(114 234)"><g class="kid-bob"><g transform="scale(0.8)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g></g></g></g><g transform="translate(212 244)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="312" y="176" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">② 전용 환경</text><text x="312" y="201" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">남의 건물 안에</text><text x="312" y="222" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">우리 조직만 쓰는 방</text><text x="312" y="243" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">지역은 계약으로 고정</text><rect x="8" y="288" width="384" height="124" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><g transform="translate(28 336)"><rect x="0" y="0" width="132" height="62" rx="6" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><path d="M-10 4L66.0 -34L142 4z" fill="#2f8f63" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(66 381)"><g class="kid-bob"><g transform="scale(0.8)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g></g></g></g><g transform="translate(126 370)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="300" y="330" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">③ 로컬·온프레미스</text><text x="300" y="355" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">내 장비에서 돌려서</text><text x="300" y="376" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">글이 밖으로 안 나가요</text></svg>
+      <figcaption>로봇이 모델이에요. 둘로만 나누면 ②가 빠져요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th></th><th>공개 클라우드 API</th><th>관리형 프라이빗 배포</th><th>로컬·온프레미스</th></tr></thead>
       <tbody>
-        <tr><td>쓸 수 있는 모델</td><td>최고 성능 모델을 가장 먼저</td><td>사업자 카탈로그에 올라온 것 중</td><td>내 하드웨어에 들어가는 것</td></tr>
-        <tr><td>시작 시간</td><td>키 발급 후 몇 분</td><td>며칠~몇 주(계약·리전 설계)</td><td>설치는 몇 분, 하드웨어 조달은 별개</td></tr>
-        <tr><td>비용의 모양</td><td>토큰(AI가 글을 세는 작은 단위)당 종량제(쓴 만큼 내는 방식)</td><td>종량제 + 관리 비용</td><td>초기 투자 크고 이후 한계비용(한 번 더 쓸 때 드는 돈)은 전기값</td></tr>
-        <tr><td>데이터가 가는 곳</td><td>제공사 공용 인프라</td><td>지정한 리전의 전용 환경</td><td>내 장비 밖으로 안 나감</td></tr>
-        <tr><td>학습 사용 여부</td><td>주요 제공사는 유료 사용분을 기본적으로 안 씀</td><td>계약으로 명시</td><td>해당 없음</td></tr>
+        <tr><td>쓸 수 있는 모델</td><td>최고 성능 모델을 가장 먼저 써요</td><td>사업자가 목록(카탈로그)에 올려 둔 것 중에서 골라요</td><td>내 하드웨어에 들어가는 것만 돼요</td></tr>
+        <tr><td>시작 시간</td><td>키를 받고 나서 몇 분</td><td>며칠~몇 주(계약·리전 설계를 해야 해요)</td><td>설치는 몇 분. 하드웨어를 구하는 시간은 따로예요</td></tr>
+        <tr><td>비용의 모양</td><td>토큰(AI가 글을 세는 작은 단위)당 종량제(쓴 만큼 내는 방식)</td><td>종량제 + 관리 비용</td><td>처음에 돈이 많이 들어요. 그 뒤 한계비용(한 번 더 쓸 때 드는 돈)은 전기값이에요</td></tr>
+        <tr><td>데이터가 가는 곳</td><td>제공사 공용 인프라</td><td>지정한 리전의 전용 환경</td><td>내 장비 밖으로 안 나가요</td></tr>
+        <tr><td>학습 사용 여부</td><td>주요 제공사는 유료 사용분을 기본적으로 안 써요</td><td>계약에 적어 둬요</td><td>해당 없음</td></tr>
       </tbody>
     </table>
-    <p>여기서 얻을 교훈은 정책 문구를 외우는 게 아니라, 이런 문서가 존재하고 그걸 읽는 게 엔지니어의 일이라는 사실이었어요. 세 갈래 중 무엇을 고르든 저는 이 문서들을 근거로 누군가에게 설명해야 하는 자리에 서게 되는 거였어요.</p>
+    <p>여기서 배울 점은 정책 문구를 외우는 게 아니었어요. 이런 문서가 있다는 것, 그리고 그걸 읽는 게 엔지니어의 일이라는 것이었어요. 세 갈래 중 무엇을 고르든, 저는 이 문서들을 근거로 누군가에게 설명해야 하는 자리에 서게 돼요.</p>
 
     <h2><span class="hl">품질 격차는 아직 남아 있다</span> — 그리고 이중으로 벌어진다</h2>
-    <p>로컬 모델을 옹호하는 글도, 클라우드를 옹호하는 글도 이 지점에서 과장을 해요. Epoch AI가 공개 가중치 모델(AI가 배운 내용이 담긴 숫자 묶음을 누구나 받을 수 있게 공개한 모델)과 비공개 프런티어(가장 앞선) 모델의 성능 차이를 추적해요. 그 차이를 "몇 개월 치"라는 시간으로 바꿔서 재는데, 2026년 1~5월 측정에서 최상위 공개 가중치 모델은 최상위 비공개 모델보다 평균 약 4개월 뒤처졌어요.</p>
-    <p>격차는 작업 종류에 따라 크게 달랐어요. 코딩처럼 검증 가능한 정답이 있는 영역에서는 공개 가중치 모델이 거의 따라붙었어요. 하지만 여러 단계를 거치는 추론과 긴 호흡의 에이전트(스스로 여러 단계를 처리하는 AI) 작업에서는 차이가 뚜렷하게 남아 있었어요.</p>
-    <p>그런데 여기 훨씬 중요한 함정이 있었어요. 이 비교에 등장하는 "최상위 공개 가중치 모델"은 제 노트북에서 돌지 않아요. 그것들은 수천억 파라미터(AI 안에 든 숫자의 개수) 규모의 <a href="kv-cache-and-vram-budget.html">MoE</a>(일을 여러 전문 부분으로 나눠 그중 일부만 골라 쓰는 구조) 모델이에요. 4비트로 눌러도(숫자를 거칠게 줄여 저장해도) 수십에서 수백 기가바이트를 요구해요. 제가 앞 편에서 돌려본 건 그보다 한두 자릿수(열 배에서 백 배쯤) 작은 모델이었어요. 그러니 실제로 체감할 격차는 "4개월"보다 훨씬 컸어요. 정확히 말하면 격차는 두 겹이었어요.</p>
+    <p>로컬 모델을 편드는 글도, 클라우드를 편드는 글도 이 지점에서 과장을 해요. Epoch AI는 두 모델의 성능 차이를 계속 재요. 하나는 공개 가중치 모델이에요. AI가 배운 내용이 담긴 숫자 묶음을 누구나 받을 수 있게 공개한 모델이에요. 다른 하나는 비공개 프런티어(가장 앞선) 모델이에요. 차이는 "몇 개월 치"라는 시간으로 바꿔서 재요. 2026년 1~5월 측정에서는 최상위 공개 가중치 모델이 최상위 비공개 모델보다 평균 약 4개월 뒤처졌어요.</p>
+    <p>차이는 작업 종류에 따라 크게 달랐어요. 코딩처럼 맞았는지 확인할 수 있는 정답이 있는 영역에서는 공개 가중치 모델이 거의 따라붙었어요. 하지만 여러 단계를 거치는 추론에서는 차이가 뚜렷하게 남아 있었어요. 긴 호흡의 에이전트(스스로 여러 단계를 처리하는 AI) 작업도 그랬어요.</p>
+    <p>그런데 훨씬 중요한 함정이 있었어요. 이 비교에 나오는 "최상위 공개 가중치 모델"은 제 노트북에서 돌지 않아요. 파라미터(AI 안에 든 숫자의 개수)가 수천억 개나 되는 <a href="kv-cache-and-vram-budget.html">MoE</a>(일을 여러 전문 부분으로 나눠 그중 일부만 골라 쓰는 구조) 모델이거든요. 4비트로 눌러도(숫자를 거칠게 줄여 저장해도) 수십에서 수백 기가바이트가 필요해요. 제가 앞 편에서 돌려 본 건 그보다 한두 자릿수(열 배에서 백 배쯤) 작은 모델이었어요. 그러니 실제로 느낄 차이는 "4개월"보다 훨씬 컸어요. 정확히 말하면 차이는 두 겹이었어요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 300" role="img" aria-label="모델의 세 계단. 내 노트북에서 도는 모델과 공개 가중치 최상위 모델 사이의 차이가 훨씬 크고, 그 위의 비공개 최상위 모델과는 약 3에서 5개월치 차이다."><rect x="262" y="40" width="126" height="250" rx="14" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(325 98)"><g class="kid-bob"><g transform="scale(0.8)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="325" y="148" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">비공개</text><text x="325" y="170" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">최상위 모델</text><text x="325" y="196" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">제공사의</text><text x="325" y="215" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">클라우드에서만</text><rect x="136" y="86" width="118" height="204" rx="14" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(195 144)"><g class="kid-bob kid-d1"><g transform="scale(0.8)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="195" y="190" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">공개 가중치</text><text x="195" y="211" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">최상위 모델</text><text x="195" y="236" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">수백 GB</text><text x="195" y="256" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">서버가 필요</text><rect x="10" y="232" width="118" height="58" rx="14" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(69 212)"><g class="kid-bob kid-d2"><g transform="scale(.6)"><g transform="translate(0 0)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/></g></g></g></g><text x="69" y="256" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">내 노트북</text><text x="69" y="277" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">수 GB</text><path d="M195 76V44H254M200 44l-5 0M246 38l8 6-8 6" fill="none" stroke="#c5352a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="186" y="30" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">약 3~5개월 차이</text><path d="M69 160V90H128M120 84l8 6-8 6" fill="none" stroke="#c5352a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="66" y="62" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">훨씬 큰</text><text x="66" y="80" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">차이</text></svg>
+      <figcaption>뉴스에서 말하는 차이는 오른쪽 계단이에요. 계단 높이는 정확한 비율이 아니에요.</figcaption>
+    </figure>
     <table>
       <thead><tr><th>층</th><th>크기와 실행 조건</th><th>바로 위 층과의 격차</th></tr></thead>
       <tbody>
@@ -76,55 +84,55 @@
         <tr><td>내 노트북에서 도는 공개 가중치 모델</td><td>수 GB</td><td>이쪽이 훨씬 큰 차이</td></tr>
       </tbody>
     </table>
-    <p>이 두 겹을 구분하지 않으면 "오픈 모델이 프런티어를 따라잡았다"는 헤드라인을 읽고 노트북에서 같은 성능을 기대하다가 실망하게 돼요. 반대로 실망한 뒤 "오픈 모델은 아직 멀었다"고 결론 내리는 것도 틀렸어요. 제가 만난 건 오픈 모델의 최전선이 아니라 제 하드웨어에 맞춰 잘라낸 조각이었어요.</p>
+    <p>이 두 겹을 구분하지 않으면 실망하게 돼요. "오픈 모델이 프런티어를 따라잡았다"는 기사 제목을 읽고 노트북에서도 같은 성능을 기대하게 되니까요. 반대로 실망한 뒤 "오픈 모델은 아직 멀었다"고 결론 내리는 것도 틀렸어요. 제가 만난 건 오픈 모델의 맨 앞줄이 아니었어요. 제 하드웨어에 맞춰 잘라낸 조각이었어요.</p>
 
     <h2><span class="hl">이름에 속지 말고 데이터가 흐르는 길을 보기</span></h2>
-    <p>문제는 도구 이름이 실행 위치를 알려주지 않는다는 거예요. <a href="running-local-llm-with-ollama.html">앞서 겪었듯</a> Ollama(내 컴퓨터에서 모델을 내려받아 돌리는 도구)는 "로컬에서 모델 돌리는 도구"로 알려져 있어요. 그런데 태그(모델 이름 뒤에 붙는 꼬리표) 뒤에 <code>-cloud</code>를 붙이는 순간, 같은 명령어 같은 화면인데 프롬프트가 Ollama의 데이터센터로 전송돼요. 아래 두 명령은 비교용이라 읽기만 해도 돼요. <code>ollama run qwen3.5:9b</code>와 <code>ollama run gpt-oss:120b-cloud</code>는 화면상 구별이 거의 안 되면서 데이터 흐름은 완전히 달랐어요.</p>
-    <p>반대 방향의 오해도 흔했어요. "API를 쓰면 우리 데이터가 학습에 들어간다"는 말은 상용 API 기본 약관을 읽어보면 사실이 아니었어요. 다만 경로마다 계약이 별개라 자주 혼동돼요.</p>
+    <p>문제는 도구 이름만 봐서는 어디에서 도는지 알 수 없다는 거예요. <a href="running-local-llm-with-ollama.html">앞서 겪었듯</a> Ollama(내 컴퓨터에서 모델을 내려받아 돌리는 도구)는 "로컬에서 모델 돌리는 도구"로 알려져 있어요. 그런데 태그(모델 이름 뒤에 붙는 꼬리표) 뒤에 <code>-cloud</code>를 붙이는 순간, 프롬프트가 Ollama의 데이터센터로 전송돼요. 명령어도 화면도 똑같은데 말이에요. 아래 두 명령은 비교용이라 읽기만 해도 돼요. <code>ollama run qwen3.5:9b</code>와 <code>ollama run gpt-oss:120b-cloud</code>예요. 화면으로는 거의 구별이 안 돼요. 하지만 데이터가 가는 길은 완전히 달랐어요.</p>
+    <p>반대 방향의 오해도 흔했어요. "API를 쓰면 우리 데이터가 학습에 들어간다"는 말이에요. 상용 API 기본 약관을 읽어 보면 사실이 아니었어요. 다만 경로마다 계약이 따로라서 자주 헷갈려요.</p>
     <table>
       <thead><tr><th>경로</th><th>학습 사용에 대해 알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>유료 상용 API</td><td>주요 제공사들은 학습에 쓰지 않는 걸 기본값으로 두고 있고, 보존 기간을 0으로 만드는 계약 옵션도 있어요</td></tr>
+        <tr><td>유료 상용 API</td><td>주요 제공사들은 학습에 쓰지 않는 걸 기본값으로 둬요. 보존 기간을 0으로 만드는 계약 옵션도 있어요</td></tr>
         <tr><td>무료 소비자용 서비스</td><td>상용 API와는 완전히 별개의 계약이에요</td></tr>
-        <tr><td>같은 API의 무료 사용분</td><td>조건이 달라요. 예를 들어 Google Gemini API는 무료 사용분에 보낸 입력을 제품 개선에 쓸 수 있다고 밝혀요</td></tr>
+        <tr><td>같은 API의 무료 사용분</td><td>조건이 달라요. 예를 들어 Google Gemini API는 무료 사용분으로 보낸 입력을 제품 개선에 쓸 수 있다고 밝혀요</td></tr>
       </tbody>
     </table>
-    <p>그래서 판단의 기준은 제품 이름이 아니라 아래 네 가지 질문이 돼야 했어요.</p>
+    <p>그래서 판단의 기준은 제품 이름이 아니었어요. 아래 네 가지 질문이 기준이 돼야 했어요.</p>
     <ol>
-      <li>내가 입력한 문자열이 실제로 어느 물리적 위치의 서버까지 이동하는가</li>
-      <li>그 서버에서 얼마나 오래 저장되는가(저장을 끌 수 있는가)</li>
-      <li>저장된 걸 누가 볼 수 있는가</li>
-      <li>그 답변들이 문서나 계약으로 확인 가능한가, 아니면 마케팅 문구인가</li>
+      <li>내가 입력한 글이 실제로 어느 곳에 있는 서버까지 가나요?</li>
+      <li>그 서버에 얼마나 오래 저장되나요? 저장을 끌 수 있나요?</li>
+      <li>저장된 걸 누가 볼 수 있나요?</li>
+      <li>그 답들을 문서나 계약으로 확인할 수 있나요, 아니면 광고 문구인가요?</li>
     </ol>
-    <p>이제 "로컬이 좋은가 클라우드가 좋은가"는 잘못된 질문이었어요. 좋은 질문은 세 축으로 갈려요.</p>
+    <p>이제 "로컬이 좋은가 클라우드가 좋은가"는 잘못된 질문이었어요. 좋은 질문은 세 축으로 나뉘어요.</p>
     <table>
       <thead><tr><th>축</th><th>물어야 할 것</th></tr></thead>
       <tbody>
-        <tr><td>데이터</td><td>이 워크로드(맡길 일 하나)가 다루는 데이터는 어느 경계를 넘어도 되는가</td></tr>
-        <tr><td>비용</td><td>이 워크로드의 호출량에서는 어느 쪽 비용 구조가 유리한가</td></tr>
-        <tr><td>주권</td><td>이 시스템의 통제권을 누가 쥐고 있어야 하는가</td></tr>
+        <tr><td>데이터</td><td>맡길 일 하나를 워크로드라고 해요. 이 워크로드가 다루는 데이터는 어느 경계까지 넘어도 되나요?</td></tr>
+        <tr><td>비용</td><td>이 워크로드가 모델을 부르는 횟수를 보면, 어느 쪽 비용 구조가 유리한가요?</td></tr>
+        <tr><td>주권</td><td>이 시스템의 통제권을 누가 쥐고 있어야 하나요?</td></tr>
       </tbody>
     </table>
-    <p>다음 글에서는 첫 번째 축, <a href="where-does-your-data-stay.html">데이터</a>를 자세히 볼게요.</p>
+    <p>다음 글에서는 첫 번째 축인 <a href="where-does-your-data-stay.html">데이터</a>를 자세히 볼게요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 실행 경로를 고르다가 기대와 말이 엇갈릴 때</h2>
-    <p>실행 경로를 고를 때의 함정은 에러가 아니라 <strong>기대와 결과의 어긋남</strong>으로 만나요. 기사를 믿고 받은 모델이 실망스럽거나, 같은 서비스를 두고 "학습에 쓴다"와 "안 쓴다"는 말이 엇갈려요. 둘 다 이름이 같아도 크기나 계약이 다른 걸 보고 있을 때 생겨요.</p>
+    <p>실행 경로를 고를 때의 함정은 에러로 나오지 않아요. <strong>기대와 결과의 어긋남</strong>으로 만나요. 기사를 믿고 받은 모델이 실망스러워요. 같은 서비스를 두고 "학습에 쓴다"와 "안 쓴다"는 말이 엇갈려요. 둘 다, 이름은 같아도 크기나 계약이 다른 걸 보고 있을 때 생겨요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-headline-model">
-          <td>"오픈 모델이 최고 모델을 따라잡았다"는 기사를 보고 같은 계열 모델을 받아 돌렸는데, <strong>답이 기대에 한참 못 미쳐요</strong>. 여러 단계를 거치는 질문에서 특히 그래요</td>
-          <td>기사 속 모델과 내가 받은 모델의 <strong>크기</strong>예요. 계열 이름이 같아도 태그의 숫자(<code>9b</code>, <code>120b</code> 같은)가 다르면 다른 모델이에요. Ollama라면 <code>ollama show 모델이름</code>의 parameters 줄에 크기가 찍혀요</td>
-          <td>기사나 순위표에 나온 모델 페이지에서 파라미터 수를 찾아 나란히 적어요. 한두 자릿수 차이라면 기사 속 성능은 기대할 수 없고, 그렇다고 오픈 모델 전체가 멀었다는 뜻도 아니에요. 같은 계열의 한 단계 큰 크기에 같은 질문을 넣어 보면 차이가 크기에서 오는지 보여요</td>
+          <td>"오픈 모델이 최고 모델을 따라잡았다"는 기사를 보고 같은 계열 모델을 받아 돌렸어요. 그런데 <strong>답이 기대에 한참 못 미쳐요</strong>. 여러 단계를 거치는 질문에서 특히 그래요</td>
+          <td>기사 속 모델과 내가 받은 모델의 <strong>크기</strong>예요. 계열 이름이 같아도 태그의 숫자(<code>9b</code>, <code>120b</code> 같은)가 다르면 다른 모델이에요. Ollama라면 <code>ollama show 모델이름</code>을 쳐 봐요. parameters 줄에 크기가 찍혀요</td>
+          <td>기사나 순위표에 나온 모델 페이지에서 파라미터 수를 찾아 나란히 적어요. 한두 자릿수 차이라면 기사 속 성능은 기대할 수 없어요. 그렇다고 오픈 모델 전체가 멀었다는 뜻도 아니에요. 같은 계열의 한 단계 큰 크기에 같은 질문을 넣어 봐요. 그러면 차이가 크기에서 오는지 보여요</td>
         </tr>
         <tr id="suspect-which-contract">
-          <td>같은 회사 AI를 두고 "입력이 학습에 들어간다"는 글과 "안 들어간다"는 글이 엇갈려서, <strong>우리가 붙인 기능은 어느 쪽인지</strong> 모르겠어요</td>
-          <td>제품 이름이 아니라 <strong>내가 쓰는 경로</strong>예요. 웹·앱 채팅(소비자용)인지, 결제를 등록한 API인지, API의 무료 사용분인지 봐요. API 키를 만든 콘솔의 결제 설정에서 갈려요</td>
-          <td>그 경로의 공식 약관이나 데이터 정책 문서를 열어 학습 사용 문구를 찾고, 확인한 날짜와 함께 적어 둬요. 같은 API라도 무료 사용분은 조건이 다를 수 있어요 — 예를 들어 Google Gemini API는 무료 사용분의 입력을 제품 개선에 쓸 수 있다고 밝혀요 (<a href="where-does-your-data-stay.html">데이터는 어디에 남는가</a>)</td>
+          <td>같은 회사 AI를 두고 어떤 글은 "입력이 학습에 들어간다"고 하고, 어떤 글은 "안 들어간다"고 해요. <strong>우리가 붙인 기능은 어느 쪽인지</strong> 모르겠어요</td>
+          <td>제품 이름이 아니라 <strong>내가 쓰는 경로</strong>예요. 웹·앱 채팅(소비자용)인지, 결제를 등록한 API인지, API의 무료 사용분인지 봐요. API 키를 만든 콘솔(관리 화면)의 결제 설정에서 갈려요</td>
+          <td>그 경로의 공식 약관이나 데이터 정책 문서를 열어요. 학습에 쓰는지 적힌 문구를 찾고, 확인한 날짜와 함께 적어 둬요. 같은 API라도 무료 사용분은 조건이 다를 수 있어요. 예를 들어 Google Gemini API는 무료 사용분의 입력을 제품 개선에 쓸 수 있다고 밝혀요 (<a href="where-does-your-data-stay.html">데이터는 어디에 남는가</a>)</td>
         </tr>
       </tbody>
     </table>
-    <p>태그 하나로 로컬과 클라우드가 갈리는 경우는 증상도 확인 자리도 <a href="running-local-llm-with-ollama.html#suspect-cloud-tag">Ollama 편</a>과 같아요. 블로그나 AI가 알려 준 명령을 복사해 쓰기 전에, 모델 이름 끝에 <code>-cloud</code>가 붙었는지부터 봐요.</p>
+    <p>태그 하나로 로컬과 클라우드가 갈리는 경우도 있어요. 증상도 확인할 자리도 <a href="running-local-llm-with-ollama.html#suspect-cloud-tag">Ollama 편</a>과 같아요. 블로그나 AI가 알려 준 명령을 복사해 쓰기 전에, 모델 이름 끝에 <code>-cloud</code>가 붙었는지부터 봐요.</p>
 
     <a class="post-nav" href="where-does-your-data-stay.html">
       <span class="post-nav-label">다음 편 →</span>

@@ -27,7 +27,7 @@
     <p class="post-date">2026. 8. 3.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">정렬이란 사전학습(방대한 글을 미리 읽혀 기본 실력을 쌓는 단계)으로 이미 정해진 모델의 지식은 그대로 두고, <strong>그 지식을 어떻게 말하고 행동할지</strong>를 바꾸는 손질이에요.</p>
+    <p class="one-liner">모델의 지식은 사전학습(방대한 글을 미리 읽혀 기본 실력을 쌓는 단계)에서 이미 정해져요. 정렬이란 그 지식은 그대로 두고, <strong>그 지식을 어떻게 말하고 행동할지</strong>를 바꾸는 손질이에요.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -45,92 +45,104 @@
 
     <hr>
 
-    <p><a href="pretraining-and-scaling-laws.html">여기까지의 모델</a>은 방대한 지식을 품었지만 큰 문제가 있었어요. 훈련받은 목표가 딱 하나뿐이었거든요. 다음에 올 법한 토큰(글을 잘게 자른 조각)을 이어 쓰는 일이에요. "다음에 올 법한"과 "사람이 원하는"은 같은 말이 아니었어요.</p>
+    <p><a href="pretraining-and-scaling-laws.html">여기까지의 모델</a>은 아는 게 아주 많았지만 큰 문제가 있었어요. 훈련받은 목표가 딱 하나뿐이었거든요. 다음에 올 법한 토큰(글을 잘게 자른 조각)을 이어 쓰는 일이에요. "다음에 올 법한"과 "사람이 원하는"은 같은 말이 아니었어요.</p>
 
     <h2><span class="hl">똑똑하지만 말귀를 못 알아듣는 모델</span></h2>
-    <p>사전학습(인터넷의 방대한 글을 미리 읽혀서 기본 실력을 쌓는 단계)만 마친 모델에게 "프랑스의 수도를 알려줘"라고 물으면 어떻게 될까요? 답을 아는데도 "이탈리아의 수도도 알려줘"처럼 비슷한 질문을 이어 쓰는 일이 흔했어요. 인터넷에는 질문 뒤에 또 질문이 이어지는 글이 널려 있어서, 그게 가장 그럴듯한 다음 토큰이었던 거예요. 모델은 지시를 따르도록, 정직하게 답하도록, 해로운 요청을 거절하도록 만들어진 적이 없었어요. 이 틈을 메우는 작업이 <strong>정렬(alignment)</strong>이에요.</p>
-    <p>정렬은 마법이 아니에요. <a href="birth-of-the-transformer.html">트랜스포머(요즘 언어 모델의 기본 구조)가 매 순간 내놓는</a> 다음 토큰의 확률 분포<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>를 원하는 쪽으로 슬쩍 미는 작업이에요. 여기서 강화학습이 나와요. 정답을 하나하나 알려주는 대신, 잘한 행동에 보상(점수)을 주어 스스로 나아지게 하는 학습 방식이에요. 보상을 좇아 행동을 고르는 주체를 정책이라고 불러요. 여기서 정책은 트랜스포머 언어 모델 자신이에요.</p>
+    <p>사전학습(인터넷의 방대한 글을 미리 읽혀서 기본 실력을 쌓는 단계)만 마친 모델에게 "프랑스의 수도를 알려줘"라고 물으면 어떻게 될까요? 답을 아는데도 "이탈리아의 수도도 알려줘"처럼 비슷한 질문을 이어 쓰는 일이 흔했어요. 인터넷에는 질문 뒤에 또 질문이 이어지는 글이 널려 있어요. 그래서 그게 가장 그럴듯한 다음 토큰이었던 거예요. 모델은 지시를 따르도록 만들어진 적이 없었어요. 정직하게 답하도록, 해로운 요청을 거절하도록 만들어진 적도 없었고요. 이 틈을 메우는 작업이 <strong>정렬(alignment)</strong>이에요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 314" role="img" aria-label="프랑스의 수도를 알려 달라고 하자 사전학습만 한 로봇은 이탈리아의 수도도 알려 달라고 질문을 이어 쓰고, 정렬한 로봇은 파리라고 답한다."><rect x="85.0" y="8.0" width="230" height="40" rx="12" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="200" y="33" text-anchor="middle" font-family="var(--font-body)" font-size="17" fill="#3b3630">프랑스의 수도를 알려줘</text><path class="kid-march" d="M140 54L104 76" fill="none" stroke="#3b3630" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(100 79) rotate(145)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="kid-march" d="M260 54L296 76" fill="none" stroke="#3b3630" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(300 79) rotate(35)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="90" width="188" height="216" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="102" y="118" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">사전학습만 했을 때</text><g transform="translate(102 196)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/></g></g><rect x="20" y="232" width="164" height="58" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="102" y="256" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">이탈리아의 수도도</text><text x="102" y="279" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">알려줘</text><rect x="204" y="90" width="188" height="216" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="298" y="118" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">정렬한 뒤</text><g transform="translate(298 196)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><rect x="216" y="232" width="164" height="58" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="298" y="267" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">파리예요</text></svg>
+      <figcaption>둘 다 답은 알아요. 말하는 방식이 달라요.</figcaption>
+    </figure>
+    <p>정렬은 마법이 아니에요. <a href="birth-of-the-transformer.html">트랜스포머(요즘 언어 모델의 기본 구조)가 매 순간 내놓는</a> 다음 토큰의 확률 분포<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>를 원하는 쪽으로 슬쩍 미는 작업이에요. 여기서 강화학습이 나와요. 정답을 하나하나 알려주지 않아요. 대신 잘한 행동에 보상(점수)을 줘서 스스로 나아지게 하는 학습 방식이에요. 보상을 좇아 행동을 고르는 주체를 정책이라고 불러요. 여기서 정책은 트랜스포머 언어 모델 자신이에요.</p>
 
     <h2><span class="hl">모범 답안을 베끼게 하다</span> — SFT</h2>
-    <p>첫 손질은 <strong>지시학습, SFT(supervised fine-tuning)</strong>였어요. 먼저 사람이 좋은 질문과 모범 답안 쌍을 여럿 써둬요. 그러면 모델이 그 답안을 내놓을 확률이 가장 커지도록 미세조정<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>해요. 이 단계가 새 지식을 심지 않는다는 점이 중요해요. 프랑스의 수도가 파리라는 사실은 이미 사전학습에서 파라미터(모델 안에 저장된 숫자들) 깊숙이 들어와 있으니까요. SFT가 바꾸는 건 그 지식을 꺼내는 행동의 양식이에요. 질문에 질문으로 답하지 말고, 지시가 오면 수행하라는 대화의 매너를 가르치는 거예요.</p>
-    <p>SFT만으로도 모델은 눈에 띄게 쓸 만해져요. 다만 사람이 손으로 쓸 수 있는 모범 답안은 양이 한정적이에요. 게다가 "무엇이 더 좋은 답인가"라는 미묘한 판단은 답안 하나를 베껴 쓰는 방식으로는 전해지지 않았어요.</p>
+    <p>첫 손질은 <strong>지시학습, SFT(supervised fine-tuning)</strong>였어요. 먼저 사람이 좋은 질문과 모범 답안 쌍을 여럿 써둬요. 그러면 모델이 그 답안을 내놓을 확률이 가장 커지도록 미세조정<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>해요. 이 단계가 새 지식을 심지 않는다는 점이 중요해요. 프랑스의 수도가 파리라는 사실은 사전학습 때 이미 파라미터(모델 안에 저장된 숫자들) 깊숙이 들어와 있으니까요. SFT가 바꾸는 건 그 지식을 꺼내는 행동 방식이에요. 질문에 질문으로 답하지 말고, 지시가 오면 그대로 하라는 대화의 매너를 가르치는 거예요.</p>
+    <p>SFT만으로도 모델은 눈에 띄게 쓸 만해져요. 다만 사람이 손으로 쓸 수 있는 모범 답안은 양에 한계가 있어요. 게다가 "무엇이 더 좋은 답인가"라는 미묘한 판단도 있어요. 이건 답안 하나를 베껴 쓰는 방식으로는 전해지지 않았어요.</p>
 
     <h2><span class="hl">사람의 선호로 다듬다</span> — RLHF</h2>
-    <p>그래서 나온 게 <strong>RLHF</strong>, 사람 피드백을 이용한 강화학습이에요. 좋은 답 하나를 베끼게 하는 대신 이렇게 해요.</p>
+    <p>그래서 나온 게 <strong>RLHF</strong>예요. 사람의 피드백(평가)을 이용한 강화학습이에요. 좋은 답 하나를 베끼게 하는 대신 이렇게 해요.</p>
     <ol>
-      <li>같은 질문에 모델이 내놓은 여러 답을 사람에게 보여주고, 어느 쪽이 더 나은지 고르게 해요. 점수를 매기기는 어려워도 둘 중 나은 쪽을 고르기는 쉽다는 점을 이용한 거예요.</li>
-      <li>그렇게 모은 비교로 보상 모델(답에 점수를 매기는 심판 모델)을 학습시켜요.</li>
+      <li>같은 질문에 모델이 내놓은 여러 답을 사람에게 보여주고, 어느 쪽이 더 나은지 고르게 해요. 점수를 매기기는 어려워도 둘 중 나은 쪽을 고르기는 쉬워요. 그 점을 이용한 거예요.</li>
+      <li>그렇게 모은 비교로 보상 모델을 학습시켜요. 답에 점수를 매기는 심판 모델이에요.</li>
       <li>심판의 점수가 높아지는 쪽으로 언어 모델의 토큰 분포를 옮겨요.</li>
     </ol>
-    <p>다만 보상만 좇으면 심판의 허점을 파고드는 답으로 폭주해요. 그래서 KL 제약을 함께 걸어요. 손질 전 모델에서 멀어진 만큼 벌점을 물려서, 원래 말투에서 너무 멀리 벗어나지 않게 붙잡아두는 장치예요.</p>
-    <p>절차는 복잡해도 효과는 극적이었어요. 이 방식을 GPT-3에 적용한 InstructGPT에서, 130배 넘게 작은 13억 개짜리 정렬 모델의 답을 1,750억 개짜리 원본 모델의 답보다 사람들이 더 선호했어요. 크기 차이 130배를 정렬 하나가 뒤집은 거예요. 모델을 쓸 만하게 만드는 게 크기만이 아님을 보여준 이 사건이 곧이어 등장한 ChatGPT의 바탕이 됐어요.</p>
+    <p>다만 보상만 좇으면 문제가 생겨요. 심판의 허점을 파고드는 이상한 답으로 폭주해요. 그래서 KL 제약을 함께 걸어요. 손질 전 모델에서 멀어진 만큼 벌점을 물리는 장치예요. 원래 말투에서 너무 멀리 벗어나지 않게 붙잡아두는 거예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 518" role="img" aria-label="1 사람이 두 답 가운데 나은 쪽을 고른다. 2 심판인 보상 모델이 그 비교를 배워 점수를 준다. 3 언어 모델이 높은 점수 쪽으로 움직이되, KL 제약이라는 줄이 원래 모델에서 너무 멀어지지 않게 붙잡는다."><rect x="8" y="8" width="384" height="128" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="32" cy="34" r="14" fill="#3b3630"/><text x="32" y="39.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><text x="54" y="40" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">사람이 더 나은 답을 골라요</text><g transform="translate(64 94)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="118" y="58" width="110" height="60" rx="10" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="173" y="94" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">답 하나</text><g class="kid-snap"><rect x="250" y="58" width="110" height="60" rx="10" fill="#dcf7ea" stroke="#3b3630" stroke-width="4"/><text x="296" y="94" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">다른 답</text><path d="M333 88l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path class="kid-march" d="M200 140V152" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 158) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="168" width="384" height="134" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="32" cy="194" r="14" fill="#3b3630"/><text x="32" y="199.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><text x="54" y="200" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">심판(보상 모델)이 따라 배워요</text><g transform="translate(80 272)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g><path d="M108 276l16-10" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="122" y="240" width="52" height="34" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><text x="148" y="263" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">점수</text><text x="286" y="252" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">사람이 고를 만한 답에</text><text x="286" y="274" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">높은 점수를 줘요</text><path class="kid-march" d="M200 306V316" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 322) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(0 14)"><rect x="8" y="318" width="384" height="178" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="32" cy="344" r="14" fill="#3b3630"/><text x="32" y="349.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><text x="54" y="350" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">점수가 높아지는 쪽으로 옮겨요</text><rect x="36" y="392" width="26" height="70" rx="5" fill="#a9743c" stroke="#3b3630" stroke-width="3"/><text x="64" y="484" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">원래 모델</text><path d="M62 424Q120 452 176 420" fill="none" stroke="#e0483c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(200 426)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><path class="kid-march" d="M234 420H284" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(292 420) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 384l9 18 20 3-14 14 3 20-18-10-18 10 3-20-14-14 20-3z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="464" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">높은 점수</text><text x="196" y="484" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">빨간 줄 = KL 제약</text></g></svg>
+      <figcaption>줄이 없으면 점수만 좇다가 이상한 답으로 달려가요.</figcaption>
+    </figure>
+    <p>절차는 복잡해도 효과는 극적이었어요. 이 방식을 GPT-3에 적용한 게 InstructGPT예요. 여기서 13억 개짜리 정렬 모델의 답을 1,750억 개짜리 원본 모델의 답보다 사람들이 더 선호했어요. 파라미터 수가 130배 넘게 작은 모델인데도요. 크기 차이 130배를 정렬 하나가 뒤집은 거예요. 모델을 쓸 만하게 만드는 게 크기만이 아님을 보여준 사건이었어요. 이 사건이 곧이어 등장한 ChatGPT의 바탕이 됐어요.</p>
 
     <h2><span class="hl">보상 모델을 지우고 곧장 가는 길</span> — DPO</h2>
-    <p>RLHF는 강력하지만 무거웠어요. 부품이 많다는 건 어긋날 곳도 많다는 뜻이었어요.</p>
+    <p>RLHF는 강력하지만 무거웠어요. 부품이 많았거든요. 부품이 많다는 건 어긋날 곳도 많다는 뜻이었어요.</p>
     <ul>
       <li>보상 모델을 따로 학습시켜야 해요.</li>
-      <li>그 위에서 불안정하기로 악명 높은 강화학습을 돌려야 해요.</li>
-      <li>훈련 내내 모델이 답을 생성하게 해야 해요.</li>
+      <li>그 위에서 강화학습을 돌려야 해요. 불안정하기로 악명 높은 방식이에요.</li>
+      <li>훈련 내내 모델이 답을 만들어내게 해야 해요.</li>
     </ul>
-    <p>2023년의 <strong>DPO(직접 선호 최적화, Direct Preference Optimization)</strong>는 이렇게 물었어요. 최종 목표가 사람 선호에 맞는 정책을 얻는 것이라면, 중간의 보상 모델과 강화학습을 건너뛰고 선호 쌍에서 곧장 모델을 최적화할 수는 없을까요? 답은 "가능하다"였어요.</p>
-    <p>비결은 RLHF의 최적화 목표를 거꾸로 뒤집어 본 데 있었어요. 순서는 이래요.</p>
+    <p>2023년의 <strong>DPO(직접 선호 최적화, Direct Preference Optimization)</strong>는 이렇게 물었어요. 마지막 목표는 사람 선호에 맞는 정책을 얻는 것이에요. 그렇다면 중간의 보상 모델과 강화학습을 건너뛸 수는 없을까요? 선호 쌍에서 곧장 모델을 최적화(목표에 가장 잘 맞게 조정)할 수는 없을까요? 답은 "가능하다"였어요.</p>
+    <p>비결은 RLHF의 최적화 목표를 거꾸로 뒤집어 본 데 있었어요. 조금 어려운 부분이에요. 순서는 이래요.</p>
     <ol>
-      <li>RLHF는 "보상은 최대로, 원래 모델에서 멀어지는 벌점(KL)은 최소로"라는 목표를 강화학습으로 풀었어요.</li>
-      <li>이 목표식을 수학적으로 끝까지 풀면, 최적의 정책이 어떤 모양이어야 하는지가 닫힌 형태의 식<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>으로 나와요.</li>
-      <li>그 식을 뒤집어 보면 "보상"이 이미 들어 있어요. 보상은 정책 자신과 원래 모델의 확률 비율, 곧 정책이 원래 모델보다 이 답을 얼마나 더 밀어줬는지로 표현돼요. 보상 모델을 따로 학습시킬 필요가 없고, 정책이 내놓는 확률이 곧 보상이었던 거예요.</li>
-      <li>이 관찰을 RLHF의 출발점이었던 "둘 중 어느 쪽이 더 나은가"라는 비교 판단(이른바 브래들리-테리 모델, 둘 중 한쪽이 선택될 확률을 두 점수의 차이로 나타내는 방식)에 다시 끼워 넣으면 손실 함수<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup> 하나가 남아요. 이긴 답에는 정책이 원래 모델보다 더 높은 확률을 주게, 진 답에는 더 낮은 확률을 주게 미는 식이에요. 정확히는 로그 확률(확률에 로그를 씌운 값) 비율의 차이를 계산해서 줄여요.</li>
+      <li>RLHF에는 목표가 있었어요. "보상은 최대로, 원래 모델에서 멀어지는 벌점(KL)은 최소로"예요. RLHF는 이 목표를 강화학습으로 풀었어요.</li>
+      <li>이 목표식을 수학으로 끝까지 풀어 봐요. 그러면 가장 좋은 정책이 어떤 모양이어야 하는지가 닫힌 형태의 식<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>으로 나와요.</li>
+      <li>그 식을 뒤집어 보면 "보상"이 이미 들어 있어요. 보상은 정책 자신과 원래 모델의 확률 비율로 표현돼요. 곧 정책이 원래 모델보다 이 답을 얼마나 더 밀어줬는지예요. 그래서 보상 모델을 따로 학습시킬 필요가 없어요. 정책이 내놓는 확률이 곧 보상이었던 거예요.</li>
+      <li>RLHF의 출발점은 "둘 중 어느 쪽이 더 나은가"라는 비교 판단이었어요. 이걸 브래들리-테리 모델이라고 불러요. 둘 중 한쪽이 선택될 확률을 두 점수의 차이로 나타내는 방식이에요. 앞에서 찾은 것을 여기에 다시 끼워 넣으면 손실 함수<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup> 하나가 남아요. 이긴 답에는 정책이 원래 모델보다 더 높은 확률을 주게 밀어요. 진 답에는 더 낮은 확률을 주게 밀어요. 정확히는 로그 확률(확률에 로그를 씌운 값) 비율의 차이를 계산해서 줄여요.</li>
     </ol>
-    <p>겉보기엔 SFT와 똑같아요. 데이터 한 묶음(배치)을 넣고, 손실을 줄이는 방향으로 모델을 고치는(역전파, 틀린 정도를 거꾸로 따라가며 값을 조정하는 계산) 지도학습<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>을 한 번 하는 것뿐이에요. 그런데 그 안에 RLHF가 강화학습으로 어렵게 흉내 내던 보상 최적화가 수학적으로 그대로 녹아 있어요. 그래서 보상 모델을 따로 훈련시킬 필요도, 훈련 중에 모델이 답을 새로 생성해가며 불안정한 강화학습을 돌릴 필요도 없어졌어요. 필요한 건 (질문, 이긴 답, 진 답) 세 쌍으로 이루어진 데이터셋뿐이었어요.</p>
+    <p>겉보기엔 SFT와 똑같아요. 데이터 한 묶음(배치)을 넣고, 손실을 줄이는 방향으로 모델을 고쳐요(역전파, 틀린 정도를 거꾸로 따라가며 값을 조정하는 계산). 이런 지도학습<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>을 한 번 하는 것뿐이에요. 그런데 그 안에 보상 최적화가 수학적으로 그대로 녹아 있어요. RLHF가 강화학습으로 어렵게 흉내 내던 바로 그 일이에요. 그래서 보상 모델을 따로 훈련시킬 필요가 없어졌어요. 훈련 중에 모델이 답을 새로 만들어가며 불안정한 강화학습을 돌릴 필요도 없어졌고요. 필요한 건 (질문, 이긴 답, 진 답) 이 셋을 한 묶음으로 모은 데이터셋뿐이었어요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 372" role="img" aria-label="사람이 고른 답 쌍에서 사람 마음에 맞는 모델까지 가는 두 길. RLHF는 보상 모델과 강화학습을 들르고, DPO는 지도학습 한 번으로 곧장 간다."><rect x="8" y="8" width="384" height="356" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="200" y="32" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">RLHF: 두 군데를 들러요</text><path class="kid-march" d="M74 160V104H88" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(95 104) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 104)"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g><text x="132" y="148" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">보상 모델</text><path class="kid-march" d="M158 104H212" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(220 104) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(252 104)"><g class="kid-shake"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/></g></g><text x="244" y="148" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">강화학습</text><path class="kid-march" d="M282 104H328V152" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(328 157) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 234V288q0 14 14 14H314q14 0 14-14V252" fill="none" stroke="#3b3630" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 234V288q0 14 14 14H314q14 0 14-14V252" fill="none" stroke="#9fe3c4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(328 246) rotate(-90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="166" width="104" height="70" rx="12" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="74" y="192" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">사람이 고른</text><text x="74" y="215" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">답 쌍</text><rect x="276" y="166" width="104" height="70" rx="12" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><text x="328" y="192" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">사람 마음에</text><text x="328" y="215" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">맞는 모델</text><g class="kid-bob"><rect x="168" y="282" width="66" height="40" rx="10" fill="#57c79a" stroke="#3b3630" stroke-width="3"/><g transform="translate(201 300) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="200" y="348" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">DPO: 곧장 가요(지도학습 한 번)</text></svg>
+      <figcaption>가려는 곳은 같아요. DPO는 가운데 두 곳을 건너뛰어요.</figcaption>
+    </figure>
     <p>다만 공짜는 아니었어요.</p>
     <ul>
-      <li>이 손실에는 원래 모델에서 얼마나 벗어나도 되는지를 정하는 숫자(온도 계수, 흔히 베타로 표기해요)가 남아 있어요. RLHF의 KL 제약이 하던 역할을 이 값 하나가 맡아요. 너무 크게 벗어나게 두면 RLHF처럼 이상한 답으로 폭주할 수 있어요.</li>
-      <li>보상 모델이라는 중간 심판이 없다 보니 선호 데이터 자체의 품질과 다양성에 결과가 그대로 좌우돼요.</li>
+      <li>이 손실에는 원래 모델에서 얼마나 벗어나도 되는지를 정하는 숫자가 남아 있어요(온도 계수, 흔히 베타로 표기해요). RLHF의 KL 제약이 하던 역할을 이 값 하나가 맡아요. 너무 크게 벗어나게 두면 RLHF처럼 이상한 답으로 폭주할 수 있어요.</li>
+      <li>보상 모델이라는 중간 심판이 없어요. 그래서 선호 데이터 자체의 품질과 다양성에 결과가 그대로 좌우돼요.</li>
     </ul>
-    <p>그래도 RLHF와 같은 목표를 지도학습 한 번으로 겨냥할 수 있어서 단순하고 안정적이에요. 그래서 이후 여러 오픈 모델(누구나 내려받아 쓸 수 있게 공개된 모델)이 이 방식을 택했어요. 콘텐츠 생성에 DPO를 실제로 적용해보는 예제는 <a href="generative-ai-design-patterns-ch2.html#s5">《생성형 AI 디자인 패턴》 2장 — 콘텐츠 최적화</a>에 정리해뒀어요.</p>
+    <p>그래도 RLHF와 같은 목표를 지도학습 한 번으로 겨냥할 수 있어서 단순하고 안정적이에요. 그래서 이후 여러 오픈 모델(누구나 내려받아 쓸 수 있게 공개된 모델)이 이 방식을 택했어요. 콘텐츠를 만드는 일에 DPO를 실제로 써 보는 예제는 <a href="generative-ai-design-patterns-ch2.html#s5">《생성형 AI 디자인 패턴》 2장 — 콘텐츠 최적화</a>에 정리해뒀어요.</p>
 
     <h2><span class="hl">세 손질을 나란히 놓으면 보이는 것</span></h2>
     <table>
       <thead><tr><th>단계</th><th>학습 신호</th><th>바뀌는 것</th><th>치르는 대가</th></tr></thead>
       <tbody>
-        <tr><td>사전학습</td><td>웹 텍스트의 다음 토큰</td><td>세계에 대한 지식과 언어의 통계</td><td>막대한 계산량</td></tr>
-        <tr><td>지시학습(SFT)</td><td>사람이 쓴 모범 답안</td><td>지식을 꺼내는 행동 양식(지시 따르기)</td><td>모범 답안 작성 비용</td></tr>
-        <tr><td>강화학습(RLHF)</td><td>답들 사이의 사람 선호</td><td>사람이 선호하는 쪽으로 분포를 이동</td><td>보상 모델과 불안정한 RL</td></tr>
-        <tr><td>직접 최적화(DPO)</td><td>답들 사이의 사람 선호</td><td>RLHF와 같으나 절차만 단순</td><td>선호 데이터 품질 의존</td></tr>
+        <tr><td>사전학습</td><td>웹 텍스트의 다음 토큰</td><td>세상에 대한 지식과 언어의 통계(어떤 말이 얼마나 자주 이어지는지)</td><td>어마어마한 계산량</td></tr>
+        <tr><td>지시학습(SFT)</td><td>사람이 쓴 모범 답안</td><td>지식을 꺼내는 행동 방식(지시 따르기)</td><td>모범 답안을 쓰는 비용</td></tr>
+        <tr><td>강화학습(RLHF)</td><td>답들 사이의 사람 선호</td><td>사람이 선호하는 쪽으로 분포를 옮김</td><td>보상 모델과 불안정한 RL(강화학습)</td></tr>
+        <tr><td>직접 최적화(DPO)</td><td>답들 사이의 사람 선호</td><td>RLHF와 같으나 절차만 단순함</td><td>선호 데이터의 품질에 기댐</td></tr>
       </tbody>
     </table>
-    <p>핵심은 한 문장이었어요. <strong>모델이 아는 것은 대체로 사전학습에서 정해지고, 정렬은 그 아는 것을 어떻게 말하고 행동할지를 바꾼다.</strong> 사실을 새로 심는 단계가 아니라 태도를 다듬는 단계라는 점이 정렬을 이해하는 열쇠였어요. 정렬이 마지막 퍼즐을 맞추자 모델은 비로소 쓸 만해졌어요. 사람이 시키는 일을 곧잘 해내는 대화형 도구가 대중 앞에 섰어요. 그런데 진짜 사건은 그다음이었어요. 트랜스포머가 언어를 떠나기 시작한 거예요. 다음 글에서 그 현장을 따라가볼게요.</p>
+    <p>핵심은 한 문장이었어요. <strong>모델이 아는 것은 대체로 사전학습에서 정해지고, 정렬은 그 아는 것을 어떻게 말하고 행동할지를 바꿔요.</strong> 사실을 새로 심는 단계가 아니라 태도를 다듬는 단계예요. 이 점이 정렬을 이해하는 열쇠였어요. 정렬이 마지막 퍼즐을 맞추자 모델은 비로소 쓸 만해졌어요. 사람이 시키는 일을 곧잘 해내는 대화형 도구가 사람들 앞에 섰어요. 그런데 진짜 사건은 그다음이었어요. 트랜스포머가 언어를 떠나기 시작한 거예요. 다음 글에서 그 현장을 따라가볼게요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 모델이 똑똑해 보이는데 답이 이상할 때</h2>
-    <p>모델이 무엇을 알고 어떻게 말하도록 다듬어졌는지는, 쓰다 보면 <strong>말투</strong>로 먼저 드러나요. 말을 잘한다고 아는 게 아니에요. 아는데도 말귀를 못 알아들을 수 있어요. 아래 세 경우가 모두 그 틈에서 생겨요.</p>
+    <p>모델이 무엇을 알고 어떻게 말하도록 다듬어졌는지는, 쓰다 보면 <strong>말투</strong>로 먼저 드러나요. 말을 잘한다고 아는 게 아니에요. 아는데도 말귀를 못 알아들을 수도 있어요. 아래 세 경우가 모두 그 틈에서 생겨요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-fluent-wrong">
-          <td>AI가 <strong>막힘없이 자신 있게</strong> 알려 준 방법대로 했더니 코드가 안 돌거나, 없는 옵션·함수 이름이 나와요. 최근에 나온 라이브러리 버전이나 회사 내부 문서에 관한 질문일 때 특히 그래요</td>
-          <td>답의 말투가 아니라, <strong>그 내용이 사전학습 때 본 글에 있었을지</strong>예요. 모델 소개 페이지에 적힌 학습 데이터 기준 시점보다 새 버전인지, 인터넷에 없는 내부 문서인지 봐요</td>
-          <td>공식 문서나 내부 문서의 해당 부분을 붙여 넣고 같은 질문을 다시 해요. 답이 달라지면 처음 답은 믿으면 안 되는 쪽이었어요. 정렬은 새 지식을 심지 않고 말하는 방식만 다듬어서, 자신 있는 말투는 안다는 증거가 못 돼요</td>
+          <td>AI가 <strong>막힘없이 자신 있게</strong> 방법을 알려 줬어요. 그대로 했더니 코드가 안 돌거나, 없는 옵션·함수 이름이 나와요. 최근에 나온 라이브러리(남이 만들어 둔 코드 묶음) 버전이나 회사 내부 문서에 관한 질문일 때 특히 그래요</td>
+          <td>답의 말투가 아니라, <strong>그 내용이 사전학습 때 본 글에 있었을지</strong>예요. 모델 소개 페이지에는 학습 데이터 기준 시점이 적혀 있어요. 그보다 새 버전인지 봐요. 인터넷에 없는 내부 문서인지도 봐요</td>
+          <td>공식 문서나 내부 문서의 해당 부분을 붙여 넣고 같은 질문을 다시 해요. 답이 달라지면 처음 답은 믿으면 안 되는 쪽이었어요. 정렬은 새 지식을 심지 않고 말하는 방식만 다듬어요. 그래서 자신 있는 말투는 안다는 증거가 못 돼요</td>
         </tr>
         <tr id="suspect-base-model">
-          <td>Colab이나 Hugging Face에서 직접 불러온 모델이 <strong>질문에 답하지 않고</strong> 비슷한 질문을 줄줄이 이어 쓰거나, 인터넷 글처럼 엉뚱한 문장을 계속 써요. 더 큰 모델로 바꿔도 그대로예요</td>
-          <td>모델 크기가 아니라 <strong>불러온 모델 이름</strong>이에요. <code>from_pretrained("...")</code> 괄호 안 이름에 <code>-Base</code>가 붙었는지, 같은 이름 뒤에 <code>-Instruct</code>·<code>-it</code>·<code>-Chat</code>이 붙은 형제 모델이 따로 있는지 봐요</td>
-          <td>모델 페이지(모델 카드) 설명에서 사전학습만 마친 base 모델인지 확인해요. 그렇다면 같은 크기의 지시학습 버전으로 바꿔 똑같이 물어봐요. 이미 지시학습 버전인데도 그렇다면, 질문을 대화 형식으로 감싸 주는 <code>apply_chat_template</code>를 거쳤는지 봐요</td>
+          <td>Colab이나 Hugging Face에서 직접 불러온 모델이 <strong>질문에 답하지 않아요</strong>. 비슷한 질문을 줄줄이 이어 쓰거나, 인터넷 글처럼 엉뚱한 문장을 계속 써요. 더 큰 모델로 바꿔도 그대로예요</td>
+          <td>모델 크기가 아니라 <strong>불러온 모델 이름</strong>이에요. <code>from_pretrained("...")</code> 괄호 안 이름에 <code>-Base</code>가 붙었는지 봐요. 같은 이름 뒤에 <code>-Instruct</code>·<code>-it</code>·<code>-Chat</code>이 붙은 형제 모델이 따로 있는지도 봐요</td>
+          <td>모델 페이지(모델 카드) 설명에서 사전학습만 마친 base 모델인지 확인해요. 그렇다면 같은 크기의 지시학습 버전으로 바꿔 똑같이 물어봐요. 이미 지시학습 버전인데도 그렇다면 <code>apply_chat_template</code>를 거쳤는지 봐요. 질문을 대화 형식으로 감싸 주는 기능이에요</td>
         </tr>
         <tr id="suspect-flip-answer">
           <td>"그거 틀린 거 아니야?"라고 되물었을 뿐인데 AI가 <strong>바로 사과하고 답을 뒤집어요</strong>. 한 번 더 되물으면 또 뒤집어요</td>
-          <td>내가 보낸 되묻는 말이에요. 새 근거 없이 의심만 드러냈다면, 모델이 사실보다 내 기색을 따라갔을 수 있어요. 사람의 선호로 다듬은 모델은 사람 말에 맞장구치는 쪽으로 기우는 경향이 연구로 보고돼 있어요</td>
-          <td>새 대화창을 열고 내 의견은 빼고 중립적으로 다시 물어요("A와 B 중 어느 쪽이 맞는지 근거와 함께"). 코드라면 말로 다투지 말고 직접 돌려 보거나 공식 문서로 확인해요</td>
+          <td>내가 보낸 되묻는 말이에요. 새 근거 없이 의심만 드러냈다면, 모델이 사실보다 내 기색을 따라갔을 수 있어요. 사람의 선호로 다듬은 모델은 사람 말에 맞장구치는 쪽으로 기우는 경향이 있다고 연구로 보고돼 있어요</td>
+          <td>새 대화창을 열어요. 내 의견은 빼고 중립적으로 다시 물어요("A와 B 중 어느 쪽이 맞는지 근거와 함께"). 코드라면 말로 다투지 말고 직접 돌려 보거나 공식 문서로 확인해요</td>
         </tr>
       </tbody>
     </table>
-    <p>첫 번째 줄이 제일 놓치기 쉬워요. 나머지 둘은 모델이 이상하게 구는 게 눈에 보여요. 하지만 자신 있게 틀린 답은 <strong>말투가 멀쩡해서</strong> 코드를 돌려 보기 전까지 모르거든요. 새 버전 라이브러리나 내부 문서가 걸린 답이면 받자마자 원문과 한 번 대조해요.</p>
+    <p>첫 번째 줄이 제일 놓치기 쉬워요. 나머지 둘은 모델이 이상하게 구는 게 눈에 보여요. 하지만 자신 있게 틀린 답은 <strong>말투가 멀쩡해요</strong>. 그래서 코드를 돌려 보기 전까지 모르거든요. 새 버전 라이브러리나 내부 문서가 걸린 답이면 받자마자 원문과 한 번 대조해요.</p>
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">확률 분포 — 다음에 올 수 있는 모든 토큰 각각에 "얼마나 나올 법한가"를 붙인 숫자 목록으로, 모두 더하면 1이 돼요. <a href="#fnref1">↩</a></li>
-        <li id="fn2">미세조정 — 이미 학습된 모델을 적은 데이터로 조금 더 학습시켜 원하는 쪽으로 맞추는 일로, <a href="fine-tuning-and-transfer-learning.html">남이 배운 것을 물려받다</a>에서 다뤘어요. <a href="#fnref2">↩</a></li>
-        <li id="fn3">닫힌 형태의 식 — 반복해서 계산하며 답을 찾아가지 않고, 식 하나에 값을 넣으면 답이 바로 나오는 형태예요. <a href="#fnref3">↩</a></li>
-        <li id="fn4">손실 함수 — 모델의 예측이 정답에서 얼마나 틀렸는지를 숫자 하나로 돌려주는 식으로, <a href="smallest-learning-in-code.html">가장 작은 학습을 코드로 보기</a>에서 다뤘어요. <a href="#fnref4">↩</a></li>
-        <li id="fn5">지도학습 — 정답이 붙은 데이터를 보여주고 그 정답에 가까워지도록 학습시키는 방식으로, 강화학습처럼 보상을 좇아 스스로 행동을 고르는 방식과 구분돼요. <a href="#fnref5">↩</a></li>
+        <li id="fn1">확률 분포 — 다음에 올 수 있는 모든 토큰 각각에 "얼마나 나올 법한가"를 붙인 숫자 목록이에요. 모두 더하면 1이 돼요. <a href="#fnref1">↩</a></li>
+        <li id="fn2">미세조정 — 이미 학습된 모델을 적은 데이터로 조금 더 학습시켜 원하는 쪽으로 맞추는 일이에요. <a href="fine-tuning-and-transfer-learning.html">남이 배운 것을 물려받다</a>에서 다뤘어요. <a href="#fnref2">↩</a></li>
+        <li id="fn3">닫힌 형태의 식 — 반복해서 계산하며 답을 찾아가는 방식이 아니에요. 식 하나에 값을 넣으면 답이 바로 나오는 형태예요. <a href="#fnref3">↩</a></li>
+        <li id="fn4">손실 함수 — 모델의 예측이 정답에서 얼마나 틀렸는지를 숫자 하나로 돌려주는 식이에요. <a href="smallest-learning-in-code.html">가장 작은 학습을 코드로 보기</a>에서 다뤘어요. <a href="#fnref4">↩</a></li>
+        <li id="fn5">지도학습 — 정답이 붙은 데이터를 보여주고 그 정답에 가까워지도록 학습시키는 방식이에요. 강화학습은 보상을 좇아 스스로 행동을 고르는 방식이라 서로 달라요. <a href="#fnref5">↩</a></li>
       </ol>
     </section>
 

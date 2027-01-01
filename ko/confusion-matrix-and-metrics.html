@@ -6,7 +6,7 @@
   <meta name="description" content="분류 결과를 네 칸으로 나눠 담는 혼동 행렬을 그려 보고, 정확도·정밀도·재현율이 그 네 칸에서 무엇으로 나누는지를 갈라 봅니다. 세 지표를 외우지 않고 분모만 기억하는 법, 그리고 정확도 85%가 왜 안심할 수 없는 숫자인지 다룹니다.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="맞혔다는 말로는 부족하다 — 혼동 행렬과 정확도·정밀도·재현율 (6)">
-  <meta property="og:description" content="세 지표는 분자가 같고 분모만 다릅니다. 네 칸 위에 올려놓으면 세로로 나누느냐 가로로 나누느냐의 차이일 뿐이에요.">
+  <meta property="og:description" content="정밀도와 재현율은 분자가 같고 분모만 다릅니다. 네 칸 위에 올려놓으면 세로로 나누느냐 가로로 나누느냐의 차이일 뿐이에요.">
   <meta property="og:url" content="https://tigermorning.github.io/blog/ko/confusion-matrix-and-metrics.html">
   <meta property="og:locale" content="ko_KR">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -46,34 +46,38 @@
     <hr>
 
     <h2><span class="hl">"몇 개 맞혔어?"로는 안 되는 이유</span></h2>
-    <p>분류하는 모델(사진이나 메일을 종류별로 나눠 주는 AI)을 만들면 제일 먼저 묻게 되는 게 "몇 개 맞혔나"예요. 100개 중 85개를 맞혔으면 85%. 이걸 <strong>정확도</strong>라고 부릅니다.</p>
-    <p>그런데 이 숫자 하나로는 위험한 경우가 있어요. 공장에서 불량품을 찾아내는 모델을 생각해 봅시다. 실제 불량이 100개 중 1개라면, <strong>"전부 정상입니다"라고만 답하는 모델</strong>도 정확도 99%가 나옵니다. 불량을 단 하나도 못 찾는데도요.</p>
-    <p>그러니까 "몇 개 맞혔나"만으로는 <strong>무엇을 어떻게 틀렸는지</strong>를 알 수 없어요. 틀리는 방식이 두 가지나 되는데 그걸 한 숫자에 뭉개 버리기 때문입니다.</p>
+    <p>분류하는 모델(사진이나 메일을 종류별로 나눠 주는 AI)을 만들면 제일 먼저 "몇 개 맞혔나"를 묻게 돼요. 100개 중 85개를 맞혔으면 85%예요. 이걸 <strong>정확도</strong>라고 불러요.</p>
+    <p>그런데 이 숫자 하나만 보면 위험한 경우가 있어요. 공장에서 불량품을 찾아내는 모델을 생각해 봐요. 실제 불량이 100개 중 1개라고 해 봐요. 그러면 <strong>"전부 정상입니다"라고만 답하는 모델</strong>도 정확도 99%가 나와요. 불량을 단 하나도 못 찾는데도요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 230" role="img" aria-label="물건 100개 중 빨간 불량이 1개 있다. 로봇은 전부 정상이라고만 말하는데도 정확도가 99%다. 불량은 찾지 못했다."><rect x="8" y="8" width="210" height="214" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="27" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="30" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="49" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="68" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="87" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="106" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="125" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="144" r="7" fill="#e0483c" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="144" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="163" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="182" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="27" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="46" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="65" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="84" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="103" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="122" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="141" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="179" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="198" cy="201" r="7" fill="#9fe3c4" stroke="#3b3630" stroke-width="2"/><circle cx="160" cy="144" r="13" fill="none" stroke="#e0483c" stroke-width="3" class="kid-blink"/><rect x="232" y="12" width="160" height="42" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="312" y="39" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">전부 정상입니다!</text><g transform="translate(276 124)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><text x="334" y="98" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">정확도</text><text x="334" y="126" text-anchor="middle" font-family="var(--font-subhead)" font-size="26" fill="#3b3630">99%</text><rect x="232" y="162" width="160" height="60" rx="14" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="312" y="187" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">불량 1개를</text><text x="312" y="210" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#c5352a">못 찾았어요</text></svg>
+      <figcaption>빨간 점이 불량이에요. 하나도 못 찾았는데 점수는 99%예요.</figcaption>
+    </figure>
+    <p>그러니까 "몇 개 맞혔나"만으로는 <strong>무엇을 어떻게 틀렸는지</strong>를 알 수 없어요. 틀리는 방식은 두 가지나 돼요. 그걸 한 숫자에 뭉개 버리기 때문이에요.</p>
 
     <h2 id="analogy"><span class="hl">비유</span> — 우편물을 고르는 사람</h2>
-    <p>우체국에 새로 온 직원이 있다고 해 봅시다. 하루치 우편물 100통 중에서 <strong>광고 전단만 골라내 버리는</strong> 일을 맡았어요. 실제 전단은 20통이고 나머지 80통은 진짜 편지입니다.</p>
-    <p>이 직원이 일을 마치고 나면, 결과는 네 덩어리로 갈려요.</p>
+    <p>우체국에 새로 온 직원이 있다고 해 봐요. 하루치 우편물 100통 중에서 <strong>광고 전단만 골라내 버리는</strong> 일을 맡았어요. 실제 전단은 20통이에요. 나머지 80통은 진짜 편지예요.</p>
+    <p>이 직원이 일을 마치면 결과는 네 덩어리로 갈려요.</p>
     <ul>
       <li>전단을 전단이라고 골라 버린 것 — <strong>잘한 일</strong></li>
       <li>진짜 편지를 전단인 줄 알고 버린 것 — <strong>사고</strong></li>
       <li>전단인데 못 알아보고 통과시킨 것 — <strong>빠뜨림</strong></li>
       <li>진짜 편지를 편지로 두고 통과시킨 것 — <strong>잘한 일</strong></li>
     </ul>
-    <p>"몇 통 제대로 처리했나"만 물으면 가운데 두 줄이 안 보입니다. 그런데 이 둘은 전혀 다른 사고예요. <strong>거래처 계약서를 버린 것</strong>과 <strong>전단 한 장을 못 걸러낸 것</strong>은 같은 무게가 아니잖아요.</p>
+    <p>"몇 통 제대로 처리했나"만 물으면 가운데 두 줄이 안 보여요. 그런데 이 둘은 전혀 다른 사고예요. <strong>거래처 계약서를 버린 것</strong>과 <strong>전단 한 장을 못 걸러낸 것</strong>은 같은 무게가 아니잖아요. 이 네 덩어리를 표에 나눠 담으면 뒤에서 볼 혼동 행렬이 돼요.</p>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
-        <tr><td>전단을 전단이라고 골라 버림</td><td>TP — 찾으려던 것을 맞게 찾음</td></tr>
-        <tr><td>진짜 편지를 전단인 줄 알고 버림</td><td>FP — 아닌 것을 맞다고 헛짚음</td></tr>
-        <tr><td>전단을 못 알아보고 통과시킴</td><td>FN — 맞는 것을 놓침</td></tr>
-        <tr><td>진짜 편지를 편지로 통과시킴</td><td>TN — 아닌 것을 아니라고 맞게 판단</td></tr>
-        <tr><td>네 덩어리를 표에 나눠 담기</td><td>혼동 행렬<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup></td></tr>
+        <tr><td>전단을 전단이라고 골라 버려요</td><td>TP — 찾으려던 것을 맞게 찾았어요</td></tr>
+        <tr><td>진짜 편지를 전단인 줄 알고 버려요</td><td>FP — 아닌 것을 맞다고 헛짚었어요</td></tr>
+        <tr><td>전단을 못 알아보고 통과시켜요</td><td>FN — 맞는 것을 놓쳤어요</td></tr>
+        <tr><td>진짜 편지를 편지로 통과시켜요</td><td>TN — 아닌 것을 아니라고 맞게 판단했어요</td></tr>
+        <tr><td>네 덩어리를 표에 나눠 담아요</td><td>혼동 행렬<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup></td></tr>
       </tbody>
     </table>
-    <p><strong>핵심 한 줄:</strong> 예측이 틀리는 방식이 FP와 FN 두 가지라서, 평가도 정밀도와 재현율 둘로 나눠 봐야 합니다.</p>
+    <p><strong>핵심 한 줄:</strong> 예측이 틀리는 방식은 FP와 FN 두 가지예요. 그래서 평가도 정밀도와 재현율 둘로 나눠 봐야 해요.</p>
 
     <h2 id="tpfn"><span class="hl">알파벳 네 개 읽는 법</span></h2>
-    <p>TP·FP·FN·TN은 외울 게 아니라 <strong>두 글자를 각각 읽으면</strong> 그 자리에서 풀립니다.</p>
+    <p>TP·FP·FN·TN은 외울 게 아니에요. <strong>두 글자를 각각 읽으면</strong> 그 자리에서 풀려요.</p>
     <table>
       <thead><tr><th>글자</th><th>뜻</th></tr></thead>
       <tbody>
@@ -81,53 +85,19 @@
         <tr><td>뒤의 <strong>P / N</strong></td><td>모델이 <strong>"맞다(Positive)"고 했나 "아니다(Negative)"고 했나</strong></td></tr>
       </tbody>
     </table>
-    <p>그러니까 <strong>FP는 "아니다를 맞다고 한 것"이 아니라 "맞다(P)고 했는데 그게 틀렸다(F)"</strong>로 읽습니다. 뒤 글자가 모델이 한 말이고, 앞 글자가 그 말의 채점이에요.</p>
-    <p>여기서 <strong>Positive</strong>는 "좋다"는 뜻이 아니라 <strong>우리가 찾으려는 쪽</strong>이라는 뜻이에요. 암 검사에서 "양성"이 반가운 소식이 아닌 것과 같습니다. 전단을 골라내는 일이면 전단이 Positive고, 불량품을 찾는 일이면 불량품이 Positive예요.</p>
+    <p>그러니까 <strong>FP는 "아니다를 맞다고 한 것"이 아니라 "맞다(P)고 했는데 그게 틀렸다(F)"</strong>로 읽어요. 뒤 글자가 모델이 한 말이에요. 앞 글자는 그 말의 채점이에요.</p>
+    <p>여기서 <strong>Positive</strong>는 "좋다"는 뜻이 아니에요. <strong>우리가 찾으려는 쪽</strong>이라는 뜻이에요. 암 검사에서 "양성"이 반가운 소식이 아닌 것과 같아요. 전단을 골라내는 일이면 전단이 Positive예요. 불량품을 찾는 일이면 불량품이 Positive예요.</p>
 
     <h2 id="matrix"><span class="hl">전체 흐름</span> — 네 칸에 나눠 담기</h2>
-    <p>우편물 100통을 실제로 넣어 봅시다. 직원이 25통을 전단이라고 판단해 버렸는데, 그중 진짜 전단은 15통이었어요. 아래 그림이 그 결과예요. 읽기만 하면 돼요.</p>
-    <svg viewBox="0 0 700 300" role="img" aria-label="실제와 예측을 두 축으로 놓은 2x2 표. 실제 전단이면서 전단으로 판단한 칸이 15통, 실제 전단인데 편지로 판단한 칸이 5통, 실제 편지인데 전단으로 판단한 칸이 10통, 실제 편지이면서 편지로 판단한 칸이 70통이다. 왼쪽 세로 두 칸의 합 25통이 정밀도의 분모이고, 위쪽 가로 두 칸의 합 20통이 재현율의 분모다">
-      <style>
-        .cm-t{font-family:var(--font-body);fill:var(--ink);font-size:13px;}
-        .cm-s{font-family:var(--font-body);fill:var(--muted);font-size:11px;}
-        .cm-h{font-family:var(--font-heading);font-weight:700;fill:var(--accent);font-size:13px;}
-        .cm-n{font-family:var(--font-heading);font-weight:700;fill:var(--ink);font-size:19px;}
-      </style>
-      <text x="290" y="18" text-anchor="middle" class="cm-h">직원의 판단</text>
-      <text x="195" y="42" text-anchor="middle" class="cm-t">전단이다</text>
-      <text x="385" y="42" text-anchor="middle" class="cm-t">편지다</text>
-      <text x="22" y="112" text-anchor="middle" class="cm-h">실</text>
-      <text x="22" y="130" text-anchor="middle" class="cm-h">제</text>
-      <text x="92" y="100" text-anchor="end" class="cm-t">전단</text>
-      <text x="92" y="180" text-anchor="end" class="cm-t">편지</text>
-      <rect x="100" y="55" width="190" height="70" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="195" y="85" text-anchor="middle" class="cm-n">15</text>
-      <text x="195" y="105" text-anchor="middle" class="cm-s">맞게 버림 (TP)</text>
-      <rect x="290" y="55" width="190" height="70" fill="none" stroke="var(--border)"/>
-      <text x="385" y="85" text-anchor="middle" class="cm-n">5</text>
-      <text x="385" y="105" text-anchor="middle" class="cm-s">못 알아보고 통과 (FN)</text>
-      <rect x="100" y="125" width="190" height="70" fill="none" stroke="var(--accent)" stroke-width="2"/>
-      <text x="195" y="155" text-anchor="middle" class="cm-n">10</text>
-      <text x="195" y="175" text-anchor="middle" class="cm-s">편지를 버림 (FP)</text>
-      <rect x="290" y="125" width="190" height="70" fill="none" stroke="var(--border)"/>
-      <text x="385" y="155" text-anchor="middle" class="cm-n">70</text>
-      <text x="385" y="175" text-anchor="middle" class="cm-s">맞게 통과 (TN)</text>
-      <line x1="100" y1="212" x2="290" y2="212" stroke="var(--accent)" stroke-width="2"/>
-      <line x1="100" y1="205" x2="100" y2="212" stroke="var(--accent)" stroke-width="2"/>
-      <line x1="290" y1="205" x2="290" y2="212" stroke="var(--accent)" stroke-width="2"/>
-      <text x="195" y="233" text-anchor="middle" class="cm-h">세로로 묶으면 25통</text>
-      <text x="195" y="251" text-anchor="middle" class="cm-s">직원이 전단이라고 한 것 전부</text>
-      <line x1="494" y1="55" x2="494" y2="125" stroke="var(--accent)" stroke-width="2"/>
-      <line x1="494" y1="55" x2="501" y2="55" stroke="var(--accent)" stroke-width="2"/>
-      <line x1="494" y1="125" x2="501" y2="125" stroke="var(--accent)" stroke-width="2"/>
-      <text x="512" y="85" class="cm-h">가로로 묶으면 20통</text>
-      <text x="512" y="104" class="cm-s">실제 전단 전부</text>
-      <text x="290" y="285" text-anchor="middle" class="cm-s">두 묶음의 겹치는 칸은 똑같이 15통이다 — 나누는 대상만 다르다</text>
-    </svg>
-    <p><strong>읽는 법:</strong> 가로줄은 <strong>실제로 무엇이었나</strong>, 세로줄은 <strong>직원이 뭐라고 했나</strong>예요. 테두리가 진한 두 칸(15와 10)이 직원이 "전단"이라고 한 것들이고요. 이 네 칸이 모든 결과를 빠짐없이 나눠 담습니다 — 15+5+10+70 = 100통.</p>
+    <p>우편물 100통을 실제로 넣어 봐요. 직원이 25통을 전단이라고 판단해 버렸어요. 그중 진짜 전단은 15통이었어요. 아래 그림이 그 결과예요. 읽기만 하면 돼요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 400" role="img" aria-label="실제와 판단을 두 축으로 놓은 네 칸 표. 실제 전단을 전단으로 판단한 칸 15통, 실제 전단을 편지로 판단한 칸 5통, 실제 편지를 전단으로 판단한 칸 10통, 실제 편지를 편지로 판단한 칸 70통이다. 세로 두 칸의 합 25통이 정밀도의 분모이고, 가로 위 두 칸의 합 20통이 재현율의 분모다."><text x="206" y="22" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">직원의 판단</text><text x="140" y="46" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">전단이다</text><text x="272" y="46" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">편지다</text><text x="36" y="96" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">실제</text><text x="36" y="118" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">전단</text><text x="36" y="206" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">실제</text><text x="36" y="228" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">편지</text><rect x="210" y="60" width="124" height="100" rx="8" fill="#ffe0ee" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(238 96) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><text x="292" y="104" text-anchor="middle" font-family="var(--font-subhead)" font-size="26" fill="#3b3630">5</text><g transform="translate(272 124) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="272" y="151" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">못 알아봄(FN)</text><rect x="210" y="170" width="124" height="100" rx="8" fill="#dcf7ea" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(238 206) scale(1)"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M-15-10L0 3L15-10" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><text x="292" y="214" text-anchor="middle" font-family="var(--font-subhead)" font-size="26" fill="#3b3630">70</text><g transform="translate(272 234) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="272" y="261" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">맞게 통과(TN)</text><rect x="78" y="60" width="124" height="100" rx="8" fill="#dcf7ea" stroke="#3b3630" stroke-width="6"/><g transform="translate(106 96) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><text x="160" y="104" text-anchor="middle" font-family="var(--font-subhead)" font-size="26" fill="#3b3630">15</text><g transform="translate(140 124) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="140" y="151" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">맞게 버림(TP)</text><rect x="78" y="170" width="124" height="100" rx="8" fill="#ffe0ee" stroke="#3b3630" stroke-width="6"/><g transform="translate(106 206) scale(1)"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M-15-10L0 3L15-10" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><text x="160" y="214" text-anchor="middle" font-family="var(--font-subhead)" font-size="26" fill="#3b3630">10</text><g transform="translate(140 234) scale(0.8)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="140" y="261" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">편지를 버림(FP)</text><path d="M80 282v10h120v-10" fill="none" stroke="#3b3630" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="140" y="314" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">세로로 묶으면 25통</text><text x="140" y="336" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">전단이라고 한 것 전부</text><path d="M342 62h10v96h-10" fill="none" stroke="#3b3630" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="376" y="92" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가로</text><text x="376" y="114" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">20통</text><text x="372" y="184" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">실제</text><text x="372" y="204" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">전단</text><text x="372" y="224" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">전부</text><rect x="8" y="350" width="384" height="42" rx="14" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="377" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">겹치는 칸은 똑같이 15통, 나누는 대상만 달라요</text></svg>
+      <figcaption>웃는 칸은 맞은 것, 우는 칸은 틀린 것이에요. 노란 종이는 전단, 봉투는 편지예요.</figcaption>
+    </figure>
+    <p><strong>읽는 법:</strong> 가로줄은 <strong>실제로 무엇이었나</strong>를 나타내요. 세로줄은 <strong>직원이 뭐라고 했나</strong>를 나타내요. 테두리가 진한 두 칸(15와 10)은 직원이 "전단"이라고 한 것들이에요. 이 네 칸이 모든 결과를 빠짐없이 나눠 담아요. 15+5+10+70 = 100통이에요.</p>
 
-    <h2 id="three"><span class="hl">같은 15를 세 번 나눈다</span></h2>
-    <p>이제 세 지표(성적을 재는 잣대)를 구해 봅시다. <strong>분자(나눠지는 수)는 전부 15로 같아요.</strong> 달라지는 건 분모(나누는 수)뿐입니다.</p>
+    <h2 id="three"><span class="hl">같은 15를 다르게 나눈다</span></h2>
+    <p>이제 세 지표(성적을 재는 잣대)를 구해 봐요. <strong>정밀도와 재현율은 분자(나눠지는 수)가 15로 같아요.</strong> 달라지는 건 분모(나누는 수)뿐이에요. 정확도만 맞힌 것 전부(15+70)를 나눠요.</p>
     <table>
       <thead><tr><th>지표</th><th>계산</th><th>무엇으로 나누나</th><th>답하는 질문</th></tr></thead>
       <tbody>
@@ -136,83 +106,87 @@
         <tr><td>재현율</td><td>15 / (15+5) = <strong>75%</strong></td><td><strong>실제 전단</strong> 20통 — 가로</td><td>실제 전단 중 얼마나 찾아냈나?</td></tr>
       </tbody>
     </table>
-    <p>정확도만 보면 85%라 괜찮아 보여요. 그런데 <strong>정밀도가 60%</strong>입니다 — 버려진 25통 중 10통이 진짜 편지였다는 뜻이에요. 거래처 계약서가 그 안에 있었을 수도 있고요.</p>
-    <p>정확도가 높게 나온 이유는 단순해요. <strong>편지가 80통으로 훨씬 많아서</strong>, 그걸 잘 통과시킨 것만으로 점수가 올라갑니다. 찾으려는 쪽(전단)이 적을수록 정확도는 쉽게 부풀어요.</p>
-    <p>그래서 세 지표를 외우려 하지 말고 <strong>분모만 기억하면 됩니다.</strong></p>
+    <p>정확도만 보면 85%라 괜찮아 보여요. 그런데 <strong>정밀도가 60%</strong>예요. 버려진 25통 중 10통이 진짜 편지였다는 뜻이에요. 거래처 계약서가 그 안에 있었을 수도 있어요.</p>
+    <p>정확도가 높게 나온 이유는 단순해요. <strong>편지가 80통으로 훨씬 많아서</strong>예요. 편지를 잘 통과시킨 것만으로 점수가 올라가요. 찾으려는 쪽(전단)이 적을수록 정확도는 쉽게 부풀어요.</p>
+    <p>그래서 세 지표를 외우려 하지 마세요. <strong>분모만 기억하면 돼요.</strong></p>
     <ul>
-      <li><strong>정확도</strong> — 전체 기준</li>
-      <li><strong>정밀도</strong> — 내가 그렇다고 한 것 기준</li>
-      <li><strong>재현율</strong> — 실제로 그런 것 기준</li>
+      <li><strong>정확도</strong> — 전체가 기준이에요</li>
+      <li><strong>정밀도</strong> — 내가 그렇다고 한 것이 기준이에요</li>
+      <li><strong>재현율</strong> — 실제로 그런 것이 기준이에요</li>
     </ul>
 
     <h2 id="tradeoff"><span class="hl">어느 실수가 더 비싼가</span></h2>
-    <p>정밀도와 재현율은 대개 <strong>한쪽을 올리면 다른 쪽이 내려갑니다.</strong> 직원에게 "의심스러우면 다 버려라"라고 하면 전단은 다 걸러 내지만(재현율↑) 편지도 더 많이 버립니다(정밀도↓). "확실할 때만 버려라"라고 하면 반대가 돼요.</p>
-    <p>그러니 <strong>둘 다 높이는 것</strong>이 목표가 아니라 <strong>어느 실수가 더 비싼지를 정하는 것</strong>이 먼저예요.</p>
+    <p>정밀도와 재현율은 대개 <strong>한쪽을 올리면 다른 쪽이 내려가요.</strong> 직원에게 "의심스러우면 다 버려라"라고 해 봐요. 전단은 다 걸러 내요(재현율↑). 하지만 편지도 더 많이 버려요(정밀도↓). "확실할 때만 버려라"라고 하면 반대가 돼요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 382" role="img" aria-label="위 직원은 의심스러우면 다 버려서 전단을 모두 걸렀지만 편지도 많이 버렸다. 재현율은 오르고 정밀도는 내린다. 아래 직원은 확실할 때만 버려서 반대가 된다."><rect x="8" y="8" width="384" height="178" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><rect x="90" y="20" width="220" height="38" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="200" y="45" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">의심스러우면 다 버려라</text><g transform="translate(50 118)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g></g><text x="50" y="172" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">직원</text><g transform="translate(122 112) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><g transform="translate(146 115) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><g transform="translate(170 112) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><g transform="translate(194 115) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><g transform="translate(218 112) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><g transform="translate(136 88) scale(0.9)"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M-15-10L0 3L15-10" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(161 94) scale(0.9)"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M-15-10L0 3L15-10" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(186 88) scale(0.9)"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M-15-10L0 3L15-10" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(211 94) scale(0.9)"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><path d="M-15-10L0 3L15-10" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M100 116h146l-12 44H112z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="173" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">버린 통</text><text x="324" y="94" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#2f7d57">재현율 ↑</text><text x="324" y="120" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">정밀도 ↓</text><rect x="8" y="196" width="384" height="178" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><rect x="90" y="208" width="220" height="38" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="200" y="233" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">확실할 때만 버려라</text><g transform="translate(50 306)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="50" y="360" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">직원</text><g transform="translate(122 300) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><g transform="translate(146 303) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><g transform="translate(170 300) scale(1)"><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">!</text></g><path d="M100 304h146l-12 44H112z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="173" y="334" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">버린 통</text><text x="324" y="282" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#2f7d57">정밀도 ↑</text><text x="324" y="308" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">재현율 ↓</text><text x="324" y="148" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">편지도 많이</text><text x="324" y="168" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">버렸어요</text><text x="324" y="336" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">놓친 전단이</text><text x="324" y="356" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">생겨요</text></svg>
+      <figcaption>대개 한쪽이 오르면 다른 쪽이 내려가요. 어느 실수가 더 비싼지 먼저 정해요.</figcaption>
+    </figure>
+    <p>그러니 <strong>둘 다 높이는 것</strong>이 목표가 아니에요. <strong>어느 실수가 더 비싼지를 정하는 것</strong>이 먼저예요.</p>
     <table class="choice-table">
       <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
       <tbody>
         <tr>
-          <td class="choice-bad">우체국장이 "정확도 85%면 됐다"며 직원을 그대로 둔다 → 거래처 계약서가 버려진 걸 한 달 뒤 알게 된다. 숫자는 계속 85%였다</td>
-          <td class="choice-good">"편지를 버리는 게 전단을 놓치는 것보다 훨씬 비싸다"를 먼저 정하고 정밀도를 본다 → 직원에게 "확실할 때만 버려라"라고 기준을 주고, 전단 몇 장이 통과하는 건 감수한다</td>
+          <td class="choice-bad">우체국장이 "정확도 85%면 됐다"며 직원을 그대로 둬요 → 거래처 계약서가 버려진 걸 한 달 뒤에 알게 돼요. 숫자는 계속 85%였어요</td>
+          <td class="choice-good">"편지를 버리는 게 전단을 놓치는 것보다 훨씬 비싸다"를 먼저 정하고 정밀도를 봐요 → 직원에게 "확실할 때만 버려라"라고 기준을 줘요. 전단 몇 장이 통과하는 건 받아들여요</td>
         </tr>
       </tbody>
     </table>
-    <p>실제로 쓸 때도 같아요. <strong>암 검사</strong>는 놓치면 큰일이라 재현율을 먼저 보고, <strong>스팸 차단</strong>은 멀쩡한 메일을 버리는 게 치명적이라 정밀도를 먼저 봅니다. 같은 모델이라도 어디에 쓰느냐에 따라 봐야 할 지표가 달라져요.</p>
-    <p>둘을 한 숫자로 합쳐 보고 싶으면 <strong>F1</strong>을 씁니다. 두 값의 조화평균<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>이라 <strong>한쪽만 높은 상태를 좋은 점수로 쳐 주지 않아요.</strong> 정밀도 100%에 재현율 10%면 F1은 약 0.18입니다. 계산 예시와 카테고리가 여럿일 때 합치는 방법은 <a href="output-format-and-metrics.html#metrics">답의 모양과 채점법</a>에 정리해 뒀어요.</p>
+    <p>실제로 쓸 때도 같아요. <strong>암 검사</strong>는 놓치면 큰일이라 재현율을 먼저 봐요. <strong>스팸 차단</strong>은 멀쩡한 메일을 버리는 게 치명적이라 정밀도를 먼저 봐요. 같은 모델이라도 어디에 쓰느냐에 따라 봐야 할 지표가 달라져요.</p>
+    <p>둘을 한 숫자로 합쳐 보고 싶으면 <strong>F1</strong>을 써요. F1은 두 값의 조화평균<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>이에요. 그래서 <strong>한쪽만 높은 상태를 좋은 점수로 쳐 주지 않아요.</strong> 정밀도 100%에 재현율 10%면 F1은 약 0.18이에요. 계산 예시와 카테고리가 여럿일 때 합치는 방법은 <a href="output-format-and-metrics.html#metrics">답의 모양과 채점법</a>에 정리해 뒀어요.</p>
 
     <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — 성적표를 받았을 때 확인할 것</h2>
-    <p>모델 성능을 보고받거나 남의 숫자와 비교할 때 되짚을 값들이에요.</p>
+    <p>모델 성능을 보고받거나 남의 숫자와 비교할 때 다시 짚어 볼 값들이에요.</p>
     <table>
       <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
       <tbody>
-        <tr><td>혼동 행렬의 칸 수</td><td>4 (TP·FP·FN·TN)</td><td>모든 결과가 빠짐없이 이 넷에 들어간다. 합이 전체 건수와 안 맞으면 뭔가 빠진 것</td></tr>
-        <tr><td>세 지표의 분자</td><td>전부 TP로 같다</td><td>외울 것은 분모뿐이다 — 전체 / 내가 그렇다고 한 것 / 실제로 그런 것</td></tr>
-        <tr><td>찾으려는 쪽의 비율</td><td>낮을수록 정확도가 부풀어요</td><td>1%짜리 불량 찾기에서는 "전부 정상"이라고만 해도 99%가 나온다</td></tr>
-        <tr><td>F1이 낮아지는 조건</td><td>한쪽만 높을 때</td><td>정밀도 1.0 · 재현율 0.1 → F1 약 0.18. 평균이 아니라 조화평균이라 그렇다</td></tr>
+        <tr><td>혼동 행렬의 칸 수</td><td>4 (TP·FP·FN·TN)</td><td>모든 결과가 빠짐없이 이 넷에 들어가요. 합이 전체 건수와 안 맞으면 뭔가 빠진 거예요</td></tr>
+        <tr><td>정밀도와 재현율의 분자</td><td>둘 다 TP예요</td><td>외울 것은 분모예요 — 내가 그렇다고 한 것 / 실제로 그런 것. 정확도는 맞힌 것 전부(TP+TN)를 전체로 나눠요</td></tr>
+        <tr><td>찾으려는 쪽의 비율</td><td>낮을수록 정확도가 부풀어요</td><td>1%짜리 불량 찾기에서는 "전부 정상"이라고만 해도 99%가 나와요</td></tr>
+        <tr><td>F1이 낮아지는 조건</td><td>한쪽만 높을 때</td><td>정밀도 1.0 · 재현율 0.1 → F1 약 0.18. 그냥 평균이 아니라 조화평균이라 그래요</td></tr>
       </tbody>
     </table>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 성능 숫자를 받았을 때</h2>
-    <p>성능 숫자는 틀려도 에러가 안 나요. 그냥 높게 나올 뿐이라 그대로 믿게 됩니다.</p>
+    <p>성능 숫자는 틀려도 에러가 안 나요. 그냥 높게 나올 뿐이에요. 그래서 그대로 믿게 돼요.</p>
     <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
-      <li>"모델 성능 평가해 줘" — 정확도만 찍었는지, 네 칸을 다 보여 줬는지</li>
-      <li>"정확도 높이게 고쳐 줘" — 어느 쪽 실수를 줄인 것인지</li>
+      <li>"모델 성능 평가해 줘" — 정확도만 찍었는지, 네 칸을 다 보여 줬는지 봐요</li>
+      <li>"정확도 높이게 고쳐 줘" — 어느 쪽 실수를 줄인 것인지 봐요</li>
     </ul>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-imbalance">
-          <td>정확도가 95% 넘게 아주 높은데, 정작 찾으려던 것을 찾아낸 기억이 없다</td>
-          <td>데이터에서 찾으려는 쪽이 몇 건인지. 전체 대비 비율</td>
-          <td>모델이 내놓은 답을 세어 본다. 전부 한쪽으로만 답하고 있으면 그게 원인이에요 — <a href="#three">정확도가 부푸는 이유</a></td>
+          <td>정확도가 95% 넘게 아주 높아요. 그런데 정작 찾으려던 것을 찾아낸 기억이 없어요</td>
+          <td>데이터에서 찾으려는 쪽이 몇 건인지 봐요. 전체와 견준 비율도 봐요</td>
+          <td>모델이 내놓은 답을 세어 봐요. 전부 한쪽으로만 답하고 있으면 그게 원인이에요 — <a href="#three">정확도가 부푸는 이유</a></td>
         </tr>
         <tr id="suspect-one-side">
-          <td>걸러 낸 것 중에 있으면 안 될 게 섞여 있다(스팸함의 거래처 메일, 불량 판정받은 정상품)</td>
-          <td>FP 칸. 그 칸에 들어간 건들을 직접 열어 본다</td>
-          <td>정밀도를 구해 본다. 놓친 것만 세고 헛짚은 것은 안 세고 있었던 건 아닌지 확인해요 — <a href="#three">세 지표 표</a></td>
+          <td>걸러 낸 것 중에 있으면 안 될 게 섞여 있어요(스팸함의 거래처 메일, 불량 판정받은 정상품)</td>
+          <td>FP 칸이에요. 그 칸에 들어간 건들을 직접 열어 봐요</td>
+          <td>정밀도를 구해 봐요. 놓친 것만 세고 헛짚은 것은 안 세고 있었던 건 아닌지 확인해요 — <a href="#three">세 지표 표</a></td>
         </tr>
         <tr id="suspect-compare">
-          <td>다른 팀 숫자와 내 숫자를 나란히 놓고 비교했는데 차이가 이상하게 크다</td>
-          <td>양쪽이 각각 무슨 지표를 썼는지. 그리고 찾으려는 쪽(Positive)을 무엇으로 뒀는지</td>
-          <td>두 숫자의 분모가 같은지부터 본다. 하나가 정확도이고 하나가 정밀도면 애초에 비교 대상이 아니에요 — <a href="#three">분모 기준</a></td>
+          <td>다른 팀 숫자와 내 숫자를 나란히 놓고 비교했는데 차이가 이상하게 커요</td>
+          <td>양쪽이 각각 무슨 지표를 썼는지 봐요. 그리고 찾으려는 쪽(Positive)을 무엇으로 뒀는지 봐요</td>
+          <td>두 숫자의 분모가 같은지부터 봐요. 하나가 정확도이고 하나가 정밀도면 애초에 비교할 수 있는 게 아니에요 — <a href="#three">분모 기준</a></td>
         </tr>
         <tr id="suspect-flip">
-          <td>정밀도와 재현율 값이 서로 바뀐 것 같다는 느낌이 든다</td>
-          <td>Positive를 무엇으로 정했는지. 찾으려는 쪽과 흔한 쪽이 뒤바뀌지 않았는지</td>
-          <td>혼동 행렬을 직접 그려 네 칸의 건수를 채워 본다. 합이 전체와 맞는지도 함께 확인해요 — <a href="#matrix">네 칸 그림</a></td>
+          <td>정밀도와 재현율 값이 서로 바뀐 것 같다는 느낌이 들어요</td>
+          <td>Positive를 무엇으로 정했는지 봐요. 찾으려는 쪽과 흔한 쪽이 뒤바뀌지 않았는지 봐요</td>
+          <td>혼동 행렬을 직접 그려 네 칸의 건수를 채워 봐요. 합이 전체와 맞는지도 함께 확인해요 — <a href="#matrix">네 칸 그림</a></td>
         </tr>
       </tbody>
     </table>
 
     <h2><span class="hl">다음은</span></h2>
-    <p>여기까지 오면 분류 결과를 읽을 수 있게 돼요. 다음 글에서는 남이 이미 학습해 둔 모델을 가져다 내 문제에 맞춰 쓰는 방법, <a href="fine-tuning-and-transfer-learning.html">파인튜닝과 전이학습</a>을 봅니다.</p>
-    <p>그리고 이 네 칸은 나중에 계속 다시 나와요. 여러 갈래로 나누는 분류에서는 <a href="cs-agent-routing-eval.html#metrics">어느 갈래를 어느 갈래로 착각했는지</a>를 보는 표가 돼요. 사진에서 물체를 찾는 일에서는 <a href="object-detection-and-iou.html">박스가 얼마나 겹쳐야 맞은 것으로 칠지</a>를 정한 뒤에야 이 네 칸을 채울 수 있습니다.</p>
+    <p>여기까지 오면 분류 결과를 읽을 수 있게 돼요. 다음 글에서는 남이 이미 학습해 둔 모델을 가져다 내 문제에 맞춰 쓰는 방법을 봐요. <a href="fine-tuning-and-transfer-learning.html">파인튜닝과 전이학습</a>이에요.</p>
+    <p>그리고 이 네 칸은 나중에 계속 다시 나와요. 여러 갈래로 나누는 분류에서는 <a href="cs-agent-routing-eval.html#metrics">어느 갈래를 어느 갈래로 착각했는지</a>를 보는 표가 돼요. 사진에서 물체를 찾는 일에서는 먼저 <a href="object-detection-and-iou.html">박스가 얼마나 겹쳐야 맞은 것으로 칠지</a>를 정해요. 그래야 이 네 칸을 채울 수 있어요.</p>
 
     <section class="footnotes">
       <ol>
-        <li id="fn1">혼동 행렬(confusion matrix) — 실제 정답과 모델의 판단을 두 축으로 놓아, 결과를 빠짐없이 네 칸에 나눠 담은 표예요. <a href="#fnref1">↩</a></li>
-        <li id="fn2">조화평균 — 두 값의 역수를 평균 낸 뒤 다시 뒤집은 값으로, 둘 중 작은 쪽에 끌려가는 평균이에요. <a href="#fnref2">↩</a></li>
+        <li id="fn1">혼동 행렬(confusion matrix) — 실제 정답과 모델의 판단을 두 축으로 놓은 표예요. 결과를 빠짐없이 네 칸에 나눠 담아요. <a href="#fnref1">↩</a></li>
+        <li id="fn2">조화평균 — 두 값의 역수를 평균 낸 뒤 다시 뒤집은 값이에요(역수는 1을 그 수로 나눈 값이에요). 둘 중 작은 쪽에 끌려가는 평균이에요. <a href="#fnref2">↩</a></li>
       </ol>
     </section>
 
