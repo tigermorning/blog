@@ -13,17 +13,6 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="two-layer.css">
   <link rel="stylesheet" href="flow-motion.css">
-  <style>
-    /* 이 글의 모션 그림(svg.dm): 화면에 보일 때만(dm-on) 재생하고, 모션 줄임 설정이면 멈춘다 */
-    svg.dm .dm-line { stroke-dasharray: 5 5; }
-    svg.dm.dm-on .dm-march { animation: dm-march 0.9s linear infinite; }
-    svg.dm.dm-on .dm-fade { animation: dm-fade 6s ease-in-out infinite; }
-    @keyframes dm-march { to { stroke-dashoffset: -10; } }
-    @keyframes dm-fade { 0%, 30% { opacity: 0; } 45%, 90% { opacity: 1; } 100% { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) {
-      svg.dm .dm-march, svg.dm .dm-fade { animation: none !important; opacity: 1 !important; }
-    }
-  </style>
 </head>
 <body>
   <header class="site-header">
@@ -40,7 +29,7 @@
     <p class="post-date">2026. 10. 23.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">코드를 합치기 전에 서버가 테스트를 대신 돌려 주고(CI), 진짜 서비스에 나가기 전에 연습용 서버를 거치게 하고, 사람의 승인과 브랜치 보호(규칙을 어기는 직접 올리기를 막는 설정)로 마지막 단계에서 직접 올리지 못하게 막으면, 망가진 코드와 연습용 배포가 진짜 서비스에 반영되지 않아요.</p>
+    <p class="one-liner">CI는 코드를 합치기 전에 <strong>서버가 자동으로 테스트를 돌리는 방식</strong>이고, staging은 진짜 서비스에 내보내기 전에 먼저 올려 보는 연습용 서버이다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -61,11 +50,13 @@
       <span class="post-nav-title">코드를 머지하면 서비스가 저절로 바뀌는 길 — GitHub Actions로 자동 배포하기 (4)</span>
     </a>
 
-    <p>앞의 편에서 <a href="github-actions-auto-deploy.html">main에 합치면 저절로 배포되는 길</a>을 만들었어요. 그런데 이 길에는 구멍이 하나 있어요. 고장 난 코드도 합치기만 하면 같은 길로 나간다는 거예요. 이번에는 그 길 앞에 <strong>자동으로 확인하는 관문 네 개</strong>를 세웠어요. 순서는 이래요. 먼저 관문 네 개가 막으려는 사고 세 가지를 봐요. 그다음 관문을 하나씩 만들어요. 그리고 내가 만든 도장판 앱(도장을 찍는 습관 앱)에도 똑같이 붙여 봐요. 마지막에는 "테스트는 전부 통과했는데 AI가 규칙을 어긴" 사례도 적었어요. 처음 보는 말이 많아도 괜찮아요. 아래에서 하나씩 풀어 줘요.</p>
+    <p>앞 편에서 <a href="github-actions-auto-deploy.html">코드를 main에 합치면 저절로 배포되는 길</a>을 만들었어요. 편하죠? 그런데 구멍이 있어요. <strong>고장 난 코드도 합치기만 하면 그대로 나가요.</strong></p>
+    <p>그래서 길 중간에 <strong>검사하는 문 네 개</strong>를 세웠어요. 먼저 어떤 사고를 막으려는지 보고, 문을 하나씩 만들어요. 그다음 제가 만든 도장판 앱(도장을 찍으며 습관을 만드는 앱)에도 붙여 봐요. 마지막에는 "테스트는 다 통과했는데 AI가 규칙을 어긴" 이야기도 있어요.</p>
     <p>이 글에 나오는 말부터 풀어 둘게요. <strong>PR</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>은 "이 변경을 합쳐 주세요"라는 요청이고, <strong>main</strong>은 진짜 서비스가 되는 본줄기 코드(여러 갈래로 고치던 코드가 모이는 줄기)예요. 변경을 main에 넣는 것을 <strong>합친다(머지, merge)</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>고 해요. <strong>CI</strong><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>는 PR마다 서버가 자동으로 돌리는 테스트고, <strong>리비전</strong><sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>은 서비스를 배포할 때마다 붙는 버전 번호예요.</p>
 
     <h2 id="analogy"><span class="hl">비유로 먼저</span> — 가맹점에 상자를 보내기 전의 검수대</h2>
-    <p>이 시리즈는 비유를 하나만 써요. <a href="build-once-promote-image.html">7편</a>에서 세운 <strong>밀키트 가게</strong>를 이어 갈게요. 사장인 내가 밀키트 상자를 만들어 시식 주방(staging)에서 맛을 보고, 가맹점(production)에 보내요. 그런데 상자가 하루에도 여러 번 나가면 사고가 나기 시작해요. 사장 집 주방에서는 멀쩡한데 가맹점 주방에서만 안 되는 레시피가 나가고, 포장이 덜 된 상자가 그대로 나가고, 시식용 상자가 가맹점 진열대에 올라가요. 그래서 상자가 가맹점으로 가기 전에 <strong>검수대</strong>를 세워요. 검수대는 사장이 바빠서 못 볼 때도 자동으로 상자를 살펴요.</p>
+    <p>이 시리즈는 <a href="build-once-promote-image.html">7편</a>의 <strong>밀키트 가게</strong> 이야기로 설명해요. 내가 사장이에요. 밀키트 상자를 만들어 시식 주방(staging)에서 먼저 맛보고, 괜찮으면 가맹점(production)에 보내요. 가맹점에는 본점 레시피 판이 걸려 있어요.</p>
+    <p>그런데 하루에 여러 번 보내다 보니 사고가 나요. 우리 집 주방에서만 되는 레시피가 나가고, 포장이 덜 된 상자가 나가고, 시식용 상자가 가맹점에 놓여요. 그래서 <strong>검수대</strong>를 세웠어요. 누가 "이 상자를 올려 주세요"라는 요청서를 내면 검수 기계가 자동으로 상자를 살펴요. 불합격이면 출고문이 잠겨서 사장인 나도 못 열어요. 합격해도 가맹점으로 나가기 직전에 내가 서명해야 해요.</p>
     <table>
       <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
       <tbody>
@@ -78,59 +69,21 @@
       </tbody>
     </table>
     <p><strong>핵심 한 줄:</strong> CI와 브랜치 보호는 코드를 만든 사람과 관리자도 테스트에 실패한 코드를 main에 합치지 못하게 막는다.</p>
-    <p>다만 여기서 비유가 끊기는 점이 있어요. 검수 기계는 "정해 둔 항목"만 살펴요. 사장이 미처 생각하지 못한 맛 문제는 기계가 모르듯이, 테스트도 내가 적어 둔 것만 확인해요. 이 글의 마지막 사례가 바로 그 이야기예요.</p>
+    <p>다만 비유가 안 맞는 곳도 있어요. 기계는 <strong>정해 둔 것만</strong> 살펴요. 내가 생각 못 한 문제는 기계도 몰라요. 테스트도 똑같아요. 이 글의 마지막 이야기가 바로 그거예요.</p>
 
     <h2 id="flow"><span class="hl">전체 흐름</span> — PR에서 production까지 네 관문</h2>
-    <p>변경이 PR로 올라오면 ① 서버가 테스트를 돌려요. 통과해야만 ② main이나 staging으로 합칠 수 있고(브랜치 보호), 합쳐지면 staging에는 자동으로 나가요. production은 ③ 사람의 승인을 기다리며 멈춰요. 실패하면 문 앞에서 돌아와요.</p>
-    <figure>
-    <svg class="dm" viewBox="0 0 760 250" role="img" aria-label="PR이 올라오면 서버가 테스트를 돌린다. 통과하면 합칠 수 있고 staging에 자동으로 나가며, production 앞에서는 사람의 승인을 기다린다. 테스트가 실패하면 합치기가 막힌다.">
-      <defs>
-        <marker id="ci-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/></marker>
-        <marker id="ci-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker>
-      </defs>
-      <rect x="8" y="60" width="110" height="80" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="63" y="86" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">PR 올림</text>
-      <text x="63" y="108" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">합쳐 달라는</text>
-      <text x="63" y="124" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">요청</text>
-      <line class="dm-line dm-march" x1="120" y1="100" x2="148" y2="100" stroke="var(--muted)" stroke-width="2" marker-end="url(#ci-a)"/>
-
-      <rect x="150" y="50" width="140" height="100" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-      <text x="220" y="76" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">관문 1 · 테스트(CI)</text>
-      <text x="220" y="100" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">서버가 PR마다</text>
-      <text x="220" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">테스트를 돌린다</text>
-      <text x="220" y="138" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">필수 검사: test</text>
-      <line class="dm-line dm-march" x1="292" y1="100" x2="320" y2="100" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ci-c)"/>
-
-      <rect x="322" y="50" width="140" height="100" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-      <text x="392" y="76" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">관문 4 · 브랜치 보호</text>
-      <text x="392" y="100" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">test 통과해야만</text>
-      <text x="392" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">합칠 수 있다</text>
-      <text x="392" y="138" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">관리자도 예외 없음</text>
-      <line class="dm-line dm-march" x1="464" y1="100" x2="492" y2="100" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ci-c)"/>
-
-      <rect x="494" y="30" width="120" height="64" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="554" y="56" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">관문 2 · staging</text>
-      <text x="554" y="78" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">자동으로 나간다</text>
-      <rect x="494" y="116" width="120" height="64" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-      <text x="554" y="142" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">관문 3 · 승인 대기</text>
-      <text x="554" y="164" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">사람이 누를 때까지</text>
-      <line class="dm-line dm-march" x1="616" y1="148" x2="644" y2="148" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ci-c)"/>
-
-      <rect x="646" y="116" width="104" height="64" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="698" y="142" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">production</text>
-      <text x="698" y="164" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">진짜 서비스</text>
-
-      <text x="380" y="214" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--ink)">테스트가 빨간불이면 합치기 버튼이 회색으로 막히고, 그 PR은 문 앞에서 멈춰요</text>
-    </svg>
-    <figcaption>이 글의 전체 흐름. 관문은 네 개고 모두 사람이 아니라 서버가 서 있어요.</figcaption>
+    <p>코드를 올리면 서버가 먼저 시험해요. 통과하면 잠긴 문이 열려서 합칠 수 있어요. 합친 코드는 연습 서버(staging)에 저절로 올라가요. 진짜 서비스(production) 앞에서는 사람이 누를 때까지 기다려요. 시험에 떨어지면 처음부터 막혀요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 540" role="img" aria-label="코드가 길을 따라간다. 1번 서버 시험을 통과해야 4번 잠긴 문을 지나고, 2번 연습 서버와 3번 사람의 확인을 거쳐 진짜 서비스로 간다. 시험에 떨어지면 멈춘다."><path d="M70 70H330V210H70V350H330V470" fill="none" stroke="#3b3630" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 70H330V210H70V350H330V470" fill="none" stroke="#fff3d6" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path class="kid-march" d="M70 70H330V210H70V350H330V470" fill="none" stroke="#d9b67a" stroke-width="4" stroke-dasharray="12 12"/><g transform="translate(56 66)"><g class="kid-bob"><rect x="-24" y="-22" width="48" height="42" rx="7" fill="#e8b878" stroke="#3b3630" stroke-width="3"/><path d="M-24-8h48" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(0 4) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="64" y="26" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">코드(PR)</text><rect x="210" y="36" width="164" height="78" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><circle cx="210" cy="42" r="14" fill="#3b3630"/><text x="210" y="47.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">1</text><text x="296" y="66" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">서버가 시험</text><text x="292" y="94" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">통과해야 가요</text><rect x="210" y="176" width="164" height="78" rx="16" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><circle cx="210" cy="182" r="14" fill="#3b3630"/><text x="210" y="187.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">4</text><text x="296" y="206" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">문 잠그기</text><text x="292" y="234" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">관리자도 똑같이</text><rect x="18" y="246" width="164" height="78" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="18" cy="252" r="14" fill="#3b3630"/><text x="18" y="257.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">2</text><text x="104" y="276" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">연습 서버</text><text x="100" y="304" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">먼저 올려 봐요</text><rect x="210" y="316" width="164" height="78" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><circle cx="210" cy="322" r="14" fill="#3b3630"/><text x="210" y="327.5" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#fff">3</text><text x="296" y="346" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">사람이 확인</text><text x="292" y="374" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">눌러야 나가요</text><rect x="240" y="452" width="150" height="76" rx="14" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><text x="315" y="518" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">진짜 서비스</text><g transform="translate(315 480) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><path d="M232 454h166l-12-22H244z" fill="#e0483c" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="404" width="206" height="112" rx="16" fill="#fff" stroke="#3b3630" stroke-width="3"/><g transform="translate(40 436)"><g class="kid-blink"><circle r="17" fill="#e0483c" stroke="#3b3630" stroke-width="3"/><path d="M-9 0h18" stroke="#fff" stroke-width="5"/></g></g><text x="66" y="442" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">시험에 떨어지면</text><text x="113" y="474" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">1번에서 멈춰요.</text><text x="113" y="500" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">합칠 수 없어요.</text></svg>
+      <figcaption>코드가 지나는 길이에요. 번호는 이 글에서 만든 차례라서, 길에서는 4번이 먼저 나와요.</figcaption>
     </figure>
 
     <h2 id="accidents"><span class="hl">막고 싶었던 사고</span> — 세 가지와 네 관문의 짝</h2>
-    <p>혼자서든 여럿이서든 코드를 서비스에 올리다 보면 이런 일이 생겨요.</p>
+    <p>코드를 서비스에 올리다 보면 이런 일이 생겨요.</p>
     <ul>
-      <li><strong>서버에서만 틀리는 일.</strong> 내 컴퓨터에서는 테스트가 통과하는데 서버에 올리면 실패해요. 컴퓨터마다 설치된 것, 설정, 시간대가 다르기 때문이에요. 이번 예는 시간대였어요. 내 컴퓨터(한국 시간)에서는 통과했어요. 그런데 서버가 쓰는 세계 표준시(UTC)<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>로 돌리니 오전 8시가 오후 5시(17:00)로 저장됐어요.</li>
-      <li><strong>망가진 코드가 합쳐지는 일.</strong> 실수로 망가진 코드가 main에 합쳐지고, 그대로 서비스까지 올라가요.</li>
-      <li><strong>연습과 진짜가 섞이는 일.</strong> 연습으로 올린 것이 진짜 서비스를 바꿔 버려요.</li>
+      <li><strong>서버에서만 틀려요.</strong> 내 컴퓨터에서는 통과했는데 서버에서는 실패해요. 컴퓨터마다 깔린 것, 설정, 시간대가 다르거든요. 이번에는 시간대가 문제였어요. 내 컴퓨터(한국 시간)에서는 멀쩡했는데, 서버가 쓰는 세계 표준시(UTC)<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>로 돌리니 오전 8시가 오후 5시(17:00)로 저장됐어요.</li>
+      <li><strong>망가진 코드가 합쳐져요.</strong> 실수로 망가뜨린 코드가 main에 들어가고, 서비스까지 그대로 올라가요.</li>
+      <li><strong>연습과 진짜가 섞여요.</strong> 연습으로 올린 것이 진짜 서비스를 바꿔 버려요.</li>
     </ul>
     <table>
       <thead><tr><th>막고 싶었던 사고</th><th>막아 주는 관문</th></tr></thead>
@@ -142,68 +95,55 @@
     </table>
 
     <h2 id="gate1"><span class="hl">관문 1. 자동 테스트(CI)</span> — PR마다 서버가 대신 돌려요</h2>
-    <p>연습용 템플릿 저장소(friend-agent-template)에서 세 번에 나눠 만들었어요. 1~3번째 PR의 화면은 처음에 저장하지 못했어요. 그래서 같은 PR과 실행 기록을 나중에 다시 열어 확인했어요.</p>
+    <p>연습용 저장소(friend-agent-template)에서 세 번에 나눠 만들었어요. 1~3번째 PR은 그때 화면을 저장하지 못해서, 나중에 같은 PR과 실행 기록을 다시 열어 확인했어요.</p>
     <h3>(1) 테스트 하나 넣기 (PR #1)</h3>
-    <p>"내일 아침 8시에 물 마시라고 알려 줘"라고 하면 약속 시각이 한국 시간 08:00으로 저장되는지 보는 테스트예요. PR #1로 올려 합쳤어요(합친 커밋 <code>d9512eb</code>). 내 컴퓨터에서 pytest<sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup>(파이썬 코드를 시험해 주는 도구)를 돌리면 11개가 통과해요.</p>
+    <p>"내일 아침 8시에 물 마시라고 알려 줘"라고 했을 때, 정말 한국 시간 08:00으로 저장되는지 보는 테스트예요. PR #1로 올려 합쳤어요(합친 커밋 <code>d9512eb</code>). 내 컴퓨터에서 pytest<sup class="fn-ref"><a href="#fn6" id="fnref6">6</a></sup>(파이썬 코드를 시험해 주는 도구)를 돌리면 11개가 모두 통과해요.</p>
     <h3>(2) 첫 CI가 실패하고, 고치기 (PR #2)</h3>
-    <p>PR마다 서버가 테스트를 돌리게 하는 설정 파일(<code>ci.yml</code>)을 PR #2로 올렸어요. 그런데 첫 실행이 빨간불이었어요. 오류는 <code>No module named 'app'</code>(종료 코드 2)였어요. 서버에서는 pytest가 앱 폴더를 찾지 못한 거예요. 내 컴퓨터에서는 <code>python -m pytest</code>로 실행해서 현재 폴더가 경로에 들어갔어요. 그래서 몰랐던 것으로 보여요(추정). 이런 오류에서 막히는 게 정상이에요. 해결은 한 줄이었어요.</p>
-    <p>아래 한 줄은 "현재 폴더에서도 코드를 찾으세요"라고 pytest에 알려 주는 설정이에요. 그대로 따라 저장하면 돼요.</p>
+    <p>이번에는 서버가 PR마다 테스트를 돌리게 하는 설정 파일(<code>ci.yml</code>)을 PR #2로 올렸어요. 그런데 첫 실행부터 빨간불! 오류는 <code>No module named 'app'</code>(종료 코드 2)였어요. 서버의 pytest가 앱 폴더를 못 찾은 거예요.</p>
+    <p>내 컴퓨터에서는 왜 됐을까요? 저는 <code>python -m pytest</code>로 실행했는데, 이러면 지금 있는 폴더도 같이 찾아봐요. 그래서 몰랐던 것 같아요(추정). 이런 데서 막히는 건 흔한 일이에요. 고치는 건 한 줄이면 됐어요. "지금 폴더에서도 찾아봐"라고 알려 주는 설정이에요.</p>
     <p class="run-tag">실행: 프로젝트에 pytest.ini로 저장 — pytest가 실행할 때마다 자동으로 읽어요</p>
 <pre><code>pythonpath = .</code></pre>
-    <p>그러자 두 번째 실행은 초록불이었어요(합친 커밋 <code>cea1536</code>). 한 PR의 커밋 목록에 첫 커밋의 빨간 ✗와 고친 커밋의 초록 ✓가 같이 보여요.</p>
+    <p>다시 돌리니 초록불이에요(합친 커밋 <code>cea1536</code>). PR의 커밋 목록에는 처음의 빨간 ✗와 고친 뒤의 초록 ✓가 나란히 남아요.</p>
     <h3>(3) 서버에서만 틀리는 시간대 버그 (PR #3)</h3>
-    <p>저장소에 미리 준비된 「일부러 망가뜨린 변경」 중 reminder-timezone을 PR #3으로 올렸어요. 이 변경은 약속 시각에서 시간대 정보를 지워요. 그러면 서버가 자기 시간대로 시각을 읽게 돼요.</p>
+    <p>이 저장소에는 연습하라고 「일부러 망가뜨린 변경」이 들어 있어요. 그중 reminder-timezone을 PR #3으로 올렸어요. 약속 시각에서 "한국 시간"이라는 표시를 지우는 변경이에요. 표시가 없으니 서버는 자기 시간대로 읽어요.</p>
     <ul>
       <li>내 컴퓨터(한국 시간)에서는 11개가 모두 통과해요.</li>
       <li>서버처럼 UTC로 돌리면 약속 시각이 08:00이 아니라 17:00으로 저장되어 1개가 실패해요. 한국과 UTC의 시차인 9시간이 어긋난 거예요.</li>
     </ul>
-    <figure>
-    <svg class="dm" viewBox="0 0 760 220" role="img" aria-label="약속 시각에서 시간대 표시가 지워지면 한국 시간 컴퓨터는 08:00으로, UTC로 도는 서버는 17:00으로 읽는다.">
-      <defs>
-        <marker id="tz-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/></marker>
-      </defs>
-      <rect x="10" y="70" width="170" height="80" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="95" y="96" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">저장된 약속 시각</text>
-      <text x="95" y="120" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">시간대 표시가</text>
-      <text x="95" y="136" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">지워진 "8시"</text>
-      <line class="dm-line dm-march" x1="182" y1="100" x2="300" y2="50" stroke="var(--muted)" stroke-width="2" marker-end="url(#tz-a)"/>
-      <line class="dm-line dm-march" x1="182" y1="120" x2="300" y2="170" stroke="var(--muted)" stroke-width="2" marker-end="url(#tz-a)"/>
-      <rect x="302" y="20" width="230" height="64" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="417" y="46" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">내 컴퓨터 (한국 시간)</text>
-      <text x="417" y="68" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">"8시"를 한국 8시로 읽음</text>
-      <rect x="302" y="136" width="230" height="64" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-      <text x="417" y="162" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">서버 (UTC)</text>
-      <text x="417" y="184" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">"8시"를 UTC 8시로 읽음</text>
-      <text x="640" y="56" text-anchor="middle" font-family="var(--font-heading)" font-size="22" fill="var(--ink)">08:00</text>
-      <text x="640" y="76" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">통과</text>
-      <text x="640" y="172" text-anchor="middle" font-family="var(--font-heading)" font-size="22" fill="var(--accent)">17:00</text>
-      <text x="640" y="192" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">실패 (9시간 어긋남)</text>
-    </svg>
-    <figcaption>시간대 표시가 지워지면 같은 "8시"를 컴퓨터마다 다르게 읽어요. 한국과 UTC의 시차는 9시간이에요.</figcaption>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 342" role="img" aria-label="시간대 표시가 없는 8시를 한국 컴퓨터는 08:00으로, UTC 서버는 17:00으로 저장한다."><rect x="110" y="8" width="180" height="62" rx="18" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="34" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">«8시에 알려 줘»</text><text x="200" y="57" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">어느 나라 8시일까?</text><path class="kid-march" d="M160 74L105 112M240 74L295 112" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><rect x="8" y="118" width="184" height="214" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="100" y="144" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">내 컴퓨터(한국)</text><g transform="translate(100 206)"><g class="kid-bob"><circle r="50" fill="#fff" stroke="#3b3630" stroke-width="4"/><circle cx="40" cy="0" r="3" fill="#3b3630"/><circle cx="0" cy="40" r="3" fill="#3b3630"/><circle cx="-40" cy="0" r="3" fill="#3b3630"/><circle cx="-0" cy="-40" r="3" fill="#3b3630"/><path d="M0 0L-20.8 12.0" stroke="#e0483c" stroke-width="6" stroke-linecap="round"/><path d="M0 0V-34" stroke="#3b3630" stroke-width="4" stroke-linecap="round"/><circle r="4" fill="#3b3630"/></g></g><text x="100" y="290" text-anchor="middle" font-family="var(--font-subhead)" font-size="26" fill="#3b3630">08:00</text><text x="114" y="316" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">맞았어요</text><g transform="translate(60 310) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="208" y="118" width="184" height="214" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="300" y="144" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">서버(UTC)</text><g transform="translate(300 206)"><g class="kid-shake"><circle r="50" fill="#fff" stroke="#3b3630" stroke-width="4"/><circle cx="40" cy="0" r="3" fill="#3b3630"/><circle cx="0" cy="40" r="3" fill="#3b3630"/><circle cx="-40" cy="0" r="3" fill="#3b3630"/><circle cx="-0" cy="-40" r="3" fill="#3b3630"/><path d="M0 0L12.0 20.8" stroke="#e0483c" stroke-width="6" stroke-linecap="round"/><path d="M0 0V-34" stroke="#3b3630" stroke-width="4" stroke-linecap="round"/><circle r="4" fill="#3b3630"/></g></g><text x="300" y="290" text-anchor="middle" font-family="var(--font-subhead)" font-size="26" fill="#c5352a">17:00</text><text x="314" y="316" text-anchor="middle" font-family="var(--font-body)" font-size="16" fill="#3b3630">9시간 틀렸어요</text><g transform="translate(234 308) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></svg>
+      <figcaption>«한국 시간»이라는 표시가 지워지면 컴퓨터마다 8시를 다르게 읽어요.</figcaption>
     </figure>
-    <p>내 컴퓨터에서만 테스트했다면 못 잡았을 오류를 서버의 CI가 잡았어요. 같은 상황을 내 컴퓨터에서 <code>TZ=UTC</code>(시간대를 UTC로 지정하는 설정)로 다시 돌려 보니 17:00으로 1개가 실패했고, CI 로그의 pytest 단계에서도 17:00이 찍혀 있었어요. PR #3은 원인을 읽는 것이 목적이어서 합치지 않고 닫았어요.</p>
+    <p>내 컴퓨터에서 시간대만 UTC로 바꿔(<code>TZ=UTC</code>) 다시 돌려 봤어요. 역시 17:00이 나오면서 1개가 실패했어요. 서버의 CI 기록에도 똑같이 17:00이 찍혀 있었고요. PR #3은 왜 틀렸는지 알아보려고 올린 거라서, 합치지 않고 닫았어요.</p>
     <p class="deep-one"><strong>한 줄 정리</strong> 내 컴퓨터에서만 테스트했다면 못 잡았을 오류를 서버의 CI가 잡았어요.</p>
 
     <h2 id="gate2"><span class="hl">관문 2. 환경 분리</span> — staging과 production</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>GitHub에 staging(연습용)과 production(진짜 서비스) 환경<sup class="fn-ref"><a href="#fn7" id="fnref7">7</a></sup>을 만들었어요. 환경마다 따로 값을 둬서(서비스 이름 변수와 환경 이름 변수) 같은 배포 파일이 환경에 맞게 움직여요. staging용 AI 키도 production과 따로 만들었어요. 서비스 실행 계정이 읽을 수 있는 시크릿(비밀 값)<sup class="fn-ref"><a href="#fn8" id="fnref8">8</a></sup>도 그 키 하나로 제한했어요. 설정 화면에는 production(보호 규칙 1개)과 staging이 있고 각각 변수가 2개씩 있어요.</p>
-    <p>배포 중 한 번 막혔어요. 빌드 단계에서 <code>PERMISSION_DENIED</code>(기본 계정을 빌드에 쓸 권한이 없음)가 났어요. 빌드에 쓸 계정을 환경 변수로 지정하고 배포 명령에 빌드 계정 옵션을 추가해서(PR #5) 풀었어요. staging으로 합치자 테스트(19초)와 배포(2분 17초)가 모두 초록불이었어요.</p></details>
+    <p>GitHub에 staging(연습용)과 production(진짜 서비스) 환경<sup class="fn-ref"><a href="#fn7" id="fnref7">7</a></sup>을 따로 만들었어요. 환경마다 서비스 이름과 환경 이름을 다르게 적어 둬요. 그러면 배포 파일은 하나여도 알맞은 곳으로 가요.</p>
+    <p>AI 키도 연습용을 따로 만들었어요. 그리고 연습 서버의 계정은 그 키 하나만 읽을 수 있게 했어요. 이런 비밀 값을 시크릿<sup class="fn-ref"><a href="#fn8" id="fnref8">8</a></sup>이라고 해요. 설정 화면을 보면 production에는 보호 규칙이 1개 있고, 두 환경에 변수가 2개씩 있어요.</p>
+    <p>배포하다 한 번 막혔어요. <code>PERMISSION_DENIED</code>, 기본 계정에 빌드(실행할 수 있게 묶는 일)를 할 권한이 없다는 오류예요. 빌드에 쓸 계정을 따로 정하고 배포 명령에도 적어 넣어서(PR #5) 풀었어요. 그 뒤로는 테스트(19초)와 배포(2분 17초)가 모두 초록불이었어요.</p></details>
 
     <h2 id="gate3"><span class="hl">관문 3. 승인 대기</span> — 사람이 누르기 전에는 안 나가요</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>production 환경에는 「내 승인」이 있어야만 배포가 진행되도록 지정했어요. staging을 main으로 올리는 PR #6을 합치자, 테스트는 통과했지만 production 배포는 「승인 대기(Waiting)」에서 멈췄어요. 사람이 승인하기 전에는 진짜 서비스가 바뀌지 않는다는 것을 화면으로 확인했어요.</p>
-    <p>이 배포는 승인하지 않고 취소했어요. 확인해 보니 production 서비스의 설정(환경 값, 실행 계정, 시크릿 권한)이 설계와 맞지 않았어요. 맞지 않는 상태 그대로 승인을 눌러 진짜 서비스를 바꾸지 않으려는 판단이었어요.</p></details>
+    <p>진짜 서비스에는 <strong>내가 눌러야만</strong> 배포되게 했어요. staging을 main으로 올리는 PR #6을 합쳐 보니, 테스트는 통과했는데 배포는 「승인 대기(Waiting)」에서 딱 멈췄어요. 사람이 누르기 전에는 진짜 서비스가 안 바뀐다는 걸 눈으로 확인했어요.</p>
+    <p>그런데 저는 누르지 않고 취소했어요. 살펴보니 진짜 서비스의 설정(환경 값, 실행 계정, 시크릿 권한)이 계획과 달랐거든요. 안 맞는 채로 진짜 서비스를 바꾸고 싶지 않았어요.</p></details>
 
     <h2 id="gate4"><span class="hl">관문 4. 브랜치 보호</span> — 관리자인 나도 못 합쳐요</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>main과 staging에 규칙을 걸었어요. 규칙은 세 가지예요. PR 없이는 합칠 수 없어요. <code>test</code>라는 검사가 통과해야만(필수 검사<sup class="fn-ref"><a href="#fn9" id="fnref9">9</a></sup>) 합칠 수 있어요. 관리자(나)에게도 똑같이 적용했어요. 조회 명령으로 규칙이 걸린 것을 확인했고, main에 직접 push(코드를 바로 올리기)를 시도하니 <code>GH006</code>(보호된 브랜치라 거절)으로 막혔어요. 이렇게 걸어 두는 것을 브랜치 보호<sup class="fn-ref"><a href="#fn10" id="fnref10">10</a></sup>라고 해요.</p>
-    <p>저장소에 미리 준비된 「일부러 망가뜨린 변경」 세 개(safety-exact-match, weather-keyword, reminder-timezone)도 차례로 PR로 올렸어요. 모두 test가 빨간불이 되었고 합치기 버튼이 회색으로 막혔어요. 합치기 방식 메뉴를 열어 봐도 「검사를 건너뛰고 합치기」 같은 항목이 없어요. 관리자에게도 규칙이 적용되도록 했기 때문이에요.</p></details>
+    <p>main과 staging에 규칙 세 가지를 걸었어요. 이렇게 지키는 것을 브랜치 보호<sup class="fn-ref"><a href="#fn10" id="fnref10">10</a></sup>라고 해요.</p>
+    <ul>
+      <li>PR 없이는 합칠 수 없어요.</li>
+      <li><code>test</code> 검사를 통과해야 합칠 수 있어요. 꼭 통과해야 하는 검사를 필수 검사<sup class="fn-ref"><a href="#fn9" id="fnref9">9</a></sup>라고 해요.</li>
+      <li>관리자인 나에게도 똑같이 적용돼요.</li>
+    </ul>
+    <p>정말 막히는지 해 봤어요. 규칙이 걸렸는지 명령으로 확인하고, main에 코드를 바로 올려(push) 봤더니 <code>GH006</code>(보호된 브랜치라 거절)이 떴어요.</p>
+    <p>「일부러 망가뜨린 변경」 세 개(safety-exact-match, weather-keyword, reminder-timezone)도 PR로 올려 봤어요. 셋 다 빨간불이 켜지고 합치기 버튼이 회색이 됐어요. 메뉴를 열어도 「검사를 건너뛰고 합치기」가 없어요. 관리자도 예외가 아니니까요.</p></details>
 
     <h2 id="apply"><span class="hl">내 앱(루틴 도장)에 적용하기</span> — 칸 열림 일정부터 테스트로</h2><details class="deep"><summary>▼ 자세히 보기</summary>
-    <p>도장판은 계획표 없이 도장을 찍는 앱이에요. 도장이 쌓이면 칸이 하나씩 열려요(도장 3일 → 4번째 칸, 28일 → 5번째, 60일 → 6번째). 이 「칸 열림 일정」은 잘못 바뀌어도 눈으로 알아채기 어려워서 첫 테스트 대상으로 골랐어요.</p>
+    <p>도장판은 도장을 찍으면 칸이 하나씩 열리는 앱이에요(도장 3일 → 4번째 칸, 28일 → 5번째, 60일 → 6번째). 이 「칸 열림 일정」은 잘못 바뀌어도 눈으로 알아채기 어려워요. 28일이 지나야 보이는 걸 매번 기다릴 수는 없잖아요. 그래서 제일 먼저 테스트를 붙였어요.</p>
     <ul>
       <li><code>tests/unlock.test.js</code>: 칸 열림 일정 9개 시나리오. <code>node:test</code>와 jsdom<sup class="fn-ref"><a href="#fn11" id="fnref11">11</a></sup>으로 index.html을 실제로 열어 확인해요.</li>
       <li><code>.github/workflows/ci.yml</code>: PR이 열릴 때마다 <code>npm ci</code>(필요한 부품을 설치하는 명령)와 <code>npm test</code>(테스트를 실행하는 명령)를 실행해요.</li>
       <li><code>index.html</code>은 고치지 않았어요. 테스트만 붙였어요.</li>
     </ul>
-    <p>일부러 깨뜨린 PR도 올려 봤어요. PR #9는 칸 열림 일정을 옛 값으로 되돌렸더니 9개 중 3개가 실패했어요. PR #11도 같은 방식으로 깨뜨려 CI가 막는 것을 확인했고, 두 PR 모두 닫았어요. 테스트가 붙은 PR #8을 합치자 배포가 38초 만에 성공했어요.</p>
+    <p>테스트가 정말 일하는지 보려고 일부러 깨뜨려 봤어요. PR #9에서 일정을 옛날 값으로 되돌렸더니 9개 중 3개가 실패했어요. PR #11도 깨뜨려 CI가 막는 걸 확인했고, 둘 다 닫았어요. 테스트를 붙인 PR #8을 합치자 배포는 38초 만에 끝났어요.</p>
     <p>오늘 나온 말과 내가 한 일을 한 표로 정리하면 이래요.</p>
     <table>
       <thead><tr><th>나온 말</th><th>뜻</th><th>내가 한 일</th></tr></thead>
@@ -218,7 +158,7 @@
     </table></details>
 
     <h2 id="real-case"><span class="hl">실전 사례</span> — 테스트는 통과했는데 AI는 규칙을 어겼다</h2>
-    <p>오늘 이 흐름을 내 앱의 실제 문제에 그대로 써 봤어요. 문제는 도우미(루틴 코치 챗)가 오후 4시에도 「아침 먹기」를 권한 것이었어요. 고친 것들을 PR로 하나씩 올려 CI를 통과시키고 합친 뒤 배포했어요. 배포할 때마다 서비스에는 새 리비전 번호가 붙어요.</p>
+    <p>이 방법을 제 앱의 진짜 문제에 써 봤어요. 앱의 도우미 AI(루틴 코치 챗)가 오후 4시에도 「아침 먹기」를 하라는 거예요. 그래서 조금씩 고쳐 PR로 올리고, CI를 통과하면 합쳐서 배포했어요. 배포할 때마다 새 번호(리비전)가 붙어요.</p>
     <table>
       <thead><tr><th>순서</th><th>PR</th><th>한 일</th><th>리비전</th><th>같은 상황 재현 결과</th></tr></thead>
       <tbody>
@@ -230,34 +170,15 @@
         <tr><td>6</td><td>#17</td><td>쉼표와 「아니면」에서 문장을 나눠 검사</td><td>00019</td><td>12번 중 0번</td></tr>
       </tbody>
     </table>
-    <p>핵심은 네 번째 단계(00017)를 배포한 뒤예요. 테스트와 CI는 모두 통과했어요. 그런데 배포한 서비스에 같은 상황을 실제로 보내 보니 지난 칸을 또 권했어요. 테스트는 가짜 AI로 하기 때문이에요. 「프롬프트(AI에게 주는 지시문)<sup class="fn-ref"><a href="#fn12" id="fnref12">12</a></sup>에 규칙이 들어갔다」까지만 확인할 수 있어요. 그래서 서비스에 같은 요청을 여러 번 보내 세어 봤어요. 여섯 번째 단계에서 빠져나간 이유는, 한 문장 뒤쪽의 「내일의 루틴」이 앞쪽 권유를 가려서였어요. 서버의 검사는 답을 읽어요. 지난 칸을 권했으면 다시 쓰게 해요. 세 번 모두 어기면 정해 둔 답을 써요.</p>
-    <p class="deep-one"><strong>한 줄 정리</strong> 테스트는 가짜 AI로 하기 때문에 「프롬프트에 규칙이 들어갔다」까지만 확인할 수 있어요.</p>
-    <figure>
-    <svg class="dm" viewBox="0 0 760 200" role="img" aria-label="도우미의 답을 서버가 검사한다. 지난 칸을 권했으면 다시 쓰게 하고, 세 번 모두 어기면 정해 둔 답을 쓴다. 통과하면 사용자에게 보여 준다.">
-      <defs>
-        <marker id="ck-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/></marker>
-        <marker id="ck-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/></marker>
-      </defs>
-      <rect x="10" y="50" width="140" height="70" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="80" y="80" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">도우미가 답 작성</text>
-      <text x="80" y="100" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--muted)">AI 모델</text>
-      <line class="dm-line dm-march" x1="152" y1="85" x2="196" y2="85" stroke="var(--muted)" stroke-width="2" marker-end="url(#ck-a)"/>
-      <rect x="198" y="40" width="170" height="90" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-      <text x="283" y="68" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--accent)">서버가 답을 검사</text>
-      <text x="283" y="92" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">지난 칸을 권했나?</text>
-      <text x="283" y="110" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--muted)">쉼표·「아니면」에서 문장을 나눠 봄</text>
-      <line class="dm-line dm-march" x1="370" y1="85" x2="414" y2="85" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ck-c)"/>
-      <text x="392" y="76" text-anchor="middle" font-family="var(--font-body)" font-size="10" fill="var(--ink)">안 걸림</text>
-      <rect x="416" y="50" width="150" height="70" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="491" y="90" text-anchor="middle" font-family="var(--font-heading)" font-size="13" fill="var(--ink)">사용자에게 보여 줌</text>
-      <path class="dm-line dm-march" d="M 283 132 L 283 170 L 80 170 L 80 122" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#ck-a)"/>
-      <text x="180" y="190" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">걸리면 다시 쓰게 함</text>
-      <rect x="590" y="130" width="160" height="56" rx="8" fill="none" stroke="var(--border)" stroke-width="2"/>
-      <text x="670" y="154" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">세 번 모두 어기면</text>
-      <text x="670" y="172" text-anchor="middle" font-family="var(--font-body)" font-size="11" fill="var(--ink)">정해 둔 답을 씀</text>
-    </svg>
-    <figcaption>도우미 답을 검사하는 장치. 테스트가 못 보는 「실제 모델의 행동」을 서버가 한 번 더 확인해요.</figcaption>
+    <p>눈여겨볼 건 네 번째(00017)예요. 테스트도 CI도 다 통과했어요. 그런데 배포한 앱에 같은 말을 직접 보내 보니, 지난 칸을 또 하라고 했어요. 왜 그랬을까요?</p>
+    <p>테스트는 <strong>가짜 AI</strong>로 하기 때문이에요. 「프롬프트(AI에게 주는 지시문)<sup class="fn-ref"><a href="#fn12" id="fnref12">12</a></sup>에 규칙이 적혀 있나?」까지만 볼 수 있어요. 진짜 AI가 그 규칙을 지키는지는 몰라요. 시험 범위를 나눠 줬다고 다 공부한 건 아닌 것처럼요.</p>
+    <p>그래서 진짜 앱에 같은 말을 여러 번 보내 몇 번 어기는지 세었어요. 그리고 서버가 AI의 답을 한 번 더 읽게 했어요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 444" role="img" aria-label="도우미 AI가 쓴 답을 서버가 검사한다. 지난 시간의 일을 권하지 않았으면 보여 주고, 권했으면 다시 쓰게 하고, 세 번 모두 어기면 정해 둔 답을 쓴다."><g transform="translate(70 90)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><text x="70" y="140" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">도우미 AI</text><rect x="112" y="30" width="110" height="48" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="167" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">답을 썼어요</text><path class="kid-march" d="M228 54H262" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8"/><g transform="translate(312 90)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><text x="312" y="140" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">검사하는 서버</text><rect x="20" y="166" width="360" height="48" rx="16" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="196" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">지난 시간의 일을 하라고 했나?</text><rect x="20" y="226" width="360" height="64" rx="16" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><g transform="translate(56 258)"><g class="kid-bob"><circle r="19" fill="#34c98d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -1) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="92" y="253" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">아니요</text><text x="92" y="277" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">사용자에게 보여 줘요</text><rect x="20" y="298" width="360" height="64" rx="16" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><g transform="translate(56 330)"><g class="kid-bob"><circle r="19" fill="#ff9f9f" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -2) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><text x="92" y="325" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">네</text><text x="92" y="349" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">AI가 답을 다시 써요</text><rect x="20" y="370" width="360" height="64" rx="16" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><g transform="translate(56 402)"><g class="kid-bob"><circle r="19" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><text x="0" y="7" text-anchor="middle" font-family="var(--font-subhead)" font-size="20" fill="#3b3630">3</text></g></g><text x="92" y="397" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">세 번 모두 «네»</text><text x="92" y="421" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">미리 정해 둔 답을 보여 줘요</text></svg>
+      <figcaption>AI가 쓴 답을 서버가 한 번 더 봐요.</figcaption>
     </figure>
+    <p>검사를 넣은 뒤에도 8번 중 1번은 빠져나갔어요. 한 문장 뒤쪽에 있는 「내일의 루틴」이라는 말이 앞쪽의 권유를 가려서였어요. 그래서 쉼표와 「아니면」에서 문장을 잘라 따로 검사했더니 12번 중 0번이 됐어요.</p>
+    <p class="deep-one"><strong>한 줄 정리</strong> 테스트는 가짜 AI로 하기 때문에 「프롬프트에 규칙이 들어갔다」까지만 확인할 수 있어요.</p>
 
     <h2 id="choice"><span class="hl">나쁜 선택 vs 좋은 선택</span> — 에이전트에게 "배포 전에 테스트 붙여 줘"라고 할 때</h2>
     <p>밀키트 가게로 치면 사장이 검수대를 세우고도 "기계가 합격시켰으니 끝"이라고 여기느냐 아니냐의 장면이에요. 아래는 이 글의 사례를 바탕으로 가정한 예시예요.</p>
@@ -287,7 +208,7 @@
     </table>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 관문을 세운 뒤에도 문제가 지나갈 때</h2>
-    <p>이런 문제는 코드를 읽어서는 보이지 않고, <strong>초록불인데 서비스가 이상하거나, 빨간불인데 합쳐지는 모습</strong>으로 먼저 나타나요.</p>
+    <p>코드만 봐서는 몰라요. <strong>초록불인데 앱이 이상하거나, 빨간불인데 합쳐지면</strong> 의심하세요.</p>
     <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
       <li>"테스트를 붙여 줘" — 서버에서 도는 실행 환경(시간대, 실행 위치)을 내 컴퓨터와 다르게 두고 돌려 봤는지</li>
