@@ -27,7 +27,7 @@
     <p class="post-date">2026. 8. 28.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">배포는 완성한 챗봇을 내 주소로 공개하는 일로, 배포 뒤에도 답변은 <strong>방문자 컴퓨터의 로컬 모델</strong>이 만든다.</p>
+    <p class="one-liner">배포는 완성한 챗봇을 내 주소로 공개하는 일로, 배포 뒤에도 답은 <strong>방문자 컴퓨터의 로컬 모델(그 컴퓨터에서 직접 도는 AI)</strong>이 만든다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -43,45 +43,53 @@
       <span class="post-nav-title">감이 아니라 기록으로 — 나만의 루브릭으로 실험하기</span>
     </a>
 
-    <p>여덟 편에 걸쳐 <a href="rag-chatbot-project-overview.html">개관</a>, <a href="rag-chatbot-prd-questions.html">PRD</a>, <a href="rag-chatbot-chunk-design.html">청크</a>, <a href="rag-chatbot-embedding-vectorstore.html">임베딩</a>, <a href="rag-chatbot-hybrid-search.html">검색</a>, <a href="rag-chatbot-prompt-streaming.html">프롬프트</a>, <a href="rag-chatbot-llm-judge.html">판정</a>, <a href="rag-chatbot-prompt-experiment.html">실험</a>을 지나왔다. 오늘은 이 전부를 <strong>내 도메인(내가 다룰 주제 분야)으로 바꾸고 실제로 세상에 내놓는 자리</strong>다. 결과보다 순서가 중요했던 하루였다.</p>
+    <p>여덟 편에 걸쳐 <a href="rag-chatbot-project-overview.html">개관</a>, <a href="rag-chatbot-prd-questions.html">PRD</a>, <a href="rag-chatbot-chunk-design.html">청크</a>, <a href="rag-chatbot-embedding-vectorstore.html">임베딩</a>, <a href="rag-chatbot-hybrid-search.html">검색</a>, <a href="rag-chatbot-prompt-streaming.html">프롬프트</a>, <a href="rag-chatbot-llm-judge.html">판정</a>, <a href="rag-chatbot-prompt-experiment.html">실험</a>을 지나왔어요. 오늘은 이 전부를 <strong>내 도메인(내가 다루는 주제 분야)으로 바꾸고 실제로 세상에 내놓는 자리</strong>예요. 결과보다 순서가 중요했던 하루였어요.</p>
 
     <h2>1. <span class="hl">설계</span> — PRD의 빈칸을 닫는다</h2>
-    <p>초안으로 남긴 PRD(무엇을 왜 만드는지 적은 기획 문서)는 제출 직전에 완성본으로 닫는다. 먼저 문서의 <code>[결정 필요]</code>를 하나씩 찾는다. 그리고 각각을 사용자, 해결하려는 질문, 사용할 자료의 범위, 답변의 근거 표시, 실패했을 때의 안내 문구로 바꿔 적는다. 빈칸을 둔 채 구현을 시작하면 나중의 코드 선택이 제품 약속을 대신하게 된다. 자료에 없는 질문은 그럴듯하게 넓혀 답하지 않는다. 자료 범위 밖임을 밝힌 뒤 관련 자료를 요청하거나 답할 수 없다고 안내한다고 명시한다. 이 기준은 거절 횟수를 줄이려는 장치가 아니라 <strong>사용자가 답변의 경계를 이해하게 하는 약속</strong>이다.</p>
+    <p>초안으로 남긴 PRD(무엇을 왜 만드는지 적은 제품 요구사항 문서)는 제출 직전에 완성본으로 닫아요. 먼저 문서의 <code>[결정 필요]</code>를 하나씩 찾아요. 그리고 각각을 실제 내용으로 바꿔 적어요. 사용자, 풀려는 질문, 쓸 자료의 범위, 답의 근거 표시, 실패했을 때의 안내 문구예요. 빈칸을 둔 채 만들기 시작하면 나중의 코드 선택이 제품의 약속을 대신하게 돼요. 자료에 없는 질문을 어떻게 할지도 분명히 적어요. 그럴듯하게 넓혀 답하지 않아요. 자료 범위 밖이라고 밝힌 뒤, 관련 자료를 요청하거나 답할 수 없다고 안내해요. 이 기준은 거절 횟수를 줄이려는 장치가 아니에요. <strong>사용자가 답의 경계를 이해하게 하는 약속</strong>이에요.</p>
 
     <h2>2. <span class="hl">구현</span> — 모두콘(모두의연구소 컨퍼런스) 구조를 내 자료로 바꾼다</h2>
-    <p>이제 청크(자료를 잘게 나눈 조각) 배열을 내 자료의 사실 단위로 교체한다. <code>id, text, url, section, vector</code> 스키마(조각 하나에 어떤 칸이 들어가는지 정한 틀)는 유지한다. 소개와 페이지 문구도 PRD에서 확정한 사용자와 질문으로 바꾼다. 임베딩(문장을 숫자 좌표로 바꾼 것)은 embeddinggemma-300m으로 만들어 768차원 벡터 공간을 맞춘다. 자료 벡터만 바꾸고 질의 임베딩을 다른 모델로 만들면 검색 점수는 비교할 자리를 잃는다. 검색 순서와 답변 프롬프트의 출처·거부 규칙은 그대로 두어, 바뀐 결과를 내 자료의 차이로 읽을 수 있게 한다.</p>
-    <p>아래 글은 코딩 에이전트(코드를 대신 짜 주는 AI)에게 붙여 넣는 부탁이에요. 구조는 두고 자료만 바꾸게 해요.</p>
+    <p>이제 청크(자료를 잘게 자른 글 조각) 배열을 내 자료의 사실 단위로 바꿔요. <code>id, text, url, section, vector</code> 스키마(칸의 모양을 정한 틀)는 그대로 둬요. 소개와 페이지 문구도 PRD에서 확정한 사용자와 질문으로 바꿔요. 임베딩(문장을 숫자 목록으로 바꾼 것)은 embeddinggemma-300m으로 만들어 768차원 벡터 공간을 맞춰요. 자료 벡터만 바꾸고 질문 임베딩을 다른 모델로 만들면 검색 점수는 비교할 자리를 잃어요. 검색 순서와 답변 프롬프트(모델에게 주는 글)의 출처·거부 규칙은 그대로 둬요. 그래야 바뀐 결과를 내 자료의 차이로 읽을 수 있어요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 404" role="img" aria-label="챗봇 로봇의 몸통에는 스키마, 임베딩 모델과 768차원, 검색 순서, 출처와 거부 규칙이 그대로 있다. 모두콘 자료를 내 자료로, 소개 문구를 내 것으로 바꿔 끼운다."><rect x="8" y="8" width="384" height="106" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><text x="24" y="36" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">바꿔요</text><g transform="translate(24 54)"><rect x="0" y="0" width="104" height="40" rx="9" fill="#d8d2c6" stroke="#3b3630" stroke-width="2.5"/><text x="52.0" y="25.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">모두콘 자료</text></g><path d="M134 74H152" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(158 74) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="kid-bob"><g transform="translate(170 54)"><rect x="0" y="0" width="96" height="40" rx="9" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><text x="48.0" y="25.0" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">내 자료</text></g></g><g transform="translate(276 54)"><rect x="0" y="0" width="104" height="40" rx="9" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><text x="52.0" y="25.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">소개 문구</text></g><path d="M218 118V134" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(218 142) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="234" y="136" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">여기에 끼워요</text><rect x="88" y="152" width="224" height="52" rx="16" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(200 176) scale(1.2)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="40" y="204" width="320" height="172" rx="18" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><text x="200" y="230" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">그대로 둬요</text><g transform="translate(52 242)"><rect x="0" y="0" width="296" height="28" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="148.0" y="19.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">스키마: id, text, url, section, vector</text></g><g transform="translate(52 275)"><rect x="0" y="0" width="296" height="28" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="148.0" y="19.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">임베딩: embeddinggemma-300m, 768차원</text></g><g transform="translate(52 308)"><rect x="0" y="0" width="296" height="28" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="148.0" y="19.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">검색 순서</text></g><g transform="translate(52 341)"><rect x="0" y="0" width="296" height="28" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="148.0" y="19.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">출처·거부 규칙</text></g><circle cx="96" cy="384" r="12" fill="#3b3630"/><circle cx="96" cy="384" r="5" fill="#fff"/><circle cx="304" cy="384" r="12" fill="#3b3630"/><circle cx="304" cy="384" r="5" fill="#fff"/></svg>
+      <figcaption>몸통을 그대로 둬야, 달라진 결과를 내 자료의 차이로 읽을 수 있어요.</figcaption>
+    </figure>
+    <p>아래 글은 코딩 에이전트(코드를 대신 짜 주는 AI)에게 붙여 넣는 부탁이에요. 구조는 두고 자료와 소개 문구만 바꾸게 해요.</p>
     <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 <span class="run-tag-why">— Claude Code 등</span></p>
     <pre><code>**스키마와 검색·프롬프트 파이프라인은 변경하지 마세요.** 모두콘 예시 코드에서 청크 데이터와 소개·페이지 문구를 [내 도메인]으로 교체해 주세요. 청크는 [자료 경로]를 근거로 만들고 `id`, `text`, `url`, `section`, `vector` 필드를 유지하세요. 임베딩은 embeddinggemma-300m의 768차원으로 통일하고, [도메인 밖 질문 처리 기준]을 문구에 반영하세요.</code></pre>
 
     <h2>3. <span class="hl">실험</span> — 내 루브릭으로 한 바퀴</h2>
-    <p>앞에서 정한 자기 루브릭(답을 채점하는 내 기준표)을 새 챗봇에 그대로 적용한다. 고정 질문 세트로 네 가지를 확인한다. 출처를 인용한 답인지, 도메인 밖 질문을 거부하는지, 판정 배지가 grounded(자료에 근거함)인지, 짧은 답변에서도 근거 표시가 남는지다. 질문에는 자료를 직접 묻는 것, 여러 청크를 잇는 것, 자료 밖을 묻는 것을 함께 넣어 경계를 관찰한다. <code>README.md</code>에는 실행 날짜 대신 아래를 기록한다.</p>
+    <p>앞에서 정한 내 루브릭(채점 기준표)을 새 챗봇에 그대로 적용해요. 고정 질문 세트로 네 가지를 확인해요. 출처를 인용한 답인지, 도메인 밖 질문을 거부하는지, 판정 배지가 grounded(근거에서 나온 답)인지, 짧은 답에서도 근거 표시가 남는지예요. 질문에는 자료를 직접 묻는 것, 여러 청크를 잇는 것, 자료 밖을 묻는 것을 함께 넣어 경계를 살펴봐요. <code>README.md</code>에는 실행 날짜 대신 아래를 기록해요.</p>
     <ul>
       <li>실험 이름, 바꾼 변수, 고정 질문</li>
       <li>각 질문의 <code>cited·refusal·grounded</code> 판정과 관찰한 근거</li>
       <li>채택 또는 되돌림 결정</li>
     </ul>
-    <p>실패한 답도 지우지 않아야 다음 수정이 무엇을 보존해야 하는지 알 수 있다.</p>
+    <p>실패한 답도 지우지 않아야 다음에 고칠 때 무엇을 지켜야 하는지 알 수 있어요.</p>
 
     <h2>4. <span class="hl">배포</span> — 내 주소로 세상에 내놓기</h2>
-    <p><code>npm run build</code>로 정적 결과물(서버 없이 파일만으로 열리는 웹페이지)을 만든다. 생성된 <code>dist</code> 폴더를 GitHub Pages(깃허브가 웹페이지를 무료로 공개해 주는 곳)에 올린다. 프로젝트 설정의 <code>base:'./'</code>는 배포 주소 아래에서도 이미지·스크립트 같은 파일(자산)의 경로를 상대적으로 찾게 한다. 그러나 정적 페이지가 답변을 대신 만들어 주는 건 아니다. <strong>페이지를 연 사용자의 브라우저가 <code>localhost:11434</code>에 있는 <a href="running-local-llm-with-ollama.html">Ollama</a>(내 컴퓨터에서 AI 모델을 돌려 주는 프로그램)의 qwen3.5:2b를 직접 호출</strong>한다. 그래서 그 사용자 컴퓨터에서 Ollama가 실행 중이어야 한다. 또 Pages 출처(웹페이지가 올라온 주소)의 요청을 허용하도록 <code>OLLAMA_ORIGINS</code>를 설정해야 한다.</p>
-    <p>배포 주소에서 소개 질문과 도메인 밖 질문을 각각 입력해 자산 로드, 모델 연결, 출처 표시와 거부 안내를 확인한다. 주소가 열리는 것만으로 배포가 끝났다고 판단하지 않는다. 사용 조건을 갖춘 브라우저에서 실제 경로를 따라간다. 연결에 실패했을 때는 모델이 없다는 안내와 재시도 방법이 보이는지도 확인한다. 그래야 사용자가 페이지 오류와 자신의 실행 조건을 구별할 수 있다.</p>
+    <p><code>npm run build</code>로 정적 결과물(서버 없이 파일만으로 열리는 웹페이지)을 만들어요. 생긴 <code>dist</code> 폴더를 GitHub Pages(깃허브가 웹페이지를 무료로 공개해 주는 곳)에 올려요. 프로젝트 설정의 <code>base:'./'</code>는 배포 주소 아래에서도 이미지·스크립트 같은 파일(자산)의 위치를 상대적으로 찾게 해요. 그러나 정적 페이지가 답을 대신 만들어 주는 건 아니에요. <strong>페이지를 연 사용자의 브라우저가 <code>localhost:11434</code>(그 사용자 컴퓨터 자신)에 있는 <a href="running-local-llm-with-ollama.html">Ollama</a>(내 컴퓨터에서 AI 모델을 돌려 주는 프로그램)의 qwen3.5:2b를 직접 불러요</strong>. 그래서 그 사용자 컴퓨터에서 Ollama가 켜져 있어야 해요. 또 Pages 출처(웹페이지가 올라온 주소)의 요청을 허용하도록 <code>OLLAMA_ORIGINS</code>를 설정해야 해요.</p>
+    <p>배포 주소에서 소개 질문과 도메인 밖 질문을 각각 넣어 봐요. 자산이 잘 불려 오는지, 모델이 연결되는지, 출처 표시와 거부 안내가 나오는지 확인해요. 주소가 열리는 것만으로 배포가 끝났다고 판단하지 않아요. 사용 조건을 갖춘 브라우저에서 사용자가 지나는 길을 실제로 따라가요. 연결에 실패했을 때 모델이 없다는 안내와 재시도 방법이 보이는지도 확인해요. 그래야 사용자가 페이지 오류와 자기 컴퓨터의 실행 조건을 구별할 수 있어요.</p>
 
     <h2>5. <span class="hl">제출</span> — 저장소와 안내 페이지</h2>
-    <p>제출 저장소에는 <code>README.md, PRD.md</code>, 코드, 배포 주소를 함께 둔다. <code>README.md</code>에는 서비스 소개, 설계 결정 요약, 실험 결과, 배포 주소와 사용 조건을 적는다. 사용 조건은 Ollama 실행, 첫 방문의 임베딩 다운로드 약 200MB, <a href="rag-chatbot-prompt-streaming.html">CORS</a> 설정(다른 주소의 웹페이지가 내 컴퓨터의 Ollama를 부르도록 허용하는 일) 필요를 숨기지 않는 항목이다. <code>PRD.md</code>는 누구의 어떤 질문을 자료 범위 안에서 다루는지와 도메인 밖 질문 처리 기준을 보여준다. 안내 페이지는 결과를 자랑하는 자리가 아니라 <strong>처음 보는 사람이 실행 전에 조건을 판단하는 자리</strong>다.</p>
+    <p>제출 저장소에는 <code>README.md, PRD.md</code>, 코드, 배포 주소를 함께 둬요. <code>README.md</code>에는 서비스 소개, 설계 결정 요약, 실험 결과, 배포 주소와 사용 조건을 적어요. 사용 조건은 숨기지 않아요. Ollama 실행, 첫 방문의 임베딩 모델 내려받기 약 200MB, <a href="rag-chatbot-prompt-streaming.html">CORS</a> 설정(다른 주소의 웹페이지가 내 컴퓨터의 Ollama를 부르도록 허용하는 일)이 필요하다고 적어요. <code>PRD.md</code>는 누구의 어떤 질문을 자료 범위 안에서 다루는지, 도메인 밖 질문을 어떻게 처리하는지 보여 줘요. 안내 페이지는 결과를 자랑하는 자리가 아니에요. <strong>처음 보는 사람이 실행하기 전에 조건을 판단하는 자리</strong>예요.</p>
     <ol>
-      <li>배포 주소를 열고 서비스가 다루는 자료와 질문을 읽는다.</li>
-      <li>자신의 컴퓨터에서 Ollama를 실행하고 qwen3.5:2b를 준비한다.</li>
-      <li>첫 방문에는 임베딩 다운로드가 있을 수 있음을 확인하고 기다린다.</li>
-      <li>Pages 주소에서 호출하려면 <code>OLLAMA_ORIGINS</code>에 해당 출처를 허용한 뒤, 안내한 질문과 자료 밖 질문을 각각 입력한다.</li>
+      <li>배포 주소를 열고 서비스가 다루는 자료와 질문을 읽어요.</li>
+      <li>자기 컴퓨터에서 Ollama를 켜고 qwen3.5:2b를 준비해요.</li>
+      <li>첫 방문에는 임베딩 모델을 내려받을 수 있다는 걸 확인하고 기다려요.</li>
+      <li>Pages 주소에서 부르려면 <code>OLLAMA_ORIGINS</code>에 그 주소를 허용해요. 그 뒤 안내한 질문과 자료 밖 질문을 각각 넣어요.</li>
     </ol>
-    <p>이 순서가 README와 안내 페이지에서 같은 말로 보이는지 마지막으로 대조한다.</p>
+    <p>이 순서가 README와 안내 페이지에서 같은 말로 보이는지 마지막으로 견줘 봐요.</p>
 
     <h2><span class="hl">정리</span> — 제출 뒤에 남는 것</h2>
-    <p>오늘 만든 건 자료를 넣고 답을 내는 화면만이 아니다. 아래 흐름을 한 번 연결했다. PRD로 질문의 범위와 거절의 기준을 정했다. 같은 스키마와 임베딩 공간 안에서 자료를 교체했다. 루브릭과 고정 질문으로 답변을 판정했다. 사용 조건까지 안내했다. 이제 저장소의 README는 사용자의 출발점이 된다. PRD는 바꿀 수 없는 약속과 다시 검토할 결정을 가르는 기준이 된다. 실험 기록은 다음 변경을 비교할 기준이 된다. 답변 하나가 좋아 보인다는 인상보다 <strong>어떤 질문에서 어떤 근거와 판정이 나왔는지를 남긴 기록</strong>이 챗봇을 설명 가능하게 한다. 제출은 끝이 아니라, 자기 도메인에서 측정이 계속되는 시작이다.</p>
+    <p>오늘 만든 건 자료를 넣고 답을 내는 화면만이 아니에요. 아래 흐름을 한 번 이었어요. PRD로 질문의 범위와 거절의 기준을 정했어요. 같은 스키마와 임베딩 공간 안에서 자료를 바꿨어요. 루브릭과 고정 질문으로 답을 판정했어요. 사용 조건까지 안내했어요. 이제 저장소의 README는 사용자의 출발점이 돼요. PRD는 바꿀 수 없는 약속과 다시 살펴볼 결정을 가르는 기준이 돼요. 실험 기록은 다음 변경을 비교할 기준이 돼요. 답 하나가 좋아 보인다는 느낌보다 <strong>어떤 질문에서 어떤 근거와 판정이 나왔는지를 남긴 기록</strong>이 챗봇을 설명할 수 있게 해 줘요. 제출은 끝이 아니에요. 내 도메인에서 측정이 계속되는 시작이에요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 내 자료로 바꾸고 배포한 뒤 챗봇이 이상할 때</h2>
-    <p>자료 교체와 배포를 AI에게 맡기면 이 편의 실수들은 에러보다 <strong>증상</strong>으로 먼저 만나요. 그리고 대부분 내 컴퓨터에서는 멀쩡해요. Ollama도 켜져 있고, 출처 허용도 해 뒀고, 모델 파일도 이미 받아 뒀으니까요. 여기서 막히는 게 정상이에요. 그래서 링크를 받은 사람이 먼저 알아채는 경우가 많아요.</p>
+    <p>자료 바꾸기와 배포를 AI에게 맡기면 이 편의 실수들은 에러보다 <strong>증상</strong>으로 먼저 만나요. 그리고 대부분 내 컴퓨터에서는 멀쩡해요. Ollama도 켜져 있고, 출처 허용도 해 뒀고, 모델 파일도 이미 받아 뒀으니까요. 여기서 막히는 게 정상이에요. 그래서 링크를 받은 사람이 먼저 알아채는 경우가 많아요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 386" role="img" aria-label="내 컴퓨터에는 Ollama, 출처 허용, 모델 파일이 이미 갖춰져 있어 답이 잘 나온다. 링크를 받은 친구의 컴퓨터는 셋이 갖춰졌는지 알 수 없어서 멈춰 있을 수 있다."><rect x="8" y="8" width="384" height="164" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="24" y="36" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">내 컴퓨터</text><g transform="translate(54 112)"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><rect x="104" y="120" width="132" height="38" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="170.0" y="144.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">«잘 되는데?»</text><rect x="250" y="50" width="128" height="30" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="262" y="70" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">Ollama 켜짐</text><path d="M353 65l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="250" y="86" width="128" height="30" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="262" y="106" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">출처 허용</text><path d="M353 101l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="250" y="122" width="128" height="30" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="262" y="142" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">모델 파일</text><path d="M353 137l7 8 13-16" fill="none" stroke="#2f8f63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="52" width="132" height="52" rx="8" fill="#3b3630" stroke="#3b3630" stroke-width="3"/><rect x="109" y="57" width="122" height="42" rx="5" fill="#fff" stroke="#3b3630" stroke-width="0"/><text x="170" y="84" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">답이 나와요</text><rect x="8" y="182" width="384" height="164" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="24" y="210" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">링크를 받은 친구의 컴퓨터</text><g transform="translate(54 286)"><g class="kid-shake"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffb8a8" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 10q7-8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="104" y="294" width="132" height="38" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="170.0" y="318.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">«멈춰 있어»</text><rect x="250" y="224" width="128" height="30" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="262" y="244" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">Ollama 켜짐</text><text x="362" y="245" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">?</text><rect x="250" y="260" width="128" height="30" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="262" y="280" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">출처 허용</text><text x="362" y="281" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">?</text><rect x="250" y="296" width="128" height="30" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="262" y="316" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">모델 파일</text><text x="362" y="317" text-anchor="middle" font-family="var(--font-subhead)" font-size="18" fill="#c5352a">?</text><rect x="104" y="226" width="132" height="52" rx="8" fill="#3b3630" stroke="#3b3630" stroke-width="3"/><rect x="109" y="231" width="122" height="42" rx="5" fill="#fff" stroke="#3b3630" stroke-width="0"/><text x="170" y="258" text-anchor="middle" font-family="var(--font-body)" font-size="20" fill="#3b3630">…</text><text x="200" y="372" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">링크를 보내기 전에 첫 방문자처럼 열어 봐요</text></svg>
+      <figcaption>내 컴퓨터에서 잘 된다고, 받은 사람에게도 잘 되는 건 아니에요.</figcaption>
+    </figure>
     <p>증상이 아직 없어도, <strong>AI에게 이런 부탁을 한 직후</strong>라면 한 번 확인하고 넘어가요.</p>
     <ul>
       <li>"청크 데이터를 내 자료로 바꿔 줘" — 임베딩 모델 이름과 <code>id, text, url, section, vector</code> 스키마가 그대로인지</li>
@@ -92,7 +100,7 @@
       <tbody>
         <tr id="suspect-embedding-mismatch">
           <td>자료를 내 것으로 바꾼 뒤, 자료에 분명히 있는 내용을 물어도 <strong>출처로 엉뚱한 조각이 붙거나 유사도 점수(질문과 조각이 얼마나 가까운지 나타내는 점수)가 전부 낮아요</strong>. 에러가 나기도 하지만, 벡터 길이가 우연히 같으면 에러 없이 이렇게만 나와요</td>
-          <td>청크 데이터 파일에 든 <code>vector</code> 하나의 길이, 그리고 문서 벡터를 만든 스크립트와 질문을 임베딩하는 코드에 적힌 모델 이름이에요. 검색 순서나 프롬프트보다 여기가 먼저예요</td>
+          <td>청크 데이터 파일에 든 <code>vector</code> 하나의 길이를 봐요. 그리고 문서 벡터를 만든 스크립트와 질문을 임베딩하는 코드에 적힌 모델 이름을 봐요. 검색 순서나 프롬프트보다 여기가 먼저예요</td>
           <td>길이가 768인지, 두 곳의 모델이 모두 embeddinggemma-300m인지 맞춰 봐요. 하나라도 다르면 문서 벡터를 질문과 같은 모델·같은 조건으로 다시 만들어요 (<a href="rag-chatbot-embedding-vectorstore.html">4편</a>)</td>
         </tr>
         <tr id="suspect-blank-page">
@@ -107,13 +115,13 @@
         </tr>
         <tr id="suspect-first-visitor">
           <td>내 컴퓨터에서는 잘 되는데, <strong>링크를 받은 사람은 "안 된다", "멈춰 있다"</strong>고 해요</td>
-          <td>그 사람 컴퓨터의 조건과 <code>README.md</code>의 사용 조건이에요. 내 컴퓨터는 Ollama와 출처 허용이 이미 갖춰져 있고 모델 파일도 브라우저에 받아 둔 경우가 많아서, 이 문제가 안 보여요</td>
+          <td>그 사람 컴퓨터의 조건과 <code>README.md</code>의 사용 조건이에요. 내 컴퓨터는 Ollama와 출처 허용이 이미 갖춰져 있고, 모델 파일도 브라우저에 받아 둔 경우가 많아요. 그래서 이 문제가 안 보여요</td>
           <td>Ollama를 끄고 <strong>시크릿 창</strong>으로 배포 주소를 열어 봐요. 저장해 둔 파일이 없어서 첫 방문처럼 약 200MB 다운로드부터 겪고, 모델이 없다는 안내와 재시도 방법이 보이는지도 확인돼요. 겪은 순서를 README의 사용 조건과 맞춰 봐요</td>
         </tr>
         <tr id="suspect-prd-blank">
           <td>자료 밖 질문을 넣었는데 <strong>거절하지 않고 그럴듯하게 답해요</strong></td>
           <td><code>PRD.md</code>에 남은 <code>[결정 필요]</code>, 그리고 답변 프롬프트의 거부 규칙이에요</td>
-          <td><code>PRD.md</code>에서 <code>[결정 필요]</code>를 검색해요. 자료 밖 질문 처리 칸이 아직 비어 있으면 지금 동작은 약속이 아니라 AI가 고른 코드라, 그 칸부터 문장으로 닫고 프롬프트와 맞춰요. 빈칸이 없는데도 그렇다면 고정 질문으로 실험해 봐요 (<a href="rag-chatbot-prompt-experiment.html">8편</a>)</td>
+          <td><code>PRD.md</code>에서 <code>[결정 필요]</code>를 검색해요. 자료 밖 질문 처리 칸이 아직 비어 있으면, 지금 동작은 약속이 아니라 AI가 고른 코드예요. 그 칸부터 문장으로 닫고 프롬프트와 맞춰요. 빈칸이 없는데도 그렇다면 고정 질문으로 실험해 봐요 (<a href="rag-chatbot-prompt-experiment.html">8편</a>)</td>
         </tr>
       </tbody>
     </table>

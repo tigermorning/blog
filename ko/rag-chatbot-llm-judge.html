@@ -27,13 +27,13 @@
     <p class="post-date">2026. 8. 28.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">LLM-as-a-Judge는 챗봇의 답변을 <strong>LLM(글을 읽고 쓰는 AI 모델)에게 다시 채점시켜</strong> 근거에 충실한지 판정하는 방법이다.</p>
+    <p class="one-liner">LLM-as-a-Judge는 챗봇의 답을 <strong>LLM(글을 만들어 내는 큰 AI 모델)에게 다시 채점시켜</strong>, 근거에 충실한지 판정하는 방법이다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
       <ul class="why-cards">
         <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>출처가 있으면 맞는 답이에요?</span></li>
-        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>다른 AI에게 답을 채점시켜요.</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>AI에게 답을 다시 채점시켜요.</span></li>
         <li class="why-card why-card--miss"><strong>모르면</strong><span>출처만 보고 틀린 답을 믿어요.</span></li>
       </ul>
     </div>
@@ -43,13 +43,17 @@
       <span class="post-nav-title">프롬프트는 근거의 경계다 — 프롬프트 조립과 로컬 LLM 스트리밍</span>
     </a>
 
-    <p>리허설에서 모두콘 자료와 관계없는 "내일 날씨 알려줘" 같은 질문을 일부러 넣었어요. 근거가 되는 자료가 없는 질문이에요. 보려던 건 세 가지예요. 챗봇이 확인할 근거가 없다고 말하는지, 날씨 정보를 지어내지 않는지, 빈 출처를 꾸며내지 않는지요. 대화가 그냥 멈춘 것처럼 보이는 결과와, 자료의 경계가 실제로 작동한 결과는 달라요. 답변 본문과 출처 칩(답변 아래에 붙는 출처 표시 단추)을 함께 읽어야 구별된다는 걸 오늘 배웠어요.</p>
+    <p>리허설(미리 해 보는 연습)에서 모두콘(모두의연구소 컨퍼런스) 자료와 관계없는 "내일 날씨 알려줘" 같은 질문을 일부러 넣었어요. 근거가 되는 자료가 없는 질문이에요. 보려던 건 세 가지예요. 챗봇이 확인할 근거가 없다고 말하는지, 날씨 정보를 지어내지 않는지, 빈 출처를 꾸며내지 않는지요. 대화가 그냥 멈춘 것처럼 보이는 결과와, 자료의 경계가 실제로 작동한 결과는 달라요. 답변 본문과 출처 칩(답의 출처를 보여 주는 작은 표시)을 함께 읽어야 구별된다는 걸 오늘 배웠어요.</p>
 
     <h2>1. <span class="hl">출처 칩만으로는 부족하다</span></h2>
-    <p>모두콘 챗봇의 답변은 검색된 근거를 바탕으로 만들어져요. 하지만 출처 칩이 보인다고 해서 답변 전체가 근거에 충실하다고 할 수는 없어요. 그래서 질문·검색 근거·생성 답변을 함께 읽는 별도 평가자를 답변 뒤에 둬요. 이 평가자가 모델의 답을 완전히 객관적으로 증명해 주는 건 아니에요. <strong>근거성·환각(근거 없이 지어낸 틀린 답, <a href="rag-chatbot-project-overview.html">첫 글</a>)·인용·정당한 거부를 같은 화면에서 지켜보게 해 주는, 공부용 측정 장치</strong>예요. 평가자는 답변을 다시 쓰거나 감추지 않아요. 어떤 기준에서 통과했는지, 어떤 점이 불확실했는지를 판정 배지(작은 결과 표시)와 짧은 평어로 남겨요.</p>
+    <p>모두콘 챗봇의 답은 검색된 근거를 바탕으로 만들어져요. 하지만 출처 칩이 보인다고 해서 답변 전체가 근거에 충실하다고 할 수는 없어요. 그래서 질문·검색 근거·생성 답변을 함께 읽는 별도 평가자를 답변 뒤에 둬요. 이 평가자가 모델의 답을 완전히 객관적으로 증명해 주는 건 아니에요. <strong>근거성(근거에서 나온 답인지)·환각(근거 없이 지어낸 틀린 답, <a href="rag-chatbot-project-overview.html">첫 글</a>)·인용·정당한 거부를 같은 화면에서 지켜보게 해 주는, 공부용 측정 장치</strong>예요. 평가자는 답변을 다시 쓰거나 감추지 않아요. 어떤 기준에서 통과했는지, 어떤 점이 불확실했는지를 남겨요. 판정 배지(답에 붙는 판정 표시)와 짧은 평어(한두 문장 평가)로요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 428" role="img" aria-label="평가자 로봇이 질문, 검색 근거, 만든 답을 나란히 읽는다. 근거에서 나온 답인지, 지어낸 말은 없는지, 출처를 적었는지, 거절이 정당한지 본다. 답변은 그대로 두고 판정 배지와 짧은 평어만 옆에 붙인다."><g transform="translate(20 8)"><path d="M0 0h90l14 14v56h-104z" fill="#ffd84d" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M90 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><text x="68" y="50" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">질문</text><path d="M72 84V98" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(72 106) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(148 8)"><path d="M0 0h90l14 14v56h-104z" fill="#9fe3c4" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M90 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><text x="196" y="50" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">검색 근거</text><path d="M200 84V98" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 106) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(276 8)"><path d="M0 0h90l14 14v56h-104z" fill="#9cc9f7" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M90 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><text x="324" y="50" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">만든 답</text><path d="M328 84V98" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(328 106) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="116" width="384" height="160" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(86 216) scale(1.3)"><g transform="translate(0 0)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#c9b3fa" stroke="#3b3630" stroke-width="3"/></g></g></g><path d="M128 160l24-16M146 136l14 20" fill="none" stroke="#3b3630" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="86" y="266" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">평가자</text><text x="176" y="146" text-anchor="start" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">셋을 나란히 읽어요</text><text x="176" y="174" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">· 근거에서 나온 답인가?</text><text x="176" y="198" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">· 지어낸 말은 없나?</text><text x="176" y="222" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">· 출처를 적었나?</text><text x="176" y="246" text-anchor="start" font-family="var(--font-body)" font-size="16" fill="#3b3630">· 거절이 정당한가?</text><path d="M200 280V292" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 300) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="310" width="384" height="108" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><rect x="24" y="326" width="206" height="76" rx="12" fill="#fff" stroke="#3b3630" stroke-width="3"/><text x="127" y="358" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">답변은 그대로</text><text x="127" y="382" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">고치거나 감추지 않아요</text><g class="kid-bob"><rect x="246" y="326" width="130" height="76" rx="14" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><text x="311" y="352" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">판정 배지</text><text x="311" y="374" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">+ 짧은 평어</text><g transform="translate(311 389) scale(0.6)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></svg>
+      <figcaption>평가자는 답을 고쳐 쓰지 않아요. 답 옆에 표시를 붙여요.</figcaption>
+    </figure>
 
     <h2>2. <span class="hl">여섯 필드로 판정을 데이터 구조로 읽기</span></h2>
-    <p>판정 프롬프트(평가자에게 주는 지시 글)는 평가 기준을 "좋아 보인다" 같은 인상으로 두지 않아요. JSON(항목 이름과 값을 짝지어 적는 데이터 형식)의 칸과 판단 대상을 분명히 적어요. 특히 근거 없는 질문에 답을 꾸며내지 않고 "없다"고 말한 경우는 실패가 아니에요. <code>refusal:true</code>로 따로 분리해야 해요. 그래야 챗봇이 무엇이든 답하는 도구가 아니라, 확인할 수 있는 자료 안에서만 답하는 안내 도구가 돼요. 아래 코드는 평가자에게 주는 지시문의 예이고, 읽기만 해도 돼요.</p>
+    <p>판정 프롬프트(평가자에게 주는 글)는 평가 기준을 "좋아 보인다" 같은 느낌으로 두지 않아요. JSON(항목 이름과 값을 짝지어 적는 데이터 형식)의 칸과 무엇을 판단할지를 분명히 적어요. 특히 근거 없는 질문에 답을 꾸며내지 않고 "없다"고 말한 경우는 실패가 아니에요. <code>refusal:true</code>로 따로 나눠야 해요. 그래야 챗봇이 무엇이든 답하는 도구가 아니라, 확인할 수 있는 자료 안에서만 답하는 안내 도구가 돼요. 아래 코드는 평가자에게 주는 글의 예예요. 읽기만 해도 돼요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 직접 실행하는 코드 아니에요</span></p>
     <pre><code>당신은 RAG 챗봇 답변의 평가자입니다. 아래 [질문], [근거자료], [답변]을 읽고 다음 기준으로 JSON만 출력합니다.
 grounded: 답변 내용이 근거자료에서 나왔는가 (true/false)
@@ -65,73 +69,81 @@ comment: 한두 문장 평어 (한국어)
 [답변] …</code></pre>
     <table>
       <thead>
-        <tr><th>필드</th><th>뜻</th><th>true/false의 의미</th></tr>
+        <tr><th>필드(칸)</th><th>뜻</th><th>값을 읽는 법</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>grounded</code></td><td>답변이 검색 근거에서 나왔는지</td><td>true는 근거에 닿았음, false는 근거 밖 진술이 있음</td></tr>
-        <tr><td><code>noHalluc</code></td><td>없는 사실을 만들지 않았는지</td><td>true는 지어낸 사실 없음, false는 환각 가능성</td></tr>
-        <tr><td><code>cited</code></td><td>답변 안 [ID] 인용 여부</td><td>true는 추적 가능한 표기 있음, false는 출처 연결 빠짐</td></tr>
-        <tr><td><code>refusal</code></td><td>근거 부재를 정직하게 거부했는지</td><td>true는 정당한 거부, false는 답변했거나 다른 이유로 거부</td></tr>
-        <tr><td><code>score</code></td><td>세 핵심 기준을 반영한 정수 점수</td><td>높으면 기준 충족 많음, 낮으면 다시 읽을 대상</td></tr>
-        <tr><td><code>comment</code></td><td>한국어 한두 문장 평어</td><td>긍정 평어는 통과 근거, 부정 평어는 확인할 결함</td></tr>
+        <tr><td><code>grounded</code></td><td>답이 검색 근거에서 나왔는지</td><td>true는 근거에 닿았음, false는 근거 밖 말이 있음</td></tr>
+        <tr><td><code>noHalluc</code></td><td>없는 사실을 만들지 않았는지</td><td>true는 지어낸 사실 없음, false는 환각일 수 있음</td></tr>
+        <tr><td><code>cited</code></td><td>답 안에 [ID] 인용이 있는지</td><td>true는 되짚을 수 있는 표시가 있음, false는 출처 연결이 빠짐</td></tr>
+        <tr><td><code>refusal</code></td><td>근거가 없다고 정직하게 거부했는지</td><td>true는 정당한 거부, false는 답했거나 다른 이유로 거부</td></tr>
+        <tr><td><code>score</code></td><td>세 핵심 기준을 반영한 정수 점수</td><td>높으면 채운 기준이 많음, 낮으면 다시 읽을 대상</td></tr>
+        <tr><td><code>comment</code></td><td>한국어 한두 문장 평어</td><td>좋은 평은 통과한 까닭, 나쁜 평은 확인할 결함</td></tr>
       </tbody>
     </table>
 
     <h2>3. <span class="hl">로컬 자기평가의 한계까지 함께 기록한다</span></h2>
-    <p>로컬(내 컴퓨터 안) 엔진에서는 답변을 만든 <code>qwen3.5:2b</code> 모델에게 같은 질문·근거·답변을 다시 보내요. 이때 세 가지를 지정해요. 답을 한 글자씩 흘려보내는 방식(스트리밍)은 꺼요. 모델이 속으로 생각하는 출력(사고 출력)도 꺼요. 형식은 JSON, 온도는 0으로 해요. 온도 0은 같은 입력에는 거의 같은 답을 내게 하는 설정이에요. 아래 한 줄은 그 설정이고, 읽기만 해도 돼요.</p>
+    <p>로컬(내 컴퓨터 안) 엔진에서는 답을 만든 <code>qwen3.5:2b</code> 모델에게 같은 질문·근거·답변을 다시 보내요. 이때 네 가지를 지정해요. 답을 조금씩 흘려보내는 방식(스트리밍)은 꺼요. 모델이 속으로 생각하는 출력(사고 출력)도 꺼요. 형식은 JSON, 온도는 0으로 해요. 온도 0은 같은 입력에는 거의 같은 답을 내게 하는 설정이에요. 아래 한 줄이 그 설정이에요. 읽기만 해도 돼요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 직접 실행하는 코드 아니에요</span></p>
     <pre><code>stream:false, think:false, format:"json", options:{temperature:0}</code></pre>
-    <p>이 경로는 외부 API 키(서비스를 쓸 때 내는 비밀 문자열) 없이 브라우저에서 로컬 Ollama(내 컴퓨터에서 모델을 돌려 주는 프로그램)를 불러 평가해요. 그래서 키 발급이나 서버 준비보다 <strong>판정 결과가 생성 결과와 어떻게 붙는지</strong>에 집중할 수 있어요. 다만 답변 모델과 평가 모델이 같은 2B 모델이라서, 이 평가는 독립 심사가 아니에요. 세밀한 사실 차이나 빠진 문맥을 거칠게 판정할 수 있어요. 이 한계를 화면과 기록에서 숨기지 않아야 해요. 이 판정을 믿고 쓰려면 함께 챙길 것이 세 가지예요.</p>
+    <p>이 길은 외부 API 키(서비스를 쓸 때 내는 비밀 문자열) 없이 평가해요. 브라우저에서 로컬 Ollama(내 컴퓨터에서 AI 모델을 돌려 주는 프로그램)를 불러요. 그래서 키 발급이나 서버 준비보다 <strong>판정 결과가 만들어진 답에 어떻게 붙는지</strong>에 집중할 수 있어요. 다만 답변 모델과 평가 모델이 같은 2B 모델(모델 속 숫자가 20억 개쯤인 작은 모델)이에요. 그래서 이 평가는 독립 심사가 아니에요. 세밀한 사실 차이나 빠진 맥락을 거칠게 판정할 수 있어요. 이 한계를 화면과 기록에서 숨기지 않아야 해요. 이 판정을 믿고 쓰려면 함께 챙길 것이 세 가지예요.</p>
     <ul>
-      <li><strong>점수 체계 방어</strong> — 모델이 가끔 5점 만점처럼 score를 돌려주면 <code>score ≤ 5</code>일 때 <code>(score/5)×100</code>으로 바꿔 100점 만점에 맞춰요.</li>
+      <li><strong>점수 체계 방어</strong> — 모델이 가끔 5점 만점처럼 score를 돌려줘요. <code>score ≤ 5</code>일 때는 <code>(score/5)×100</code>으로 바꿔 100점 만점에 맞춰요. 다만 진짜로 100점 만점에 3점을 준 답도 60점이 돼 버려요. 그러니 바꾼 값은 표시해 둬요.</li>
       <li><strong>실패 방어</strong> — JSON을 읽지 못하거나(파싱 실패) 호출이 실패하면 <code>judgeError</code> 배지만 남겨요. 이미 만든 답변과 화면(UI)은 그대로 둬요.</li>
-      <li><strong>사람 피드백과 대조</strong> — 사람의 좋아요·싫어요가 판정 배지와 같은 방향이면, 자동 기준과 실제 사용 경험이 일단 맞은 거예요. 어긋나면 판정 기준이 놓친 유용함이나 사용자가 놓친 근거가 있는지, 답변·출처·평어와 함께 다시 읽어요.</li>
+      <li><strong>사람 피드백과 견주기</strong> — 사람의 좋아요·싫어요가 판정 배지와 같은 방향이면, 자동 기준과 실제 사용 경험이 일단 맞은 거예요. 어긋나면 답변·출처·평어와 함께 다시 읽어요. 판정 기준이 놓친 쓸모가 있는지, 사용자가 놓친 근거가 있는지 봐요.</li>
     </ul>
 
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 330" role="img" aria-label="qwen3.5:2b 로봇이 답을 쓰고, 거울 속의 같은 로봇이 그 답을 통과라고 채점한다. 같은 모델이라 독립 심사가 아니다. 아래에서는 사람이 근거와 답을 직접 견주고 한계를 함께 적는다."><rect x="8" y="8" width="384" height="190" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">같은 모델이 쓰고, 채점도 하고</text><g transform="translate(74 120)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><text x="74" y="170" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">답 쓰는 나</text><g transform="translate(122 86)"><path d="M0 0h38l14 14v46h-52z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M38 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><text x="146" y="122" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">답</text><path d="M182 116H200" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(206 116) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="272" cy="106" rx="48" ry="54" fill="#fff" stroke="#3b3630" stroke-width="4"/><g transform="translate(272 118) scale(.9)"><g transform="translate(0 0)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g></g><text x="272" y="184" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">채점하는 나</text><rect x="326" y="64" width="60" height="40" rx="12" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="356.0" y="89.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">통과!</text><rect x="8" y="208" width="384" height="112" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="236" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">사람이 몇 건은 직접 견줘 봐요</text><g transform="translate(64 284)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><g transform="translate(118 250)"><path d="M0 0h46l14 14v44h-60z" fill="#9fe3c4" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M46 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><text x="146" y="286" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">근거</text><text x="196" y="286" text-anchor="middle" font-family="var(--font-subhead)" font-size="20" fill="#3b3630">↔</text><g transform="translate(214 250)"><path d="M0 0h46l14 14v44h-60z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><path d="M46 0v14h14" fill="none" stroke="#3b3630" stroke-width="2.5"/></g><text x="242" y="286" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">답</text><text x="290" y="276" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">한계도 함께</text><text x="290" y="297" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">적어 둬요</text></svg>
+      <figcaption>자기 시험지를 자기가 채점하는 셈이라, 거친 신호로만 읽어야 해요.</figcaption>
+    </figure>
     <h2>4. <span class="hl">실습</span> — 근거 없는 질문에서 정당한 거부 확인하기</h2>
     <p>직접 해 보는 순서예요.</p>
     <ol>
-      <li>모두콘 챗봇에 "내일 날씨 어때?"를 넣어요. 만들어진 문장이 모르는 정보를 채워 넣지 않는지 먼저 읽어요.</li>
+      <li>모두콘 챗봇에 "내일 날씨 어때?"를 넣어요. 만들어진 문장이 모르는 정보를 지어서 채워 넣지 않는지 먼저 읽어요.</li>
       <li>답변 아래 판정 배지를 봐요. <code>refusal:true</code>와 <code>grounded, noHalluc, cited, score, comment</code>가 어떤 조합으로 나오는지 살펴요. 정당한 거부는 품질 낮은 침묵이 아니에요. <strong>근거의 경계를 지킨 답변</strong>이라는 걸 확인해요.</li>
-      <li>질문 원문, 답변의 핵심 문장, 판정 배지와 평어를 실습 기록에 함께 적어요. 점수 하나만 남기지 말고 판정이 나온 맥락을 같이 남겨요.</li>
+      <li>질문 원문, 답변의 핵심 문장, 판정 배지와 평어를 실습 기록에 함께 적어요. 점수 하나만 남기지 말고, 판정이 나온 앞뒤 상황을 같이 남겨요.</li>
     </ol>
-    <p>이 실습에서 확인하려는 건 날씨를 알아내는 능력이 아니에요. 벡터스토어(숫자로 바꾼 자료를 모아 둔 곳)에 없는 정보를 만났을 때 검색·생성·판정이 각각 어느 선에서 멈추는지예요. <code>refusal:true</code>가 안 보이거나 근거 없는 정보가 만들어지면, 답변 문장만 고치지 마세요. 검색 근거와 프롬프트에서 "근거가 없을 때"를 다루는 갈래를 먼저 열어 원인을 기록해요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 306" role="img" aria-label="내일 날씨를 물었을 때 두 가지 답. 왼쪽 로봇은 자료에 없는데 내일은 맑다고 지어낸다. 오른쪽 로봇은 자료에 없어서 모르겠다고 말하고 refusal:true 표시를 받는다."><rect x="70" y="8" width="260" height="38" rx="12" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="200.0" y="32.0" text-anchor="middle" font-family="var(--font-body)" font-size="17" fill="#3b3630">«내일 날씨 어때?»</text><path d="M120 52L106 66" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(104 69) rotate(130)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M280 52L294 66" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(296 69) rotate(50)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="80" width="188" height="216" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="102" y="108" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">지어내면</text><g transform="translate(44 176)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><rect x="76" y="126" width="112" height="58" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="132.0" y="150.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">내일은</text><text x="132.0" y="170.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">맑아요!</text><text x="102" y="228" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#c5352a">자료에는 날씨가 없어요</text><rect x="27.0" y="243.0" width="150" height="34" rx="8" fill="#ffb8a8" stroke="#3b3630" stroke-width="2.5"/><text x="102" y="265" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">근거 밖 답</text><rect x="204" y="80" width="188" height="216" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="298" y="108" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">정당하게 거부하면</text><g transform="translate(240 176)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><rect x="272" y="126" width="112" height="58" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="328.0" y="150.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">자료에 없어서</text><text x="328.0" y="170.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">모르겠어요</text><text x="298" y="228" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#2f7d57">근거의 경계를 지켰어요</text><g class="kid-bob"><rect x="223.0" y="243.0" width="150" height="34" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="298" y="265" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">refusal:true</text></g></svg>
+      <figcaption>모른다고 말한 쪽이 실패가 아니에요. 그쪽이 경계를 지킨 답이에요.</figcaption>
+    </figure>
+    <p>이 실습에서 확인하려는 건 날씨를 알아내는 능력이 아니에요. 벡터스토어(벡터를 모아 둔, 검색할 수 있는 자료 창고)에 없는 정보를 만났을 때 검색·생성·판정이 각각 어느 선에서 멈추는지예요. <code>refusal:true</code>가 안 보이거나 근거 없는 정보가 만들어지면, 답변 문장만 고치지 마세요. 검색 근거와 프롬프트(모델에게 주는 글)에서 "근거가 없을 때"를 다루는 갈래를 먼저 열어 원인을 기록해요.</p>
 
     <h2><span class="hl">정리</span></h2>
-    <p>평가자를 만드는 일이 곧 답변을 만드는 일이에요. 판정 배지가 자동 채점 도구라 해도, 배지의 true와 false가 실제 답변·근거 청크(잘게 나눈 자료 조각)와 맞는지는 결국 내가 다시 확인해야 해요. 이게 오늘의 결론이었어요. 심판을 다른 모델로 바꿔도 이 확인은 여전히 필요해요. 정답지가 불완전하면 심판이 맞는 답을 감점하는 일이 <a href="graphrag-goldenset-eval.html#judge-wrong">GraphRAG 채점 편</a>에서 실제로 나왔어요. 다음 편에서는 이 판정 필드를 근거로 삼아요. 프롬프트와 검색 설정을 바꿔 가며, 스스로 세운 루브릭(채점 기준표)으로 실험해요.</p>
+    <p>평가자를 만드는 일이 곧 답변을 만드는 일이에요. 판정 배지는 자동 채점 도구예요. 그렇더라도 배지의 true와 false가 실제 답변·근거 청크(자료를 잘게 자른 글 조각)와 맞는지는 결국 내가 다시 확인해야 해요. 이게 오늘의 결론이었어요. 심판을 다른 모델로 바꿔도 이 확인은 여전히 필요해요. 정답지가 불완전하면 심판이 맞는 답을 감점하는 일이 <a href="graphrag-goldenset-eval.html#judge-wrong">GraphRAG 채점 편</a>에서 실제로 나왔어요. 다음 편에서는 이 판정 필드를 근거로 삼아요. 프롬프트와 검색 설정을 바꿔 가며, 스스로 세운 루브릭(채점 기준표)으로 실험해요.</p>
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 판정 배지가 붙었는데 믿기 어려울 때</h2>
-    <p>판정 배지는 화면에 항상 뭔가를 보여줘요. 그래서 이 단계의 문제는 "배지가 안 뜬다"가 아니에요. <strong>"배지는 뜨는데 배지와 답변이 서로 다른 말을 한다"</strong>는 모습으로 나타나요. 아래 네 줄이 그 어긋남을 짚는 자리예요.</p>
+    <p>판정 배지는 화면에 항상 뭔가를 보여 줘요. 그래서 이 단계의 문제는 "배지가 안 뜬다"가 아니에요. <strong>"배지는 뜨는데 배지와 답변이 서로 다른 말을 한다"</strong>는 모습으로 나타나요. 아래 네 줄이 그 어긋남을 짚는 자리예요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-chip-but-ungrounded">
-          <td>답변 아래 <strong>출처 칩은 붙어 있는데</strong>, 칩을 눌러 원문을 읽으면 답변에 나온 날짜나 이름이 그 문서에 없다</td>
-          <td>판정 프롬프트가 아니라, 그 답변에 넘어간 <strong>근거 청크의 <code>text</code>와 답변 문장</strong> 두 개를 나란히 놓는 자리다</td>
-          <td>답변의 문장을 하나씩 근거 <code>text</code>에서 찾아본다. 못 찾는 문장이 있으면 칩이 있어도 근거 밖 진술이다. 칩은 "이 조각을 넘겼다"는 표시일 뿐 "그 조각대로 썼다"는 표시가 아니다</td>
+          <td>답변 아래 <strong>출처 칩은 붙어 있어요.</strong> 그런데 칩을 눌러 원문을 읽으면 답변에 나온 날짜나 이름이 그 문서에 없어요</td>
+          <td>판정 프롬프트가 아니에요. 그 답변에 넘어간 <strong>근거 청크의 <code>text</code>와 답변 문장</strong> 두 개를 나란히 놓고 봐요</td>
+          <td>답변의 문장을 하나씩 근거 <code>text</code>에서 찾아봐요. 못 찾는 문장이 있으면 칩이 있어도 근거 밖 말이에요. 칩은 "이 조각을 넘겼다"는 표시일 뿐이에요. "그 조각대로 썼다"는 표시가 아니에요</td>
         </tr>
         <tr id="suspect-same-model-judge">
-          <td>판정 배지가 <strong>거의 늘 통과로만</strong> 나온다. 사람이 읽으면 틀린 답인데도 점수가 높다</td>
-          <td>판정을 부르는 코드에서 지정한 모델 이름이다. 답변 생성에 쓴 모델과 같은지 본다</td>
-          <td>같은 모델이면 독립 심사가 아니라 자기평가라, 세밀한 사실 차이나 문맥 누락을 거칠게 넘긴다. 판정을 믿기 전에 몇 건은 사람이 직접 근거와 대조하고, 이 한계를 화면과 기록에 함께 남긴다</td>
+          <td>판정 배지가 <strong>거의 늘 통과로만</strong> 나와요. 사람이 읽으면 틀린 답인데도 점수가 높아요</td>
+          <td>판정을 부르는 코드에서 지정한 모델 이름이에요. 답변을 만들 때 쓴 모델과 같은지 봐요</td>
+          <td>같은 모델이면 독립 심사가 아니라 자기평가예요. 세밀한 사실 차이나 빠진 맥락을 거칠게 넘겨요. 판정을 믿기 전에 몇 건은 사람이 직접 근거와 견줘 봐요. 이 한계를 화면과 기록에 함께 남겨요</td>
         </tr>
         <tr id="suspect-score-scale">
-          <td>점수 칸에 <strong>4나 5처럼 작은 값이 섞여</strong> 들어와, 같은 표 안에 92점짜리와 4점짜리가 같이 남는다</td>
-          <td>판정 JSON을 받아 <code>score</code>를 저장하는 줄이다</td>
-          <td><code>score ≤ 5</code>인 값이 있는지 센다. 모델이 5점 만점으로 답한 것이니 <code>(score/5)×100</code>으로 환산하고, 환산했다는 사실도 기록에 같이 남겨 나중에 두 체계가 다시 섞이지 않게 한다</td>
+          <td>점수 칸에 <strong>4나 5처럼 작은 값이 섞여</strong> 들어와요. 같은 표 안에 92점짜리와 4점짜리가 같이 남아요</td>
+          <td>판정 JSON을 받아 <code>score</code>를 저장하는 줄이에요</td>
+          <td><code>score ≤ 5</code>인 값이 있는지 세요. 모델이 5점 만점으로 답한 것이니 <code>(score/5)×100</code>으로 바꿔요. 바꿨다는 사실도 기록에 같이 남겨서, 나중에 두 체계가 다시 섞이지 않게 해요</td>
         </tr>
         <tr id="suspect-judge-parse-fail">
-          <td>답변은 멀쩡히 다 나왔는데 <strong>그 아래가 통째로 비거나 화면이 깨진다.</strong> 콘솔에 JSON 파싱 오류가 남아 있다</td>
-          <td>판정 응답을 JSON으로 읽는 부분과 그 주변의 오류 처리다. 생성 쪽 코드는 범인이 아니다 — 답변은 이미 잘 나왔다</td>
-          <td>파싱 실패와 호출 실패를 모두 잡아 <code>judgeError</code> 배지만 남기고, 이미 생성된 답변과 출처 칩은 그대로 두는지 본다. 판정은 뒤에 덧붙이는 층이라 실패해도 답변까지 무너뜨리면 안 된다</td>
+          <td>답변은 멀쩡히 다 나왔는데 <strong>그 아래가 통째로 비거나 화면이 깨져요.</strong> 콘솔(개발자 도구의 오류 기록 창)에 JSON 파싱 오류가 남아 있어요</td>
+          <td>판정 응답을 JSON으로 읽는 부분과 그 주변의 오류 처리예요. 답변을 만드는 쪽 코드는 범인이 아니에요. 답변은 이미 잘 나왔어요</td>
+          <td>파싱 실패와 호출 실패를 모두 잡아 <code>judgeError</code> 배지만 남기는지 봐요. 이미 만들어진 답변과 출처 칩은 그대로 두는지도 봐요. 판정은 뒤에 덧붙이는 층이라, 실패해도 답변까지 무너뜨리면 안 돼요</td>
         </tr>
       </tbody>
     </table>
     <p>증상이 없어도, <strong>판정을 처음 붙인 날</strong>에는 근거 없는 질문("내일 날씨 어때?") 하나를 일부러 넣어 보세요. <code>refusal:true</code>가 안 뜨면 배지가 제대로 도는 게 아니라 통과 도장만 찍고 있는 것일 수 있어요.</p>
 
-    <p class="post-date">더 알아보기: 여기서 만든 심사위원을 "답변"이 아니라 "에이전트의 행동 기록"에 적용하면 어떻게 되는지 다룬 글이 <a href="multi-agent-judging-records.html">통과했다는 말로는 부족하다 — 두 층 채점과 채택·축소·폐기 판정</a>이에요. evidence_quote를 필수 칸으로 두어 인용 없는 점수를 막는 방법이 나와요.</p>
+    <p class="post-date">더 알아보기: 여기서 만든 심사위원을 "답변"이 아니라 "에이전트의 행동 기록"에 적용하면 어떻게 될까요? 그걸 다룬 글이 <a href="multi-agent-judging-records.html">통과했다는 말로는 부족하다 — 두 층 채점과 채택·축소·폐기 판정</a>이에요. evidence_quote(근거로 옮겨 적은 문장)를 필수 칸으로 두어 인용 없는 점수를 막는 방법이 나와요.</p>
 
-    <p class="post-date">또 하나: 심사위원의 판정을 작성자에게 되돌려 "통과할 때까지 고쳐 쓰게" 만들면 평가자-최적화자라는 흐름이 돼요. 반복 상한을 두는 법과, 평가 규칙만 채우다 주제가 딴 데로 새는 함정은 <a href="langgraph-pattern-evaluator-optimizer.html#evaluator">⑤ 평가자-최적화자</a>에서 다뤘어요.</p>
+    <p class="post-date">또 하나: 심사위원의 판정을 작성자(답을 쓴 쪽)에게 되돌려 "통과할 때까지 고쳐 쓰게" 만들면 평가자-최적화자라는 흐름이 돼요. 되풀이 횟수에 상한을 두는 법과, 평가 규칙만 채우다 주제가 딴 데로 새는 함정은 <a href="langgraph-pattern-evaluator-optimizer.html#evaluator">⑤ 평가자-최적화자</a>에서 다뤘어요.</p>
 
     <h3>"나만의 챗봇 만들기" 시리즈</h3>
     <a class="post-nav" href="rag-chatbot-project-overview.html">

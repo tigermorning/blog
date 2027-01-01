@@ -27,7 +27,7 @@
     <p class="post-date">2026. 8. 28.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">루브릭은 설정을 바꾼 뒤 답이 나아졌는지 비교하려고 내 도메인에 맞춰 정한 <strong>채점 기준표</strong>다.</p>
+    <p class="one-liner">루브릭은 설정을 바꾼 뒤 답이 나아졌는지 비교하려고, 내 도메인(내가 다루는 주제 분야)에 맞춰 정한 <strong>채점 기준표</strong>다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -43,98 +43,106 @@
       <span class="post-nav-title">답변 뒤에 심사위원 하나를 더 둔다 — LLM-as-a-Judge</span>
     </a>
 
-    <p>모두콘(모두의연구소 컨퍼런스) 챗봇(이 시리즈에서 만드는, 근거를 보여주는 챗봇)의 답변 길이는 프롬프트·검색 세팅을 검토할 수 있는 관찰 항목이다. 근데 답변을 짧게 바꾸더라도 근거 청크(답의 근거로 가져온 자료 조각)의 내용과 <code>[ID]</code> 표시가 빠지면 자료 경계가 흐려질 수 있다. <strong>길이만으로 개선을 판단하면 안 된다</strong>는 게 오늘의 첫 문장이었다. 개선을 실험으로 검증하려면 먼저 무엇을 좋아졌다고 볼지 도메인에 맞는 루브릭으로 정의해야 한다.</p>
+    <p>이 시리즈에서는 모두콘(모두의연구소 컨퍼런스)을 안내하는, 근거를 보여 주는 챗봇을 만들어요. 이 챗봇의 답변 길이는 프롬프트(모델에게 주는 글)·검색 설정을 살펴볼 때 쓸 수 있는 관찰 항목이에요. 그런데 답을 짧게 바꾸더라도 근거 청크(답의 근거로 가져온 글 조각)의 내용과 <code>[ID]</code> 표시가 빠지면 자료의 경계가 흐려질 수 있어요. <strong>길이만으로 나아졌다고 판단하면 안 된다</strong>는 게 오늘의 첫 문장이었어요. 나아졌는지 실험으로 확인하려면, 먼저 무엇을 좋아졌다고 볼지 도메인에 맞는 루브릭으로 정해야 해요.</p>
 
     <h2>1. <span class="hl">PRD의 수용 기준과 루브릭은 다르다</span></h2>
-    <p>PRD(만들 제품이 무엇을 해야 하는지 적은 요구 문서)의 수용 기준은 제품이 밖으로 나가기 전에 통과해야 하는 문이다. 근거 없는 질문에서 정당한 거부와 판정 배지가 보이는지는 제품 전체가 지켜야 할 약속이다. 반면 <strong>루브릭은 그 문을 통과한 뒤에도 프롬프트와 검색 세팅을 비교할 때 쓰는 자</strong>다. 출처를 인용한 답, 도메인 밖 질문의 거부, grounded(근거성) 비율(<a href="rag-chatbot-llm-judge.html">앞 편</a>의 판정 필드), 짧은 답변에서도 근거를 유지하는지를 지표로 삼을 수 있다. 목표값과 현재 값을 비워두면, 남의 성공 수치를 베끼지 않고 실제 실행 결과로 칸을 채우게 된다.</p>
+    <p>PRD(제품 요구사항 문서)의 수용 기준은 제품이 밖으로 나가기 전에 통과해야 하는 문이에요. 근거 없는 질문에서 정당한 거부와 판정 배지가 보이는지는 제품 전체가 지켜야 할 약속이에요. 반면 <strong>루브릭은 그 문을 통과한 뒤에도 프롬프트와 검색 설정을 비교할 때 쓰는 자</strong>예요. 지표(잴 항목)로 삼을 수 있는 건 이런 것들이에요. 출처를 인용한 답, 도메인 밖 질문의 거부, grounded(근거에서 나온 답인지) 비율(<a href="rag-chatbot-llm-judge.html">앞 편</a>의 판정 필드), 짧은 답에서도 근거를 지키는지예요. 목표값과 지금 값은 비워 둬요. 그러면 남의 성공 수치를 베끼지 않고 실제로 돌린 결과로 칸을 채우게 돼요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 396" role="img" aria-label="위는 수용 기준이라는 문이다. 챗봇은 나가기 전에 정당한 거부와 판정 배지가 보이는지 통과해야 한다. 아래는 루브릭이라는 자다. 지금 설정과 새 설정을 같은 자로 재서 견준다."><rect x="8" y="8" width="384" height="172" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="24" y="36" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">수용 기준 = 문</text><text x="376" y="36" text-anchor="end" font-family="var(--font-body)" font-size="15" fill="#3b3630">나가기 전에 통과해야 해요</text><g transform="translate(70 122)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/></g></g><path class="kid-march" d="M104 116H150" fill="none" stroke="#3b3630" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M-9-8L4 0L-9 8" transform="translate(158 116) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="52" width="84" height="118" rx="6" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><circle cx="244" cy="114" r="5" fill="#3b3630"/><g transform="translate(210 84) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="268" y="86" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">예: 정당한 거부,</text><text x="268" y="110" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">판정 배지가</text><text x="268" y="134" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">보이는지 봐요</text><rect x="8" y="190" width="384" height="196" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="24" y="218" text-anchor="start" font-family="var(--font-subhead)" font-size="18" fill="#3b3630">루브릭 = 자</text><text x="376" y="218" text-anchor="end" font-family="var(--font-body)" font-size="15" fill="#3b3630">설정끼리 견줄 때 써요</text><g transform="translate(24 234)"><rect x="0" y="0" width="92" height="32" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="46.0" y="21.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">지금 설정</text></g><rect x="128" y="238" width="118" height="24" rx="6" fill="#9cc9f7" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(226 250) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(24 276)"><rect x="0" y="0" width="92" height="32" rx="9" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="46.0" y="21.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">새 설정</text></g><rect x="128" y="280" width="172" height="24" rx="6" fill="#ffb56b" stroke="#3b3630" stroke-width="2.5"/><g transform="translate(280 292) scale(0.7)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="128" y="322" width="240" height="34" rx="6" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M148 322v12M168 322v12M188 322v12M208 322v12M228 322v12M248 322v12M268 322v12M288 322v12M308 322v12M328 322v12M348 322v12" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="248" y="350" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#3b3630">같은 자로 재요</text><text x="248" y="376" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">(막대 길이는 보기예요)</text></svg>
+      <figcaption>문은 나가도 되는지 가르고, 자는 어느 설정이 나은지 견줘요.</figcaption>
+    </figure>
     <table>
       <thead>
-        <tr><th>지표</th><th>측정 방법</th><th>목표값</th><th>지금 값</th></tr>
+        <tr><th>지표</th><th>재는 방법</th><th>목표값</th><th>지금 값</th></tr>
       </thead>
       <tbody>
-        <tr><td>출처를 인용한 답변</td><td>고정 질문의 <code>cited:true</code> 답 수 기록</td><td>[목표값]</td><td>[실험 전 측정값]</td></tr>
-        <tr><td>도메인 밖 질문의 거부</td><td>무근거 질문의 <code>refusal:true</code> 답 수 기록</td><td>[목표값]</td><td>[실험 전 측정값]</td></tr>
-        <tr><td>근거성</td><td>판정 배지의 <code>grounded:true</code> 비율 기록</td><td>[목표값]</td><td>[실험 전 측정값]</td></tr>
-        <tr><td>짧은 답변의 근거 유지</td><td>답변 길이와 <code>[ID]</code> 표시를 함께 검토</td><td>[목표값]</td><td>[실험 전 측정값]</td></tr>
+        <tr><td>출처를 인용한 답</td><td>고정 질문의 <code>cited:true</code> 답 수를 기록해요</td><td>[목표값]</td><td>[실험 전 측정값]</td></tr>
+        <tr><td>도메인 밖 질문의 거부</td><td>근거 없는 질문의 <code>refusal:true</code> 답 수를 기록해요</td><td>[목표값]</td><td>[실험 전 측정값]</td></tr>
+        <tr><td>근거성</td><td>판정 배지의 <code>grounded:true</code> 비율을 기록해요</td><td>[목표값]</td><td>[실험 전 측정값]</td></tr>
+        <tr><td>짧은 답에서도 근거 지키기</td><td>답 길이와 <code>[ID]</code> 표시를 함께 살펴요</td><td>[목표값]</td><td>[실험 전 측정값]</td></tr>
       </tbody>
     </table>
-    <p>이 표는 모델을 좋은 학생·나쁜 학생으로 가르는 성적표가 아니라, 고정 질문 세트를 각 실행 행에서 같은 기준으로 바라보게 하는 관찰의 기준이다.</p>
+    <p>이 표는 모델을 좋은 학생·나쁜 학생으로 가르는 성적표가 아니에요. 실험을 한 번 돌릴 때마다 남기는 줄(실행 행)에서, 고정 질문 세트를 같은 기준으로 바라보게 하는 관찰의 기준이에요.</p>
 
     <h2>2. <span class="hl">한 번에 하나만 바꾼다</span></h2>
-    <p>"답이 길다"는 반응을 들었을 때 검색 결과 수와 프롬프트의 길이 지시를 동시에 고치지 않는다. 결과가 달라졌을 때 어느 변경이 grounded나 cited, 답변 길이에 영향을 줬는지 분리할 수 없기 때문이다. 실험 한 바퀴는 다음 순서다.</p>
+    <p>"답이 길다"는 반응을 들었다고 해 볼게요. 이때 검색 결과 수와 프롬프트의 길이 지시를 동시에 고치지 않아요. 결과가 달라졌을 때 어느 변경이 grounded나 cited, 답 길이에 영향을 줬는지 가를 수 없기 때문이에요. 실험 한 바퀴는 이런 순서예요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 382" role="img" aria-label="위에서는 검색 수와 길이 지시 손잡이를 둘 다 돌려서 답이 달라져도 어느 것 덕분인지 모른다. 아래에서는 길이 지시 하나만 돌려서 원인이 보인다. 질문 세트 Q1에서 Q9는 그대로 둔다."><rect x="8" y="8" width="384" height="162" rx="20" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">둘을 한꺼번에 돌리면</text><rect x="24" y="48" width="172" height="106" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><g class="kid-shake"><circle cx="68" cy="84" r="20" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M68 84L79 72" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="68" y="124" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">검색 수</text></g><g class="kid-shake"><circle cx="150" cy="84" r="20" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M150 84L161 72" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="150" y="124" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">길이 지시</text></g><g transform="translate(244 112)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g></g></g><rect x="276" y="62" width="110" height="50" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="331.0" y="82.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">어느 것</text><text x="331.0" y="102.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">덕분이지?</text><text x="324" y="146" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">원인을 몰라요</text><rect x="8" y="180" width="384" height="162" rx="20" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="207" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">하나만 돌리면</text><rect x="24" y="220" width="172" height="106" rx="14" fill="#fff" stroke="#3b3630" stroke-width="3"/><circle cx="68" cy="256" r="20" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M68 256V240" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="68" y="296" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">검색 수</text><g class="kid-bob"><circle cx="150" cy="256" r="20" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><path d="M150 256L161 244" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="150" y="296" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">길이 지시</text></g><g transform="translate(244 284)"><g class="kid-bob"><path d="M-19 26q19-32 38 0z" fill="#5aa9f5" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><circle cy="-16" r="22" fill="#ffd84d" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -15) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g></g><rect x="276" y="234" width="110" height="50" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="331.0" y="254.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">길이 지시</text><text x="331.0" y="274.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">때문이구나</text><text x="324" y="318" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#2f7d57">원인이 보여요</text><text x="200" y="368" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">질문 세트 Q1~Q9는 그대로 둬요</text></svg>
+      <figcaption>답이 달라졌을 때 까닭을 말하려면, 손잡이는 한 번에 하나만 돌려요.</figcaption>
+    </figure>
     <ol>
-      <li>현재 세팅을 <strong>기준 행</strong>으로 기록한다.</li>
-      <li><strong>한 변수만</strong> 바꾼 새 세팅을 다음 행에 기록한다.</li>
-      <li>같은 질문 세트의 판정 배지와 답변 본문을 행 간에 비교한다.</li>
+      <li>지금 설정을 <strong>기준 행</strong>으로 기록해요.</li>
+      <li><strong>한 변수(바꿔 보는 항목)만</strong> 바꾼 새 설정을 다음 행에 기록해요.</li>
+      <li>같은 질문 세트의 판정 배지와 답변 본문을 행끼리 비교해요.</li>
     </ol>
-    <p>바꿀 수 있는 축은 두 갈래다.</p>
+    <p>바꿀 수 있는 것은 두 갈래예요.</p>
     <table>
       <thead>
-        <tr><th>축</th><th>바꿀 수 있는 것</th></tr>
+        <tr><th>갈래</th><th>바꿀 수 있는 것</th></tr>
       </thead>
       <tbody>
-        <tr><td>검색</td><td>top-k(상위 몇 개를 가져올지), 최고 점수가 0.55보다 낮을 때 적용되는 약한 근거 문구, 벡터·BM25 구성(비슷한 청크를 찾는 두 가지 검색 방식을 섞는 비율)</td></tr>
-        <tr><td>프롬프트</td><td>근거 원칙 문구, 답변 길이 지시, <code>[ID]</code> 표시 규칙, 시간 컨텍스트 문구</td></tr>
+        <tr><td>검색</td><td>top-k(상위 몇 개를 가져올지), 최고 점수가 0.55보다 낮을 때 적용되는 약한 근거 문구, 벡터·BM25 구성(뜻으로 찾는 검색과 낱말로 찾는 검색을 섞는 비율)</td></tr>
+        <tr><td>프롬프트</td><td>근거 원칙 문구, 답 길이 지시, <code>[ID]</code> 표시 규칙, 시간 맥락 문구</td></tr>
       </tbody>
     </table>
-    <p>0.55는 검색 결과를 버리는 차단선이 아니라 근거에 있는 내용만 짧게 답하도록 프롬프트를 보수화하고 UI 경고를 보이는 기준이라는 점도 기록에 남긴다. 어느 축이든 한 번의 실험에서는 하나만 선택한다.</p>
-    <p>질문 세트도 실험 도중에 바꾸지 않는다. 정상 질문, 경계 질문, 무근거 질문을 최소 세 개씩 <code>Q1~Q9</code>로 고정하고, 모든 실행 행에서 똑같이 실행한다. 각 답변에서 <code>grounded, noHalluc, cited, refusal, score, comment</code>(근거성, 지어낸 내용이 없는지, 출처 인용, 거부, 점수, 메모)를 수집하되, 점수 하나만으로 결론내리지 않고 근거 청크와 실제 문장을 함께 읽는다. 두 축을 한꺼번에 바꾸면 좋아진 결과도 나빠진 결과도 원인을 찾을 수 없다 — 한 번에 하나라는 제약 자체가 실험의 신뢰를 지키는 장치다.</p>
+    <p>0.55는 검색 결과를 버리는 차단선이 아니에요. 근거에 있는 내용만 짧게 답하도록 프롬프트를 조심스럽게 바꾸고, 화면에 경고를 보이는 기준이에요. 이 점도 기록에 남겨요. 어느 갈래든 한 번의 실험에서는 하나만 골라요.</p>
+    <p>질문 세트도 실험 도중에 바꾸지 않아요. 정상 질문, 경계 질문, 근거 없는 질문을 최소 세 개씩 <code>Q1~Q9</code>로 고정해요. 그리고 실행할 때마다 똑같이 돌려요. 각 답에서 <code>grounded, noHalluc, cited, refusal, score, comment</code>(근거성, 지어낸 내용이 없는지, 출처 인용, 거부, 점수, 메모)를 모아요. 점수 하나만으로 결론 내리지 않고 근거 청크와 실제 문장을 함께 읽어요. 두 갈래를 한꺼번에 바꾸면 좋아진 결과도 나빠진 결과도 원인을 찾을 수 없어요. 한 번에 하나라는 제약 자체가 실험을 믿을 수 있게 지키는 장치예요.</p>
 
     <h2>3. <span class="hl">실습</span> — 자기 루브릭으로 실험 한 바퀴 돌리기</h2>
     <ol>
-      <li>서비스에 중요한 지표를 3~5개 고르고, 각 지표가 어떤 판정 필드 또는 사람의 검토와 연결되는지 적는다.</li>
-      <li>정상·경계·무근거 질문을 각각 최소 세 개씩 골라 기준 질문 세트를 고정한다. 질문을 그럴듯하게 고치거나 새 질문을 보태면 행 간 비교의 기준도 달라지므로, 질문 원문과 실행 순서를 그대로 남긴다.</li>
-      <li>현재 세팅으로 전 질문을 실행해 답변, 근거 청크, 판정 배지, 루브릭 스코어를 <code>README.md</code>에 기록한다.</li>
-      <li>루브릭의 한 지표와 관계있는 변수 하나를 고른다. 답변 길이를 살피려면 길이 지시만, 약한 근거에서의 보수성을 살피려면 0.55 조건의 문구만 대상으로 삼는다.</li>
-      <li>그 변수만 변경한 뒤 같은 질문 세트를 같은 순서로 다시 실행하고 judge 판정 필드를 모은다.</li>
-      <li>새 세팅과 루브릭 스코어를 <code>README.md</code>에 기록하고, 기대와 다른 답변도 삭제하지 않은 채 다음 결정을 한 줄로 쓴다.</li>
+      <li>서비스에 중요한 지표를 3~5개 골라요. 각 지표가 어떤 판정 필드 또는 사람의 검토와 이어지는지 적어요.</li>
+      <li>정상·경계·근거 없는 질문을 각각 최소 세 개씩 골라 기준 질문 세트를 고정해요. 질문을 그럴듯하게 고치거나 새 질문을 보태면 행끼리 비교하는 기준도 달라져요. 그러니 질문 원문과 실행 순서를 그대로 남겨요.</li>
+      <li>지금 설정으로 모든 질문을 돌려요. 답변, 근거 청크, 판정 배지, 루브릭 점수를 <code>README.md</code>에 기록해요.</li>
+      <li>루브릭의 한 지표와 관계있는 변수 하나를 골라요. 답 길이를 살피려면 길이 지시만 바꿔요. 근거가 약할 때 조심스럽게 답하는지 살피려면 0.55 조건의 문구만 바꿔요.</li>
+      <li>그 변수만 바꾼 뒤 같은 질문 세트를 같은 순서로 다시 돌려요. 그리고 judge(<a href="rag-chatbot-llm-judge.html">앞 편</a>의 심사 모델) 판정 필드를 모아요.</li>
+      <li>새 설정과 루브릭 점수를 <code>README.md</code>에 기록해요. 기대와 다른 답도 지우지 않아요. 그 상태로 다음 결정을 한 줄로 써요.</li>
     </ol>
-    <p>에이전트에게 실험 설계를 검토받을 때도 예측과 측정을 섞지 않는다.</p>
+    <p>에이전트에게 실험 설계를 검토받을 때도 예측과 측정을 섞지 않아요.</p>
     <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 <span class="run-tag-why">— Claude Code 등</span></p>
     <pre><code>내 루브릭과 질문 세트를 읽고, 한 번에 하나의 변수만 바꾸는 실험 순서를 제안해 줘. 변경이 루브릭의 어느 지표에 영향을 줄지 예측도 함께. 측정되지 않은 예측은 [추정]으로 표시해 줘.</code></pre>
-    <p>에이전트의 제안은 변경 후보를 정리하는 보조 자료일 뿐이며, 실제 판정 필드와 답변을 다시 실행해 기록하기 전에는 개선의 증거가 되지 않는다.</p>
+    <p>에이전트의 제안은 바꿔 볼 후보를 정리한 보조 자료일 뿐이에요. 실제로 다시 돌려 판정 필드와 답변을 기록하기 전에는 나아졌다는 증거가 되지 않아요.</p>
 
     <h2>4. <span class="hl">실험 결과는 README에 남긴다</span></h2>
-    <p>어느 세팅으로 돌렸을 때 어떤 루브릭 스코어가 나왔는지를 나중에도 읽을 수 있으면 충분하다. 거기에 더해 남길 것은 이렇다.</p>
+    <p>어느 설정으로 돌렸을 때 어떤 루브릭 점수가 나왔는지를 나중에도 읽을 수 있으면 충분해요. 거기에 더해 남길 것은 이래요.</p>
     <ul>
-      <li>변경의 이유, 기대와 달랐던 결과, 답변이나 근거 청크를 다시 읽으며 확인한 점 — 필요한 만큼.</li>
-      <li>고정 질문 세트로 같은 질문을 돌렸다는 사실 — 결과 옆에 남아야 결과끼리 비교할 수 있다.</li>
-      <li>judge(<a href="rag-chatbot-llm-judge.html">앞 편</a>의 판정) 필드 — 루브릭 스코어가 나온 근거이므로 결과와 함께 확인한다.</li>
+      <li>바꾼 이유, 기대와 달랐던 결과, 답변이나 근거 청크를 다시 읽으며 확인한 점 — 필요한 만큼 적어요.</li>
+      <li>고정 질문 세트로 같은 질문을 돌렸다는 사실 — 결과 옆에 남아야 결과끼리 비교할 수 있어요.</li>
+      <li>judge(<a href="rag-chatbot-llm-judge.html">앞 편</a>의 판정) 필드 — 루브릭 점수가 나온 근거라서 결과와 함께 확인해요.</li>
     </ul>
-    <p>기록은 완성된 보고서가 아니라, <strong>다시 실험할 때 당시의 판단과 결과를 되짚는 자료</strong>다.</p>
+    <p>기록은 완성된 보고서가 아니에요. <strong>다시 실험할 때 그때의 판단과 결과를 되짚는 자료</strong>예요.</p>
 
     <h2><span class="hl">정리</span></h2>
-    <p>루브릭을 스스로 적는 순간 개선은 감이 아니라 기록이 된다. 한 바퀴를 안정적으로 돌린 뒤에는 로컬 judge와 Gemini judge에 같은 답변을 각각 보내 판정을 비교해보는 것도, 프롬프트 세 종을 A/B로 비교하는 것도 같은 원리로 이어갈 수 있다. 다음 편에서는 이 모든 걸 실제로 배포하고 저장소로 제출하는 마지막 단계로 넘어간다.</p>
+    <p>루브릭을 스스로 적는 순간, 개선은 감이 아니라 기록이 돼요. 한 바퀴를 안정적으로 돌린 뒤에는 같은 원리로 더 이어 갈 수 있어요. 로컬 judge와 Gemini judge에 같은 답변을 각각 보내 판정을 비교해 볼 수 있어요. 프롬프트 세 종을 A/B(둘씩 나란히 견주기)로 비교해 볼 수도 있어요. 다음 편에서는 이 모든 걸 실제로 배포하고 저장소로 제출하는 마지막 단계로 넘어가요.</p>
 
 
     <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — 좋아진 것 같은데 증명이 안 될 때</h2>
-    <p>실험이 망가졌다는 건 오류로 알려지지 않는다. 숫자는 늘 나온다. 다만 그 숫자로 <strong>다음 결정을 못 하는 상태</strong>가 되는데, 그게 이 단계의 증상이다.</p>
+    <p>실험이 망가졌다는 건 오류로 알려지지 않아요. 숫자는 늘 나와요. 다만 그 숫자로 <strong>다음 결정을 못 하는 상태</strong>가 돼요. 그게 이 단계의 증상이에요.</p>
     <table class="suspect-table">
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-two-changes">
-          <td>설정을 손보고 나니 답이 나아진 것 같은데 <strong>무엇 덕분인지 설명할 수가 없다.</strong> 되돌리려 해도 어디를 되돌릴지 모른다</td>
-          <td>이번에 바꾼 자리 전부다. 검색 쪽(top-k, 0.55 조건, 벡터·BM25 구성)과 프롬프트 쪽(근거 원칙 문구, 길이 지시, <code>[ID]</code> 규칙, 시간 문구)을 한 줄씩 적어 본다</td>
-          <td>적은 줄이 둘 이상이면 그 실험은 원인을 가려낼 수 없다. 하나만 남기고 나머지는 되돌린 뒤 같은 질문 세트를 다시 돌린다. 한 번에 하나라는 제약 자체가 실험을 지키는 장치다</td>
+          <td>설정을 손보고 나니 답이 나아진 것 같아요. 그런데 <strong>무엇 덕분인지 설명할 수가 없어요.</strong> 되돌리려 해도 어디를 되돌릴지 몰라요</td>
+          <td>이번에 바꾼 자리 전부예요. 검색 쪽(top-k, 0.55 조건, 벡터·BM25 구성)과 프롬프트 쪽(근거 원칙 문구, 길이 지시, <code>[ID]</code> 규칙, 시간 문구)을 한 줄씩 적어 봐요</td>
+          <td>적은 줄이 둘 이상이면 그 실험은 원인을 가려낼 수 없어요. 하나만 남기고 나머지는 되돌린 뒤 같은 질문 세트를 다시 돌려요. 한 번에 하나라는 제약 자체가 실험을 지키는 장치예요</td>
         </tr>
         <tr id="suspect-moving-questions">
-          <td>기록해 둔 앞 행과 이번 행의 점수가 크게 다른데, <strong>두 행의 질문이 같은지 확신이 안 선다</strong></td>
-          <td>기록 파일(<code>README.md</code>)의 질문 목록이다. <code>Q1~Q9</code>가 행마다 같은 문장인지, 중간에 보탠 질문이 없는지 본다</td>
-          <td>두 행의 질문을 글자 그대로 비교한다. 하나라도 다르면 그 두 행은 애초에 비교할 수 없는 행이다. 질문을 고치고 싶으면 세트 이름을 바꿔 처음부터 다시 잰다</td>
+          <td>기록해 둔 앞 행과 이번 행의 점수가 크게 달라요. 그런데 <strong>두 행의 질문이 같은지 확신이 안 서요</strong></td>
+          <td>기록 파일(<code>README.md</code>)의 질문 목록이에요. <code>Q1~Q9</code>가 행마다 같은 문장인지, 중간에 보탠 질문이 없는지 봐요</td>
+          <td>두 행의 질문을 글자 그대로 비교해요. 하나라도 다르면 그 두 행은 애초에 비교할 수 없는 행이에요. 질문을 고치고 싶으면 세트 이름을 바꿔 처음부터 다시 재요</td>
         </tr>
         <tr id="suspect-length-only">
-          <td>답이 짧아져서 좋아 보이는데, 답변 안의 <code>[ID]</code> 표시나 <strong>출처 칩이 같이 사라졌다</strong></td>
-          <td>그 실행 행의 판정 필드다. <code>cited</code>와 <code>grounded</code>가 앞 행보다 떨어졌는지 본다. 답변 길이 칸만 보지 않는다</td>
-          <td>길이와 <code>cited</code>를 같은 줄에 놓고 읽는다. 길이가 줄면서 <code>cited:false</code>가 늘었다면 개선이 아니라 자료 경계를 잃은 것이다</td>
+          <td>답이 짧아져서 좋아 보여요. 그런데 답 안의 <code>[ID]</code> 표시나 <strong>출처 칩이 같이 사라졌어요</strong></td>
+          <td>그 실행 행의 판정 필드예요. <code>cited</code>와 <code>grounded</code>가 앞 행보다 떨어졌는지 봐요. 답 길이 칸만 보지 않아요</td>
+          <td>길이와 <code>cited</code>를 같은 줄에 놓고 읽어요. 길이가 줄면서 <code>cited:false</code>가 늘었다면 나아진 게 아니라 자료의 경계를 잃은 거예요</td>
         </tr>
         <tr id="suspect-proposal-as-proof">
-          <td>AI가 정리해 준 개선안을 그대로 적용해 뒀는데 <strong>기록에 전후 숫자가 없다.</strong> 나중에 "그때 왜 이렇게 정했더라"에서 막힌다</td>
-          <td>기록 파일에서 그 변경이 적힌 줄이다. 옆에 측정값이 붙어 있는지 본다</td>
-          <td>제안은 변경 후보를 정리한 보조 자료일 뿐이다. 같은 질문 세트를 다시 돌려 판정 필드를 모으고, 측정하지 않은 예측은 <code>[추정]</code>으로 표시해 측정값과 섞이지 않게 한다</td>
+          <td>AI가 정리해 준 개선안을 그대로 적용해 뒀는데 <strong>기록에 앞뒤 숫자가 없어요.</strong> 나중에 "그때 왜 이렇게 정했더라?"에서 막혀요</td>
+          <td>기록 파일에서 그 변경이 적힌 줄이에요. 옆에 잰 값이 붙어 있는지 봐요</td>
+          <td>제안은 바꿔 볼 후보를 정리한 보조 자료일 뿐이에요. 같은 질문 세트를 다시 돌려 판정 필드를 모아요. 재지 않은 예측은 <code>[추정]</code>으로 표시해 잰 값과 섞이지 않게 해요</td>
         </tr>
       </tbody>
     </table>
-    <p>네 줄의 공통점은 하나다 — <strong>기록이 없으면 증상도 안 보인다.</strong> 지금 세팅으로 한 바퀴를 먼저 돌려 기준 행을 남겨두는 게, 이 표를 쓸 수 있게 만드는 최소 조건이다.</p>
+    <p>네 줄의 공통점은 하나예요. <strong>기록이 없으면 증상도 안 보여요.</strong> 지금 설정으로 한 바퀴를 먼저 돌려 기준 행을 남겨 두세요. 그게 이 표를 쓸 수 있게 만드는 최소 조건이에요.</p>
 
     <h3>"나만의 챗봇 만들기" 시리즈</h3>
     <a class="post-nav" href="rag-chatbot-project-overview.html">

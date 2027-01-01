@@ -27,7 +27,7 @@
     <p class="post-date">2026. 8. 28.</p>
     <p class="post-date">※ 이 글은 모두의연구소(모두연) 학습 자료를 제 나름의 말로 다시 정리한 글이에요.</p>
 
-    <p class="one-liner">임베딩은 문장을 <strong>숫자 목록(벡터)</strong>으로 바꿔, 질문과 가까운 근거 후보를 찾게 해 주는 색인 과정이다.</p>
+    <p class="one-liner">임베딩은 문장을 <strong>숫자 목록(벡터)</strong>으로 바꿔, 질문과 가까운 근거 후보를 찾게 해 주는 색인(찾아보기 목록 만들기) 과정이다.</p>
 
     <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
@@ -43,49 +43,62 @@
       <span class="post-nav-title">검색되는 자료와 답할 수 있는 자료는 다르다 — 청크 설계</span>
     </a>
 
-    <p>과거에 쓰던 스크립트(컴퓨터에게 시킬 일을 적어 둔 파일)를 그대로 실행하려다 보니, 그 경로가 BGE(예전에 쓰던 임베딩 모델 이름)의 384차원 벡터를 남긴다는 걸 알게 됐어요. 차원이란 숫자 목록의 칸 수예요. 화면의 숫자 배열은 정상처럼 보여요. 하지만 질문이 다른 공간에서 만들어졌다면 <strong>가깝다는 판단 자체가 성립하지 않아요</strong>. 문서와 질문의 출발점부터 맞춰야 한다는 게 오늘의 핵심이었어요.</p>
+    <p>예전에 쓰던 스크립트(컴퓨터에게 시킬 일을 적어 둔 파일)를 그대로 실행하려고 했어요. 그러다 그 경로가 BGE(예전에 쓰던 임베딩 모델 이름)의 384차원 벡터를 남긴다는 걸 알게 됐어요. 차원이란 숫자 목록의 칸 수예요. 화면의 숫자 배열은 정상처럼 보여요. 하지만 질문이 다른 공간에서 만들어졌다면 <strong>가깝다는 판단 자체가 성립하지 않아요</strong>. 문서와 질문의 출발점부터 맞춰야 한다는 게 오늘의 핵심이었어요.</p>
 
     <h2>1. <span class="hl">문장을 숫자로 바꾸는 이유</span></h2>
-    <p>컴퓨터는 글자의 뜻을 바로 비교하지 못해요. 그래서 모두콘(모두의연구소 컨퍼런스) 문서를 검색할 수 있게 하려면, 문장을 숫자 목록(벡터)으로 바꿔 두어야 해요. 뜻이 비슷한 문장은 비슷한 숫자 목록이 되어, 지도 위에서 가까운 점처럼 찾을 수 있어요. 쓰는 모델(숫자 목록을 만들어 주는 프로그램)은 <code>onnx-community/embeddinggemma-300m-ONNX</code>예요. 이 모델이 각 문장과 질문을 768차원 벡터 하나로 바꿔요.</p>
-    <p>첫 방문에서는 모델 파일 약 200MB를 받아야 하고, 첫 로드는 5~15초가 걸릴 수 있어요. 화면이 멈춘 것처럼 보이지 않게 진행 상태와 캐시(한 번 받은 파일을 저장해 두는 곳) 여부를 보여줘야 해요. 한 가지는 꼭 기억해 두세요. <strong>임베딩은 답을 만드는 과정이 아니라, 답의 근거 후보를 찾기 위한 색인(찾아보기 목록을 만드는) 과정</strong>이에요.</p>
+    <p>컴퓨터는 글자의 뜻을 바로 비교하지 못해요. 그래서 모두콘(모두의연구소 컨퍼런스) 문서를 검색할 수 있게 하려면, 문장을 숫자 목록(벡터)으로 바꿔 두어야 해요. 뜻이 비슷한 문장은 비슷한 숫자 목록이 돼요. 그러면 지도 위에서 가까운 점을 찾듯이 찾을 수 있어요. 쓰는 모델(숫자 목록을 만들어 주는 프로그램)은 <code>onnx-community/embeddinggemma-300m-ONNX</code>예요. 이 모델이 각 문장과 질문을 768차원 벡터 하나로 바꿔요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 406" role="img" aria-label="발표 신청은 어떻게 해요라는 질문을 로봇이 768칸 숫자 목록으로 바꿔 지도 위의 별로 찍는다. 뜻이 비슷한 발표자로 참가하는 법은 질문 가까이에 있고, 행사 장소 안내와 연구소 소개는 멀리 있다."><rect x="8" y="8" width="384" height="92" rx="20" fill="#fff3c4" stroke="#3b3630" stroke-width="3"/><g transform="translate(50 74) scale(.85)"><g class="kid-bob"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><text x="82" y="40" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">«발표 신청은 어떻게 해요?»</text><rect x="84.0" y="58.0" width="284" height="32" rx="8" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="226" y="79" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">[ 0.02, -0.11, 0.35, … 768칸 ]</text><path d="M200 104V116" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 124) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="134" width="384" height="262" rx="20" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><circle cx="126" cy="212" r="62" fill="#ffd84d" fill-opacity=".35" stroke="#3b3630" stroke-width="2.5" stroke-dasharray="6 6"/><g transform="translate(112 198)"><g class="kid-bob"><path d="M0-17l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#e0483c" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/></g></g><text x="112" y="172" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">질문</text><g transform="translate(146 226)"><path d="M0-17l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#34c98d" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/></g><text x="200" y="216" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">발표자로 참가하는 법</text><path d="M196 212L164 222" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(316 296)"><path d="M0-17l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#a479f2" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/></g><text x="316" y="330" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">행사 장소 안내</text><g transform="translate(108 344)"><path d="M0-17l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#5aa9f5" stroke="#3b3630" stroke-width="2.5" stroke-linejoin="round"/></g><text x="108" y="378" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">연구소 소개</text><text x="376" y="160" text-anchor="end" font-family="var(--font-subhead)" font-size="15" fill="#3b3630">가까우면 뜻이 비슷해요</text></svg>
+      <figcaption>진짜 지도는 가로·세로 두 칸뿐이지만, 이 지도는 칸이 768개예요. 그림의 숫자와 자리는 보기로 넣은 거예요.</figcaption>
+    </figure>
+    <p>첫 방문에서는 모델 파일 약 200MB를 받아야 해요. 첫 로드(불러오기)는 5~15초가 걸릴 수 있어요. 화면이 멈춘 것처럼 보이지 않게 진행 상태와 캐시(한 번 받은 파일을 저장해 두는 곳) 여부를 보여 줘야 해요. 한 가지는 꼭 기억해 두세요. <strong>임베딩은 답을 만드는 과정이 아니라, 답의 근거 후보를 찾기 위한 색인(찾아보기 목록을 만드는) 과정</strong>이에요.</p>
 
     <h2>2. <span class="hl">캐시는 성능 장식이 아니라 재방문 경험의 계약</span></h2>
     <p>모델 파일을 질문할 때마다 다시 받으면, 검색을 시작하기도 전에 사용자가 기다려요. 브라우저가 알아서 해 주는 HTTP 캐시만 믿기는 어려워요. Hugging Face(AI 모델을 모아 둔 사이트)의 주소가 서명된 CDN(파일을 빨리 나눠 주는 서버) 주소로 넘어가면서, 저장해 둔 파일을 못 찾을 수 있기 때문이에요.</p>
-    <p>그래서 원래 주소(URL)를 이름표(키)로 삼아 <code>Cache Storage</code>(브라우저 안의 저장 공간)에 직접 보관해요. 이미 저장돼 있으면 완료 상태와 캐시 사용 여부를 바로 알려 주는 편이 좋아요. <code>Cache Storage</code> 저장이 실패할 수도 있어요. 한 번 다시 시도해도 실패하면 다운로드를 계속하는 길을 남겨 두세요. 브라우저에 따라 저장이 보장되지 않을 수 있다는 점도 기억해 두세요.</p>
+    <p>그래서 원래 주소(URL)를 이름표(키)로 삼아 <code>Cache Storage</code>(브라우저 안의 저장 공간)에 직접 보관해요. 이미 저장돼 있으면 다 됐다는 상태와 캐시를 썼는지를 바로 알려 주는 편이 좋아요. <code>Cache Storage</code> 저장이 실패할 수도 있어요. 한 번 다시 시도해도 실패하면 내려받기를 계속하는 길을 남겨 두세요. 브라우저에 따라 저장이 보장되지 않을 수 있다는 점도 기억해 두세요.</p>
 
     <h2>3. <span class="hl">기본 파이프라인이 멈추는 지점을 우회하기</span></h2>
-    <p>브라우저에서 <code>pipeline()</code>을 곧바로 부르면 코드는 짧아 보여요. 하지만 기본으로 q4/q8(용량을 줄인 모델 형식)이 선택되면 실패할 수 있어요. WASM(브라우저 안에서 빠르게 도는 실행 형식) 위의 ONNX Runtime(ONNX 형식 모델을 실행하는 엔진)이 <code>GatherBlockQuantized</code>라는 계산을 지원하지 않기 때문이에요. 여기서 막히는 게 정상이에요.</p>
-    <p>해결은 모델 전체를 포기하는 게 아니라 <strong>역할을 나누는 것</strong>이에요. 토크나이저(문장을 낱말 조각 번호로 쪼개는 도구)는 transformers.js의 <code>AutoTokenizer</code>를 써요. 추론 세션(모델에 입력을 넣고 결과를 받는 한 번의 실행 창구)은 <code>model_no_gather_q4.onnx</code>와 데이터 파일을 ONNX Runtime에 직접 넘겨서 만들어요. 이때 WASM 실행 공급자(계산을 맡을 방식)를 지정해요.</p>
-    <p>아래 코드는 읽기만 해도 돼요. 토크나이저를 불러오고, 추론 세션을 WASM 방식으로 만드는 두 단계를 보여 줘요.</p>
+    <p>브라우저에서 <code>pipeline()</code>을 곧바로 부르면 코드는 짧아 보여요. 하지만 기본으로 q4/q8(용량을 줄인 모델 형식)이 선택되면 실패할 수 있어요. WASM(브라우저 안에서 빠르게 도는 실행 형식) 위에서 도는 ONNX Runtime(ONNX 형식 모델을 실행하는 엔진)이 <code>GatherBlockQuantized</code>라는 계산을 지원하지 않기 때문이에요. 여기서 막히는 게 정상이에요.</p>
+    <p>해결은 모델 전체를 포기하는 게 아니라 <strong>역할을 나누는 것</strong>이에요. 토크나이저(문장을 낱말 조각 번호로 쪼개는 도구)는 transformers.js의 <code>AutoTokenizer</code>를 써요. 추론 세션(모델에 입력을 넣고 결과를 받는 창구)은 따로 만들어요. <code>model_no_gather_q4.onnx</code>와 데이터 파일을 ONNX Runtime에 직접 넘겨요. 이때 WASM 실행 공급자(계산을 맡을 방식)를 지정해요.</p>
+    <p>아래 코드는 읽기만 해도 돼요. 토크나이저를 불러오는 단계와 추론 세션을 WASM 방식으로 만드는 단계, 두 가지를 보여 줘요.</p>
     <p class="run-tag run-tag--concept">개념 설명용 코드 <span class="run-tag-why">— 앱 내부 구현 일부, 직접 실행하는 코드 아니에요</span></p>
     <pre><code>// rag.ts의 핵심 경로를 짧게 확인합니다.
 const tokenizer = await AutoTokenizer.from_pretrained(modelId);
 const session = await ort.InferenceSession.create(modelUrl, {
   executionProviders: ["wasm"],
 });</code></pre>
-    <p>이 우회는 문서 임베딩과 브라우저 질문 임베딩이 같은 모델 계열의 계산을 거치게 하는 조건이기도 해요. 에이전트(코딩을 맡기는 AI)에게 오류 문구만 던지면 부족했어요. 토크나이저와 ONNX Runtime 세션을 나눠야 하는 이유, 그리고 <code>no_gather_q4</code> 파일을 써야 하는 조건을 함께 요구해야 했어요.</p>
+    <p>이 우회는 문서 임베딩과 브라우저 질문 임베딩이 같은 모델 계열의 계산을 거치게 하는 조건이기도 해요. 코딩 에이전트(코드를 대신 짜 주는 AI)에게 오류 문구만 던지면 부족했어요. 토크나이저와 ONNX Runtime 세션을 나눠야 하는 이유, 그리고 <code>no_gather_q4</code> 파일을 써야 하는 조건을 함께 요구해야 했어요.</p>
 
     <h2>4. <span class="hl">평균을 만들고 길이를 맞춰야 비교가 공정해진다</span></h2>
-    <p>모델은 낱말 조각(토큰)마다 숫자 목록을 하나씩 내놓아요. 이 출력이 <code>last_hidden_state</code>예요. 그런데 우리에게 필요한 건 문장 하나당 벡터 하나예요. 그래서 하나로 줄이는 규칙이 필요해요.</p>
+    <p>모델은 낱말 조각(토큰)마다 숫자 목록을 하나씩 내놓아요. 이 출력이 <code>last_hidden_state</code>예요. 그런데 우리에게 필요한 건 문장 하나당 벡터 하나예요. 그래서 여러 개를 하나로 줄이는 규칙이 필요해요.</p>
     <p>먼저 <code>attention_mask</code>(진짜 낱말과 빈칸 채우기를 구분하는 표시)가 가리키는 실제 토큰만 평균 내요. 이걸 <strong>mean pooling</strong>이라고 해요. 그다음 벡터의 길이가 1이 되도록 맞춰요. 이걸 <strong>L2 정규화</strong>라고 해요. 이 순서를 빼면 패딩(길이를 맞추려고 채운 빈 토큰)이 문장 표현에 섞여요. 문장 길이 차이가 점수에 너무 크게 영향을 줄 수도 있어요.</p>
-    <p>정규화한 벡터끼리는 내적(같은 칸끼리 곱해 더한 값)이 곧 코사인 유사도(두 벡터가 얼마나 같은 방향인지 나타내는 점수)가 돼요. 그래서 검색 단계에서 길이를 또 맞출 필요가 없어요.</p>
-    <p>구현을 맡기는 에이전트에게는 세 가지를 분명히 말해야 해요. 출력 텐서의 첫 값만 쓰지 말 것, 마스크를 분모와 분자에 함께 반영할 것, 0으로 나누는 경우를 막을 것이에요. 작은 생략 하나가 검색 결과 전체를 한쪽으로 치우치게 할 수 있어요.</p>
+    <p>이건 직접 평균을 내는 방법이에요. EmbeddingGemma의 공식 예제는 모델이 바로 내주는 문장 벡터(<code>sentence_embedding</code>)를 써요. 그리고 질문과 문서 앞에 정해진 말머리를 붙여요. 질문 앞에는 <code>task: search result | query: </code>, 문서 앞에는 <code>title: none | text: </code>예요. 새로 만든다면 이쪽을 먼저 시켜 봐요. 어느 쪽이든 문서와 질문을 같은 방법으로 만들어야 해요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 462" role="img" aria-label="모두콘, 발표, 신청이라는 낱말 조각마다 숫자 목록이 하나씩 있다. 빈칸을 채운 패딩은 마스크가 뺀다. 1 mean pooling으로 진짜 낱말만 평균 내고, 2 L2 정규화로 방향은 그대로 두고 길이를 1로 맞추면 문장 하나에 벡터 하나가 된다."><text x="200" y="26" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">낱말 조각마다 숫자 목록이 하나씩</text><rect x="12" y="40" width="88" height="84" rx="12" fill="#ffb56b" stroke="#3b3630" stroke-width="3"/><text x="56" y="64" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">모두콘</text><g transform="translate(56 84) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="56" y="114" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">0.2, 0.5…</text><rect x="108" y="40" width="88" height="84" rx="12" fill="#9fe3c4" stroke="#3b3630" stroke-width="3"/><text x="152" y="64" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">발표</text><g transform="translate(152 84) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="152" y="114" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">0.2, 0.5…</text><rect x="204" y="40" width="88" height="84" rx="12" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><text x="248" y="64" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">신청</text><g transform="translate(248 84) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g><text x="248" y="114" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">0.2, 0.5…</text><rect x="300" y="40" width="88" height="84" rx="12" fill="#e6e1d8" stroke="#3b3630" stroke-width="3"/><text x="344" y="64" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">빈칸</text><circle cx="344" cy="85" r="12" fill="#e6e1d8" stroke="#3b3630" stroke-width="2.5"/><path d="M335 83q3 4 6 0M347 83q3 4 6 0" fill="none" stroke="#3b3630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="344" y="114" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">패딩</text><path d="M335 133l18 18M353 133l-18 18" stroke="#e0483c" stroke-width="5" stroke-linecap="round"/><text x="344" y="172" text-anchor="middle" font-family="var(--font-subhead)" font-size="14" fill="#c5352a">마스크가 빼요</text><path d="M56 128L150 196M152 128L164 192M248 128L180 196" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="kid-bob"><path d="M104 198h120l-16 62h-88z" fill="#fff" stroke="#3b3630" stroke-width="3" stroke-linejoin="round"/><text x="164" y="224" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">평균 내기</text><g transform="translate(164 242) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><path d="M-7 5q7 8 14 0" fill="none" stroke="#3b3630" stroke-width="2.5" stroke-linecap="round"/></g></g><text x="232" y="216" text-anchor="start" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">① mean pooling</text><text x="232" y="238" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">진짜 낱말만 섞어요</text><path d="M164 266V282" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(164 290) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="300" width="352" height="84" rx="18" fill="#dcf7ea" stroke="#3b3630" stroke-width="3"/><text x="200" y="326" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#3b3630">② L2 정규화</text><path d="M60 346H150" fill="none" stroke="#a479f2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 346H176" fill="none" stroke="#3b3630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(180 346) rotate(0)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 346H244" fill="none" stroke="#a479f2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="260" y="352" text-anchor="start" font-family="var(--font-body)" font-size="15" fill="#3b3630">길이를 1로</text><text x="200" y="374" text-anchor="middle" font-family="var(--font-body)" font-size="14" fill="#3b3630">방향은 그대로 둬요</text><path d="M200 388V400" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9-8L4 0L-9 8" transform="translate(200 408) rotate(90)" fill="none" stroke="#3b3630" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="kid-bob"><rect x="90.0" y="416.0" width="220" height="36" rx="8" fill="#ffd84d" stroke="#3b3630" stroke-width="2.5"/><text x="200" y="439" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">문장 하나 = 벡터 하나</text></g></svg>
+      <figcaption>여러 목록을 벡터 하나로 줄이는 두 단계예요. 빈칸이 섞이지 않게 하는 게 중요해요.</figcaption>
+    </figure>
+    <p>정규화한 벡터끼리는 내적(같은 칸끼리 곱해 모두 더한 값)이 곧 코사인 유사도(두 벡터가 얼마나 같은 방향인지 나타내는 점수)가 돼요. 그래서 검색 단계에서 길이를 또 맞출 필요가 없어요.</p>
+    <p>코드를 맡기는 에이전트에게는 세 가지를 분명히 말해야 해요. 출력 텐서(숫자 묶음)의 첫 값만 쓰지 말 것. 마스크를 분모와 분자에 함께 반영할 것. 0으로 나누는 경우를 막을 것. 작은 생략 하나가 검색 결과 전체를 한쪽으로 치우치게 할 수 있어요.</p>
 
     <h2>5. <span class="hl">차원이 같아도 공간이 다르면 소용없다</span></h2>
-    <p>과거 BGE 경로는 384차원 벡터를 만들었어요. 지금 코퍼스(검색 대상 문서 모음)는 Gemma의 768차원 벡터를 써요. 이 둘을 섞으면 이런 일이 생겨요.</p>
+    <p>예전 BGE 경로는 384차원 벡터를 만들었어요. 지금 코퍼스(검색 대상으로 모아 둔 자료 전체)는 Gemma의 768차원 벡터를 써요. 서로 다른 벡터를 섞으면 이런 일이 생겨요.</p>
     <table>
       <thead>
         <tr><th>이렇게 섞으면</th><th>생기는 일</th></tr>
       </thead>
       <tbody>
-        <tr><td>384차원(BGE)과 768차원(Gemma)</td><td>계산 자체가 실패하거나 의미 없는 거리를 만든다</td></tr>
-        <tr><td>차원이 우연히 같아도 서로 다른 모델의 공간 <strong>(더 위험한 경우)</strong></td><td>숫자가 나오더라도 가까움의 뜻이 보장되지 않는다</td></tr>
+        <tr><td>384차원(BGE)과 768차원(Gemma)</td><td>계산 자체가 실패하거나 뜻 없는 거리가 나와요</td></tr>
+        <tr><td>차원이 우연히 같아도 서로 다른 모델의 공간 <strong>(더 위험한 경우)</strong></td><td>숫자가 나오더라도 가까움의 뜻이 보장되지 않아요</td></tr>
       </tbody>
     </table>
-    <p>그래서 문서 벡터를 만들 때 쓴 모델, pooling 방식, 정규화 규칙을 질문 임베딩에도 똑같이 적용해요. 그리고 벡터스토어(벡터를 모아 둔 파일)에는 어떻게 만들었는지 확인할 수 있는 경로를 남겨 두세요.</p>
+    <figure class="kid-fig">
+      <svg class="kid" viewBox="0 0 400 342" role="img" aria-label="모델 A로 그린 문서 지도와 모델 B로 그린 질문 지도에 점이 똑같이 (3, 5)에 찍혀 있다. 하지만 한쪽은 발표 신청이고 다른 쪽은 점심 메뉴다. 로봇이 자리가 같으니 가깝다고 착각한다."><rect x="8" y="8" width="184" height="196" rx="18" fill="#ffe0ee" stroke="#3b3630" stroke-width="3"/><text x="100" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">문서 지도</text><text x="100" y="58" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">모델 A로 그림</text><rect x="22" y="70" width="156" height="92" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M22 126h156M100 70v92" fill="none" stroke="#cfd8de" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 90)"><g class="kid-bob"><circle r="9" fill="#e0483c" stroke="#3b3630" stroke-width="2.5"/></g></g><text x="60" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">(3, 5)</text><rect x="208" y="8" width="184" height="196" rx="18" fill="#e3f0fd" stroke="#3b3630" stroke-width="3"/><text x="300" y="36" text-anchor="middle" font-family="var(--font-subhead)" font-size="17" fill="#3b3630">질문 지도</text><text x="300" y="58" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">모델 B로 그림</text><rect x="222" y="70" width="156" height="92" rx="8" fill="#fff" stroke="#3b3630" stroke-width="3"/><path d="M222 126h156M300 70v92" fill="none" stroke="#cfd8de" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(260 90)"><g class="kid-bob"><circle r="9" fill="#e0483c" stroke="#3b3630" stroke-width="2.5"/></g></g><text x="260" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">(3, 5)</text><text x="100" y="190" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">여기는 «발표 신청»</text><text x="300" y="190" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">여기는 «점심 메뉴»</text><g transform="translate(54 268)"><g class="kid-shake"><path d="M0-38v-10" stroke="#3b3630" stroke-width="3"/><circle cy="-51" r="5" fill="#ff6fae" stroke="#3b3630" stroke-width="2.5"/><rect x="-24" y="-38" width="48" height="36" rx="11" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/><g transform="translate(0 -21) scale(1)"><circle cx="-8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="8" cy="-2" r="2.6" fill="#3b3630"/><circle cx="0" cy="8" r="3.5" fill="#e0483c"/></g><rect x="-16" y="0" width="32" height="24" rx="8" fill="#9cc9f7" stroke="#3b3630" stroke-width="3"/></g></g><rect x="96" y="222" width="288" height="40" rx="12" fill="#fff" stroke="#3b3630" stroke-width="2.5"/><text x="240.0" y="247.0" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="#3b3630">«자리가 똑같네. 가까운 글이구나!»</text><text x="240" y="292" text-anchor="middle" font-family="var(--font-subhead)" font-size="15" fill="#c5352a">지도가 다르면 가깝다는 뜻을 보장할 수 없어요</text><text x="200" y="328" text-anchor="middle" font-family="var(--font-subhead)" font-size="16" fill="#2f7d57">문서도 질문도 한 모델, 한 지도에 찍어요</text></svg>
+      <figcaption>칸 수가 같아도 다른 모델이 만든 숫자라면, 서로 다른 지도의 자리를 견주는 셈이에요.</figcaption>
+    </figure>
+    <p>그래서 문서 벡터를 만들 때 쓴 모델, pooling 방식, 정규화 규칙을 질문 임베딩에도 똑같이 적용해요. 그리고 벡터스토어(벡터를 모아 둔, 검색할 수 있는 자료 창고)에는 어떻게 만들었는지 확인할 수 있는 경로를 남겨 두세요.</p>
 
     <h2>6. <span class="hl">실습</span> — 문서 벡터스토어를 에이전트와 함께 만들기</h2>
-    <p><code>embed-docs-browser-path.mjs</code>는 Node(내 컴퓨터에서 자바스크립트를 실행하는 도구)에서 같은 모델의 feature-extraction pipeline(문장에서 숫자 특징을 뽑는 흐름)을 써요. <code>dtype:"q4"</code>, <code>pooling:"mean"</code>, <code>normalize:true</code> 조건으로 문서 벡터를 만들어서 <code>app/public/moducon-docs.json</code>에 둬요. 아래 글은 직접 코딩 에이전트에 붙여 넣는 요청문이에요.</p>
+    <p><code>embed-docs-browser-path.mjs</code>는 Node(내 컴퓨터에서 자바스크립트를 실행하는 도구)에서 같은 모델의 feature-extraction pipeline(문장에서 숫자 특징을 뽑는 흐름)을 써요. 조건은 <code>dtype:"q4"</code>, <code>pooling:"mean"</code>, <code>normalize:true</code>예요. 이렇게 문서 벡터를 만들어서 <code>app/public/moducon-docs.json</code>에 둬요. 아래 글은 직접 코딩 에이전트에 붙여 넣는 부탁문이에요.</p>
     <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 <span class="run-tag-why">— Claude Code 등</span></p>
     <pre><code>모두콘 공개 문서 청크 배열을 읽어 브라우저 RAG용 벡터스토어를 만드는
 embed-docs-browser-path.mjs를 작성합니다. onnx-community/embeddinggemma-300m-ONNX를
@@ -93,10 +106,10 @@ embed-docs-browser-path.mjs를 작성합니다. onnx-community/embeddinggemma-30
 각 청크의 id, text, url, section을 보존하고 vector를 추가하여
 app/public/moducon-docs.json에 저장합니다. 기존 BGE 384차원 경로는 사용하지 말고,
 생성 후 모든 vector가 768차원인지 검사하는 검증도 포함합니다.</code></pre>
-    <p>벡터 길이를 확인했으면, 과거 스크립트가 만든 결과를 새 파일에 섞지 않아요. 문서와 질문이 모두 같은 Gemma 경로를 지나게 한 뒤에야 검색 점수를 읽어요. 이제 남는 질문은 파일이 만들어졌는지가 아니에요. <strong>실제 질문에서 관련 청크(문서를 잘라 놓은 조각)가 위로 올라오는지</strong>예요.</p>
+    <p>벡터 길이를 확인했으면, 예전 스크립트가 만든 결과를 새 파일에 섞지 않아요. 문서와 질문이 모두 같은 Gemma 경로를 지나게 한 뒤에야 검색 점수를 읽어요. 이제 남는 질문은 파일이 만들어졌는지가 아니에요. <strong>실제 질문에서 관련 청크(자료를 잘게 자른 글 조각)가 위로 올라오는지</strong>예요.</p>
 
     <h2>7. <span class="hl">검색 결과를 스팟체크로 읽기</span></h2>
-    <p>생성 명령이 성공했다는 메시지만으로는 벡터스토어가 맞는지 알 수 없어요. 스팟체크(몇 군데를 골라 직접 확인하기)를 해요. <code>check_retrieval.py</code> 같은 점검 도구에 예상 질문을 넣고, top-1(1등)과 top-3(3등까지)에 어떤 청크가 놓이는지 읽어요.</p>
+    <p>벡터를 만드는 명령이 성공했다는 메시지만으로는 벡터스토어가 맞는지 알 수 없어요. 스팟체크(몇 군데를 골라 직접 확인하기)를 해요. <code>check_retrieval.py</code> 같은 점검 도구에 예상 질문을 넣어요. 그리고 top-1(1등)과 top-3(3등까지)에 어떤 청크가 놓이는지 읽어요.</p>
     <p>문서에 근거가 있는 질문은 관련 청크가 위에 나오는지 봐요. 문서 범위 밖 질문은 엉뚱한 청크가 정답처럼 보이지 않는지도 함께 봐요. 1등이 기대와 다르면 곧바로 임계값(통과 기준 점수)을 바꾸지 마세요. 질문과 문서가 같은 임베딩 경로를 지났는지, 청크의 경계가 알맞은지를 뒤에서부터 차례로 점검해요. 아래 한 줄은 직접 실행해 보는 명령이에요.</p>
     <p class="run-tag">실행: 로컬 터미널</p>
     <pre><code>python3 check_retrieval.py</code></pre>
@@ -111,28 +124,28 @@ app/public/moducon-docs.json에 저장합니다. 기존 BGE 384차원 경로는 
       <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
       <tbody>
         <tr id="suspect-mixed-space">
-          <td>검색 결과가 <strong>질문과 아무 관계없는 조각만</strong> 올라온다. 또는 점수 계산에서 길이가 안 맞는다는 오류로 멈춘다</td>
-          <td>문서 벡터를 만든 스크립트와 질문을 임베딩하는 코드, <strong>두 곳의 모델 이름</strong>이다. 검색 함수나 임계값이 아니다</td>
-          <td>두 곳의 모델 이름이 글자까지 같은지 본다. 그리고 벡터 파일에서 배열 길이를 센다 — 예전 BGE 경로의 384와 지금 Gemma의 768이 섞여 있으면 그거다. 길이가 우연히 같아도 모델이 다르면 "가깝다"의 뜻이 보장되지 않는다</td>
+          <td>검색 결과로 <strong>질문과 아무 관계없는 조각만</strong> 올라와요. 또는 점수 계산에서 길이가 안 맞는다는 오류로 멈춰요</td>
+          <td>문서 벡터를 만든 스크립트와 질문을 임베딩하는 코드, <strong>두 곳의 모델 이름</strong>이에요. 검색 함수나 임계값이 아니에요</td>
+          <td>두 곳의 모델 이름이 글자까지 같은지 봐요. 그리고 벡터 파일에서 배열 길이를 세요. 예전 BGE 경로의 384와 지금 Gemma의 768이 섞여 있으면 그게 원인이에요. 길이가 우연히 같아도 모델이 다르면 "가깝다"의 뜻이 보장되지 않아요</td>
         </tr>
         <tr id="suspect-two-paths">
-          <td>어떤 질문은 되고 어떤 질문은 이상한데 규칙이 안 보인다. 상위 결과가 <strong>질문을 크게 바꿔도 거의 그대로</strong>다</td>
-          <td>pooling과 정규화 규칙이다. 문서 쪽은 <code>pooling:"mean"</code>·<code>normalize:true</code>로 만들었는데 질문 쪽은 출력 텐서를 그대로 쓰고 있지 않은지 본다</td>
-          <td>같은 문장 하나를 문서 경로와 질문 경로에 각각 넣어, 나온 두 벡터를 앞 몇 개 값만 비교한다. 같은 문장인데 값이 다르면 경로가 갈린 것이다. 이때는 임계값을 만질 게 아니라 임베딩을 다시 만들어야 한다</td>
+          <td>어떤 질문은 되고 어떤 질문은 이상한데 규칙이 안 보여요. 위쪽 결과가 <strong>질문을 크게 바꿔도 거의 그대로</strong>예요</td>
+          <td>pooling과 정규화 규칙이에요. 문서 쪽은 <code>pooling:"mean"</code>·<code>normalize:true</code>로 만들었는데, 질문 쪽은 출력 텐서를 그대로 쓰고 있지 않은지 봐요</td>
+          <td>같은 문장 하나를 문서 경로와 질문 경로에 각각 넣어요. 나온 두 벡터의 앞 몇 개 값만 비교해요. 같은 문장인데 값이 다르면 경로가 갈린 거예요. 이때는 임계값을 만질 게 아니라 임베딩을 다시 만들어야 해요</td>
         </tr>
         <tr id="suspect-no-cache">
-          <td>질문을 하려는데 <strong>화면이 몇 초씩 멈춘 것처럼</strong> 있고, 새로고침할 때마다 똑같이 그런다. 개발자 도구 네트워크 탭에 큰 모델 파일 내려받기가 매번 새로 뜬다</td>
-          <td>모델 파일을 받는 코드에서 <code>Cache Storage</code>에 저장하는 부분과, 저장할 때 쓰는 키다</td>
-          <td>개발자 도구의 저장소 화면에서 <code>Cache Storage</code>에 그 URL이 들어가 있는지 본다. 비어 있으면 저장이 안 되고 있는 것이고, 원래 주소가 서명된 CDN 주소로 넘어가며 키가 매번 달라지는 경우를 먼저 의심한다. 첫 로드는 원래 200MB·5~15초가 걸리니, 두 번째 방문부터도 그러면 캐시 문제다</td>
+          <td>질문을 하려는데 <strong>화면이 몇 초씩 멈춘 것처럼</strong> 있어요. 새로고침할 때마다 똑같이 그래요. 개발자 도구(브라우저에 들어 있는 점검 화면) 네트워크 탭에는 큰 모델 파일 내려받기가 매번 새로 떠요</td>
+          <td>모델 파일을 받는 코드에서 <code>Cache Storage</code>에 저장하는 부분과, 저장할 때 쓰는 키(이름표)예요</td>
+          <td>개발자 도구의 저장소 화면에서 <code>Cache Storage</code>에 그 URL이 들어가 있는지 봐요. 비어 있으면 저장이 안 되고 있는 거예요. 원래 주소가 서명된 CDN 주소로 넘어가며 키가 매번 달라지는 경우를 먼저 의심해요. 첫 로드는 원래 200MB·5~15초가 걸려요. 두 번째 방문부터도 그러면 캐시 문제예요</td>
         </tr>
         <tr id="suspect-build-ok-only">
-          <td>벡터 생성 명령이 <strong>성공했다고 나왔는데</strong> 검색은 계속 이상하다</td>
-          <td>만들어진 벡터 파일 자체다. 명령의 출력 메시지가 아니다</td>
-          <td>모든 <code>vector</code>의 길이가 768인지 세고, 예상 질문 몇 개를 넣어 top-1·top-3에 무엇이 올라오는지 읽는다. 문서에 근거가 있는 질문에서 관련 조각이 위로 올라오지 않으면, 파일이 생겼다는 사실은 아무것도 보장하지 않는다</td>
+          <td>벡터를 만드는 명령이 <strong>성공했다고 나왔는데</strong> 검색은 계속 이상해요</td>
+          <td>만들어진 벡터 파일 자체예요. 명령이 내놓은 메시지가 아니에요</td>
+          <td>모든 <code>vector</code>의 길이가 768인지 세요. 그리고 예상 질문 몇 개를 넣어 top-1·top-3에 무엇이 올라오는지 읽어요. 문서에 근거가 있는 질문에서 관련 조각이 위로 올라오지 않으면, 파일이 생겼다는 사실은 아무것도 보장하지 않아요</td>
         </tr>
       </tbody>
     </table>
-    <p>네 줄 모두 <strong>임계값을 만지기 전에</strong> 보는 자리다. 결과가 기대와 다를 때 먼저 손이 가는 건 점수 기준이지만, 이 단계가 어긋났으면 기준을 아무리 옮겨도 순서가 제자리로 돌아오지 않는다.</p>
+    <p>네 줄 모두 <strong>임계값을 만지기 전에</strong> 보는 자리예요. 결과가 기대와 다를 때 먼저 손이 가는 건 점수 기준이에요. 하지만 이 단계가 어긋났으면 기준을 아무리 옮겨도 순서가 제자리로 돌아오지 않아요.</p>
 
     <h3>"나만의 챗봇 만들기" 시리즈</h3>
     <a class="post-nav" href="rag-chatbot-project-overview.html">
