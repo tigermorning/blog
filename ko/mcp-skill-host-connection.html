@@ -34,44 +34,13 @@
 
     <p class="one-liner">서버 등록이란 호스트(내가 대화하는 AI 앱)에게 "이 서버는 이 이름이고, 이 명령을 이 폴더에서 실행하면 연결된다"를 적어 주는 실행 설명서다.</p>
 
-    <div class="why-read">
+    <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
-      <dl>
-        <dt>이런 게 궁금했다면</dt>
-        <dd>
-          <ul>
-            <li>서버 파일을 만들어 저장했는데 AI 앱에서는 아무 일도 안 일어나요.</li>
-            <li>터미널에서는 되는데 앱에서만 "명령을 찾을 수 없다"고 해요.</li>
-            <li>답변 내용이 맞으면 연결도 잘 된 거 아닌가요?</li>
-          </ul>
-        </dd>
-        <dt>읽고 나면 할 수 있는 것</dt>
-        <dd>
-          <ul>
-            <li>등록에 뭐가 들어가는지 세 덩어리로 알 수 있어요 — 서버 이름 · 실행 명령 · 어느 폴더에서 무엇을 실행할지.</li>
-            <li>세 단계로 확인할 수 있어요 — 연결 확인(도구 목록에 보이나) → 실제 호출(그 도구를 정말 썼나) → 원본 대조(값이 그대로 왔나).</li>
-            <li>호출 기록에서 볼 세 가지를 알 수 있어요 — 어느 도구를 불렀나 · 어떤 값을 보냈나 · 무엇을 받았나.</li>
-          </ul>
-        </dd>
-        <dt>모르면 이런 일이 생겨요</dt>
-        <dd>
-          <ul>
-            <li>폴더를 상대 경로로 적으면, 내가 그 폴더에서 앱을 열었을 때만 되고 다른 데서 열면 실패해요. <a class="suspect-jump" href="#suspect-other-folder">언제 의심하나 ↓</a></li>
-            <li>버전을 못 박지 않으면 <code>pyproject.toml</code>(프로젝트가 쓰는 패키지를 적어 둔 파일)이 바뀌었을 때 잠금 파일(패키지 버전 조합을 확정해 적어 둔 파일)이 조용히 갱신돼 어제와 다른 조합으로 돌면서 원인 모를 차이가 생겨요. <a class="suspect-jump" href="#suspect-lock-changed">언제 의심하나 ↓</a></li>
-            <li>AI가 MCP(AI 앱이 외부 도구·자료에 연결되는 규칙) 대신 파일을 직접 읽어 답해도 내용은 맞을 수 있어요 — 확인하려던 경로는 한 번도 안 지났는데 성공으로 착각해요. <a class="suspect-jump" href="#suspect-direct-read">언제 의심하나 ↓</a></li>
-          </ul>
-        </dd>
-        <dt>어디에 쓰나</dt>
-        <dd>
-          <ul>
-            <li><strong>서버는 다 만들었는데 AI 앱이 못 알아볼 때.</strong> 만드는 것과 앱에 등록하는 건 다른 일이고, 여기서 경로 때문에 막히는 경우가 대부분이에요.</li>
-            <li>처음 만든 서버를 앱에 등록할 때 폴더를 절대 경로로 적기</li>
-            <li>앱이 실행 파일을 못 찾으면 이름 대신 절대 경로를 넣기</li>
-            <li>연결이 됐는데 호출이 안 되면 "이번에는 그 MCP 도구를 써서 읽어 줘"라고 다시 요청하기</li>
-            <li>결과를 원본과 나란히 놓고, 특히 비어 있던 값이 채워져 오지 않았는지 보기</li>
-          </ul>
-        </dd>
-      </dl>
+      <ul class="why-cards">
+        <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>서버를 만들었는데 AI가 몰라요.</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>AI 앱에 내 서버를 알려 줘요.</span></li>
+        <li class="why-card why-card--miss"><strong>모르면</strong><span>다른 폴더에서 열면 안 돼요.</span></li>
+      </ul>
     </div>
 
     <p><a href="mcp-skill-building-server.html">지난 편</a>에서 <code>weekly_records_server.py</code>를 다 읽었어요. 파일도 있고, 옆에 <code>data</code> 폴더도 있고, 함수 위에 <code>@mcp.tool()</code>도 붙어 있어요. 그런데 이 상태에서 Claude Code나 OpenCode(AI 코딩 앱)를 켜고 "첫 주 업무 기록 읽어 줘"라고 하면 <strong>아무 일도 안 일어나요.</strong></p>

@@ -31,48 +31,13 @@
 
     <p class="one-liner">Cloud Run에 소스를 배포한다는 것은 코드 폴더를 Google에 넘기면, 코드와 파이썬 버전과 라이브러리를 한 묶음으로 포장해 서버에 올리고 공개 주소까지 붙여 주는 일이다.</p>
 
-    <div class="why-read">
+    <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
-      <dl>
-        <dt>이런 게 궁금했다면</dt>
-        <dd>
-          <ul>
-            <li>내 컴퓨터에서는 잘 되는 앱을 "배포"하면, 정확히 무엇이 어디로 가는 걸까요?</li>
-            <li><code>gcloud run deploy --source .</code>(Google Cloud를 터미널 명령으로 다루는 도구의 배포 명령) 한 줄이 안에서 무슨 일을 하나요?</li>
-            <li>Vercel(저장소를 연결하면 웹 서비스를 올려 주는 호스팅 서비스)은 버튼만 누르면 된다는데, 왜 굳이 Cloud Run을 쓰나요?</li>
-            <li>새 버전을 모두에게 보여 주기 전에 일부에게만 먼저 보여 줄 수 있나요?</li>
-            <li>내 컴퓨터의 <code>.env</code>(키 같은 설정값을 적어 두는 파일)에 있는 키는 서버에서 어떻게 쓰이나요?</li>
-          </ul>
-        </dd>
-        <dt>읽고 나면 할 수 있는 것</dt>
-        <dd>
-          <ul>
-            <li>소스 배포가 어떤 다섯 단계로 이뤄지는지 순서대로 설명할 수 있어요.</li>
-            <li>배포가 막혔을 때 어느 단계에서 끊겼는지 로그와 콘솔에서 찾아볼 순서를 알아요.</li>
-            <li>폴더에 두는 파일 네 개가 각각 무슨 일을 하는지 말할 수 있어요.</li>
-            <li>설정만 바꿔 리비전(배포할 때마다 남는 버전)을 만들고, 트래픽(들어오는 요청)을 비율로 나눈 결과가 왜 정확히 반반이 아닌지 설명할 수 있어요.</li>
-            <li>키가 서버로 따라가지 않는 이유와, 키를 이름으로만 연결하는 방법을 말할 수 있어요.</li>
-          </ul>
-        </dd>
-        <dt>모르면 이런 일이 생겨요</dt>
-        <dd>
-          <ul>
-            <li>내 컴퓨터에서는 되는데 서버에서만 안 되고, 어디를 봐야 할지 몰라요. <a class="suspect-jump" href="#suspect-works-local">언제 의심하나 ↓</a></li>
-            <li>파일 이름이나 위치 하나가 틀려서 빌드가 실패하거나 앱이 시작되지 않아요. <a class="suspect-jump" href="#suspect-build">언제 의심하나 ↓</a></li>
-            <li>터미널 메시지만 보고 멀쩡한 설정을 고쳐요. <a class="suspect-jump" href="#suspect-port">언제 의심하나 ↓</a></li>
-            <li>키 값을 환경변수(프로그램이 실행될 때 읽는 설정값)에 그대로 넣어 설정 화면과 기록에 키가 남아요. <a class="suspect-jump" href="#suspect-secret">언제 의심하나 ↓</a></li>
-            <li>트래픽을 나눠 놓고 한 화면에서 서로 다른 버전의 값을 봐요. <a class="suspect-jump" href="#suspect-split">언제 의심하나 ↓</a></li>
-          </ul>
-        </dd>
-        <dt>어디에 쓰나</dt>
-        <dd>
-          <ul>
-            <li><strong>내 컴퓨터에서만 돌던 앱을 누군가에게 보여 주려는데 줄 주소가 없을 때.</strong> 컴퓨터를 끄면 함께 멈추는 앱은 "써 보세요"라고 말할 수 없어요.</li>
-            <li>코딩 에이전트에게 배포를 맡기기 전에, 어떤 명령이 무엇을 만드는지 읽고 승인해야 할 때</li>
-            <li>배포가 실패했을 때 원인을 에이전트에게 근거와 함께 건네야 할 때</li>
-          </ul>
-        </dd>
-      </dl>
+      <ul class="why-cards">
+        <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>배포하면 뭐가 어디로 가요?</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>배포의 다섯 단계를 알아요.</span></li>
+        <li class="why-card why-card--miss"><strong>모르면</strong><span>서버에서 안 되면 어디를 볼지 몰라요.</span></li>
+      </ul>
     </div>
     <div class="ba" aria-label="소스 배포 전에는 줄 주소가 없던 상태와 명령 한 줄로 공개 주소가 붙은 상태 비교">
       <div class="before"><p class="ba-tag">BEFORE · 내 컴퓨터에서만 도는 앱</p><p class="ba-big">줄 주소가 없어요</p><p class="ba-sub">컴퓨터를 끄면 앱도 함께 멈춰요</p></div>

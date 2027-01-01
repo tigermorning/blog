@@ -34,45 +34,13 @@
 
     <p class="one-liner">automations는 게이트웨이(메시지를 받아 에이전트에 넘겨 주는 프로그램) 안에 들어 있는 스케줄러(정해진 시각에 일을 시작시키는 프로그램 부품)로, 반복되는 일을 사람이 기억하지 않아도 정해진 시각에 저절로 실행되게 등록해 두는 기능이다.</p>
 
-    <div class="why-read">
+    <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
-      <dl>
-        <dt>이런 게 궁금했다면</dt>
-        <dd>
-          <ul>
-            <li>매일 아침 똑같은 걸 물어보는데, 이걸 예약해 둘 수 있나요?</li>
-            <li>*/5 * * * * 같은 게 나오던데 이게 무슨 뜻이죠?</li>
-            <li>예약을 걸었는데 안 울렸어요. 예약이 사라진 건가요?</li>
-          </ul>
-        </dd>
-        <dt>읽고 나면 할 수 있는 것</dt>
-        <dd>
-          <ul>
-            <li>cron 표기식 다섯 칸(분·시·일·월·요일)을 읽고 쓸 수 있어요 — */5 * * * * 는 "5분마다, 언제든"이에요.</li>
-            <li>표기식을 몰라도 "매주 평일 오전 7시에 어제 밤 업데이트를 요약해 줘"처럼 사람 문장으로 예약을 만들 수 있어요.</li>
-            <li>채팅에 메시지가 떴는지가 아니라 실행 기록부에 몇 번 적혔는지로 진짜 실행됐는지 확인할 수 있어요.</li>
-          </ul>
-        </dd>
-        <dt>모르면 이런 일이 생겨요</dt>
-        <dd>
-          <ul>
-            <li>예약(시간표)과 그걸 울리는 스케줄러(종 장치)가 별개예요. 게이트웨이가 꺼져 있어서 안 울린 건데 예약이 사라진 줄 알고 다시 만들면, 켜는 순간 같은 시보(정해진 시각마다 오는 알림) 두 개가 돌아요. <a class="suspect-jump" href="#suspect-silent-schedule">언제 의심하나 ↓</a></li>
-            <li>반복 예약은 지우지 않는 한 계속 실행되고 그때마다 토큰(AI 사용량을 재는 글자 단위)을 써요. 5분 시보를 켜 두고 자면 밤새 매시간 12번씩 호출돼 이유 모를 비용이 쌓여요. <a class="suspect-jump" href="#suspect-overnight-cost">언제 의심하나 ↓</a></li>
-            <li>예약은 내가 안 볼 때 실행돼요. 그래서 권한 경계가 직접 대화할 때보다 더 중요해요. <a class="suspect-jump" href="#suspect-unattended-action">언제 의심하나 ↓</a></li>
-            <li>cron 칸을 하나 빠뜨리면 뜻이 통째로 밀려요. <a class="suspect-jump" href="#suspect-cron-shifted">언제 의심하나 ↓</a></li>
-          </ul>
-        </dd>
-        <dt>어디에 쓰나</dt>
-        <dd>
-          <ul>
-            <li><strong>매일 아침 손으로 하던 확인을 잊을 때.</strong> 서버 상태든 메일 요약이든, 사람이 기억하는 대신 정해진 시각에 실행되게 등록해 두면 돼요.</li>
-            <li>매일 손으로 하던 반복 확인을 cron 한 줄로 거는 데요 — 평일 오전 8시면 0 8 * * 1-5 예요.</li>
-            <li>표기식이 헷갈릴 때 대화창에서 /loop 로 같은 걸 시킬 때요.</li>
-            <li>실습이 끝나면 목록을 확인해 남은 작업을 지울 때요.</li>
-            <li>시보가 안 울리면 게이트웨이가 켜져 있는지부터, 그다음 실행 기록이 있는지 순서로 확인할 때요.</li>
-          </ul>
-        </dd>
-      </dl>
+      <ul class="why-cards">
+        <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>아침마다 같은 걸 물어봐요.</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>정한 시간에 저절로 하게 해요.</span></li>
+        <li class="why-card why-card--miss"><strong>모르면</strong><span>꺼져 있던 건데 예약만 또 만들어요.</span></li>
+      </ul>
     </div>
 
     <p><a href="openclaw-session-records-and-usage.html">3편</a>에서 지금 상태를 보는 눈을 얻었어요. 이번에는 <strong>스스로 움직이는 시간표</strong>를 만들어요. 반복되는 일을 예약하는 기능이 <strong>automations</strong>(오토메이션)예요. "자동화"라는 말이 뭘 뜻하는지, 워크플로나 에이전트와 어떻게 다른지는 <a href="what-is-automation-workflow-agent.html">자동화·워크플로·에이전트, 뭐가 다를까</a>에서 정리했어요. 이 편은 그 자동화 중 가장 단순한 "정해진 시각에 정해진 일"을 OpenClaw로 해 보는 거예요.</p>

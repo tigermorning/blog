@@ -34,44 +34,13 @@
 
     <p class="one-liner">MCP 서버를 만든다는 건 <strong>평범한 파이썬 함수에 "이건 도구다"라는 표시를 붙여</strong> SDK에 맡기는 일이다.</p>
 
-    <div class="why-read">
+    <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
-      <dl>
-        <dt>이런 게 궁금했다면</dt>
-        <dd>
-          <ul>
-            <li>MCP 서버를 만들려면 통신 프로그램을 직접 짜야 하나요?</li>
-            <li>내 터미널에서는 잘 되는데 AI 앱에 붙이면 파일을 못 찾아요. 왜죠?</li>
-            <li>파일 안에 함수를 쓰면 그게 자동으로 도구가 되나요?</li>
-          </ul>
-        </dd>
-        <dt>읽고 나면 할 수 있는 것</dt>
-        <dd>
-          <ul>
-            <li>평범한 파이썬 함수 하나에 표시 한 줄을 붙여 AI가 부를 수 있는 도구로 만들 수 있어요. 메시지를 조립하고 해석하는 일은 공식 SDK가 맡아요.</li>
-            <li>코드에서 볼 곳이 세 군데라는 걸 알 수 있어요 — 자료가 어디 있는지 정하는 곳 · 입력을 검사하고 파일을 읽는 곳 · 그 함수를 도구로 공개한다고 표시하는 곳.</li>
-            <li>입력을 "다듬는 것"과 "추측하는 것"을 구분할 수 있어요. 앞뒤 공백을 지우고 대소문자를 맞추는 건 다듬기지만, week-three를 week-one으로 바꾸는 건 추측이에요.</li>
-          </ul>
-        </dd>
-        <dt>모르면 이런 일이 생겨요</dt>
-        <dd>
-          <ul>
-            <li>자료 위치를 상대 경로로 적으면, 호스트가 다른 폴더에서 서버를 띄웠을 때 연결은 멀쩡한데 도구를 부르는 순간 "그런 파일이 없다"로 실패해요. <a class="suspect-jump" href="#suspect-relative-data-path">언제 의심하나 ↓</a></li>
-            <li>이 프로젝트 전용으로 따로 만든 파이썬 공간(가상환경)에 패키지를 깔아 놓고, 정작 AI 앱은 그 바깥의 다른 파이썬을 실행하면 "분명히 설치했는데 못 찾는다"가 나와요. <a class="suspect-jump" href="#suspect-module-not-found">언제 의심하나 ↓</a></li>
-            <li>표준 출력(프로그램이 글자를 내보내는 기본 통로)이 곧 통신 통로라서, 디버깅용 출력을 무심코 넣으면 통신 자체가 깨질 수 있어요. <a class="suspect-jump" href="#suspect-debug-print">언제 의심하나 ↓</a></li>
-          </ul>
-        </dd>
-        <dt>어디에 쓰나</dt>
-        <dd>
-          <ul>
-            <li><strong>AI가 내 회사 파일을 못 읽을 때.</strong> 업무 기록이 내 폴더에만 있으면 AI는 그 존재조차 몰라요. 파이썬 함수 한 개를 도구로 내주면 읽어 갈 수 있어요.</li>
-            <li>주차 이름 같은 입력을 받아 정해진 파일만 읽어주는 조회 도구 만들기</li>
-            <li>허용 목록을 먼저 두고, 없는 값이면 쓸 수 있는 값까지 적어 바로 반려하기</li>
-            <li>함수 설명을 도구 설명으로 써서 모델이 언제 부를지 판단하게 하기</li>
-            <li>진단용 기록은 표준 오류로 분리해 통신과 안 섞이게 하기</li>
-          </ul>
-        </dd>
-      </dl>
+      <ul class="why-cards">
+        <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>MCP 서버는 만들기 어려워요?</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>파이썬 함수를 AI 도구로 만들어요.</span></li>
+        <li class="why-card why-card--miss"><strong>모르면</strong><span>연결은 됐는데 파일을 못 찾아요.</span></li>
+      </ul>
     </div>
 
     <p><a href="mcp-skill-protocol-roles.html">지난 편</a>에서 호스트·클라이언트·서버라는 세 역할을 나눠 봤어요. 그때 "서버는 제 노트북에서 도는 작은 파이썬 프로그램 하나"라고만 말하고 넘어갔는데, 이번 편이 바로 그 파일을 여는 편이에요. 파일 이름은 <code>weekly_records_server.py</code>고요.</p>

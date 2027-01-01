@@ -34,39 +34,13 @@
 
     <p class="one-liner">프롬프트 체이닝이란 큰 작업을 순서가 정해진 단계로 쪼개 차례차례 진행하고, 단계 사이의 통과 여부는 LLM(글을 만들어 내는 대형 언어 모델)이 아니라 <strong>코드가 판단</strong>하게 하는 워크플로(정해 둔 길을 따라 일을 진행하는 방식)다.</p>
 
-    <div class="why-read" id="why-read">
+    <div class="why-read why-read--short" id="why-read">
       <p class="why-read-title">이 글을 읽기 전에</p>
-      <dl>
-        <dt>이런 게 궁금했다면</dt>
-        <dd>
-          <ul>
-            <li>단계별로 시키지 않고 한 번에 다 시키면 왜 안 되나요?</li>
-            <li>LLM 단계 사이에 코드를 끼운다는 게 무슨 뜻인가요?</li>
-            <li>결정적인(같은 입력이면 늘 같은 결과를 내는) 코드 검사에도 한계가 있나요?</li>
-          </ul>
-        </dd>
-        <dt>읽고 나면 할 수 있는 것</dt>
-        <dd>
-          <ul>
-            <li>단계마다 LLM을 부르고 사이에 코드 게이트(단계 사이에 끼워 조건을 검사하는 코드)를 끼우는 그래프(단계를 선으로 이은 실행 흐름)를 만듭니다.</li>
-            <li>코드 게이트와 LLM 게이트를 겹쳐 씁니다. "용어가 빠졌나"처럼 규칙으로 적을 수 있는 건 코드로, "처음 배우는 사람이 이해할 수 있나"처럼 뜻을 읽어야 하는 건 LLM으로요.</li>
-          </ul>
-        </dd>
-        <dt>모르면 이런 일이 생겨요</dt>
-        <dd>
-          <ul>
-            <li>코드 게이트가 글자만 봅니다. 틀린 설명도 용어가 들어 있으면 통과하고, 뜻이 맞아도 <code>State</code>(단계들이 값을 담아 주고받는 공용 칸)를 <code>state</code>로 적으면 떨어져요.</li>
-            <li>이 범위로 끝나는 일을 굳이 에이전트(다음에 할 일을 AI가 스스로 정하는 프로그램)로 만들면, 얻는 것 없이 불확실성만 사게 됩니다.</li>
-          </ul>
-        </dd>
-        <dt>어디에 쓰나</dt>
-        <dd>
-          <ul>
-            <li>초안을 쓰고 검사하고 다듬는 파이프라인을 단계로 쪼개 만들기</li>
-            <li>되돌리기 어려운 실행 앞에 사람 확인이나 코드 검사를 끼우기</li>
-          </ul>
-        </dd>
-      </dl>
+      <ul class="why-cards">
+        <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>한 번에 다 시키면 왜 안 돼요?</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>나눠 시키고 중간에 확인해요.</span></li>
+        <li class="why-card why-card--miss"><strong>모르면</strong><span>틀린 글도 낱말만 맞으면 통과해요.</span></li>
+      </ul>
     </div>
 
     <p>여기까지 <a href="langgraph-state-node-edge.html">2편</a>에서 세 재료로 그래프를 만들고, <a href="langgraph-branch-drills.html">3편</a>에서 갈림길을 밀어붙이고, <a href="langgraph-branches-and-tool-loop.html">4편</a>에서 라우터 자리에 모델을 앉혀 봤어요. 이번 편부터는 그렇게 그은 선들이 <strong>이름 붙은 모양</strong>으로 다시 나와요. 다섯 가지인데, 자율성을 조금씩 늘려 가는 순서로 한 편에 하나씩 봐요. 모두 LLM을 여러 번 부르고, 뒤로 갈수록 개수나 반복 여부를 LLM이 정하는데도 에이전트가 아닌 이유는 <a href="langgraph-what-and-why.html">1편</a>에서 정리한 기준 그대로예요. 호출 횟수나 도구 사용 여부가 아니라, <strong>갈 수 있는 길을 개발자가 미리 다 그려 뒀는가</strong>가 기준이거든요.</p>

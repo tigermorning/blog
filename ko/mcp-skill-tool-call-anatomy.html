@@ -29,42 +29,13 @@
 
     <p class="one-liner">도구 호출은 <strong>모델이 "이 기능을 이 값으로 실행해 달라"는 요청서를 내면 프로그램이 대신 실행하는 일</strong>이다.</p>
 
-    <div class="why-read">
+    <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
-      <dl>
-        <dt>이런 게 궁금했다면</dt>
-        <dd>
-          <ul>
-            <li>AI에게 "도구를 붙였다"고 하는데, 실제로 붙는 게 뭔지 모르겠어요. 프로그램 파일을 넘기는 건가요?</li>
-            <li>AI가 도구를 부르는 데 성공했다고 나오는데, 결과는 엉뚱해요. 뭐가 성공한 거죠?</li>
-            <li>같은 모델인데 어떤 환경에서는 도구 호출이 잘 되고 어떤 환경에서는 깨져요. 왜 그런가요?</li>
-          </ul>
-        </dd>
-        <dt>읽고 나면 할 수 있는 것</dt>
-        <dd>
-          <ul>
-            <li>도구 하나가 이름·설명·입력 형식 세 가지로 이루어진다는 걸 알고, 내가 맡기려는 일을 그 세 칸에 직접 채워 넣을 수 있어요.</li>
-            <li>AI가 내놓는 건 실행 결과가 아니라 "이 도구를 이렇게 불러 주세요"라는 요청이라는 것을 구분할 수 있어요.</li>
-            <li>도구 호출이 실패했을 때 파싱이 깨진 건지, 실행이 터진 건지, 엉뚱한 도구를 부른 건지 나눠서 볼 수 있어요.</li>
-          </ul>
-        </dd>
-        <dt>모르면 이런 일이 생겨요</dt>
-        <dd>
-          <ul>
-            <li>"호출 성공"만 보고 넘어가면, 엉뚱한 값이 들어간 주문표가 그대로 실행돼요. 첫째 주를 물었는데 <code>week-two</code>가 들어가도 에러 없이 둘째 주 기록으로 보고서가 만들어지는 식이에요. <a class="suspect-jump" href="#suspect-wrong-input">언제 의심하나 ↓</a></li>
-            <li>설명 칸을 대충 적어두면 AI가 언제 그 도구를 써야 할지 몰라서, 써야 할 때 안 쓰거나 안 써도 될 때 불러요. <a class="suspect-jump" href="#suspect-no-tool-call">언제 의심하나 ↓</a></li>
-            <li>환경마다 주문표를 읽는 방식(파서)이 다르다는 걸 모르면, 모델 탓인 줄 알고 프롬프트만 계속 고치게 돼요. <a class="suspect-jump" href="#suspect-parser-mismatch">언제 의심하나 ↓</a></li>
-          </ul>
-        </dd>
-        <dt>어디에 쓰나</dt>
-        <dd>
-          <ul>
-            <li><strong>사내 시스템(이슈 상태 바꾸기, 배포 기록 남기기)을 AI에게 맡기기 전에.</strong> 도구 설명을 어떻게 써야 오작동이 줄어드는지는, 호출이 실제로 어떻게 오가는지를 봐야 정할 수 있어요.</li>
-            <li>vLLM(AI 모델을 직접 띄워 요청에 응답하게 해 주는 프로그램) 같은 걸로 직접 모델을 띄울 때<code>--tool-call-parser</code>에 <code>hermes</code>·<code>qwen3_xml</code> 중 뭘 줘야 하는지 고를 때요.</li>
-            <li>Claude API 응답에서 <code>tool_use</code> 블록(도구 호출 요청이 담겨 오는 응답 항목)의<code>name</code>·<code>input</code>을 꺼내 실제 함수로 연결하는 코드를 짤 때요.</li>
-          </ul>
-        </dd>
-      </dl>
+      <ul class="why-cards">
+        <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>도구를 붙이면 뭐가 붙어요?</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>도구의 이름, 설명, 입력을 채워요.</span></li>
+        <li class="why-card why-card--miss"><strong>모르면</strong><span>틀린 값으로도 그냥 실행돼요.</span></li>
+      </ul>
     </div>
 
     <a class="post-nav" href="rag-chatbot-submission.html">

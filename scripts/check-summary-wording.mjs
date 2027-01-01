@@ -26,7 +26,7 @@ for (const f of files) {
   const s = fs.readFileSync(f, 'utf8');
   const parts = [];
   for (const m of s.matchAll(/<p class="one-liner"[^>]*>([\s\S]*?)<\/p>/g)) parts.push(['한 줄 정의', clean(m[1])]);
-  for (const m of s.matchAll(/<div class="why-read">([\s\S]*?)<\/div>/g)) for (const li of m[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) parts.push(['읽기 전에 박스', clean(li[1])]);
+  for (const m of s.matchAll(/<div class="why-read[^"]*"[^>]*>([\s\S]*?)<\/div>/g)) for (const li of m[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) parts.push(['읽기 전에 박스', clean(li[1])]);
   // «핵심 한 줄»(비유 절 끝 문단)도 직설로 — 파이썬 스터디(beginner-python-*)는 건드리지 않기로 한 방침이라 제외
   if (!/beginner-python/.test(f)) for (const m of s.matchAll(/<p><strong>핵심 한 줄:?<\/strong>:?([\s\S]*?)<\/p>/g)) parts.push(['핵심 한 줄', clean(m[1])]);
   for (const m of s.matchAll(/<meta (?:name="description"|property="og:description") content="([^"]*)"/g)) parts.push(['description', clean(m[1])]);

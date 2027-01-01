@@ -29,43 +29,13 @@
 
     <p class="one-liner">SSH(서버에 안전하게 접속하는 방법) 키 인증은 개인키는 내 컴퓨터에 두고 <strong>그 키로 만든 답만 보내</strong> 공개키를 등록한 서버(요청을 받아 일해 주는 컴퓨터)에 나를 증명하는 방법이에요.</p>
 
-    <div class="why-read">
+    <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
-      <dl>
-        <dt>이런 게 궁금했다면</dt>
-        <dd>
-          <ul>
-            <li>GitHub에 SSH로 연결했더니 비밀번호를 한 번도 안 쳤는데 저를 알아봐요. 어떻게 아는 거죠?</li>
-            <li>키 파일이 두 개 생기던데, 어느 쪽을 올리는 거예요?</li>
-            <li>폰에서 지문으로 로그인할 때 제 지문이 서버로 보내지는 건가요?</li>
-          </ul>
-        </dd>
-        <dt>읽고 나면 할 수 있는 것</dt>
-        <dd>
-          <ul>
-            <li>비밀번호를 안 보내고도 증명이 되는 원리를 도장 비유로 설명할 수 있어요. 도장 원본은 안 넘겨요. 상대가 내민 새 서류에 찍은 자국만 보여주는 거예요.</li>
-            <li>접속할 때마다 벌어지는 세 단계를 따라갈 수 있어요. 서버가 그 자리에서 새 문제를 내요. 내 컴퓨터가 개인키로 답을 만들어요. 서버가 등록된 공개키로 대조해요.</li>
-            <li>지문·얼굴 로그인도 같은 구조라는 걸 알 수 있어요. 지문은 폰 안의 개인키를 쓰도록 허락하는 확인일 뿐, 개인키 자체는 끝까지 폰 안에 있어요.</li>
-          </ul>
-        </dd>
-        <dt>모르면 이런 일이 생겨요</dt>
-        <dd>
-          <ul>
-            <li>비밀번호 방식은 증명할 때마다 비밀 값이 내 손을 떠나요. 중간에 엿듣거나 받는 쪽이 허술하게 보관하면, 내가 아무리 조심해도 내 통제 밖에서 사고가 나요.</li>
-            <li>이 방식의 안전은 전부 개인키 하나에 걸려 있어요. 그 파일이 유출되면 남이 제 이름으로 접속할 수 있고, 서버는 도장을 쥔 손이 누구 손인지 알 방법이 없어요. <a class="suspect-jump" href="#suspect-key-in-repo">언제 의심하나 ↓</a></li>
-            <li>올려도 되는 건 .pub가 붙은 파일뿐이에요. 안 붙은 쪽을 실수로 어딘가에 올리면 끝이에요. <a class="suspect-jump" href="#suspect-key-in-repo">언제 의심하나 ↓</a></li>
-          </ul>
-        </dd>
-        <dt>어디에 쓰나</dt>
-        <dd>
-          <ul>
-            <li><strong>GitHub에 올릴 키 파일 두 개 중 뭘 올려야 할지 헷갈릴 때.</strong> 공개키(<code>.pub</code>)만 올리고 개인키는 어디에도 공유하지 않아요.</li>
-            <li>키를 만들 때 암구호(키 파일을 여는 비밀 문구)를 걸어 한 겹 더 잠가둘 때요. 파일이 새어 나가도 바로는 못 써요.</li>
-            <li>개인키 유출이 의심되면 새 키 쌍을 만들고 서버의 옛 공개키를 지운 뒤 갈아 끼울 때요.</li>
-            <li>비밀번호 유출 사고 뉴스를 볼 때, 왜 지문 로그인 쪽은 서버가 털려도 안전한지 이해할 때요.</li>
-          </ul>
-        </dd>
-      </dl>
+      <ul class="why-cards">
+        <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>비밀번호도 안 쳤는데 나를 어떻게 알죠?</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>SSH가 나를 알아보는 방법을 알아요.</span></li>
+        <li class="why-card why-card--miss"><strong>모르면</strong><span>꼭 숨겨야 할 키가 뭔지 몰라요.</span></li>
+      </ul>
     </div>
 
     <p><a href="learning-git-2.html">GitHub에 SSH로 연결하고</a> 나서 좀 이상했어요. <strong>GitHub</strong>는 내 파일을 인터넷상의 남의 컴퓨터에 올려두고 관리하는 서비스예요. 이렇게 늘 켜져 있으면서 남의 요청을 받아주는 컴퓨터를 <strong>서버</strong>라고 불러요. <strong>SSH</strong>는 내 컴퓨터가 서버에 안전하게 접속하는 방법의 이름이에요.</p>

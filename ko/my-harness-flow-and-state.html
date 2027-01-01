@@ -34,44 +34,13 @@
 
     <p class="one-liner">상태란 지금 작업이 어느 단계에 있는지를 사용자와 프로그램이 같은 이름으로 구별하기 위해 붙여 둔 표시다.</p>
 
-    <div class="why-read">
+    <div class="why-read why-read--short">
       <p class="why-read-title">이 글을 읽기 전에</p>
-      <dl>
-        <dt>이런 게 궁금했다면</dt>
-        <dd>
-          <ul>
-            <li>AI가 파일을 못 찾으면 어떻게 되나요? 그냥 멈추나요, 다시 시도하나요?</li>
-            <li>"승인하시겠습니까"에서 거절하면 그다음엔 뭐가 일어나야 하죠?</li>
-            <li>AI가 도구를 계속 부르면서 끝나질 않아요. 언제 끊어야 하나요?</li>
-          </ul>
-        </dd>
-        <dt>읽고 나면 할 수 있는 것</dt>
-        <dd>
-          <ul>
-            <li>파일이 없을 때 / 사용자가 거절했을 때 / 모델이 계속 도구를 부를 때, 각각 어떤 상태를 보여주고 언제 멈출지를 코드를 쓰기 전에 미리 정할 수 있어요.</li>
-            <li>"계속할 수 있는 오류"(파일이 없습니다 → 다른 경로를 찾아볼 수 있음)와 "끝내야 할 오류"(키가 틀려 연결이 거부되는 인증 실패 → 더 보내 봐야 소용없음)를 갈라 놓을 수 있어요.</li>
-            <li>작업(요청 하나를 처리하는 단위)과 세션(대화 맥락을 묶는 단위)을 구분해서 저장 범위를 정할 수 있어요.</li>
-          </ul>
-        </dd>
-        <dt>모르면 이런 일이 생겨요</dt>
-        <dd>
-          <ul>
-            <li>모델과 도구가 주고받는 횟수의 상한(반복 상한)에 걸려 멈췄는데 화면에 "완료"라고 뜨면, 사용자는 다 끝난 줄 알고 파일 셋 중 하나만 읽은 요약을 회의에 그대로 써요. <a class="suspect-jump" href="#suspect-limit-as-done">언제 의심하나 ↓</a></li>
-            <li>정상 경로만 그려 두면, 파일이 없거나 거절당하는 상황은 코드를 짜면서 즉흥적으로 처리하게 돼요. <a class="suspect-jump" href="#suspect-crash-on-missing">언제 의심하나 ↓</a></li>
-            <li>거절했는데 같은 변경을 다시 요청하거나, 이름만 바꾼 다른 도구로 우회 실행되면 그건 사고예요. 거절 다음 동작까지 설계에 넣어야 해요. <a class="suspect-jump" href="#suspect-reject-bypass">언제 의심하나 ↓</a></li>
-          </ul>
-        </dd>
-        <dt>어디에 쓰나</dt>
-        <dd>
-          <ul>
-            <li><strong>AI가 파일을 고치려 할 때 사람이 끼어들 자리를 만들고 싶을 때.</strong> 승인 화면에 뭘 보여줄지, 거절하면 어떻게 할지, 언제 멈출지를 코드 쓰기 전에 정해요.</li>
-            <li>승인 화면에 무엇을 보여줄지, 거절하면 전체를 멈출지 "변경 안 함"을 모델에 알려줄지 정할 때요.</li>
-            <li>반복 횟수와 대기 시간 상한을 정하고, 상한에 닿았을 때 "제한 도달로 중단"이라는 별도 상태로 끝낼 때요.</li>
-            <li>대화를 메모리에만 둘지 파일에 저장할지 고를 때요 — 대화를 저장한다고 바뀐 파일이 되돌아가는 건 아니에요.</li>
-            <li>AI에게 흐름도를 그려 달라 할 때 실패 경로까지 같이 요구할 때요.</li>
-          </ul>
-        </dd>
-      </dl>
+      <ul class="why-cards">
+        <li class="why-card why-card--when"><strong>이럴 때 읽어요</strong><span>파일이 없으면 AI는 어떻게 해요?</span></li>
+        <li class="why-card why-card--get"><strong>읽고 나면</strong><span>언제 멈출지 미리 정해요.</span></li>
+        <li class="why-card why-card--miss"><strong>모르면</strong><span>덜 끝났는데 완료라고 떠요.</span></li>
+      </ul>
     </div>
 
     <p><a href="my-harness-users-and-prd.html">1편</a>에서 맡길 일을, <a href="my-harness-platform-and-provider.html">2편</a>에서 화면과 모델 연결을 정했어요. 하네스(모델의 요청을 받아 도구를 실제로 실행하는 제 프로그램)가 이런 요청을 받았다고 해 볼게요.</p>
