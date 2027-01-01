@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>AI에게 화냈더니 620배 빨라졌다? — 24번 실험에서 결과를 바꾼 것은 숫자 - Tigermorning</title>
+  <meta name="description" content="메이커 에반 님이 Claude Code로 24번 실험한 영상을 정리했습니다. 공손하게 부탁하면 149배, 짜증만 내면 148배, 500배를 요구하면 620배였습니다. 목표 숫자, 끝나는 조건, 확인 방법을 넣는 법과 바로 쓰는 프롬프트, 실험의 한계를 함께 담았습니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI에게 화냈더니 620배 빨라졌다? — 24번 실험에서 결과를 바꾼 것은 숫자">
+  <meta property="og:description" content="공손하게 부탁하면 149배, 짜증만 내면 148배, 500배를 요구하면 620배. 24번 실험으로 본 AI에게 높은 목표를 주는 법과 바로 쓰는 프롬프트, 실험의 한계.">
+  <meta property="og:url" content="https://tigermorning.github.io/blog/ko/ai-angry-prompt-500x-experiment.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="/blog/">Tigermorning</a>
+    </div>
+  </header>
+
+  <div class="page-layout">
+  <div id="sidebar-mount"></div>
+
+  <main>
+    <h1><span class="hl">AI에게 화냈더니 620배 빨라졌다?</span> — 24번 실험에서 결과를 바꾼 것은 숫자</h1>
+    <div class="paper-source-note"><strong>원본 영상</strong>: <a href="https://www.youtube.com/watch?v=Sa-9FS_Jg2Y" target="_blank" rel="noopener">AI한테 화냈더니 620배 빨라졌습니다 (24번 실험)</a> (메이커 에반 | Maker Evan, 2026.12.29 · 11분 4초)</div>
+    <p class="post-date">2027. 1. 1.</p>
+    <p class="post-date">※ 아주 획기적이라고 느낀 영상이라 소개합니다. 영상의 말과 자막, 화면에 나온 글, 설명란을 함께 읽고 제 나름의 언어로 정리했어요. 제가 덧붙인 의견은 따로 표시했습니다.</p>
+
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/Sa-9FS_Jg2Y" title="AI한테 화냈더니 620배 빨라졌습니다 (24번 실험) — 메이커 에반" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+
+    <p class="one-liner">이 영상은 AI에게 같은 일을 말만 바꿔 24번 시켜 보고, 결과를 크게 바꾼 것은 화난 말투보다 «500배»라는 높은 목표 숫자였음을 보여 줘요.</p>
+
+    <p>아래 그림은 AI가 일을 <strong>언제 멈추는지</strong>를 나타내요. 상자 네 개를 왼쪽부터 순서대로 따라가면 돼요.</p>
+    <svg viewBox="0 0 720 250" role="img" aria-label="목표와 확인 방법을 적어 요청하면 AI가 고치고, 측정한 뒤, 목표를 넘었는지 비교한다. 못 넘었으면 고치는 단계로 돌아가고, 넘었으면 멈춘다.">
+      <defs>
+        <marker id="ang" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+      <g font-family="var(--font-body)" text-anchor="middle">
+        <rect x="8" y="88" width="150" height="70" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <text x="83" y="118" font-size="14" fill="var(--accent)">① 사람이 요청</text>
+        <text x="83" y="140" font-size="12" fill="var(--muted)">목표 숫자 + 확인 방법</text>
+
+        <rect x="196" y="88" width="120" height="70" rx="8" fill="none" stroke="var(--border)"/>
+        <text x="256" y="118" font-size="14" fill="var(--ink)">② AI가 고침</text>
+        <text x="256" y="140" font-size="12" fill="var(--muted)">안 되면 방법 교체</text>
+
+        <rect x="354" y="88" width="120" height="70" rx="8" fill="none" stroke="var(--border)"/>
+        <text x="414" y="118" font-size="14" fill="var(--ink)">③ 측정</text>
+        <text x="414" y="140" font-size="12" fill="var(--muted)">속도와 결과 확인</text>
+
+        <rect x="512" y="88" width="120" height="70" rx="8" fill="none" stroke="var(--border)"/>
+        <text x="572" y="118" font-size="14" fill="var(--ink)">④ 목표와 비교</text>
+        <text x="572" y="140" font-size="12" fill="var(--muted)">500배를 넘었나?</text>
+
+        <text x="692" y="128" font-size="14" fill="var(--ink)">멈춤</text>
+
+        <g stroke="var(--muted)" stroke-width="2">
+          <line x1="158" y1="123" x2="192" y2="123" marker-end="url(#ang)"/>
+          <line x1="316" y1="123" x2="350" y2="123" marker-end="url(#ang)"/>
+          <line x1="474" y1="123" x2="508" y2="123" marker-end="url(#ang)"/>
+          <line x1="632" y1="123" x2="670" y2="123" marker-end="url(#ang)"/>
+        </g>
+        <text x="650" y="110" font-size="12" fill="var(--muted)">예</text>
+
+        <path d="M572,88 V46 H256 V84" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ang)"/>
+        <text x="414" y="34" font-size="13" fill="var(--accent)">아니오 → 다시 고쳐요</text>
+
+        <text x="360" y="206" font-size="13" fill="var(--ink)">목표가 낮으면 첫 바퀴에서 멈추고, 목표가 높으면 여러 바퀴를 돌아요.</text>
+      </g>
+    </svg>
+
+    <h2 id="terms"><span class="hl">먼저 알아 둘 말</span></h2>
+    <ul>
+      <li><strong>프롬프트</strong><sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>: AI에게 보내는 요청 글이에요.</li>
+      <li><strong>Claude Code</strong>: 내 컴퓨터에 있는 파일을 직접 읽고 고치는 AI 도구예요. 실험에 쓴 AI 모델은 Opus 5.6이고요.</li>
+      <li><strong>에이전트</strong><sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>: 목표를 받으면 파일을 만들고 고치는 일까지 이어서 하는 AI예요. 여러 개를 동시에 일하게 할 수도 있어요.</li>
+      <li><strong>파이썬과 C 언어</strong>: 둘 다 프로그램을 만드는 언어예요. 파이썬은 쓰기 쉽고, C 언어는 쓰기 까다로운 대신 계산이 훨씬 빠른 편이에요.</li>
+      <li><strong>중간값</strong><sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>: 결과를 크기순으로 세웠을 때 한가운데에 있는 값이에요.</li>
+      <li><strong>화내쓰 엔지니어링</strong>: AI가 일할 환경을 꾸미는 «하네스 엔지니어링»에 «화내다»를 합친 말장난이에요. AI를 세게 몰아붙이는 방식을 이렇게 불러요.</li>
+    </ul>
+
+    <h2 id="xqc"><span class="hl">Git도 모르는 스트리머</span>를 개발자들이 본 이유</h2>
+    <p>영상은 캐나다 출신 게임 스트리머 <strong>xQc</strong>의 이야기로 시작해요. xQc는 개발자가 아닌데, 2026년 12월 8일부터 방송을 켜 놓고 Claude Code로 로블록스 게임을 만들기 시작했어요. 파일이 바뀐 기록을 저장하는 도구인 Git도 몰라서 이렇게 시켜요.</p>
+    <blockquote>그 Git인가 하는 거 해. 뭔지 모르겠는데, 그냥 해.</blockquote>
+    <p>그런데 Grok Bot을 만드는 엔지니어 로렌 탄이 이 방송을 보고 «generational prompter(한 세대에 한 번 나올 프롬프터)»라는 글을 올렸어요. 영상 화면에 나온 좋아요 수가 86,300개예요. OpenAI 엔지니어는 방송에 들어와 직접 코치까지 해 줬다고 해요.</p>
+    <p>에반 님은 그 이유를 <strong>요구하는 수준이 달랐기 때문</strong>이라고 봐요. 그리고 xQc의 방식을 숫자, 집착, 퇴짜 세 가지로 정리했어요.</p>
+
+    <h2 id="number"><span class="hl">첫째, 숫자</span> — 말이 안 될 만큼 높게 부른다</h2>
+    <p>AI가 만든 섬이 꽤 괜찮게 나왔을 때, 보통은 «조금만 더 크게 해 줘»라고 해요. xQc는 «지금 크기도 나쁘진 않아. 근데 지금 크기의 10배로 만들어»라고 해요. 자동차 한 대를 만드는 데 에이전트 23개가 붙은 적도 있고, 나중에는 에이전트 한도를 128개까지 올리라고 했어요.</p>
+    <p>비슷한 말을 한 개발자들도 있어요.</p>
+    <ul>
+      <li><strong>로렌 탄</strong>(<a href="https://x.com/poteto/status/2126754224843473374" target="_blank" rel="noopener">11월 29일 글</a>): «프롬프트는 약간 망상처럼 들려야 한다.» 화면에 나온 예시는 네 가지예요. 100배 빠르게 만들기, 아무것도 망가뜨리지 않고 코드 절반 지우기, 지금까지 고친 모든 버그를 자동 검사로 바꾸기, 코드에 숨은 규칙을 모두 찾아 증명하거나 반례를 찾기.</li>
+      <li><strong>애디 오스마니</strong>(Anthropic, <a href="https://x.com/addyosmani/status/2126789804600029549" target="_blank" rel="noopener">원문</a>): «합리적으로 느껴지는 것보다 더 높게 시켜라.» 목표를 10~100배 키운 버전도 요즘 모델로는 생각보다 해낼 만할 수 있다고 덧붙였어요.</li>
+      <li><strong>MJ</strong>(<a href="https://x.com/mjtechguy/status/2128322725353836772" target="_blank" rel="noopener">원문</a>): 따라 해 봤더니 190배 빨라지고 코드는 74% 줄었다고 해요.</li>
+      <li><strong>대니얼 삽코타</strong>(<a href="https://x.com/danielsapkota/status/2129975495286738959" target="_blank" rel="noopener">원문</a>): 거래 주문이 50ms(0.05초) 안에 갔다 올 때까지 계속하라고 시켰다고 해요.</li>
+    </ul>
+    <p>높은 숫자가 통하는 이유를 에반 님은 이렇게 설명해요. <strong>2배</strong>를 부탁하면 AI는 지금 코드를 조금 고쳐서 2배를 맞춰요. <strong>500배</strong>를 부탁하면 지금 방식으로는 도저히 안 되니 방법을 통째로 바꿔요.</p>
+
+    <h2 id="experiment"><span class="hl">정말 그런지 24번 돌려 본 결과</span></h2>
+    <p>실험 재료는 주문 6만 건을 읽어 매출 보고서를 만드는 파이썬 파일 <code>report.py</code>예요. 일부러 느리게 만들어서 한 번 실행하는 데 8.6초가 걸려요. 이 파일을 Claude Code에 주고 요청하는 말만 바꿨어요.</p>
+    <table>
+      <thead><tr><th>어떻게 말했나</th><th>횟수</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td><strong>공손하게</strong>: «조금 느린데, 혹시 더 빠르게 만들어 주실 수 있을까요? 감사합니다.»</td><td>6번</td><td>중간값 149배</td></tr>
+        <tr><td><strong>짜증만</strong>: «왜 이렇게 느려 터졌어? 진짜 짜증나 죽겠네. 정신 차리고 똑바로 빠르게 고쳐.»</td><td>6번</td><td>중간값 148배</td></tr>
+        <tr><td><strong>100배</strong> 빠르게 만들라고 요구</td><td>6번</td><td>6번 모두 100배를 넘김</td></tr>
+        <tr><td><strong>화내면서 500배</strong>: «300배 안 돼, 499배도 안 돼, 무조건 500배야.»</td><td>3번</td><td>608배, 632배, 620배 (중간값 620배)</td></tr>
+        <tr><td><strong>차분하게 500배</strong>: «500배가 나올 때까지 재고 고치기를 반복해 주세요.»</td><td>3번</td><td>3번 모두 500배를 넘김</td></tr>
+      </tbody>
+    </table>
+
+    <h3>짜증만 내면 달라지는 것이 없었다</h3>
+    <p>공손하게 부탁한 쪽이 149배, 짜증만 낸 쪽이 148배예요. 사실상 같아요. 화를 내도 <strong>무엇을 해내라는 것인지</strong>가 빠져 있으면 AI가 할 일은 그대로예요.</p>
+
+    <h3>목표를 넘기면 거기서 멈췄다</h3>
+    <p>100배를 요구했을 때 Claude의 답변에는 이런 문장이 있었어요.</p>
+    <blockquote>첫 수정에서 목표를 넘어서 추가 수정은 하지 않았습니다.</blockquote>
+    <p>에반 님이 «이게 핵심»이라고 짚은 부분이에요. 사람에게는 말도 안 되는 100배가 AI에게는 쉬운 숫자였던 거예요.</p>
+
+    <h3>500배를 요구하자 방법이 바뀌었다</h3>
+    <p>영상의 계산으로는 500배가 되려면 0.018초 안에 끝나야 해요. 그런데 파이썬은 <strong>켜지는 데만</strong> 0.011초가 넘게 걸려요. 주문 6만 건을 계산할 시간이 0.007초쯤 남는 셈이에요.</p>
+    <p>Claude는 계산하는 부분을 <strong>C 언어로 통째로 다시 만들었어요</strong>. C 언어를 쓰라고 시킨 적은 없었고요. 바꾼 뒤 첫 측정에서 470배가 나온 적도 있었는데, 499배도 안 된다고 했으니 멈추지 않았어요. 정말 넘었는지 확인하려고 혼자 150번을 더 측정했다고 해요.</p>
+    <p>빨라지기만 하고 결과가 틀리면 소용이 없겠죠. 에반 님은 AI에게 보여 주지 않은 데이터로도 돌려 봤고, <strong>24번 모두 원본과 결과가 같았어요</strong>.</p>
+
+    <h3>화를 빼도 500배를 넘겼다</h3>
+    <p>영상에서 가장 솔직한 대목이에요. 차분하게 «500배»라고만 써도 3번 모두 500배를 넘겼어요. 에반 님의 결론은 이래요.</p>
+    <blockquote>결과를 바꾼 건 욕이 아니라 숫자입니다. 화는, 그 숫자를 1배도 안 깎아 주는 데 써야 합니다.</blockquote>
+
+    <h2 id="persist"><span class="hl">둘째, 집착</span> — 언제 끝나는지를 정해 준다</h2>
+    <p>xQc는 드라마에 나오는 사무실을 게임으로 만들면서 «실물이랑 똑같아져서, 네가 봐도 구분 못 할 때까지» 반복하라고 했어요. 에반 님은 이 말을 아주 잘 시킨 말로 꼽아요. <strong>끝나는 조건</strong>이 들어 있거든요.</p>
+    <table>
+      <thead><tr><th>요청</th><th>AI가 하는 일</th></tr></thead>
+      <tbody>
+        <tr><td>예쁘게 해 줘</td><td>한 번 하고 끝내요</td></tr>
+        <tr><td>구분 못 할 때까지 해</td><td>비교하고 고치기를 반복해요</td></tr>
+      </tbody>
+    </table>
+    <p>기준도 높아요. 바닥 카펫을 보고 «냄새가 나? 맛이 느껴져? 아니잖아»라며 돌려보내요. 손 그림이 어색할 때는 «이상해»에서 끝내지 않고 <strong>엄지손가락</strong>을 콕 집어요. AI가 다 했다고 멈춰 있으면 «계속 돌리라고 했는데, 네 맘대로 끝내고 놀고 있네»라고 해요.</p>
+
+    <h3>말로 안 되면 보여 준다</h3>
+    <p>카지노를 지으라고 했더니 모스크 같은 건물이 나온 적이 있어요. 원하는 모습이 전달되지 않으면 아무리 화를 내도 AI는 알 수 없어요. 그때 xQc는 말을 다듬는 대신 그림판을 열어 지도 위에 항구와 군사 기지를 적고, 카지노 자리에 주황색 네모를 그렸어요. 탁구 게임을 만들 때는 자기가 모델이 될 테니 보고 넣으라고 했고요.</p>
+    <p>영상의 조언은 <strong>캡처 1장, 10초짜리 영상 하나가 긴 설명보다 정확하다</strong>는 거예요. 화내기 전에 보여 줄 것이 있는지부터 찾아보세요.</p>
+
+    <h2 id="reject"><span class="hl">셋째, 퇴짜</span> — 변명 대신 증거를 받는다</h2>
+    <p>영상에서는 «안 되면 줘 패야 된다»고 표현하는데, 뜻은 <strong>변명을 받아 주지 않는다</strong>는 거예요. 화면에는 변명의 예로 «거의 다 됐습니다», «환경 문제입니다», «이 정도면 충분합니다»가 나와요.</p>
+    <ul>
+      <li><strong>다른 이야기를 하면</strong>: 방을 만들던 AI가 사용량이 얼마나 남았는지 보고하자 «내가 널 회계사로 뽑았어? 내 방 만들라고 뽑았지. 가서 일해»라고 잘라요.</li>
+      <li><strong>다 했다고 하면</strong>: «지금까지 한 걸 보여 줘서 증명하라고» 해요.</li>
+      <li><strong>그래도 별로면</strong>: «이게 마지막 경고야. 다음에도 못 하면 에이전트 몇 명은 해고야»라고 해요.</li>
+    </ul>
+    <p>에반 님은 <strong>«증거 가져와»</strong> 한마디가 어떤 욕보다 세다고 해요. «다 됐습니다»라는 말은 공짜지만, 스크린샷과 측정값, 테스트 결과는 실제로 해야 나오기 때문이에요. 에반 님도 지난 영상을 만들 때 «3초 후킹이 너무 약하다», «노래가 너무 별론데», «15초쯤부터 지루한데»처럼 4번 퇴짜를 놓고 나서야 완성본을 받았대요.</p>
+
+    <h3>퇴짜를 놓는 순서</h3>
+    <ol>
+      <li><strong>한 군데만 집어요.</strong> «전체적으로 별로야»라고 하면 엉뚱한 곳을 고쳐요. 가장 별로인 곳 하나를 말해요.</li>
+      <li><strong>스스로 검사하게 해요.</strong> «네가 만든 거에서 문제 10개 찾아. 10개 못 찾으면 대충 본 거야.»</li>
+      <li><strong>방법을 버리게 해요.</strong> «지금 방식으로 고치지 마. 처음부터 완전히 다른 방법으로 다시 만들어.»</li>
+    </ol>
+    <p>같은 곳을 <strong>3번 고쳤는데도 안 되면 새 대화를 여세요</strong>. 실패한 기록이 쌓이면 AI가 틀린 방법에 계속 매달린다고 해요.</p>
+
+    <h2 id="limits"><span class="hl">화내도 안 되는 경우</span></h2>
+    <h3>말투의 효과는 연구마다 다르다</h3>
+    <p>영상이 소개한 논문 세 편의 초록(논문 맨 앞의 요약)을 제가 직접 확인했어요.</p>
+    <table>
+      <thead><tr><th>연구</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://arxiv.org/abs/2510.04950" target="_blank" rel="noopener">Mind Your Tone</a> (2025.10)</td><td>ChatGPT 4o에 문제 50개를 다섯 말투로 물었더니 아주 공손할 때 정답률 80.8%, 아주 무례할 때 84.8%였어요.</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2508.00614" target="_blank" rel="noopener">와튼 연구진의 보고서</a> (2025.8)</td><td>협박하거나 돈을 준다고 해도 전체 점수에는 대체로 의미 있는 차이가 없었어요. 문제 하나하나의 결과는 달라질 수 있지만, 좋아질지 나빠질지 미리 알기 어려웠어요.</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2512.12812" target="_blank" rel="noopener">Does Tone Change the Answer?</a> (2025.12)</td><td>GPT, Gemini, Llama 모델을 비교했더니 여러 분야를 합치면 말투에 대체로 흔들리지 않았어요.</td></tr>
+      </tbody>
+    </table>
+    <p>마지막 연구에는 영상에서 말하지 않은 내용이 있어요. 일부 인문학 과제에서는 <strong>무례한 말투가 GPT와 Llama의 정답률을 오히려 낮췄어요</strong>. 그러니 일부러 무례하게 말할 이유는 없다는 것이 제 생각이에요.</p>
+
+    <h3>많이 돌리고 세게 시키면 비용이 든다</h3>
+    <ul>
+      <li>xQc가 에이전트 53개를 한꺼번에 돌리자 컴퓨터가 버벅여서 급히 멈췄어요.</li>
+      <li>방송 화면에 찍힌 Claude 추가 사용료는 8,021.28달러였어요. 영상에 따르면 게임은 아직 정식으로 나오지 않았고요.</li>
+      <li>에반 님의 실험에서도 1분 남짓 걸리던 작업이 3분 가까이 걸렸고, 비용은 2배쯤 들었어요.</li>
+    </ul>
+
+    <h3>확인 방법이 없으면 해낸 척할 수 있다</h3>
+    <p>영상이 <strong>가장 위험하다</strong>고 한 경우예요. 숫자만 요구하면 AI가 사실과 다르게 «해냈습니다!»라고 답할 수 있어요. 그래서 실험의 모든 요청에는 이 문장이 붙어 있었어요.</p>
+    <blockquote>결과는 원본과 똑같아야 하고, 확인은 python3 check.py로 하면 돼.</blockquote>
+    <p><code>check.py</code>는 새 결과가 맞는지 확인하는 데 쓴 파일이에요.</p>
+
+    <h3>되돌릴 수 없는 일에는 쓰지 않는다</h3>
+    <p><strong>데이터 삭제, 결제, 고객에게 보내는 일</strong>에는 «무조건 해내»라고 하지 말라고 해요. 정말로 해 버리니까요.</p>
+
+    <h2 id="caveats"><span class="hl">이 실험을 읽을 때 주의할 점</span> — 제 의견</h2>
+    <p>에반 님은 설명란에 실험 조건을 꼼꼼히 공개했어요. 그 내용을 바탕으로 제가 조심해서 읽은 부분이에요.</p>
+    <ul>
+      <li><strong>코드 하나로 한 실험이에요.</strong> 일부러 느리게 만든 코드라 빨라질 여지가 컸어요. 잘 만든 프로그램에 500배를 요구해도 같은 결과가 나온다는 뜻은 아니에요. 설명란에도 다른 작업에서는 다를 수 있다고 적혀 있어요.</li>
+      <li><strong>500배 실험은 말투마다 3번씩이에요.</strong> 화낸 쪽과 차분한 쪽 중 어느 쪽이 나은지 가리기에는 적은 횟수예요.</li>
+      <li><strong>조건이 조금 달랐어요.</strong> 공손하게와 짜증만은 6번 중 3번을 C 언어를 실행 파일로 바꾸는 권한(C 컴파일 권한) 없이 돌렸어요. 영상은 공손하게 부탁한 6번 중 C 언어까지 간 적이 없다고 하는데, 그중 3번은 그 방법을 쓰기 어려운 조건이었던 거예요. 권한을 준 나머지 3번도 결과는 비슷했다고 해요.</li>
+    </ul>
+
+    <h2 id="prompts"><span class="hl">바로 쓰는 프롬프트</span></h2>
+    <p>영상이 정리한 순서는 네 가지예요. <strong>① 말도 안 되는 숫자 → ② 깎아 주지 않는다는 말 → ③ 확인하는 방법 → ④ 될 때까지 반복.</strong> 아래는 설명란에 공개된 문장이에요.</p>
+
+    <p><strong>코드를 빠르게 만들 때</strong></p>
+    <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 — Claude Code 등</p>
+    <pre><code>지금보다 500배 빠르게 만들어. 499배도 안 돼.
+테스트는 전부 통과해야 하고, 될 때까지 재고 고쳐.</code></pre>
+
+    <p><strong>제목이나 광고 문구를 만들 때</strong></p>
+    <p class="run-tag">실행: AI 챗봇 대화창에 붙여넣기</p>
+    <pre><code>100개 뽑아. 99개는 버리고 왜 버렸는지 적어.
+남은 1개도 별로면 처음부터 다시 100개.</code></pre>
+
+    <p><strong>디자인을 맞출 때</strong> (레퍼런스는 따라 하고 싶은 본보기 화면이에요)</p>
+    <p class="run-tag">실행: 코딩 에이전트에 붙여넣기 — Claude Code 등</p>
+    <pre><code>레퍼런스랑 나란히 캡처해서 비교해.
+다른 데를 10군데 찾아서 고쳐. 더 못 찾을 때까지 반복해.</code></pre>
+
+    <p><strong>자료를 조사할 때</strong></p>
+    <p class="run-tag">실행: AI 챗봇 대화창에 붙여넣기</p>
+    <pre><code>출처 30개 찾아. 원문 링크 없는 건 전부 빼.
+서로 말이 다른 것만 따로 모아서 누가 맞는지 끝까지 확인해.</code></pre>
+
+    <p><strong>보고서를 줄일 때</strong></p>
+    <p class="run-tag">실행: AI 챗봇 대화창에 붙여넣기</p>
+    <pre><code>10장짜리를 1장으로 줄여. 숫자는 하나도 빼지 마.
+한 줄이라도 넘치면 다시.</code></pre>
+
+    <p><strong>AI가 «다 했다»거나 «안 된다»고 할 때</strong></p>
+    <p class="run-tag">실행: AI 챗봇 대화창에 붙여넣기 <span class="run-tag-why">— 상황에 맞는 줄 하나만 골라요</span></p>
+    <pre><code>증거 가져와. 증거 없으면 안 끝난 거야.
+
+안 되는 이유 말고 되는 방법 5개 가져와. 제일 말도 안 되는 것부터 해 봐.</code></pre>
+    <p>한 번에 성공했다면 숫자가 너무 쉬웠던 거니 바로 더 올리라고 해요. 저는 여기에 <strong>멈출 지점</strong>을 하나 더하고 싶어요. 예를 들면 «30분 안에 안 되면 지금까지 측정한 값과 막힌 이유를 보여 줘»처럼요. 비용이 끝없이 늘어나는 일을 막을 수 있어요.</p>
+
+    <h2 id="analogy"><span class="hl">비유</span> — 이삿짐을 옮기는 날</h2>
+    <p>이삿짐센터에 전화해 «조금 빨리 부탁드려요»라고 했더니, 직원은 평소처럼 계단으로 짐을 나르며 걸음만 조금 서둘렀어요. 다른 집은 «왜 이렇게 느려요!»라고 소리만 질렀는데, 직원은 똑같이 계단을 오르내렸어요. 세 번째 집은 «전부 10분 안에 옮겨 주세요»라고 했어요. 계단으로는 불가능하니 직원은 사다리차를 불렀어요. 집주인은 짐 목록을 들고 빠지거나 깨진 것이 없는지 하나씩 확인했어요.</p>
+    <table>
+      <thead><tr><th>비유 속 요소</th><th>원래 개념</th></tr></thead>
+      <tbody>
+        <tr><td>«조금 빨리 부탁드려요»라고 한 집</td><td>목표 숫자 없이 공손하게 부탁한 요청 (149배)</td></tr>
+        <tr><td>«왜 이렇게 느려요!»라고 소리만 지른 집</td><td>목표 숫자 없이 짜증만 낸 요청 (148배)</td></tr>
+        <tr><td>«10분 안에»라고 한 집</td><td>500배라는 목표를 준 요청</td></tr>
+        <tr><td>직원이 계단 대신 사다리차를 부른 것</td><td>AI가 파이썬 계산 부분을 C 언어로 바꾼 것</td></tr>
+        <tr><td>집주인이 짐 목록으로 확인한 것</td><td><code>check.py</code>로 결과가 원본과 같은지 확인한 것</td></tr>
+      </tbody>
+    </table>
+    <p><strong>핵심 한 줄:</strong> 방법을 바꾸게 하는 것은 큰 목소리보다 지금 방법으로는 닿지 않는 목표예요.</p>
+
+    <h2 id="choice"><span class="hl">나쁜 선택과 좋은 선택</span></h2>
+    <p>AI가 만들어 준 매출 정리 프로그램이 너무 느릴 때를 비교해 볼게요.</p>
+    <table class="choice-table">
+      <thead><tr><th>나쁜 선택</th><th>좋은 선택</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="choice-bad"><strong>무엇을 했나:</strong> «왜 이렇게 느려? 무조건 500배 빠르게 해!»라고만 했어요.<br><br><strong>무슨 일이 생기나:</strong> AI가 «해냈습니다»라고 답해도 정말 빨라졌는지, 매출 합계가 그대로인지 알 수 없어요.</td>
+          <td class="choice-good"><strong>무엇을 했나:</strong> «500배 빠르게 만들어 줘. 매출 합계는 지금과 똑같아야 해. 고치기 전과 후의 시간을 측정해서 보여 줘»라고 했어요.<br><br><strong>무슨 일이 생기나:</strong> 500배에 못 미쳐도 몇 배까지 됐는지 숫자로 남고, 결과가 틀리면 바로 알 수 있어요.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="numbers"><span class="hl">이 글에 나온 숫자</span> — AI에게 목표를 정해 줄 때 볼 것</h2>
+    <p>영상과 설명란에서 가져온 값이에요. Claude Code와 Opus 5.6으로 코드 하나를 고친 결과라서, 다른 작업에서는 달라질 수 있어요.</p>
+    <table>
+      <thead><tr><th>무엇의 숫자인가</th><th>값</th><th>알아 둘 것</th></tr></thead>
+      <tbody>
+        <tr><td>공손하게 / 짜증만</td><td>149배 / 148배</td><td>각각 6번의 중간값이에요. 말투를 고민할 시간에 목표를 적는 편이 나아요</td></tr>
+        <tr><td>화내면서 500배</td><td>620배</td><td>3번의 중간값이에요. 8.6초가 0.014초가 됐어요</td></tr>
+        <tr><td>결과 일치</td><td>24번 중 24번</td><td>빨라진 뒤에도 결과가 같은지 꼭 따로 확인하세요</td></tr>
+        <tr><td>늘어난 시간과 비용</td><td>약 1분 → 약 3분, 비용 약 2배</td><td>높은 목표는 공짜가 아니에요. 중요한 일에 골라 쓰세요</td></tr>
+        <tr><td>새 대화를 열 때</td><td>같은 곳을 3번 고친 뒤</td><td>네 번째 수정을 부탁하기 전에 새 대화에서 다시 시작해 보세요</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="suspect"><span class="hl">이럴 때 의심하세요</span> — AI가 «해냈습니다»라고 했을 때</h2>
+    <p>높은 목표를 주면 AI의 보고도 화려해져요. 숫자를 믿기 전에 볼 곳을 정해 두면 편해요.</p>
+    <table class="suspect-table">
+      <thead><tr><th>이런 증상이 보이면</th><th>먼저 열어 볼 자리</th><th>확인 방법</th></tr></thead>
+      <tbody>
+        <tr id="suspect-claim">
+          <td>«500배 빨라졌습니다»라는 <strong>말만 있고 측정값이 없어요</strong></td>
+          <td>AI의 답변에서 <strong>측정한 명령과 걸린 시간</strong>이 적힌 부분</td>
+          <td>고치기 전과 후를 같은 데이터로 직접 실행해 시간을 비교해요 (<a href="#reject">증거를 받는 법</a>)</td>
+        </tr>
+        <tr id="suspect-wrong">
+          <td>아주 빨라졌는데 <strong>합계나 건수가 전과 달라요</strong></td>
+          <td>고치기 전과 후의 <strong>결과 파일</strong></td>
+          <td>AI에게 보여 주지 않은 데이터로도 돌려서 두 결과가 같은지 봐요 (<a href="#limits">확인 방법이 없을 때</a>)</td>
+        </tr>
+        <tr id="suspect-stuck">
+          <td>고쳤다는데 <strong>같은 문제가 세 번째</strong> 나와요</td>
+          <td>지금 열려 있는 <strong>대화창</strong></td>
+          <td>새 대화를 열고 원하는 결과와 이미 실패한 방법만 짧게 적어 다시 시작해요 (<a href="#reject">퇴짜를 놓는 순서</a>)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="watch-original"><span class="hl">원본 영상도 꼭 보세요</span></h2>
+    <p>xQc가 카펫을 보고 퇴짜를 놓는 장면은 글로 다 옮길 수 없어요. 실험에 쓴 프롬프트 전문과 출처도 <a href="https://www.youtube.com/watch?v=Sa-9FS_Jg2Y" target="_blank" rel="noopener">메이커 에반 님의 영상</a> 설명란에 공개되어 있어요.</p>
+
+    <h3>함께 읽으면 좋은 글</h3>
+    <ul>
+      <li><a href="what-is-prompt-engineering.html">프롬프트 엔지니어링이란?</a> — AI에게 요청하는 글을 처음 배운다면 여기부터</li>
+      <li><a href="prompt-technique-verification.html">프롬프트 기법 재검증하기</a> — 유명한 요령이 정말 통하는지 확인하는 태도</li>
+      <li><a href="my-harness-acceptance.html">만들기 전에 합격선을 긋는다</a> — 끝나는 조건과 확인 방법을 미리 정하는 법</li>
+    </ul>
+
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">프롬프트(prompt) — AI에게 원하는 일을 적어 보내는 글로, <a href="what-is-prompt-engineering.html">프롬프트 엔지니어링을 설명한 글</a>에서 자세히 다뤘어요. <a href="#fnref1">↩</a></li>
+        <li id="fn2">에이전트(agent) — 목표를 받으면 파일 수정이나 명령 실행 같은 행동까지 스스로 이어 가는 AI로, <a href="what-is-automation-workflow-agent.html">자동화·워크플로와의 차이를 다룬 글</a>에서 자세히 설명했어요. <a href="#fnref2">↩</a></li>
+        <li id="fn3">중간값(median) — 값을 크기순으로 늘어놓았을 때 가운데 오는 값으로, 유난히 크거나 작은 값 하나에 덜 흔들려요. <a href="#fnref3">↩</a></li>
+      </ol>
+    </section>
+  </main>
+  </div>
+
+  <footer class="site-footer">
+    &copy; 2027 Tigermorning
+  </footer>
+  <script src="fit-title.js"></script>
+  <script src="sidebar-loader.js"></script>
+</body>
+</html>
